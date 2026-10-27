@@ -74,3 +74,14 @@ read the melody SSoT with these two questions.
   alternative to the current stack; not a source.
 - **44**, Sebastian Lague on additive synthesis: audio synthesis, outside a MIDI-only package; mentioned only
   because it was tagged `midigenplay`.
+
+## Addendum 2026-10-27: transcripts read
+
+The videos have now been read in full (summaries in `D:\Projects\marcadores-chrome\profundo\fichas_videos.md`). Updates to the claims above:
+
+- **590:** a degree-to-degree matrix with three motion dimensions (seconds, thirds, fourths) and an effect label per move. The labels are subjective: tag them "Inferred", not "Confirmed".
+- **568:** mood recipes as degrees plus revoicing. The same neutral vi–VII–i loop changes mood depending on the melody, which argues for keeping mood partly on the melody side. The recipes are by ear, with no corpus.
+- **331 (new):** a recipe for a "space" mood: tonic pedal, #IV or bVI colour chords, and reverb-heavy arpeggios.
+- **849:** melody = skeleton plus layers of ornament (neighbour, passing, arpeggio, escape, displacement). This maps directly onto MGP-MEL-DEGRADE: degrading by removing layers.
+- **844:** Euclidean rhythms as (steps, pulses, rotation). Relevant to the pending percussion kits and the 6/8 request.
+- **603:** figured arpeggios with truncated bars (Glass).
