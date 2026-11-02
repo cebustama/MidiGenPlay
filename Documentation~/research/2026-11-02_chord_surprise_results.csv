@@ -1,0 +1,54 @@
+progression,mode,policy,roman,chords,S_style,U_style,peak_step,peak_chord,peak_S_style,cheung_style,zones_style,S_song_loop1,S_song_loop2,S_song_last
+Prog_Min_BluesSoul_i7iv7,Aeolian,0,im7 (2) \u2013 iv7 (2) \u2013 im7 (2) \u2013 iv7 (2),4,0.07,0.39,2,5:7,0.08,0.362,familiar familiar familiar familiar,1.97,0.02,0.0
+ProgSmoke_TonFilter,Ionian,1,I (1) \u2013 bVII (1) \u2013 IV (1) \u2013 I (1),3,0.43,1.41,2,10:maj,0.64,0.306,familiar familiar familiar,2.59,0.34,0.02
+ProgSmoke_Dominant7,Aeolian,0,i (4) \u2013 iv (4),2,0.49,1.65,1,0:min,0.61,0.292,familiar familiar,3.65,0.29,0.02
+Prog_Maj_Blues8c,Ionian,0,I7 (2) \u2013 IV7 (2) \u2013 I7 (1) \u2013 V7 (1) \u2013 I7 (1),6,0.95,1.25,5,0:7,1.66,0.29,familiar familiar familiar familiar ULSM familiar,2.26,0.7,0.38
+Prog_Maj_Prestamo_bIII,Ionian,0,I (2) \u2013 bIII (2) \u2013 IV (2) \u2013 I (2),3,0.59,1.74,1,0:maj,0.76,0.281,UMSL familiar familiar,3.13,0.37,0.02
+ProgSmoke_AsAuthored,Ionian,0,I \u2013 IV \u2013 V \u2013 I,3,0.82,2.0,2,5:maj,1.07,0.249,familiar resolución familiar,2.83,0.49,0.03
+ProgSmoke_Diatonic,Ionian,1,I \u2013 IV \u2013 V \u2013 I,3,0.82,2.0,2,5:maj,1.07,0.249,familiar resolución familiar,2.83,0.49,0.03
+I – IV – V – I,Ionian,0,I \u2013 IV \u2013 V \u2013 I,3,0.82,2.0,2,5:maj,1.07,0.249,familiar resolución familiar,2.83,0.49,0.03
+Probe_Cadencia,Ionian,0,I IV V I,3,0.82,2.0,2,5:maj,1.07,0.249,familiar resolución familiar,2.83,0.49,0.03
+Prog_Maj_Periodo_IVV_8c,Ionian,2,I (2) \u2013 IV (1) \u2013 V (1) \u2013 I (2) \u2013 IV (1) \u2013,6,0.82,2.01,2,5:maj,1.08,0.248,familiar resolución familiar familiar resolución familiar,1.66,0.06,0.0
+Prog_Maj_Nubarron_bVI,Ionian,0,I (2) \u2013 bVI (2) \u2013 IV (2) \u2013 I (2),3,1.39,1.85,2,8:maj,2.26,0.216,familiar UMSM UMSL,3.99,0.44,0.02
+Prog_Maj_Cincuentas_8c,Ionian,2,I (2) \u2013 vi (2) \u2013 IV (2) \u2013 V (2),4,1.31,2.13,2,9:min,3.06,0.196,familiar UHSM resolución UMSL,2.35,0.6,0.03
+I – vi – IV – V,Ionian,0,I \u2013 vi \u2013 IV \u2013 V,4,1.31,2.13,2,9:min,3.06,0.196,familiar UHSM resolución UMSL,2.35,0.6,0.03
+MusicLab_Cincuentas,Ionian,0,I vi IV V,4,1.31,2.13,2,9:min,3.06,0.196,familiar UHSM resolución UMSL,2.35,0.6,0.03
+Prog_Maj_Ragtime_SECDOM,Ionian,2,I (2) \u2013 VI7 (2) \u2013 II7 (2) \u2013 V7 (2),4,1.17,2.12,2,9:7,2.5,0.193,familiar UHSM UMSL familiar,2.86,0.42,0.03
+Prog_Modal_Eolico_Giro,Aeolian,0,im7 (2) \u2013 VI (2) \u2013 VII (2) \u2013 im7 (1) \u2013 VII,5,2.49,1.78,2,8:maj,6.73,0.191,UMSM remate familiar resolución UHSM,2.62,1.4,0.67
+Prog_Maj_PuertaTrasera_bVII,Ionian,0,I (2) \u2013 bVII (2) \u2013 IV (2) \u2013 bVII (2),4,2.52,1.74,4,10:maj,4.11,0.183,UMSM UMSL ULSM remate,2.79,1.19,0.09
+Prog_Min_RotacionVII_8c,Aeolian,1,i (2) \u2013 VII (2) \u2013 VI (2) \u2013 VII (2),4,1.78,2.1,2,10:maj,2.35,0.182,resolución ULSM ULSM resolución,2.82,0.89,0.07
+Prog_Min_ivV_T2_34_8c,Aeolian,2,i (2) \u2013 iv (2) \u2013 i (2) \u2013 iv (1) \u2013 V (1),5,1.8,2.01,5,7:maj,4.79,0.179,familiar resolución resolución familiar UMSH,3.15,0.59,0.18
+Prog_Min_ivV_T2_8c,Aeolian,2,i (2) \u2013 iv (2) \u2013 i (2) \u2013 iv (1) \u2013 V (1),5,1.8,2.01,5,7:maj,4.79,0.179,familiar resolución resolución familiar UMSH,3.15,0.59,0.18
+54 Test 1,Aeolian,0,i (0.6) \u2013 V7 (0.4),2,1.16,2.34,2,7:7,1.99,0.175,familiar UHSM,3.32,0.34,0.02
+Prog_Maj_ViejaEscuela_8c,Ionian,2,I (2) \u2013 vi (2) \u2013 ii (2) \u2013 V (2),4,1.71,2.33,3,2:min,3.08,0.147,familiar UHSM UHSM UMSL,2.87,0.57,0.03
+Pachelbel 8c,Ionian,2,I (1) \u2013 V (1) \u2013 vi (1) \u2013 iii (1) \u2013 IV (1) \u2013,8,2.0,2.2,3,9:min,3.65,0.143,familiar UHSM desconcierto UHSM familiar UHSM resolución ULSM,2.62,0.76,0.08
+Prog_Maj_Axis_8c,Ionian,1,I (2) \u2013 V (2) \u2013 vi (2) \u2013 IV (2),4,1.95,2.33,3,9:min,3.51,0.138,familiar resolución UHSM resolución,3.07,0.76,0.03
+Prog_Maj_AxisRot_8c,Ionian,1,IV (2) \u2013 I (2) \u2013 V (2) \u2013 vi (2),4,1.95,2.32,4,9:min,3.53,0.138,resolución familiar resolución UHSM,3.51,0.72,0.03
+MusicLab_Axis,Ionian,0,I V vi IV,4,1.95,2.33,3,9:min,3.51,0.138,familiar resolución UHSM resolución,3.07,0.76,0.03
+i(2)–VI(2)–III(2)–VII(2) 8c,Aeolian,1,i (2) \u2013 VI (2) \u2013 III (2) \u2013 VII (2),4,2.93,1.94,3,3:maj,4.85,0.135,UMSM UHSM remate ULSM,3.94,1.36,0.04
+44 Test,Ionian,0,I (0.78) \u2013 S (0.22) \u2013 IIm (0.75) \u2013 S (0.25) \u2013,16,2.75,2.15,3,4:min,9.06,0.134,ULSM UHSM remate resolución UMSL UHSM UHSM UMSL desconcierto familiar ULSM UHSM remate resolución UMSM UHSM,2.49,0.52,0.17
+Prog_Min_iiø7V7_8c,Aeolian,0,im7 (2) \u2013 iv7 (2) \u2013 im7 (2) \u2013 ii\xF87 (1) \u2013,5,6.1,1.49,4,2:hdim7,18.91,0.134,UHSM remate familiar remate UMSM,6.0,3.87,1.49
+34 Test 1,Ionian,0,I (0.3333) \u2013 IV (0.3333) \u2013 V (0.3333) \u2013 vi (0.3333),6,2.5,2.17,4,9:min,6.23,0.124,familiar UHSM familiar remate desconcierto UMSL,3.5,0.83,0.07
+Prog_Modal_Dorico_Vamp,Dorian,0,im7 (2) \u2013 IV9 (2) \u2013 im7 (2) \u2013 iim7 (1) \u2013 IV7,5,4.64,1.12,5,5:7,11.82,0.123,UHSM familiar familiar remate remate,4.75,1.55,0.91
+I (2) – vi (1) – IV (1),Ionian,0,I (2) \u2013 vi (1) \u2013 IV (1),3,2.06,2.47,1,0:maj,2.62,0.123,UMSM UHSM UHSM,2.55,0.81,0.03
+Test - Lab Progression,Ionian,2,Imaj (2) \u2013 vim \u2013 IVmaj \u2013 V7 (2) \u2013 iim7 \u2013,6,3.61,2.17,5,2:min7,9.01,0.068,UMSM desconcierto resolución UMSM remate familiar,3.55,1.66,0.19
+Prog_Maj_Sentence_T2_8c,Ionian,2,I (2) \u2013 IV (2) \u2013 I (1) \u2013 IV (1) \u2013 iim7 (1),6,2.89,2.58,5,2:min7,8.33,0.065,UHSM UHSM resolución UMSL remate UHSM,3.25,0.93,0.25
+68 Test 1,Ionian,0,ii7 (0.1667) \u2013 V7 (0.1667) \u2013 Imaj7 (0.1667) \u2013 VI7,6,4.32,1.46,1,2:7,9.52,0.043,remate familiar remate desconcierto familiar familiar,3.87,1.36,0.28
+Georgia_A_16c,Ionian,0,I7 (2) \u2013 III7 (2) \u2013 vim \u2013 I7 \u2013 IVmaj7 \u2013,14,4.75,1.53,11,4:7,21.5,0.021,ULSM desconcierto familiar remate remate desconcierto familiar familiar familiar familiar remate desconcierto UMSL ULSM,3.39,1.66,0.68
+MusicLab_BluesMenor12,Aeolian,0,i7 i7 i7 i7 iv7 iv7 i7 i7 bVI7 V7 i7 i7,4,6.93,2.2,4,7:7,17.08,-0.015,desconcierto UHSM UHSM remate,6.05,3.79,0.84
+Georgia_A_Final_24c,Ionian,0,I7 (2) \u2013 III7 (2) \u2013 vim (2) \u2013 IVmaj7 \u2013 #ivdim7,18,5.33,1.68,10,10:7,21.62,-0.016,resolución remate familiar remate desconcierto familiar familiar familiar familiar remate desconcierto UMSH familiar ULSM desconcierto desconcierto familiar remate,4.18,2.0,1.08
+Prog_Modal_Mixo_SweetHome,Mixolydian,0,I (2) \u2013 VII (1) \u2013 IV (1) \u2013 vm7 (1) \u2013 IV (1),6,6.85,1.91,4,7:min7,19.68,-0.068,UHSM UMSL ULSM remate remate UMSH,5.79,2.33,0.17
+iv (2) – V - I,Ionian,0,IV (2) \u2013 V - I ,3,4.93,2.47,2,7:7,9.26,-0.068,UHSM remate UHSM,4.72,2.29,0.04
+Prog_Min_Andaluza,Aeolian,0,i (2) \u2013 VII (2) \u2013 VI (2) \u2013 V7 (2),4,4.64,2.24,4,7:7,13.34,-0.075,familiar UHSM resolución desconcierto,5.29,0.93,0.03
+Prog_Maj_Creep_IVpiv,Ionian,0,I (2) \u2013 III (2) \u2013 IV (2) \u2013 iv (2),4,5.08,2.39,4,5:min,11.21,-0.139,UMSL desconcierto ULSM UMSH,4.69,0.94,0.03
+ProgSmoke_Functional,Ionian,2,I \u2013 V \u2013 iv \u2013 i,4,7.96,2.09,1,0:maj7,13.92,-0.143,remate desconcierto remate resolución,5.24,4.49,0.2
+Prog_Modal_Frigio_Descenso,Phrygian,0,im7 (2) \u2013 II (2) \u2013 iv (1) \u2013 III (1) \u2013 II (2),5,8.18,2.37,2,1:maj,19.69,-0.182,ULSM remate desconcierto desconcierto desconcierto,5.82,4.56,1.85
+Prog_Modal_Skel_TonicaSeptimo,Ionian,1,I (2) \u2013 VII (2) \u2013 I (2) \u2013 vm7 (1) \u2013 VII (1),5,8.02,1.79,2,11:dim,15.42,-0.201,familiar remate ULSM desconcierto remate,5.71,1.9,0.4
+Prog_Min_Napolitana_bII,Aeolian,0,i (2) \u2013 bII (2) \u2013 i (2) \u2013 bII (1) \u2013 V7 (1),5,6.07,2.58,2,1:maj,12.17,-0.228,UMSH desconcierto resolución resolución remate,4.67,2.06,0.61
+I (0.25) – II (0.25) – III (0.25) – IV (0.25) – V (0.25) – VI (0.25) – VII° (0.25) – I (0.25),Ionian,0,I (0.25) \u2013 II (0.25) \u2013 III (0.25) \u2013 IV (0.25) \u2013,7,6.0,2.6,7,11:dim,25.58,-0.251,resolución desconcierto desconcierto resolución UMSL UHSM desconcierto,5.42,1.58,0.04
+Prog_Min_bVI_iv_V_8c,Aeolian,0,i (2) \u2013 bVI (2) \u2013 iv (2) \u2013 V7 (2),4,7.93,2.25,3,5:min,13.79,-0.254,resolución remate UMSH desconcierto,6.68,3.08,0.05
+Prog_Modal_Skel_TonicaCuartoSegundo,Aeolian,1,im7 (2) \u2013 IV (2) \u2013 im7 (2) \u2013 iim7 (2),4,7.62,2.29,4,2:hdim7,11.74,-0.36,remate desconcierto familiar desconcierto,5.36,2.9,0.09
+ProgSmoke_Color,Ionian,1,ii(1) - IV6 (.5) - V7 (.5),3,8.64,2.41,2,5:maj6,10.57,-0.381,remate desconcierto desconcierto,5.99,4.05,0.05
+Georgia_Bridge_16c,Ionian,0,vim \u2013 iim7 \u2013 vim \u2013 IV7 \u2013 vim \u2013 iim7 \u2013,16,8.71,2.44,12,11:7,17.58,-0.409,desconcierto desconcierto desconcierto UMSH UMSL remate desconcierto UMSH desconcierto UMSH desconcierto desconcierto UHSM UMSH desconcierto remate,5.95,1.79,0.31
+Probe_Cromatico,Ionian,0,I bII7 #IV vii bVI7 III,6,11.15,3.48,2,1:7,15.99,-1.041,UHSM desconcierto desconcierto desconcierto desconcierto desconcierto,8.49,2.43,0.04
+Prog_Modal_Lidio_Flotante,Lydian,0,Imaj7 (2) \u2013 II (2) \u2013 viim7 (2) \u2013 II (2),4,11.48,3.64,3,11:min7,14.95,-1.164,desconcierto desconcierto desconcierto desconcierto,7.41,2.66,0.08

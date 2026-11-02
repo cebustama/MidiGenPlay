@@ -1,0 +1,8 @@
+# Own-library layer outside Unity: name | mode | Roman numerals (space or dash separated).
+# Sources: Music Lab progression cards (D:\Projects\Music Lab\Análisis\Progresiones\).
+MusicLab_Axis | Ionian | I V vi IV
+MusicLab_Cincuentas | Ionian | I vi IV V
+MusicLab_BluesMenor12 | Aeolian | i7 i7 i7 i7 iv7 iv7 i7 i7 bVI7 V7 i7 i7
+# Sanity probes (not library): expected low surprise, then high
+Probe_Cadencia | Ionian | I IV V I
+Probe_Cromatico | Ionian | I bII7 #IV vii bVI7 III
