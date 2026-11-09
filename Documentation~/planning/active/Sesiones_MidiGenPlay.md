@@ -1,0 +1,24 @@
+# Cola de sesiones de MidiGenPlay
+
+Planning, no autoridad. Creada el 2026-11-09 con las notas de Claudio del fin de semana.
+
+## La regla
+
+**Una sesión de MidiGenPlay se hace solo si esa semana ya se cumplieron las sesiones de ALWTTT del plan** (`ALWTTT25/Docs/planning/active/DEMO-1211_Plan_de_Sesiones.md`; hoy, 3 por semana). Si no, se vuelve a ALWTTT. Aun así, la cola está **siempre planificada**: la siguiente sesión tiene su arranque escrito, para empezar sin pensar cuando toque.
+
+Al cerrar una sesión: marcarla hecha aquí, archivar su arranque y escribir el de la siguiente.
+
+## La línea: que el orden de entrada decida la composición
+
+Idea de Claudio: que el orden de las pistas afecte siempre el método de composición. Si empieza el bajo y la segunda es la batería, se coordinan solas; si entra la batería con acentos, la melodía o el ritmo de los acordes se ajustan a ella, y así. Como una jam: cada músico improvisa y se suma a lo que ya está.
+
+Hoy el orden es fijo por rol (MGP-ALWTTT-BASS-ORDER-1: Backing primero, semillas por rol y músico). Llegar a la idea pide que cada pista publique lo que otras escuchan (acentos, golpes) y, después, que el orden de entrada elija quién guía.
+
+## Cola
+
+| # | Sesión | Arranque | Estado |
+| --- | --- | --- | --- |
+| 1 | **Mejores baterías: acentos y fills.** Acentos publicados por la pista de ritmo; fills por lista ponderada y procedurales; variedad para que no sea monótono. | `ARRANQUE_acentos_y_fills.md` | Lista para empezar |
+| 2 | **Los demás escuchan los acentos.** Bajo, luego comping de acordes, luego melodía, siguiendo los acentos publicados (uno por batch, según lo que decida la sesión 1). | Por escribir al cerrar la 1 | Planificada |
+| 3 | **El orden de entrada manda.** Quien entra primero guía y los siguientes se ajustan (también el bajo guiando a la batería); qué hacen los demás en un fill. Decisión de contrato frente a BASS-ORDER-1. | Por escribir | Planificada |
+| — | **Galope de bajo y guitarra.** Ritmo de galope (corchea + dos semicorcheas) tocado juntos por bajo y guitarra. Encaja como figura compartida de la sesión 2 o 3, o como sesión corta propia; decidirlo al cerrar la 1. | — | Idea (Claudio, fin de semana del 2026-11-07) |
