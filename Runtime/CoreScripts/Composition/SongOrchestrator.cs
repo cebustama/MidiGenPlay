@@ -333,8 +333,15 @@ namespace MidiGenPlay.Composition
 
                     // PASS 0: Backing — the shared-harmony publisher.
                     RunPass(role => role == TrackRole.Backing);
-                    // PASS 1: everything except Backing and Harmony.
+                    // MGP-BASS-ACCENT-1 (D0=A): PASS 1a — Rhythm, the onset
+                    // and accent publisher, before any track that listens
+                    // to it (bass SlapPocket / accentFollow). Same argument
+                    // as ORDER-1: list order, channels and per-track seeds
+                    // never depended on compose order.
+                    RunPass(role => role == TrackRole.Rhythm);
+                    // PASS 1b: everything except Backing, Rhythm and Harmony.
                     RunPass(role => role != TrackRole.Backing
+                                 && role != TrackRole.Rhythm
                                  && role != TrackRole.Harmony);
                     // PASS 2: Harmony (reads Melody via the caches).
                     RunPass(role => role == TrackRole.Harmony);
@@ -640,8 +647,15 @@ namespace MidiGenPlay.Composition
             // order rendered permanent silence) by construction.
             GeneratePass(role => role == TrackRole.Backing);
 
-            // PASS 1: everything except Backing and Harmony
+            // MGP-BASS-ACCENT-1 (D0=A): PASS 1a — Rhythm first (the onset
+            // and accent publisher), so a listener played BEFORE the drums
+            // in the same part still hears them. Interim rule: queue session
+            // 3 ("the entry order leads") may replace it.
+            GeneratePass(role => role == TrackRole.Rhythm);
+
+            // PASS 1b: everything except Backing, Rhythm and Harmony
             GeneratePass(role => role != TrackRole.Backing
+                              && role != TrackRole.Rhythm
                               && role != TrackRole.Harmony);
 
             // PASS 2: only Harmony

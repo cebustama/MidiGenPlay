@@ -263,6 +263,7 @@ namespace MidiGenPlay.Composition
             // ExtractResolvedOnsets path runs untouched (fills-off is
             // byte-identical, D6). Grid path only (D7).
             List<DrumFillPlanner.Hit> surface = null;
+            List<DrumFillPlanner.FillChoice> surfaceFills = null; // BASS-ACCENT-1 (D4=B)
             if (hasGrid)
             {
                 var fillSettings = DrumFillPlanner.FromCard(cardCfg, ctx?.trackSeed ?? 0);
@@ -272,6 +273,7 @@ namespace MidiGenPlay.Composition
                     surface = DrumFillPlanner.BuildSurface(
                         data, props.BeatsPerMeasure, props.BeatUnit, part.Measures,
                         fillSettings, out var fillChoices);
+                    surfaceFills = fillChoices;
 
                     if (LogEnabled)
                     {
@@ -297,6 +299,10 @@ namespace MidiGenPlay.Composition
                 // MGP-DRUM-ACCENT-1 (D1=A): accents derived from what sounds
                 // (post-fill, post-contrast). No consumer yet (D2=A).
                 var accents = AccentDeriver.FromOnsets(onsets);
+                // MGP-BASS-ACCENT-1 (D4=B): tag the fill-window accents so
+                // consumers can leave room (or follow) — append-only flag.
+                AccentDeriver.MarkFills(accents, surfaceFills,
+                    TimeSignatureProperties[part.TimeSignature].BeatsPerMeasure);
                 ctx.SetAccentsForPartMusician?.Invoke(part, TrackRole.Rhythm, cfg.MusicianId, accents);
                 if (LogEnabled)
                     Debug.Log($"{LogTag} [Accents] part='{part.Name}' mus='{cfg.MusicianId}' " +

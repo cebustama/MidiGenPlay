@@ -1,0 +1,256 @@
+<title>El bajo escucha los acentos</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: una columna de lectura (~720px); bloques de estado y tarjetas D en rejilla que se apila en el móvil */
+:root{
+  --bg:#f3f4f6; --surface:#ffffff; --fg:#1b2230; --muted:#5d6676; --line:#d9dde4;
+  --drum:#b0306a; --drum-soft:#f6dbe7; --bass:#11756f; --bass-soft:#d4efec;
+  --warn:#9a5b00; --warn-soft:#fbecd2; --rec:#11756f;
+  --f-display:"Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --f-body:"Inter", "Segoe UI", system-ui, sans-serif;
+  --f-mono:"JetBrains Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#12161d; --surface:#1a2029; --fg:#e7eaf0; --muted:#9aa3b2; --line:#2c3440;
+  --drum:#ec6fa6; --drum-soft:#3a1f2c; --bass:#4fc9bf; --bass-soft:#173532;
+  --warn:#f0b354; --warn-soft:#3a2c15; --rec:#4fc9bf; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#12161d; --surface:#1a2029; --fg:#e7eaf0; --muted:#9aa3b2; --line:#2c3440;
+  --drum:#ec6fa6; --drum-soft:#3a1f2c; --bass:#4fc9bf; --bass-soft:#173532;
+  --warn:#f0b354; --warn-soft:#3a2c15; --rec:#4fc9bf; color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:15px;line-height:1.55}
+.wrap{max-width:760px;margin:0 auto;padding-block:40px 64px;
+  padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px));
+  display:flex;flex-direction:column;gap:40px}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;margin:0;line-height:1.15}
+h1{font-size:clamp(30px,6vw,44px);font-weight:700}
+h2{font-size:24px;font-weight:700}
+h3{font-size:17px;font-weight:700}
+p{margin:0}
+.eyebrow{font-family:var(--f-mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.lead{font-size:17px;color:var(--muted);max-width:62ch}
+section{display:flex;flex-direction:column;gap:16px}
+code{font-family:var(--f-mono);font-size:.88em;background:var(--surface);border:1px solid var(--line);border-radius:4px;padding:0 4px;overflow-wrap:anywhere}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.fact{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:14px 16px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.fact.alert{border-color:var(--warn);background:var(--warn-soft)}
+.fact .k{font-family:var(--f-mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.fact.alert .k{color:var(--warn)}
+.figure{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.scroll{overflow-x:auto}
+.cap{font-size:13px;color:var(--muted)}
+.tabs{display:flex;flex-wrap:wrap;gap:6px}
+.tabs button{font:600 13px var(--f-body);border:1px solid var(--line);background:var(--bg);color:var(--fg);border-radius:999px;padding:6px 12px;cursor:pointer}
+.tabs button[aria-pressed="true"]{background:var(--bass);border-color:var(--bass);color:var(--surface)}
+.tabs button:focus-visible{outline:2px solid var(--drum);outline-offset:2px}
+svg text{font-family:var(--f-mono);fill:var(--muted)}
+.order{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:560px){.order{grid-template-columns:1fr}}
+.lane{display:flex;flex-direction:column;gap:6px}
+.pass{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px}
+.pass .n{font-family:var(--f-mono);color:var(--muted);width:4.5em}
+.chip{font:600 12px var(--f-mono);border-radius:4px;padding:3px 8px;border:1px solid var(--line)}
+.chip.drum{background:var(--drum-soft);border-color:var(--drum);color:var(--drum)}
+.chip.bass{background:var(--bass-soft);border-color:var(--bass);color:var(--bass)}
+.chip.plain{background:var(--bg)}
+.verdict{font-size:13px;font-weight:600}
+.verdict.bad{color:var(--warn)} .verdict.good{color:var(--bass)}
+.decisions{display:flex;flex-direction:column;gap:14px}
+.d{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.d.new{border-left:4px solid var(--warn)}
+.d header{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.d .id{font:600 13px var(--f-mono);color:var(--muted)}
+.d .tag{font:600 11px var(--f-mono);text-transform:uppercase;letter-spacing:.05em;color:var(--warn)}
+.d .what{color:var(--muted);font-size:14px}
+.opts{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.opts li{display:grid;grid-template-columns:28px 1fr;gap:8px;padding:8px 10px;border-radius:6px;background:var(--bg);font-size:14px}
+.opts li b{font-family:var(--f-mono)}
+.opts li.rec{background:var(--bass-soft);outline:1px solid var(--bass)}
+.opts li.rec b{color:var(--rec)}
+.reason{font-size:14px}
+.reason strong{color:var(--rec)}
+.go{background:var(--bass-soft);border:1px solid var(--bass);border-radius:8px;padding:16px;display:flex;flex-direction:column;gap:8px}
+.go ol{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:2px}
+.small{font-size:13px;color:var(--muted)}
+@media (prefers-reduced-motion: reduce){*{transition:none!important}}
+</style>
+
+<main class="wrap">
+  <header style="display:flex;flex-direction:column;gap:12px">
+    <span class="eyebrow">MidiGenPlay · cola, sesión 2 · 12 nov 2026</span>
+    <h1>El bajo escucha los acentos</h1>
+    <p class="lead">La batería ya publica sus acentos desde la sesión 1, pero todavía no hay nadie que los lea. Esta sesión hace que el bajo los lea y abre un Taller de bajo para oír batería y bajo juntos. Abajo están el estado actual, comprobado en el código, y las nueve decisiones que hay que tomar antes de construir.</p>
+  </header>
+
+  <section>
+    <h2>Dónde estamos</h2>
+    <div class="facts">
+      <div class="fact"><span class="k">Canal de acentos</span><p><code>GetAccentsForPart(part, Rhythm)</code> devuelve cada instante que suena con un peso de 0 a 1, fills incluidos. El umbral sugerido es 0,6. Solo lo publica la ruta de rejilla.</p></div>
+      <div class="fact"><span class="k">El bajo hoy</span><p><code>pocketMode</code> es uno solo: Off, SlapPocket (lee los golpes de la batería) o SelfPocket (no lee nada). Block, el pulso y el walk van por otro campo de la carta.</p></div>
+      <div class="fact alert"><span class="k">Hallazgo 1 · orden</span><p>Batería y bajo se componen en la misma pasada, en el orden de la lista. Si el bajo va primero, encuentra el canal vacío.</p></div>
+      <div class="fact alert"><span class="k">Hallazgo 2 · caché de ALWTTT</span><p>El hash de cada pista no incluye la batería. Si el bajo la escucha y la batería cambia, ALWTTT vuelve a tocar el bajo viejo desde la caché. Es una deuda abierta desde SlapPocket.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Qué cambiaría en un compás</h2>
+    <p>Un compás de rock de ejemplo, dibujado a mano para la página (no es la salida del motor). Arriba están los acentos de la batería y la línea discontinua marca el umbral de 0,6. Abajo está el bajo en Block, una nota larga por acorde. Cambia de modo para comparar.</p>
+    <div class="figure">
+      <div class="tabs" role="group" aria-label="Modo del bajo">
+        <button type="button" id="m-off" data-m="off" aria-pressed="true">Hoy (Off)</button>
+        <button type="button" id="m-vel" data-m="vel" aria-pressed="false">Refuerzo</button>
+        <button type="button" id="m-att" data-m="att" aria-pressed="false">Ataques</button>
+      </div>
+      <div class="scroll"><svg id="bar" viewBox="0 0 680 230" width="100%" style="min-width:520px" role="img" aria-label="Compás con acentos de batería y notas de bajo"></svg></div>
+      <p class="cap" id="cap"></p>
+    </div>
+  </section>
+
+  <section>
+    <h2>El orden de composición</h2>
+    <div class="order">
+      <div class="figure lane">
+        <h3>Hoy</h3>
+        <div class="pass"><span class="n">pasada 0</span><span class="chip plain">Backing</span></div>
+        <div class="pass"><span class="n">pasada 1</span><span class="chip bass">Bajo</span>→<span class="chip drum">Batería</span><span class="small">(orden de la lista)</span></div>
+        <div class="pass"><span class="n">pasada 2</span><span class="chip plain">Harmony</span></div>
+        <p class="verdict bad">El bajo jugado antes que la batería lee el canal vacío.</p>
+      </div>
+      <div class="figure lane">
+        <h3>Propuesta (D0 = A)</h3>
+        <div class="pass"><span class="n">pasada 0</span><span class="chip plain">Backing</span></div>
+        <div class="pass"><span class="n">pasada 1a</span><span class="chip drum">Batería</span></div>
+        <div class="pass"><span class="n">pasada 1b</span><span class="chip bass">Bajo</span><span class="chip plain">Melodía…</span></div>
+        <div class="pass"><span class="n">pasada 2</span><span class="chip plain">Harmony</span></div>
+        <p class="verdict good">La lista, los canales, las semillas y los bytes de la mezcla no cambian.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Las decisiones</h2>
+    <p class="small">Las que tienen borde naranja son nuevas: salieron al leer el código y el arranque no las preveía. La opción recomendada lleva fondo verde.</p>
+    <div class="decisions" id="decisions"></div>
+  </section>
+
+  <section>
+    <div class="go">
+      <h2>Si dices «adelante»</h2>
+      <p><strong>D0 = A · D1 = A + B · D2 = B · D3 = 0,6 y tope de 4 · D4 = B · D5 byte-idéntico · D6 sin azar · D7 como se propone · D8 = B.</strong></p>
+      <ol>
+        <li>Consultar a Music Lab cómo encaja un bajista con los acentos según el estilo (D1).</li>
+        <li>C# con tests: pasada de la batería primero, <code>accentFollow</code> e <code>isFill</code>.</li>
+        <li>Taller de bajo: voz, cartas exportadas y A/B.</li>
+        <li>Paridad JS ↔ C#, publicar y copiarlo a <code>/privado/taller-bajo/</code>.</li>
+      </ol>
+      <p class="small">La suite EditMode la corre Claudio. D8 toca código de juego de ALWTTT (no del taller) y necesita su OK explícito.</p>
+    </div>
+  </section>
+</main>
+
+<script>
+const D = [
+ {id:"D0", nuevo:true, t:"La batería se compone antes que el bajo",
+  q:"Sin esto, el modo nuevo depende del orden en que se jueguen las cartas.",
+  o:[["A","Partir la pasada 1: primero Rhythm, luego el resto. Es lo mismo que hizo ORDER-1 con el Backing.",1],
+     ["B","No tocar el orden y degradar con aviso. Repite el fallo de ORDER-1.",0]],
+  r:"A. La sesión 3, «el orden de entrada manda», puede sustituirlo. Efecto lateral: SlapPocket deja de degradarse cuando el bajo va primero, y eso es un arreglo."},
+ {id:"D1", t:"Qué hace el bajo con un acento",
+  q:"Tiene que servir para la tónica larga, el pulso, el walk y el slap. Es una decisión musical: se confirma con Music Lab.",
+  o:[["A","Ataque: vuelve a tocar la nota en cada acento fuerte. Es el bajista de rock pegado al bombo, pero rompe el walk.",1],
+     ["B","Refuerzo: sube la velocidad de las notas que ya caen en un acento. Vale para todo modo, pero en Block se oye poco.",1],
+     ["C","Elegir de una lista la figura que cubre más acentos. Es lo más musical y lo más caro.",0]],
+  r:"A + B. Ataques en Block y el pulso; solo refuerzo en el walk y los pocket. Matiz: el canal no dice qué instrumento suena, así que la caja también cuenta. «Solo bombo» queda para cuando Music Lab diga si hace falta."},
+ {id:"D2", t:"Dónde vive en la carta",
+  q:"Cómo convive con los modos de pocket que ya existen.",
+  o:[["A","Un valor nuevo en PocketCouplingMode. Es excluyente con Slap y SelfPocket.",0],
+     ["B","Un campo aparte, accentFollow = Off / Refuerzo / Ataques, que se combina con todo.",1],
+     ["C","Una capa después del plan del bajo, sin campo en la carta.",0]],
+  r:"B. En Off, el bajo sale byte-idéntico."},
+ {id:"D3", t:"Umbral y densidad",
+  q:"Que el bajo no acabe tan denso como el charles.",
+  o:[["A","Umbral (0,6 por defecto) y tope de ataques nuevos por compás (4) en la carta. Si sobran acentos, ganan los de más peso; ninguna nota a menos de una semicorchea de otra.",1],
+     ["B","Valores fijos en el código.",0]],
+  r:"A. Son perillas baratas y la carta decide."},
+ {id:"D4", t:"Fills",
+  q:"Los acentos de un fill son fuertes y densos, con crescendo hasta 115.",
+  o:[["A","Seguirlos: el bajo dobla el crescendo.",0],
+     ["B","Dejar hueco: en un compás de fill no hay ataques, solo refuerzo. El canal marca isFill (un campo añadido al final).",1],
+     ["C","Ignorar la diferencia hasta la sesión 3.",0]],
+  r:"B. El DrumFillPlanner ya sabe qué compases son de fill, y la sesión 3 queda preparada."},
+ {id:"D5", t:"Sin acentos publicados",
+  q:"Batería procedural o legacy: el canal llega vacío.",
+  o:[["A","El bajo hace lo de hoy, byte-idéntico, con un solo aviso por render. Es lo mismo que hace SlapPocket.",1]],
+  r:"A. Es la única opción razonable."},
+ {id:"D6", t:"Determinismo",
+  q:"Misma entrada y misma semilla, misma salida.",
+  o:[["A","Una función pura de los acentos y del plan del bajo, sin sorteos en ctx.rng y sin hash nuevo.",1]],
+  r:"A. No hace falta azar."},
+ {id:"D7", t:"Taller de bajo",
+  q:"Oír batería y bajo juntos sin abrir Unity, con A/B.",
+  o:[["A","Voz sintetizada en WebAudio (sierra o triángulo, filtro y envolvente), como el kit.",1],
+     ["B","Acordes de 3 o 4 cartas de Backing reales exportadas por build.py.",1],
+     ["C","Se portan Block y el pulso más accentFollow. El walk improvisado no se porta (tiene sorteo propio) y la página lo dice.",1],
+     ["D","Paridad: un test EditMode exporta un JSON y el taller lo compara (semilla, notas, tiempos).",1]],
+  r:"Las cuatro. La batería del taller es la «Parte con fills» del Taller de batería v2."},
+ {id:"D8", nuevo:true, t:"La caché de ALWTTT",
+  q:"Sin esto, el modo nuevo no se puede usar en el juego.",
+  o:[["A","Apuntarlo como pedido a ALWTTT y no usar la carta en el juego hasta hacerlo.",0],
+     ["B","Hacerlo ahora en SongConfigBuilder: si el bajo escucha (accentFollow ≠ Off o SlapPocket), su hash incluye el de la batería de la parte. Son unas 15 líneas y cierra también la deuda de SlapPocket.",1]],
+  r:"B, con tu OK explícito: el permiso para editar ALWTTT era para el taller."}
+];
+const box=document.getElementById("decisions");
+for(const d of D){
+  const el=document.createElement("article");el.className="d"+(d.nuevo?" new":"");
+  el.innerHTML=`<header><span class="id">${d.id}</span><h3>${d.t}</h3>${d.nuevo?'<span class="tag">nueva</span>':""}</header>
+  <p class="what">${d.q}</p>
+  <ul class="opts">${d.o.map(([k,txt,rec])=>`<li class="${rec?"rec":""}"><b>${k}</b><span>${txt}</span></li>`).join("")}</ul>
+  <p class="reason"><strong>Recomendación:</strong> ${d.r}</p>`;
+  box.appendChild(el);
+}
+
+// Compás de ejemplo: 16 semicorcheas
+const acc=[1.0,.18,.22,.15,.85,.15,.25,.15,.9,.18,.75,.15,.85,.15,.28,.2];
+const svg=document.getElementById("bar"), NS="http://www.w3.org/2000/svg";
+const X0=60,W=600,step=W/16,TH=.6;
+function css(v){return getComputedStyle(document.documentElement).getPropertyValue(v).trim()}
+function el(t,a,txt){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(txt!=null)e.textContent=txt;svg.appendChild(e);return e}
+const caps={
+ off:"Hoy: una nota larga en el 1, que no se entera de los acentos.",
+ vel:"Refuerzo: la misma nota, más fuerte porque cae en un acento. No añade notas, así que vale para el walk y el slap.",
+ att:"Ataques: el bajo vuelve a tocar la nota en los cuatro acentos fuertes (tiempo 2, tiempo 3, «y» del 3, tiempo 4). Es el tope de 4. Los acentos débiles del charles quedan fuera."
+};
+function draw(mode){
+  svg.innerHTML="";
+  const fg=css("--fg"),muted=css("--muted"),line=css("--line"),drum=css("--drum"),bass=css("--bass"),bassSoft=css("--bass-soft"),warn=css("--warn");
+  el("text",{x:0,y:24,"font-size":11},"batería");
+  el("text",{x:0,y:178,"font-size":11},"bajo");
+  for(let i=0;i<=16;i++){const x=X0+i*step;el("line",{x1:x,x2:x,y1:8,y2:210,stroke:line,"stroke-width":i%4===0?1.5:.5})}
+  for(let b=0;b<4;b++)el("text",{x:X0+b*4*step+3,y:224,"font-size":11},String(b+1));
+  const base=120,h=100;
+  const yT=base-TH*h;
+  el("line",{x1:X0,x2:X0+W,y1:yT,y2:yT,stroke:warn,"stroke-dasharray":"4 4","stroke-width":1.2});
+  el("text",{x:X0+W-34,y:yT-4,"font-size":10,fill:warn},"0,6").setAttribute("style","fill:"+warn);
+  acc.forEach((w,i)=>{const x=X0+i*step+step*.2,bh=w*h;
+    const r=el("rect",{x,y:base-bh,width:step*.6,height:bh,rx:2,fill:drum,opacity:w>=TH?1:.35})});
+  // bajo
+  const by=150,bh2=40;
+  const strong=acc.map((w,i)=>[w,i]).filter(([w,i])=>w>=TH&&i>0).sort((a,b)=>b[0]-a[0]||a[1]-b[1]).slice(0,4).map(x=>x[1]).sort((a,b)=>a-b);
+  let notes=[[0,16,mode==="vel"?1:.6]];
+  if(mode==="att"){const starts=[0,...strong];notes=starts.map((s,k)=>[s,(starts[k+1]??16)-s,k===0?.6:.6+acc[s]*.35])}
+  for(const [s,len,v] of notes){
+    el("rect",{x:X0+s*step+2,y:by,width:len*step-4,height:bh2,rx:4,fill:bassSoft,stroke:bass,"stroke-width":1.2});
+    el("rect",{x:X0+s*step+2,y:by,width:6,height:bh2,rx:2,fill:bass,opacity:v});
+  }
+  if(mode==="vel")el("text",{x:X0+14,y:by+25,"font-size":11},"vel ↑ (cae en el acento del 1)");
+  document.getElementById("cap").textContent=caps[mode];
+}
+let current="off";
+document.querySelectorAll(".tabs button").forEach(b=>b.addEventListener("click",()=>{
+  current=b.dataset.m;document.querySelectorAll(".tabs button").forEach(x=>x.setAttribute("aria-pressed",x===b));draw(current)}));
+draw(current);
+matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change",()=>draw(current));
+new MutationObserver(()=>draw(current)).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});
+</script>

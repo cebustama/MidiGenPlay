@@ -398,6 +398,30 @@ namespace MidiGenPlay.Composition
                 }
             }
 
+            // MGP-BASS-ACCENT-1 (D2=B / D5=A): accent-follow source, resolved
+            // ONCE at entry like the pocket sources. `followAccents != null`
+            // is the sole gate the emission stage consults; Off, or no
+            // published accents, keep it null and the per-event body is the
+            // pre-batch body verbatim (byte-identity). Reads no rng.
+            var accentSettings = BassAccentFollow.Settings.FromCard(bassStyle);
+            List<MidiGenerator.AccentPoint> followAccents = null;
+            if (accentSettings.mode != AccentFollowMode.Off)
+            {
+                followAccents = ctx?.GetAccentsForPart?.Invoke(part, TrackRole.Rhythm);
+                if (followAccents == null || followAccents.Count == 0)
+                {
+                    followAccents = null;
+                    Debug.LogWarning(
+                        $"[BassTrackComposer] accentFollow={accentSettings.mode} but no " +
+                        $"accents are published for part '{part?.Name}'. Causes: no " +
+                        $"Rhythm track in the part, or the rhythm resolved to a " +
+                        $"procedural/legacy path (grid patterns only publish). " +
+                        $"Rendering as accentFollow=Off.");
+                }
+            }
+            var accentBarBudget = new Dictionary<int, int>();
+            int accentAttacks = 0, accentReinforced = 0;
+
             // CA-F2 (SD-F2-3=B): meter authority — derive the beat grid from the
             // Part TS, mirroring ChordTrackComposer. NOTE the recorded deviation:
             // legacy bass emitted on MusicalTimeSpan.Quarter unconditionally, so
@@ -807,7 +831,20 @@ namespace MidiGenPlay.Composition
                     _segments.Add(new EmitSegment(
                         playable, startBeats, lenBeats,
                         effectiveExpression, effectiveRate,
-                        ce.velocity, evJitter));
+                        ce.velocity, evJitter,
+                        canAttack: playable.Length == 1));
+                }
+
+                // MGP-BASS-ACCENT-1: expand the event's segments into atomic
+                // hits and let the pure planner reinforce / re-strike them.
+                // Not even entered when followAccents is null.
+                if (followAccents != null)
+                {
+                    var planned = ExpandForAccents(_segments, followAccents,
+                        accentSettings, beatsPerBar, accentBarBudget,
+                        ref accentAttacks, ref accentReinforced);
+                    _segments.Clear();
+                    _segments.AddRange(planned);
                 }
 
                 // The bass's single emission site (SD-F2-1 discipline over
@@ -873,6 +910,13 @@ namespace MidiGenPlay.Composition
                 Debug.Log($"[BassTrackComposer] notes={notes} lastTick={lastTick} " +
                           $"expr={chordExpression} rate={arpeggioRate} " +
                           $"jitter={velocityJitter.Amount}" +
+                          (accentSettings.mode != AccentFollowMode.Off
+                              ? $" | ACCENT-1 follow={accentSettings.mode} source=" +
+                                (followAccents != null
+                                    ? $"published({followAccents.Count})" : "NONE(off)") +
+                                $" thr={accentSettings.threshold:0.##} reinforced={accentReinforced}" +
+                                $" attacks={accentAttacks} fill={accentSettings.fillMode}"
+                              : "") +
                           (articRoller != null
                               ? $" | CA-V1 roll {articRoller.DescribeRolls()}"
                               : "") +
@@ -912,6 +956,82 @@ namespace MidiGenPlay.Composition
         }
 
         /// <summary>
+        /// MGP-BASS-ACCENT-1: expands segments into atomic hits through the
+        /// SAME planning seam Emit uses (PlanHits, jitter included), runs the
+        /// pure <see cref="BassAccentFollow.PlanEvent"/>, and returns 1-hit
+        /// Block segments with jitter OFF (the planned velocity passes through
+        /// verbatim - the WALK-2 emission discipline).
+        /// </summary>
+        private static List<EmitSegment> ExpandForAccents(
+            List<EmitSegment> segments,
+            IReadOnlyList<MidiGenerator.AccentPoint> accents,
+            BassAccentFollow.Settings settings,
+            int beatsPerBar,
+            Dictionary<int, int> barBudget,
+            ref int attacks, ref int reinforced)
+        {
+            var atoms = new List<BassAccentFollow.Atom>();
+            var notesBySource = new List<NoteTheory[]>();
+            foreach (var seg in segments)
+            {
+                var hits = ChordArticulator.PlanHits(seg.expression, seg.rate,
+                    seg.startBeats, seg.lenBeats, beatsPerBar,
+                    seg.playable.Length, seg.velocity, seg.jitter);
+                foreach (var h in hits)
+                {
+                    atoms.Add(new BassAccentFollow.Atom
+                    {
+                        start = h.StartBeats, dur = h.DurBeats, velocity = h.Velocity,
+                        source = notesBySource.Count, canAttack = seg.canAttack,
+                    });
+                    notesBySource.Add(ResolveHitNotes(seg.playable, seg.expression, h.NoteIndex));
+                }
+            }
+            // Stable sort by onset (OrderBy is stable; List.Sort is not).
+            atoms = atoms.OrderBy(a => a.start).ToList();
+            var planned = BassAccentFollow.PlanEvent(atoms, accents, settings, beatsPerBar, barBudget);
+
+            var result = new List<EmitSegment>(planned.Count);
+            foreach (var a in planned)
+            {
+                if (a.isAttack) attacks++;
+                else if (a.onAccent) reinforced++;
+                result.Add(new EmitSegment(
+                    (NoteTheory[])notesBySource[a.source].Clone(),
+                    a.start, a.dur, ChordExpressionType.Block, ArpeggioRate.Eighth,
+                    a.velocity, default));
+            }
+            return result;
+        }
+
+        /// <summary>MGP-BASS-ACCENT-1: the notes one planned hit strikes -
+        /// the same selection <see cref="ChordArticulator.Emit"/> makes
+        /// (arpeggio / register-selective hits index a pitch-sorted copy;
+        /// -2 = the voices above the lowest; other negatives = all).</summary>
+        private static NoteTheory[] ResolveHitNotes(
+            NoteTheory[] playable, ChordExpressionType expression, int noteIndex)
+        {
+            if (playable == null || playable.Length == 0) return Array.Empty<NoteTheory>();
+            bool registerSel =
+                expression == ChordExpressionType.BassUpperSplit ||
+                expression == ChordExpressionType.Bossa;
+            bool sortedFig = registerSel ||
+                expression == ChordExpressionType.ArpeggioUp ||
+                expression == ChordExpressionType.ArpeggioDown;
+            if (!sortedFig || noteIndex == -1 || noteIndex < -2) return playable;
+            var sorted = playable.OrderBy(n => n.NoteNumber).ToList();
+            if (expression == ChordExpressionType.ArpeggioDown) sorted.Reverse();
+            if (noteIndex == -2)
+            {
+                if (!registerSel) return playable;
+                int lowest = sorted.Min(n => n.NoteNumber);
+                var up = playable.Where(n => n.NoteNumber > lowest).ToArray();
+                return up.Length > 0 ? up : playable;
+            }
+            return new[] { sorted[noteIndex % sorted.Count] };
+        }
+
+        /// <summary>
         /// POCKET-1: one planned emission segment. The per-event body builds a
         /// list of these (1 decoupled segment, or N pocket segments) and a
         /// single unconditional call site drains it — the SD-F2-1
@@ -926,11 +1046,16 @@ namespace MidiGenPlay.Composition
             public readonly ArpeggioRate rate;
             public readonly int velocity;
             public readonly VelocityJitter jitter;
+            /// <summary>MGP-BASS-ACCENT-1: the decoupled single-note figure
+            /// (long note / pulse) - the only segments Attacks may re-strike.</summary>
+            public readonly bool canAttack;
 
             public EmitSegment(NoteTheory[] playable, double startBeats,
                 double lenBeats, ChordExpressionType expression,
-                ArpeggioRate rate, int velocity, VelocityJitter jitter)
+                ArpeggioRate rate, int velocity, VelocityJitter jitter,
+                bool canAttack = false)
             {
+                this.canAttack = canAttack;
                 this.playable = playable;
                 this.startBeats = startBeats;
                 this.lenBeats = lenBeats;

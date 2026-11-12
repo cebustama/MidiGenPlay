@@ -69,6 +69,35 @@ namespace MidiGenPlay.Composition
         }
 
         /// <summary>
+        /// MGP-BASS-ACCENT-1 (D4=B): marks, in place, the accents that lie
+        /// inside a fill window [measure·bpb + startBeat, (measure+1)·bpb).
+        /// Pure; a null or empty choice list is a no-op.
+        /// </summary>
+        public static void MarkFills(
+            List<MidiGenerator.AccentPoint> accents,
+            IReadOnlyList<DrumFillPlanner.FillChoice> fills,
+            int beatsPerBar)
+        {
+            if (accents == null || fills == null || fills.Count == 0) return;
+            int bpb = Mathf.Max(1, beatsPerBar);
+            for (int i = 0; i < accents.Count; i++)
+            {
+                var a = accents[i];
+                foreach (var f in fills)
+                {
+                    double from = f.measure * (double)bpb + f.startBeat;
+                    double to = (f.measure + 1) * (double)bpb;
+                    if (a.beat >= from - SameInstantEpsilon && a.beat < to - SameInstantEpsilon)
+                    {
+                        a.isFill = true;
+                        accents[i] = a;
+                        break;
+                    }
+                }
+            }
+        }
+
+        /// <summary>
         /// How much an instrument "speaks" in the kit, independent of velocity.
         /// Kick/snare/crash carry the groove's emphasis; hats and shakers are
         /// the time-keeping carpet.

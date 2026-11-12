@@ -22,9 +22,9 @@
 //      are untouched — source availability can never shift any stream.
 //    - Pocket engaged (Rhythm before Bassline, grid pattern) CHANGES the
 //      output and is DETERMINISTIC (same seed + config => same bytes).
-//    - ORDER HAZARD: Bassline before Rhythm in the track list => no
-//      publication at bass compose time => degrade (byte-identical to Off in
-//      the same track order).
+//    - ORDER HAZARD (retired by MGP-BASS-ACCENT-1 D0=A): Rhythm now composes
+//      in its own pass before every listener, so Bassline before Rhythm in
+//      the track list ENGAGES the pocket instead of degrading.
 //
 // Decisions covered: D-PKT-SRC=B, D-PKT-WHAT=SlapPocket, D-PKT-HOME=A,
 // D-PKT-EXPR=A, D-PKT-ORDER=A, D-PKT-VEL=A, D-PKT-GATE=A, D-PKT-POP-PITCH=A.
@@ -305,10 +305,11 @@ namespace MidiGenPlay.Tests.Editor
         }
 
         [Test]
-        public void PocketOn_BasslineBeforeRhythmInTrackList_Degrades()
+        public void PocketOn_BasslineBeforeRhythmInTrackList_StillEngages()
         {
-            // D-PKT-ORDER=A: the bass composes first => nothing published yet
-            // => degrade, byte-identical to Off IN THE SAME TRACK ORDER.
+            // MGP-BASS-ACCENT-1 (D0=A) supersedes D-PKT-ORDER=A: PASS 1a
+            // composes Rhythm before any listener, so the bass played FIRST
+            // in the list still hears the drums. Was: degrade.
             var settings = Dbg1Fixtures.Settings();
             var orch = Dbg1Fixtures.OrchestratorWithRhythm(settings);
             var inst = Dbg1Fixtures.Instrument();
@@ -323,14 +324,15 @@ namespace MidiGenPlay.Tests.Editor
                 var part = Dbg1Fixtures.Part(
                     Dbg1Fixtures.Track(TrackRole.Bassline, inst,
                         pattern: prog, style: BassCard(mode)),
-                    RhythmTrack(kit, drums)); // Bassline FIRST — the hazard
+                    RhythmTrack(kit, drums)); // Bassline FIRST — the old hazard
                 return Dbg1Fixtures.Fnv(
                     Dbg1Fixtures.Render(orch, part, null, seed: 7).merged);
             }
 
             Assert.That(
                 Render(BasslineCardConfigSO.PocketCouplingMode.SlapPocket),
-                Is.EqualTo(Render(BasslineCardConfigSO.PocketCouplingMode.Off)));
+                Is.Not.EqualTo(Render(BasslineCardConfigSO.PocketCouplingMode.Off)),
+                "Rhythm composes first (PASS 1a): the pocket must engage");
         }
 
         [Test]

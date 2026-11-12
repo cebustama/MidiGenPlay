@@ -51,3 +51,21 @@ Que el bajo tenga su propio taller web, como el de batería, para **oír la bate
 - Reglas del paquete: `project_instructions.md` (D-format, SSoTs, sin escrituras silenciosas, determinismo). Claude Code no corre Unity: la suite EditMode la corre Claudio. Se puede compilar fuera de Unity copiando los csproj de ALWTTT al scratchpad (ver la sesión 1).
 - Las dudas musicales van a Music Lab (subagente).
 - Al cerrar: archivar este arranque, marcar la sesión en `Sesiones_MidiGenPlay.md` y dejar listo el arranque de la siguiente.
+
+## Resultado (2026-11-12): 2a, el bajo, hecho (MGP-BASS-ACCENT-1)
+
+Decisiones de Claudio sobre el wrapped de decisiones (https://claude.ai/artifact/NVrjhMPC6iuqjQGfyzNK9v):
+
+- **D0 = A.** La batería se compone en su propia pasada (1a) antes que el resto. Matiz de Claudio: **el objetivo final es que todo funcione en cualquier orden**. Por ejemplo, que empiece solo el bajo y la batería entre en el loop siguiente. Y si en el mismo loop se juegan dos cartas nuevas, una de ritmo y otra de bajo, se prioriza el ritmo internamente para que funcionen los acentos (sesión 3).
+- **D1 = A + B.** Refuerzo y ataques. Claudio: «hay que hacer que sea muy evidente».
+- **D2 = B:** un campo `accentFollow` aparte en la carta.
+- **D3 = A:** umbral 0,6 y tope de 4 en la carta.
+- **D4 = B.** Hueco por defecto, con la opción `Follow` para probar A.
+- **D5 = A:** sin acentos, byte-idéntico.
+- **D6 = A:** sin azar.
+- **D7:** las cuatro opciones.
+- **D8 = B**, con permiso para editar ALWTTT.
+
+Music Lab (subagente): +16 en las notas acentuadas y −8 en las demás (unos 5 dB de contraste), reataque en legato con el 90 % de duración, «hueco» razonable en los fills, tope de 4 en 4/4. Sin fuentes abiertas: es práctica común inferida.
+
+Hecho: `BassAccentFollow` (puro), los campos de la carta, `AccentPoint.isFill` + `AccentDeriver.MarkFills`, `BassTrackComposer.ExpandForAccents`, la pasada 1a de Rhythm en las dos rutas del orquestador, `BassAccentFollowTests` (14) y el test de pocket invertido, el hash de escucha en ALWTTT (`SongConfigBuilder.ListenSegment`) y el Taller de bajo con paridad (608 casos, todo igual). Compilado fuera de Unity (Runtime, Tests.Editor y Assembly-CSharp de ALWTTT). **Suite sin ejecutar.**

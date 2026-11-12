@@ -177,6 +177,11 @@ namespace MidiGenPlay
         {
             public double beat;
             public float weight;
+            /// <summary>MGP-BASS-ACCENT-1 (D4=B), append-only: true when the
+            /// instant lies inside a drum FILL window (from the fill's start
+            /// beat to the end of its measure). The crash that lands after a
+            /// fill is NOT a fill accent. Default false.</summary>
+            public bool isFill;
         }
 
         /// <summary>

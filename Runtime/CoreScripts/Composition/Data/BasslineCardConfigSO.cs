@@ -437,6 +437,68 @@ namespace MidiGenPlay.Composition
         [Range(0.02f, 0.5f)]
         public float ghostGateBeats = 0.10f;
 
+        /// <summary>
+        /// MGP-BASS-ACCENT-1 (D2=B): how the bass follows the ACCENTS the
+        /// Rhythm track publishes (ctx.GetAccentsForPart). A separate field,
+        /// combinable with every figure, walk and pocket mode. Append-only;
+        /// values serialized, never renumbered.
+        /// </summary>
+        public enum AccentFollowMode
+        {
+            Off = 0,       // byte-identical to the pre-ACCENT-1 bass
+            Reinforce = 1, // louder notes where a strong accent already falls
+            Attacks = 2,   // Reinforce + re-strike long notes / pulse on strong accents
+        }
+
+        /// <summary>MGP-BASS-ACCENT-1 (D4=B): what the bass does with accents
+        /// that belong to a drum FILL. Append-only.</summary>
+        public enum AccentFillMode
+        {
+            Gap = 0,    // no new attacks inside a fill (reinforce still applies)
+            Follow = 1, // fills are followed like any other accent
+        }
+
+        [Header("Accent Follow (MGP-BASS-ACCENT-1)")]
+        [Tooltip("Follow the drummer's published accents. Off (default) = " +
+                 "byte-identical to previous output. Reinforce = bass notes " +
+                 "that fall on a strong accent get +Velocity Boost. Attacks = " +
+                 "Reinforce, and long notes / the repeated-note pulse are " +
+                 "re-struck (same note, legato to the next hit) on strong " +
+                 "accents that fall inside them (walk and pocket hits are " +
+                 "only reinforced). Needs a Rhythm track on a GRID pattern in " +
+                 "the same part; without published accents the bass renders " +
+                 "as Off and warns once.")]
+        public AccentFollowMode accentFollow = AccentFollowMode.Off;
+
+        [Tooltip("Accent weight (0..1) from which an accent counts as strong. " +
+                 "Kick/snare/crash at full velocity weigh 1.0; a closed hat " +
+                 "0.3. Default 0.6 (AccentDeriver.StrongThreshold).")]
+        [Range(0.05f, 1f)]
+        public float accentThreshold = 0.6f;
+
+        [Tooltip("Attacks mode: maximum NEW notes per bar. The heaviest " +
+                 "accents win; ties go to the earlier one. Default 4.")]
+        [Range(0, 16)]
+        public int accentMaxAttacksPerBar = 4;
+
+        [Tooltip("Velocity added to bass notes that fall on a strong accent " +
+                 "(and to the new attacks). Clamped to 127. Default 16 with the " +
+                 "-8 cut below: ~5 dB of contrast on a standard SF2, clearly " +
+                 "audible (Music Lab, 2026-11-12).")]
+        [Range(0, 64)]
+        public int accentVelocityBoost = 16;
+
+        [Tooltip("Velocity removed from bass notes that do NOT fall on a " +
+                 "strong accent, for contrast; never pushes a note below 50. " +
+                 "Default 8. 0 = untouched.")]
+        [Range(0, 64)]
+        public int accentOffVelocityCut = 8;
+
+        [Tooltip("Accents of a drum FILL. Gap (default) = no new attacks " +
+                 "inside a fill, the bass leaves room (reinforce still " +
+                 "applies). Follow = attack fills like any accent.")]
+        public AccentFillMode accentFillMode = AccentFillMode.Gap;
+
         private void Reset()
         {
             // Unity editor-invoked message (not an editor-API dependency): assets
