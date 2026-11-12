@@ -276,7 +276,7 @@ namespace MidiGenPlay.Composition
                     if (LogEnabled)
                     {
                         var fsb = new StringBuilder();
-                        fsb.Append($"{LogTag} [DrumFill] part='{part.Name}' mus='{cfg.MusicianId}' " +
+                        fsb.Append($"{LogTag} [DrumFill] part='{part.Name}' mus='{cfg.MusicianId}' trackSeed={ctx?.trackSeed ?? 0} " +
                                    $"contrast={fillSettings.accentContrast:0.##} fills={fillChoices.Count}");
                         foreach (var c in fillChoices)
                             fsb.Append($" | m{c.measure + 1}@b{c.startBeat + 1}:" +
