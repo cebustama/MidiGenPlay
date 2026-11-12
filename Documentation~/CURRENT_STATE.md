@@ -70,6 +70,17 @@
 
 ## Just completed
 
+- **MGP-BASS-ACCENT-1 (2026-11-12)** — queue session 2a. The bass follows the
+  drums' accents: `accentFollow` on `BasslineCardConfigSO` (Reinforce +16/−8,
+  Attacks capped at 4 per bar, Gap/Follow in fills), pure planner
+  `BassAccentFollow`, `AccentPoint.isFill` via `AccentDeriver.MarkFills`, and
+  Rhythm in its own orchestrator pass (1a) before the rest. Off is
+  byte-identical. ALWTTT folds the Rhythm hash into a listening bass's hash.
+  Bass SSoT §3.8, Rhythm §3ter, Orchestration §5.7, changelog 2026-11-12.
+  Suite green (Claudio). Web Taller de bajo with C#/JS parity (608 cases).
+  Next: 2a bis, bass phrases anchored on accents
+  (`planning/active/IDEA_bajo_frases_en_acentos.md`), then 2b, comping.
+
 - **MGP-DRUM-FILL-1 + MGP-DRUM-ACCENT-1 (2026-11-12)** — queue session 1
   (`planning/active/Sesiones_MidiGenPlay.md`). Drum fills (library + procedural,
   weighted, deterministic by hash), crash after fill, `accentContrast`, and a

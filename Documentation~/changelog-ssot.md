@@ -1,5 +1,29 @@
 # changelog-ssot
 
+## 2026-11-12 — MGP-BASS-ACCENT-1: the bass follows the drums' accents
+
+Runtime batch, opt-in, byte-identical when off (test-pinned). Queue session 2a.
+
+### What changed
+
+- **Bass (D1 = A + B, D2 = B, D3 = A).** `BasslineCardConfigSO` gains
+  `accentFollow` (Off / Reinforce / Attacks), `accentThreshold`,
+  `accentMaxAttacksPerBar`, `accentVelocityBoost`, `accentOffVelocityCut`,
+  `accentFillMode` (Gap / Follow; D4 = B with A selectable). New pure planner
+  `BassAccentFollow`; wired in `BassTrackComposer.ExpandForAccents`.
+  `SSoT_Composer_Bass_Track.md` §3.8.
+- **Accents.** `AccentPoint.isFill`, set by `AccentDeriver.MarkFills`
+  (`SSoT_Composer_Rhythm_Track.md` §3ter).
+- **Orchestrator (D0 = A).** PASS 1 split: 1a Rhythm, 1b the rest. Merge order
+  unchanged (track list). Closes the bass's D-PKT-ORDER hazard
+  (`SSoT_Runtime_Generation_Orchestration.md` §5.7, Bass §3.7).
+- **Determinism (D5 = A, D6 = A).** No rng draw added or moved; Off and
+  no-publisher are byte-identical to the previous bass.
+- **ALWTTT (D8 = B).** `SongConfigBuilder.ListenSegment` folds the part's
+  Rhythm hashes into a listening bass's `trackInputsHash` (`|rx:`).
+- **Tests (D7).** `BassAccentFollowTests` (14); the pocket order test inverted
+  to `PocketOn_BasslineBeforeRhythmInTrackList_StillEngages`. Suite green.
+
 ## 2026-11-12 — MGP-DRUM-FILL-1 + MGP-DRUM-ACCENT-1: fills, accent contrast, published accents
 
 Runtime batch, opt-in, byte-identical when off (test-pinned). Queue session 1

@@ -271,14 +271,17 @@ median velocity of the groove pattern. RNG-free.
 **Accent publication (D1 = A, D2 = A).** Next to the onsets, the composer
 publishes `AccentDeriver.FromOnsets(onsets)` through
 `ctx.SetAccentsForPartMusician(part, TrackRole.Rhythm, musicianId, accents)`.
-`MidiGenerator.AccentPoint { beat, weight }`: one per sounding instant, weight
+`MidiGenerator.AccentPoint { beat, weight, isFill }`: one per sounding instant, weight
 = max over its hits of `InstrumentWeight × (velocity/127)²`; metric position
 is deliberately NOT a term (it would erase syncopation). Suggested consumer
 threshold: `AccentDeriver.StrongThreshold = 0.6`. The channel is role-keyed and
 instrument-free so the bass can publish the same shape later
 (`GetAccentsForPart(part, role)`, first publisher per role wins; empty payloads
-ignored). **No consumer yet**: queue session 2 wires the bass, then comping,
-then melody. The ALWTTT Taller de batería shows the same accent row (manual
+ignored). **Fill flag (MGP-BASS-ACCENT-1, 2026-11-12):** after
+`FromOnsets`, `AccentDeriver.MarkFills(accents, fillChoices, beatsPerBar)` sets
+`isFill` on every accent inside a fill window `[m·bpb + startBeat, (m+1)·bpb)`,
+so listeners can leave room for the fill. **Consumers:** the bass
+(`SSoT_Composer_Bass_Track.md` §3.8); comping and melody next in the queue. The ALWTTT Taller de batería shows the same accent row (manual
 mirror of the weight table).
 
 Test surface: `Tests/Editor/DrumFillAndAccentTests.cs`.

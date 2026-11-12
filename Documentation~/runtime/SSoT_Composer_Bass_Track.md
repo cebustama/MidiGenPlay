@@ -643,11 +643,13 @@ pocket-off (`PocketOn_WithoutAnyRhythmTrack_IsByteIdenticalToOff`). This
 holds structurally: the CA-V1 roller rolls per event whether or not its
 result is used, so source availability can never shift the roll stream.
 
-**Order hazard (D-PKT-ORDER=A, companion to the §1 normalization hazard).**
-The publication exists only if the Rhythm track composed first (track-list
-order). Consumers must place Rhythm before Bassline in `Part.Tracks`; hosts
-that add a Rhythm track after a bass-only render re-render the part (the
-existing host-side re-render pattern) to obtain the pocketed bass.
+**Order hazard (D-PKT-ORDER=A) — CLOSED by MGP-BASS-ACCENT-1 (2026-11-12).**
+The publication exists only if the Rhythm track composed first. Rhythm now
+composes in its own PASS 1a, before the bass, whatever the track-list order
+(`SSoT_Runtime_Generation_Orchestration.md` §5.7); the test
+`PocketOn_BasslineBeforeRhythmInTrackList_StillEngages` pins it. Hosts that
+add a Rhythm track after a bass-only render still re-render the part to obtain
+the pocketed bass.
 
 **Determinism (the load-bearing property).** ZERO new `ctx.rng` draws: the
 pocket branch runs AFTER both §2 selection draws and reads no rng — the plan
@@ -1073,6 +1075,60 @@ the semantics above.
 - Partial-bar substitution (only the last N steps); authoring the tail
   inside the variant covers the need.
 
+### 3.8 Accent follow (MGP-BASS-ACCENT-1, 2026-11-12)
+
+The bass follows the accents the Rhythm track publishes
+(`ctx.GetAccentsForPart(part, TrackRole.Rhythm)`, `SSoT_Composer_Rhythm_Track.md`
+§3ter). Opt-in on `BasslineCardConfigSO`; **Off is byte-identical** to the
+pre-batch bass (test-pinned).
+
+**Card surface (appended fields).** `accentFollow` (`AccentFollowMode`:
+`Off` / `Reinforce` / `Attacks`, default Off), `accentThreshold` (0.6),
+`accentMaxAttacksPerBar` (4), `accentVelocityBoost` (16),
+`accentOffVelocityCut` (8), `accentFillMode` (`AccentFillMode`: `Gap` /
+`Follow`, default Gap). Defaults from Music Lab (2026-11-12): +16/−8 gives
+about 5 dB of contrast on a standard SF2.
+
+**Planner.** `BassAccentFollow.PlanEvent` (pure, no rng) takes the event's
+"atoms" — the hits `ChordArticulator.PlanHits` plans for the segment, ordered
+by start — and the accents:
+
+- **Reinforce.** An atom that starts on a strong accent (weight ≥ threshold,
+  match within `MatchEps` 1e-4 beats) gets +boost; every other atom gets −cut,
+  never pushed below 50 by the cut (`CutVelocity = max(v − cut, min(v, 50))`).
+- **Attacks.** Reinforce, plus: an atom flagged `canAttack` is split at each
+  strong accent strictly inside it, at least `MinGapBeats` 0.25 from its start,
+  its end and other new attacks. A per-bar cap (`accentMaxAttacksPerBar`) is
+  shared across the events of the bar; inside an event the heaviest accent wins
+  and ties go to the earlier beat. A piece followed by a new attack is shortened
+  to 90 % (`RearticulateFraction`) so the re-attack is heard. The new attack
+  plays the same note.
+- **Fills.** Accents flagged `isFill` create no attacks in `Gap` mode (the bass
+  leaves room for the fill); `Follow` treats them like any other accent.
+
+**Wiring.** `BassTrackComposer.ExpandForAccents`: when the bass listens and
+accents exist, each segment is expanded with `PlanHits`, planned, and emitted
+as one-hit Block segments with the default jitter. `canAttack` is true only for
+the decoupled single-note segment (Block / pulse figures); walk and pocket hits
+are reinforced, never split. `ResolveHitNotes` mirrors `Emit`'s note selection,
+so no rng draw moves.
+
+**No publisher.** A bass that listens on a part with no published accents logs
+one warning and behaves as Off.
+
+**Order.** Rhythm now composes in its own pass (PASS 1a) before every other
+non-Backing, non-Harmony track (`SSoT_Runtime_Generation_Orchestration.md`
+§5.7), so a Bassline row listed before the Rhythm row still hears it. This also
+lifts the §3.7 D-PKT-ORDER hazard.
+
+**Consumer duty (ALWTTT).** A bass that listens (SlapPocket or
+`accentFollow != Off`) depends on the Rhythm track's bytes; ALWTTT folds the
+part's Rhythm hashes into the bass hash (`SongConfigBuilder.ListenSegment`,
+`|rx:` segment). Boundary doc §8.4.
+
+Test surface: `Tests/Editor/BassAccentFollowTests.cs` (14). Web mirror with
+parity (608 cases, all equal): ALWTTT `Docs/reference/taller-bajo/`.
+
 ## 4. MIDI plumbing
 
 Unchanged by CA-F2: channel forcing on all ChannelEvents; bank/patch stamping
@@ -1092,7 +1148,8 @@ Update this document when any of the following change:
   resolves itself, the substream derivation, or the D6-superseded claim that the
   bass no longer degrades `Random`;
 - the per-render override policy (bass = warn + ignore) or the shared-progression
-  readback changes (MGP-ALWTTT-DBG-1+3).
+  readback changes (MGP-ALWTTT-DBG-1+3);
+- the accent-follow planner, its card fields or its wiring change (§3.8).
 - the chord-tone walk changes (§3.6): the opt-in surface, the voicing
   construction (tone set, anchoring, stacking), the zero-new-draws property,
   or the `ArpeggioFits` monophony guard,

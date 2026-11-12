@@ -338,7 +338,10 @@ track list:
 - **PASS 0 — `Backing`.** The shared-harmony publisher. Runs first,
   unconditionally, so the resolved / TS-normalized / re-qualified progression is
   published before any consumer composes.
-- **PASS 1 — everything except `Backing` and `Harmony`.**
+- **PASS 1a — `Rhythm`** (MGP-BASS-ACCENT-1, 2026-11-12). Publishes onsets and
+  accents before any listener composes, so a Bassline listed before the Rhythm
+  row still hears it.
+- **PASS 1b — everything except `Backing`, `Rhythm` and `Harmony`.**
 - **PASS 2 — `Harmony`.** Reads Melody via the guide-note cache; the cache's
   contract, including which melody is followed and what Harmony writes back,
   is §5.9.
@@ -346,7 +349,7 @@ track list:
 **Deferred merge.** Passes no longer merge into the part file as they go. Each
 track's composed, trimmed, tagged, gain-applied and shifted `MidiFile` is
 parked in a slot indexed by its position in the track list; after PASS 2 the
-slots are merged in INDEX order. The merged chunk sequence
+slots are merged in INDEX order (PASS 1a / 1b do not change this). The merged chunk sequence
 `[meta, metro, track0..N]` therefore follows the TRACK LIST, not the compose
 order, and is byte-identical to the pre-ORDER-1 layout whenever per-track
 content is unchanged.
