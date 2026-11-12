@@ -70,6 +70,14 @@
 
 ## Just completed
 
+- **MGP-DRUM-FILL-1 + MGP-DRUM-ACCENT-1 (2026-11-12)** — queue session 1
+  (`planning/active/Sesiones_MidiGenPlay.md`). Drum fills (library + procedural,
+  weighted, deterministic by hash), crash after fill, `accentContrast`, and a
+  role-keyed ACCENT channel published by the rhythm grid path (no consumer yet).
+  All opt-in on `RhythmCardConfigSO`; byte-identical when off. Pattern library
+  import window in the editor. Runtime SSoT §3ter; changelog 2026-11-12. Suite
+  green (765). Next in the queue: session 2, the bass listens to the accents.
+
 - **MGP-MEL-DEGRADE-1 — the chromatic motif note, cured (2026-09-05).**
   `ConstrainedMelodyStrategy.TransposeByScaleDegrees` fell back to
   `Transpose(src, degreeSteps)` whenever the motif note was absent from
@@ -1674,7 +1682,8 @@
    legacy/reference status.
 
 Future (recorded, not scheduled): fill tag system (R3 — runtime/Composer
-concern; see roadmap §"Future work").
+concern; see roadmap §"Future work"). Fills themselves shipped 2026-11-12
+(MGP-DRUM-FILL-1); tags would let a card pick fills by style.
 
 ## Blocked / not implemented yet
 

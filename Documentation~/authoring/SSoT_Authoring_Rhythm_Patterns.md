@@ -302,6 +302,21 @@ importer.
 
 Decisions and phase scope: `planning/archive/Roadmap_MIDI_Import.md` (D-MIDI1..5).
 
+#### Pattern library import (MGP-DRUM-FILL-1, 2026-11-12)
+
+`MidiGenPlay ▸ Rhythm ▸ Import Pattern Library…` reads a markdown file holding
+many clipboard-Import payloads: one per `### NAME` section (the heading is the
+asset name), each with the usual setup card + fenced DSL block and an optional
+weight line (`Peso 0.8` or `Weight: 0.8`, default 1). Sections without a fenced
+block, and anything after a `## ` heading inside a section, are ignored.
+Parsing goes through `DrumPatternEditorImporter.Parse` and
+`DrumPatternTextParser.Parse` (pure seam `DrumPatternLibraryImporter`); the
+window previews every entry with its warnings and writes only on the explicit
+button: one `DrumPatternData` per valid entry and, optionally, a
+`DrumPatternPaletteSO` with the weights. Existing assets at the target path are
+kept, never overwritten. First library: `research/2026-11-12_biblioteca_fills_music_lab.md`.
+The planned MIDI drum harvester (queue) is meant to emit this same format.
+
 #### Normalize / apply / save contract
 
 1. All edits are made to the working copy (`_working`), a deep clone of the target asset.

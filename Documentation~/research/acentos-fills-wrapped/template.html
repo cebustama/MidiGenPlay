@@ -1,0 +1,395 @@
+<title>Acentos y fills</title>
+<meta charset="utf-8">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+/* Layout: one reading column; the drum sheet (demo) breaks out wider. The signal red marks accents, and only accents. */
+:root{
+  --bg:#eceef2; --panel:#fafbfc; --panel-2:#e2e5eb; --ink:#151a25; --muted:#586072; --line:#c6ccd7;
+  --accent:#cf2f2a; --accent-ink:#ffffff; --zone:#f3e4c4; --zone-line:#c9a45b; --hit:#151a25; --ghost:#9aa1b0; --now:#ffd96b; --ok:#1d6f4a;
+  --f-display:"Big Shoulders Display","Arial Narrow",Impact,sans-serif;
+  --f-body:"Atkinson Hyperlegible",ui-sans-serif,system-ui,sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#10131a; --panel:#181c26; --panel-2:#232937; --ink:#e7e9ef; --muted:#9aa1b3; --line:#2e3445;
+  --accent:#ff6a5c; --accent-ink:#1a0b09; --zone:#3a311e; --zone-line:#8d7440; --hit:#e7e9ef; --ghost:#5e6678; --now:#6b5714; --ok:#6fd3a5; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#10131a; --panel:#181c26; --panel-2:#232937; --ink:#e7e9ef; --muted:#9aa1b3; --line:#2e3445;
+  --accent:#ff6a5c; --accent-ink:#1a0b09; --zone:#3a311e; --zone-line:#8d7440; --hit:#e7e9ef; --ghost:#5e6678; --now:#6b5714; --ok:#6fd3a5; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:17px/1.6 var(--f-body);margin:0;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 80px}
+.col{max-width:720px;margin:0 auto;display:grid;gap:18px}
+.wide{max-width:1180px;margin:0 auto}
+h1,h2,h3{font-family:var(--f-display);font-weight:800;text-transform:uppercase;letter-spacing:.01em;line-height:1;margin:0;text-wrap:balance}
+h1{font-size:clamp(56px,13vw,124px)}
+h1 .x{color:var(--accent)}
+h2{font-size:clamp(30px,6vw,44px);margin-top:28px}
+h3{font-size:22px}
+p,ul,ol{margin:0}
+ul,ol{padding-left:22px;display:grid;gap:6px}
+.eyebrow{font:700 12px/1.3 var(--f-mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.lede{font-size:20px;line-height:1.5;max-width:62ch}
+.muted{color:var(--muted)} .small{font-size:15px}
+code,.mono{font-family:var(--f-mono);font-size:.86em}
+code{background:var(--panel-2);padding:1px 5px;border-radius:3px;overflow-wrap:anywhere}
+a{color:var(--accent)}
+.stats{display:flex;flex-wrap:wrap;gap:8px 26px;padding-top:6px;border-top:2px solid var(--ink)}
+.stat{display:grid;gap:0}
+.stat b{font:800 40px/1 var(--f-display);font-variant-numeric:tabular-nums}
+.stat span{font-size:13px;color:var(--muted);max-width:16ch;line-height:1.3}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:16px;display:grid;gap:10px;min-width:0}
+.formula{font:500 15px/1.6 var(--f-mono);background:var(--panel);border-left:4px solid var(--accent);padding:10px 14px;overflow-x:auto}
+.tbl{overflow-x:auto} table{border-collapse:collapse;font-size:14px;width:100%}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font:700 11px/1.3 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+td.n{font-variant-numeric:tabular-nums;font-family:var(--f-mono)}
+.steps{counter-reset:s;list-style:none;padding:0;display:grid;gap:12px}
+.steps li{counter-increment:s;display:grid;grid-template-columns:34px minmax(0,1fr);gap:10px}
+.steps li::before{content:counter(s);font:800 26px/1 var(--f-display);color:var(--accent)}
+.tag{display:inline-block;font:700 11px/1.5 var(--f-mono);letter-spacing:.06em;text-transform:uppercase;border:1px solid var(--line);border-radius:3px;padding:0 6px;color:var(--muted)}
+.tag.ok{color:var(--ok);border-color:var(--ok)}
+.wbars{display:grid;gap:4px}
+.wbar{display:grid;grid-template-columns:150px minmax(0,1fr) 38px;gap:8px;align-items:center;font-size:14px}
+.wbar i{display:block;height:10px;background:var(--ghost);border-radius:2px}
+.wbar.s i{background:var(--accent)}
+.wbar b{font:500 13px var(--f-mono);text-align:right}
+
+/* ---------- the drum sheet ---------- */
+.sheet{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px;display:grid;gap:14px;min-width:0}
+.ctrl{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:end;position:sticky;top:env(safe-area-inset-top,0px);z-index:4;background:var(--panel);padding-block:8px;border-bottom:1px solid var(--line)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+.ctrl label{display:grid;gap:2px;font-size:12px;color:var(--muted);min-width:0}
+select,input[type=number]{font:inherit;font-size:15px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:5px;padding:6px 8px;max-width:100%}
+input[type=number]{width:90px}
+input[type=range]{accent-color:var(--accent);width:130px}
+.chk{display:flex!important;grid-auto-flow:column;gap:6px;align-items:center;font-size:14px!important;color:var(--ink)!important;padding-bottom:8px}
+.chk input{accent-color:var(--accent)}
+button{font:inherit;cursor:pointer;color:inherit}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.play{width:52px;height:52px;border-radius:50%;border:0;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center}
+.play svg{width:24px;height:24px}
+.btn{border:1px solid var(--line);background:var(--panel-2);border-radius:5px;padding:6px 10px;font-size:14px}
+.out{font:700 15px var(--f-mono);min-width:3ch;color:var(--ink)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--muted);align-items:center}
+.legend i{display:inline-block;width:14px;height:12px;vertical-align:-2px;margin-right:4px;border-radius:2px}
+.bars{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:14px}
+.bar{display:grid;gap:2px;min-width:0}
+.bh{display:flex;justify-content:space-between;gap:8px;align-items:baseline;font:700 11px/1.4 var(--f-mono);color:var(--muted);padding-left:60px}
+.bh .f{color:var(--ink);background:var(--zone);border:1px solid var(--zone-line);border-radius:3px;padding:0 5px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:70%}
+.r{display:grid;grid-template-columns:56px minmax(0,1fr);gap:4px;align-items:center}
+.r>span{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cs{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr))}
+.c{height:15px;display:grid;place-items:center;position:relative}
+.c.b{box-shadow:inset 1px 0 0 var(--line)}
+.c.z{background:var(--zone)}
+.c.now{background:var(--now)}
+.c i{display:block;width:calc(3px + var(--v)*7px);height:calc(3px + var(--v)*7px);border-radius:50%;background:var(--hit)}
+.c i.g{background:var(--ghost)}
+.c i.a{background:var(--accent)}
+.r.ac>span{color:var(--accent);font-weight:700}
+.r.ac .c{height:20px;align-items:end}
+.r.ac .c i{width:70%;border-radius:1px;height:calc(var(--w)*18px);background:var(--ghost)}
+.r.ac .c i.s{background:var(--accent)}
+.note{font-size:14px;color:var(--muted)}
+@media (max-width:520px){.wbar{grid-template-columns:110px minmax(0,1fr) 34px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<header class="col">
+  <p class="eyebrow">MidiGenPlay · sesión 1 de la cola · 12 de noviembre de 2026</p>
+  <h1>Acentos <span class="x">y</span> fills</h1>
+  <p class="lede">La batería repetía uno o dos compases durante toda la parte. Ahora cierra frases con fills, puede exagerar sus acentos y publica dónde golpea fuerte para que el bajo, los acordes y la melodía la sigan.</p>
+  <div class="stats">
+    <div class="stat"><b>765</b><span>tests de MidiGenPlay en verde</span></div>
+    <div class="stat"><b>19</b><span>tests nuevos</span></div>
+    <div class="stat"><b>13</b><span>fills escritos por Music Lab</span></div>
+    <div class="stat"><b>4</b><span>variantes del fill procedural</span></div>
+    <div class="stat"><b>0</b><span>bytes cambian con todo apagado</span></div>
+  </div>
+</header>
+
+<section class="wide" style="margin-top:34px">
+  <div class="col" style="margin-bottom:14px">
+    <h2>Óyelo</h2>
+    <p>Una parte de 8 compases, como las de ALWTTT, con grooves reales del catálogo. La lógica es la del motor: mismo sorteo por semilla, mismas reglas de fill, mismo cálculo de acentos. El sonido es el kit sintetizado del Taller de batería, no el SoundFont del juego.</p>
+  </div>
+  <div class="sheet">
+    <div class="ctrl" role="group" aria-label="Controles">
+      <button class="play" id="play" aria-label="Reproducir"></button>
+      <label>Groove<select id="groove"></select></label>
+      <label>BPM <span><input type="range" id="bpm" min="50" max="200" step="1"> <output class="out" id="bpmv"></output></span></label>
+      <label>Fill cada<select id="every"><option value="0">nunca</option><option value="2">2 compases</option><option value="4" selected>4 compases</option></select></label>
+      <label>De dónde salen<select id="src"><option value="both" selected>biblioteca + procedural</option><option value="proc">solo procedural</option><option value="lib">solo biblioteca</option></select></label>
+      <label class="chk"><input type="checkbox" id="last" checked>fill al cerrar</label>
+      <label class="chk"><input type="checkbox" id="crash" checked>crash después</label>
+      <label>Contraste <span><input type="range" id="contrast" min="0" max="1" step="0.05" value="0"> <output class="out" id="contrastv">0</output></span></label>
+      <label>Semilla<span style="display:flex;gap:6px"><input type="number" id="seed" value="7"><button class="btn" id="reseed">Otra</button></span></label>
+      <button class="btn" id="off">Todo apagado</button>
+    </div>
+    <div class="legend">
+      <span><i style="background:var(--zone);border:1px solid var(--zone-line)"></i>zona del fill</span>
+      <span><i style="background:var(--accent);border-radius:50%"></i>golpe acentuado (120)</span>
+      <span><i style="background:var(--ghost);border-radius:50%"></i>ghost (50)</span>
+      <span>Fila <b style="color:var(--accent)">Acentos</b>: peso de cada instante; en rojo, los de 0,6 o más</span>
+    </div>
+    <div class="bars" id="bars"></div>
+    <p class="note" id="sum"></p>
+  </div>
+</section>
+
+<main class="col" style="margin-top:20px">
+  <h2>Qué es un acento</h2>
+  <p>Un acento es un instante en que la batería golpea fuerte. El motor no lo escribe nadie a mano: lo calcula a partir de lo que suena, fills incluidos.</p>
+  <div class="formula">peso del instante = el mayor, entre sus golpes, de<br>peso del instrumento × (velocidad / 127)²</div>
+  <ul>
+    <li><b>El instrumento importa.</b> Un bombo o una caja dicen más que un charles a la misma velocidad.</li>
+    <li><b>Al cuadrado</b>, para que una caja en ghost (50) pese menos que un charles normal. Es la propuesta de Music Lab.</li>
+    <li><b>El mayor y no la suma.</b> Sumar premiaría los instantes con muchos golpes y aplanaría la síncopa.</li>
+    <li><b>Sin posición métrica.</b> Si el 1 y el 3 pesaran más por ser el 1 y el 3, un groove sincopado perdería justo lo que el bajo debe seguir. Cada pista que escuche ya sabe en qué compás está.</li>
+  </ul>
+  <div class="wbars" id="wbars" aria-label="Peso de cada instrumento"></div>
+  <p>Se publican todos los instantes con su peso, débiles incluidos, en un canal nuevo de la generación: <code>SetAccentsForPartMusician</code> y <code>GetAccentsForPart(parte, rol)</code>. El canal va por rol y no habla de instrumentos, para que el bajo pueda publicar lo mismo cuando el orden de entrada decida quién guía (sesión 3). Hoy nadie los escucha todavía: eso es la sesión 2. El umbral sugerido para «esto es un acento» es 0,6.</p>
+  <h3>Exagerar los acentos</h3>
+  <p>Tu idea de la sesión: el campo <code>accentContrast</code> de la carta (0 a 1) aleja cada velocidad de la mediana del patrón, hasta el doble de distancia. Lo fuerte sube, lo suave baja. Pruébalo arriba con <i>Contraste</i>: se oye y se ve en la fila de acentos.</p>
+  <div class="formula">v' = mediana + (v − mediana) × (1 + contraste), entre 1 y 127</div>
+
+  <h2>Cómo es un fill</h2>
+  <p>Todo vive en la carta de ritmo (<code>RhythmCardConfigSO</code>). Con todo en cero suena exactamente igual que antes: un test lo compara byte a byte.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Campo</th><th>Qué hace</th></tr></thead>
+    <tbody>
+      <tr><td><code>fillEveryNMeasures</code></td><td>Un fill cierra cada frase de N compases: con 4, en los compases 4 y 8.</td></tr>
+      <tr><td><code>lastMeasuresAsFill</code></td><td>Con 1 o más, el último compás de la parte lleva fill: cierra el loop.</td></tr>
+      <tr><td><code>fillPalette</code></td><td>La biblioteca de fills escritos: una paleta de patrones de un compás con sus pesos.</td></tr>
+      <tr><td><code>proceduralFillWeight</code></td><td>El peso del fill procedural, que entra al sorteo como una opción más. Con 0, solo biblioteca.</td></tr>
+      <tr><td><code>crashAfterFill</code></td><td>Crash en el 1 siguiente, si ese 1 está dentro de la parte. Quita el charles o el ride de ese paso.</td></tr>
+      <tr><td><code>accentContrast</code></td><td>Exagerar los acentos (arriba).</td></tr>
+    </tbody>
+  </table></div>
+  <p><b>La regla de reemplazo.</b> Un fill sustituye al groove desde el pulso de su primer golpe hasta el final del compás; antes de ese pulso el groove sigue sonando. Por eso un fill de medio compás se escribe dejando vacía la primera mitad, sin campos nuevos.</p>
+  <p><b>El sorteo.</b> En cada compás con fill, el motor elige entre los fills de la biblioteca que encajan y el procedural, según sus pesos. Solo encajan los del mismo compás (un 3/4 no sale en un 4/4) y de la misma familia de rejilla: un groove de swing en tresillos solo recibe fills en tresillos, y uno recto, rectos. La elección es un hash de la semilla de la pista y del compás: misma semilla, mismos fills, y el azar del resto de la canción no se toca.</p>
+  <p><b>El procedural.</b> Ocupa la segunda mitad del compás (en 6/8, las últimas tres corcheas; en 3/4, el último pulso), en semicorcheas, corcheas o tresillos según el groove, con un crescendo de 70 a 115 y bombo en el primer golpe. Tiene cuatro variantes:</p>
+  <ol>
+    <li><b>Redoble:</b> todo caja.</li>
+    <li><b>Bajada:</b> un tambor por pulso, de la caja al tom de suelo.</li>
+    <li><b>Unísono:</b> bombo y caja en cada pulso, caja entre medias.</li>
+    <li><b>Corte:</b> un golpe acentuado y silencio hasta el 1. La propuso Music Lab.</li>
+  </ol>
+
+  <h2 id="importar">Los fills de Music Lab, y cómo importarlos</h2>
+  <p><b>Qué son.</b> Trece patrones de batería de un compás, uno o dos por cada paleta del juego, escritos por un subagente que hizo de Music Lab. Cada uno es un texto con el mismo formato que ya pegas en el <i>Drum Pattern Editor</i> (la tarjeta de setup y el bloque de glifos <code>. x X o</code>), y todos viven en un solo archivo de investigación del paquete. Todavía no son assets: son texto. Pasan por el lector real del editor sin un solo aviso, pero nadie los ha oído en el SoundFont del juego.</p>
+  <p class="mono small" style="overflow-wrap:anywhere">D:\Projects\MidiGenPlay\MidiGenPlay\Documentation~\research\2026-11-12_biblioteca_fills_music_lab.md</p>
+  <p>Para no pegarlos uno a uno hice una ventana nueva que lee el archivo entero:</p>
+  <ol class="steps">
+    <li><div>En Unity, con ALWTTT abierto: menú <b>MidiGenPlay ▸ Rhythm ▸ Import Pattern Library…</b></div></li>
+    <li><div><b>Browse…</b> y elige el archivo de arriba. La ventana muestra los 13 fills con su compás, subdivisión, carriles y peso, y una ✓ si no hay avisos. Hasta aquí no se ha escrito nada.</div></li>
+    <li><div>Elige la carpeta de destino (dentro de <code>Assets/</code>; por ejemplo <code>Assets/Resources/ScriptableObjects/Patterns/Drums/Fills</code>), deja marcado <i>Also create a palette</i> y ponle nombre, por ejemplo <code>FillLibrary</code>.</div></li>
+    <li><div><b>Create 13 pattern asset(s)</b>. Crea un <code>DrumPatternData</code> por fill y una paleta con los 13 y sus pesos. Si un asset ya existe con ese nombre, no lo toca.</div></li>
+    <li><div>En la carta de ritmo que quieras probar: <code>fillPalette</code> = <code>FillLibrary</code>, <code>fillEveryNMeasures</code> = 4, <code>lastMeasuresAsFill</code> = 1. Deja <code>proceduralFillWeight</code> en 1 para que se mezclen, o en 0 para oír solo los de Music Lab.</div></li>
+    <li><div>Con <code>logGenerator</code> activo, cada parte escribe en la consola qué salió en cada compás, por ejemplo <code>[DrumFill] … m4@b3:lib 'FILL_FourOnTheFloor_TomDown2'</code>.</div></li>
+  </ol>
+  <p>Una sola paleta con los 13 basta: el sorteo descarta solo los que no encajan con el compás o la rejilla del groove. Lo que no distingue es el estilo dentro del mismo compás: en un 4/4 pueden salir tanto los de FourOnTheFloor como los de SyncopatedPocket. Si quieres separarlos, haz dos paletas a mano con los assets ya creados.</p>
+  <div class="tbl"><table id="filltbl">
+    <thead><tr><th>Fill</th><th>Compás</th><th>Subdiv.</th><th>Desde</th><th>Peso</th></tr></thead>
+    <tbody></tbody>
+  </table></div>
+
+  <h2>El Taller de batería ve los acentos</h2>
+  <p>El <a href="https://claude.ai/artifact/U3sY1NnqSVhN6Jp8Kefj1Q">Taller</a> tiene ahora una casilla <i>Acentos</i> que añade bajo cada compás la misma fila de pesos que ves arriba, y un deslizador <i>Contraste</i> que se oye al reproducir. Así puedes escribir un patrón pensando en dónde quedarán sus acentos antes de llevarlo al juego. La tabla de pesos es una copia a mano de la del motor; su README dice que hay que cambiarlas juntas.</p>
+
+  <h2>Lo comprobado y lo que no</h2>
+  <ul>
+    <li><span class="tag ok">hecho</span> Suite EditMode en verde en Unity: 765 tests de MidiGenPlay, 19 de ellos nuevos (los corriste tú).</li>
+    <li><span class="tag ok">hecho</span> Con todo apagado, el MIDI y los golpes publicados son idénticos a los de antes, byte a byte.</li>
+    <li><span class="tag ok">hecho</span> Los 13 fills pasan por el lector real del editor con 0 avisos.</li>
+    <li><span class="tag">falta</span> Oírlos en el juego, con el SoundFont real. Esta página usa un kit sintetizado.</li>
+    <li><span class="tag">falta</span> Que alguien consuma los acentos (sesión 2).</li>
+  </ul>
+
+  <h2>Preguntas para tu oído</h2>
+  <p>De la revisión de Music Lab. Dos ya se resolvieron en la sesión.</p>
+  <ul>
+    <li><span class="tag ok">resuelta</span> ¿Swing con fills rectos? El sorteo filtra por familia de rejilla: el swing solo recibe tresillos.</li>
+    <li><span class="tag ok">resuelta</span> ¿Quieres la variante «corte»? Entró como variante 3.</li>
+    <li>Con <code>ThreeThreeHemiola</code> en 5/4, ¿sigues contando 5 o te pierdes?</li>
+    <li>En 6/8, ¿<code>SecondHalfDown</code> (semicorcheas) o <code>EighthTomTriplet</code> (corcheas) bajo <code>CS_RockBallad68</code>?</li>
+    <li>¿<code>GhostLinear</code> mantiene el bolsillo del funk, o los ghosts se pierden?</li>
+    <li>¿Crash después de cada fill en todas las paletas, o en vals y swing mejor sin él?</li>
+    <li>¿Un fill por parte (compás 8) o también uno en el 4?</li>
+    <li>¿Se distinguen los tres toms (50, 47, 43) en el SoundFont, o conviene abrirlos (50, 45, 41)?</li>
+  </ul>
+
+  <h2>Qué sigue</h2>
+  <ul>
+    <li><b>Sesión 2: los demás escuchan los acentos.</b> Primero el bajo, que ya escucha los golpes del bombo y la caja; después el comping de acordes; después la melodía. Uno por batch.</li>
+    <li><b>Cosechador de MIDI</b> (nuevo en la cola): darle muchos MIDI de batería y que separe grooves y fills y los escriba en el mismo formato de biblioteca que esta ventana ya sabe importar.</li>
+    <li><b>Variación del groove</b> (<code>kickDensity</code>, <code>snareGhostNoteChance</code>, <code>hatSubdivisionBias</code>): después, en una sesión corta propia.</li>
+  </ul>
+  <p class="note">Hecho con Claude Code el 12 de noviembre de 2026. Código del paquete: <code>DrumFillPlanner.cs</code>, <code>AccentDeriver.cs</code>, <code>RhythmTrackComposer.cs</code>; tests en <code>DrumFillAndAccentTests.cs</code>; reglas en la SSoT de ritmo, §3ter.</p>
+</main>
+
+<script>
+const D = __DATA__;
+const $ = s => document.querySelector(s);
+const el = (t, c, x) => { const e = document.createElement(t); if(c) e.className = c; if(x !== undefined) e.textContent = x; return e; };
+const LANE = {35:"Bombo ac.",36:"Bombo",37:"Aro",38:"Caja",39:"Palmas",40:"Caja eléc.",41:"Tom suelo 2",42:"Hat",43:"Tom suelo",44:"Hat pie",45:"Tom 3",46:"Hat abierto",47:"Tom medio",48:"Tom 1",49:"Crash",50:"Tom agudo",51:"Ride",53:"Campana",56:"Cencerro",63:"Conga",64:"Conga baja",75:"Claves"};
+const ORDER = [49,57,52,55,51,59,53,46,42,44,50,48,47,45,43,41,40,38,39,37,63,64,56,75,36,35];
+const TSL = {FourFour:"4/4",ThreeFour:"3/4",SixEight:"6/8",FiveFour:"5/4"};
+
+/* ---------- engine mirror (DrumFillPlanner / AccentDeriver / SongOrchestrator.StableHash32) ---------- */
+function hash32(s){ let h = 2166136261 >>> 0; for(let i=0;i<s.length;i++){ h = (h ^ s.charCodeAt(i)) >>> 0; h = Math.imul(h, 16777619) >>> 0; } return h | 0; }
+function fmix32(h){ h >>>= 0; h ^= h >>> 16; h = Math.imul(h, 0x85ebca6b) >>> 0; h ^= h >>> 13; h = Math.imul(h, 0xc2b2ae35) >>> 0; h ^= h >>> 16; return h >>> 0; }
+const unitOf = (seed, key) => fmix32(hash32(seed + "|" + key)) / 4294967296;
+const fillSeedOf = trackSeed => hash32(trackSeed + "|fill");
+const roundEven = x => { const f = Math.floor(x), d = x - f; return d > .5 ? f + 1 : d < .5 ? f : (f % 2 === 0 ? f : f + 1); }; // Mathf.RoundToInt
+const roundAway = x => Math.sign(x) * Math.round(Math.abs(x));                                                          // MidpointRounding.AwayFromZero
+const triplet = spb => spb > 0 && spb % 3 === 0;
+const ACC_W = {35:1,36:1,38:1,40:1,49:1,57:1,39:1,52:.9,41:.85,43:.85,45:.75,47:.75,48:.75,50:.7,55:.6,37:.6,53:.6,60:.6,61:.6,62:.6,63:.6,64:.6,65:.6,66:.6,56:.6,75:.6,67:.6,68:.6,76:.6,77:.6,51:.5,59:.5,46:.5,42:.3,44:.3,54:.25,69:.25,70:.25};
+const TIMEKEEP = new Set([42,46,51,59,53]), CRASHES = new Set([49,57,52,55]), KICKS = new Set([35,36]);
+const DESCENT = [38,50,47,43];
+const VARIANT = ["redoble","bajada","unísono","corte"];
+
+function fillMeasures(pm, n, last){ const s = new Set(); if(n > 0) for(let m = n-1; m < pm; m += n) s.add(m); if(last > 0) s.add(pm-1); return [...s].sort((a,b) => a-b); }
+function firstActive(p, bpb){ const lim = bpb*p.subdivisions; let f = -1; p.lanes.forEach(l => { for(let i=0;i<Math.min(lim,l.steps.length);i++) if(l.steps[i] >= 0){ if(f < 0 || i < f) f = i; break; } }); return f; }
+function libraryFill(p, m, bpb){
+  const spb = p.subdivisions, per = bpb*spb, f = firstActive(p, bpb), hits = [];
+  p.lanes.forEach(l => l.steps.forEach((v, i) => { if(v >= 0 && i < per) hits.push({gm:l.gm, abs:m*per + i, spb, vel:v}); }));
+  return {hits, start: f < 0 ? bpb : Math.floor(f/spb)};
+}
+function proceduralFill(m, bpb, unit, gSpb, variant){
+  const L = (unit === 8 && bpb % 3 === 0 && bpb >= 6) ? 3 : Math.max(1, Math.floor(bpb/2));
+  const res = unit === 8 ? 2 : triplet(gSpb) ? 3 : (gSpb >= 4 ? 4 : 2);
+  const start = bpb - L, base = m*bpb*res + start*res, hits = [];
+  if(variant === 3){ hits.push({gm:38, abs:base, spb:res, vel:120}, {gm:35, abs:base, spb:res, vel:120}); return {hits, start}; }
+  const n = L*res;
+  for(let i=0;i<n;i++){
+    const vel = n > 1 ? roundEven(Math.fround(70 + Math.fround(Math.fround(45*i)/(n-1)))) : 115;
+    const k = Math.floor(i/res), voice = variant === 1 ? (L <= 1 ? 38 : DESCENT[Math.min(3, Math.floor(k*3/(L-1)))]) : 38;
+    hits.push({gm:voice, abs:base+i, spb:res, vel});
+    if(i === 0 || (variant === 2 && i % res === 0)) hits.push({gm:35, abs:base+i, spb:res, vel});
+  }
+  return {hits, start};
+}
+function planFill(m, bpb, unit, gSpb, S){
+  const elig = S.library.filter(e => e.w > 0 && e.p.beats === bpb && firstActive(e.p, bpb) >= 0 && triplet(e.p.subdivisions) === triplet(gSpb));
+  let total = S.procW; elig.forEach(e => total += e.w);
+  if(total <= 0) return null;
+  let pick = unitOf(S.fillSeed, "m=" + m) * total;
+  for(const e of elig){ if(pick < e.w){ const f = libraryFill(e.p, m, bpb); return {m, start:f.start, hits:f.hits, label:e.p.id, proc:false}; } pick -= e.w; }
+  const v = Math.min(3, Math.floor(unitOf(S.fillSeed, "m=" + m + "|v") * 4));
+  const f = proceduralFill(m, bpb, unit, gSpb, v);
+  return {m, start:f.start, hits:f.hits, label:"procedural · " + VARIANT[v], proc:true};
+}
+const beatOf = h => h.abs / h.spb;
+function median(g){ const v = []; g.lanes.forEach(l => l.steps.forEach(x => { if(x >= 0) v.push(Math.min(127, Math.max(1, x))); })); if(!v.length) return 64; v.sort((a,b) => a-b); const k = v.length >> 1; return v.length % 2 ? v[k] : (v[k-1]+v[k])/2; }
+function buildSurface(g, pm, S){
+  const bpb = g.beats, spb = g.subdivisions, per = bpb*spb, patTotal = g.measures*per, partTotal = pm*per;
+  const reps = Math.max(1, Math.ceil(partTotal/patTotal)), choices = [], fillHits = [], startOf = {};
+  if(S.every > 0 || S.last > 0) for(const m of fillMeasures(pm, S.every, S.last)){ const c = planFill(m, bpb, g.unit, spb, S); if(!c) continue; choices.push(c); startOf[m] = c.start; fillHits.push(...c.hits); }
+  let hits = [];
+  for(let r=0;r<reps;r++) g.lanes.forEach(l => l.steps.forEach((v, i) => { if(v < 0) return; const a = r*patTotal + i, mm = Math.floor(a/per);
+    if(mm in startOf && a - mm*per >= startOf[mm]*spb) return; hits.push({gm:l.gm, abs:a, spb, vel:v}); }));
+  hits.push(...fillHits);
+  if(S.crash) for(const c of choices){ const next = c.m + 1; if(next >= pm) continue; const db = next*bpb;
+    hits = hits.filter(h => !(TIMEKEEP.has(h.gm) && Math.abs(beatOf(h) - db) < 1e-9));
+    if(!hits.some(h => CRASHES.has(h.gm) && Math.abs(beatOf(h) - db) < 1e-9)) hits.push({gm:49, abs:db, spb:1, vel:110});
+    if(!hits.some(h => KICKS.has(h.gm) && Math.abs(beatOf(h) - db) < 1e-9)) hits.push({gm:35, abs:db, spb:1, vel:110}); }
+  if(S.contrast > 0){ const pv = median(g), c = S.contrast; hits.forEach(h => { h.vel = Math.min(127, Math.max(1, roundAway(pv + (h.vel - pv)*(1 + c)))); }); }
+  return {hits, choices};
+}
+function accentsOf(hits, endBeat){
+  const by = new Map();
+  hits.forEach(h => { const b = beatOf(h); if(b >= endBeat - 1e-9) return; const v = h.vel/127, w = Math.min(1, (ACC_W[h.gm] ?? .5)*v*v); const k = b.toFixed(6); by.set(k, Math.max(by.get(k) || 0, w)); });
+  return by;
+}
+
+/* ---------- view ---------- */
+const PM = 8;
+let G = null, view = null, cellsAt = [], lit = [];
+const gcd = (a, b) => b ? gcd(b, a % b) : a, lcm = (a, b) => a*b/gcd(a, b);
+function settings(){
+  const src = $("#src").value;
+  return {every:+$("#every").value, last:$("#last").checked ? 1 : 0, crash:$("#crash").checked, contrast:+$("#contrast").value,
+    procW: src === "lib" ? 0 : 1, library: src === "proc" ? [] : D.fills.map(p => ({p, w:p.weight})), fillSeed: fillSeedOf(+$("#seed").value | 0)};
+}
+function render(){
+  G = D.grooves[+$("#groove").value];
+  const S = settings(), {hits, choices} = buildSurface(G, PM, S), bpb = G.beats, end = PM*bpb;
+  let R = G.subdivisions; hits.forEach(h => { if(beatOf(h) < end) R = lcm(R, h.spb); });
+  const acc = accentsOf(hits, end), cols = bpb*R;
+  const present = [...new Set(hits.filter(h => beatOf(h) < end).map(h => h.gm))].sort((a, b) => (ORDER.indexOf(a)+99*(ORDER.indexOf(a)<0)) - (ORDER.indexOf(b)+99*(ORDER.indexOf(b)<0)));
+  const grid = {}; hits.forEach(h => { const b = beatOf(h); if(b >= end) return; const c = Math.round(b*R); (grid[h.gm] = grid[h.gm] || {})[c] = Math.max(grid[h.gm]?.[c] || 0, h.vel); });
+  const choiceOf = {}; choices.forEach(c => choiceOf[c.m] = c);
+  const bars = $("#bars"); bars.replaceChildren(); cellsAt = []; lit = [];
+  for(let m=0;m<PM;m++){
+    const bar = el("div", "bar"), bh = el("div", "bh"), ch = choiceOf[m];
+    bh.append(el("span", "", "compás " + (m+1)));
+    if(ch){ const f = el("span", "f", ch.label.replace(/^FILL_/, "")); f.title = ch.label; bh.append(f); }
+    bar.append(bh);
+    const row = (label, cls, fn) => { const r = el("div", "r" + (cls ? " " + cls : "")), cs = el("div", "cs"); cs.style.setProperty("--n", cols); r.append(el("span", "", label));
+      for(let i=0;i<cols;i++){ const c = el("div", "c"), abs = m*cols + i; if(i % R === 0 && i) c.classList.add("b"); if(ch && i >= ch.start*R) c.classList.add("z"); fn(c, abs); (cellsAt[abs] = cellsAt[abs] || []).push(c); cs.append(c); }
+      r.append(cs); bar.append(r); };
+    present.forEach(gm => row(LANE[gm] || ("GM " + gm), "", (c, abs) => { const v = grid[gm]?.[abs]; if(!v) return; const i = el("i", v >= 120 ? "a" : v <= 55 ? "g" : ""); i.style.setProperty("--v", (v/127).toFixed(3)); c.title = "velocidad " + v; c.append(i); }));
+    row("Acentos", "ac", (c, abs) => { const w = acc.get((abs/R).toFixed(6)); if(!w) return; const i = el("i", w >= .6 ? "s" : ""); i.style.setProperty("--w", w.toFixed(3)); c.title = "peso " + w.toFixed(2); c.append(i); });
+    bars.append(bar);
+  }
+  const strong = [...acc.values()].filter(w => w >= .6).length;
+  $("#sum").textContent = `${G.id} · ${TSL[G.ts]} · paleta ${G.palette || "—"} · ${choices.length} fill${choices.length === 1 ? "" : "s"} · ${acc.size} instantes publicados, ${strong} con peso ≥ 0,6.`;
+  view = {hits, R, end, bpb};
+  if(P.on) resync();
+}
+
+/*__SYNTH__*/
+
+/* ---------- transport ---------- */
+const P = {on:false, t0:0, sched:-1e-9, timer:null};
+const spbSec = () => 60/(+$("#bpm").value) * (4/G.unit);
+function events(){ return view.hits.filter(h => beatOf(h) < view.end).map(h => ({b:beatOf(h), gm:h.gm, vel:h.vel})).sort((a, b) => a.b - b.b); }
+let EV = [];
+function resync(){ EV = events(); }
+function nowBeat(){ return (ctx.currentTime - P.t0) / spbSec(); }
+function pump(){
+  if(!P.on) return;
+  const target = nowBeat() + .12/spbSec(), L = view.end;
+  if(target > P.sched){
+    for(let k = Math.max(0, Math.floor(P.sched/L)); k <= Math.floor(target/L); k++)
+      for(const e of EV){ const a = k*L + e.b; if(a > P.sched && a <= target) hit(e.gm, e.vel, P.t0 + a*spbSec(), ((e.gm*7 + Math.round(e.b*4))%5-2)/2); }
+    P.sched = target;
+  }
+  P.timer = setTimeout(pump, 25);
+}
+function draw(){
+  if(!P.on){ lit.forEach(c => c.classList.remove("now")); lit = []; return; }
+  const b = ((nowBeat() % view.end) + view.end) % view.end, col = Math.floor(b*view.R + 1e-6);
+  if(!lit.length || lit._col !== col){ lit.forEach(c => c.classList.remove("now")); lit = cellsAt[col] || []; lit._col = col; lit.forEach(c => c.classList.add("now")); }
+  requestAnimationFrame(draw);
+}
+const IP = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg>', IS = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="1.5"/></svg>';
+function setIcon(on){ $("#play").innerHTML = on ? IS : IP; $("#play").setAttribute("aria-label", on ? "Parar" : "Reproducir"); }
+async function start(){ setupAudio(); await ctx.resume(); await buildKit(); resync(); P.on = true; P.t0 = ctx.currentTime + .08; P.sched = -1e-9; setIcon(true); pump(); requestAnimationFrame(draw); }
+function stop(){ P.on = false; clearTimeout(P.timer); setIcon(false); }
+
+/* ---------- wiring ---------- */
+D.grooves.forEach((g, i) => $("#groove").append(new Option(`${g.id} (${TSL[g.ts]}${triplet(g.subdivisions) ? ", swing" : ""})`, i)));
+function setBpm(v){ $("#bpm").value = v; $("#bpmv").textContent = v; }
+$("#groove").onchange = () => { setBpm(D.grooves[+$("#groove").value].bpm); if(P.on){ stop(); render(); start(); } else render(); };
+$("#bpm").oninput = e => { const b = P.on ? nowBeat() : 0; $("#bpmv").textContent = e.target.value; if(P.on){ P.t0 = ctx.currentTime - b*spbSec(); P.sched = b; } };
+["every","src","last","crash","seed"].forEach(id => $("#" + id).addEventListener("change", render));
+$("#contrast").oninput = e => { $("#contrastv").textContent = (+e.target.value).toFixed(2).replace(/\.?0+$/, "") || "0"; render(); };
+$("#reseed").onclick = () => { $("#seed").value = 1 + Math.floor(Math.random()*9999); render(); };
+$("#off").onclick = () => { $("#every").value = "0"; $("#last").checked = false; $("#contrast").value = 0; $("#contrastv").textContent = "0"; render(); };
+$("#play").onclick = () => P.on ? stop() : start();
+setIcon(false); setBpm(D.grooves[0].bpm); render();
+
+// instrument weights chart
+[[36,"Bombo"],[38,"Caja"],[49,"Crash"],[39,"Palmas"],[43,"Tom de suelo"],[47,"Tom medio"],[50,"Tom agudo"],[37,"Aro"],[56,"Cencerro, conga, clave"],[51,"Ride"],[46,"Hat abierto"],[42,"Hat cerrado"],[54,"Pandereta, shaker"]].forEach(([gm, n]) => {
+  const w = ACC_W[gm], r = el("div", "wbar" + (w >= .6 ? " s" : "")), bar = el("span"), i = el("i"); i.style.width = (w*100) + "%"; bar.append(i);
+  r.append(el("span", "", n), bar, el("b", "", w.toFixed(2))); $("#wbars").append(r);
+});
+const tb = $("#filltbl tbody");
+D.fills.forEach(f => { const st = Math.floor(firstActive(f, f.beats)/f.subdivisions) + 1, tr = el("tr");
+  tr.append(el("td", "mono", f.id), el("td", "n", TSL[f.ts]), el("td", "n", String(f.subdivisions)), el("td", "n", (f.unit === 8 ? "corchea " : "pulso ") + st), el("td", "n", f.weight.toFixed(1))); tb.append(tr); });
+</script>

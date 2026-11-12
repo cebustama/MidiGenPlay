@@ -151,6 +151,32 @@ namespace MidiGenPlay
                 GetRhythmOnsetsForPart;
             public Action<SongConfig.PartConfig, string, List<RhythmOnset>>
                 SetRhythmOnsetsForPartMusician;
+            // MGP-DRUM-ACCENT-1 (D1=A): per-part ACCENT channel. Role-keyed and
+            // instrument-free on purpose: today only the Rhythm role publishes
+            // (derived from its onsets, post-fill), but the same shape is what
+            // a bass (or any role) will publish when the entry order decides
+            // who leads (queue session 3). Same list-backed first-publisher
+            // semantics as the onset channel, per (part, role). Null outside
+            // the orchestrator entry points — consumers must null-check.
+            public Func<SongConfig.PartConfig, TrackRole, List<AccentPoint>>
+                GetAccentsForPart;
+            public Action<SongConfig.PartConfig, TrackRole, string, List<AccentPoint>>
+                SetAccentsForPartMusician;
+        }
+
+        /// <summary>
+        /// MGP-DRUM-ACCENT-1 (D1=A): one accented instant of a published
+        /// track surface. <see cref="beat"/> is part-relative in Part beatSpan
+        /// units (same frame as <see cref="RhythmOnset.beat"/>);
+        /// <see cref="weight"/> is 0..1 and carries NO metric-position term
+        /// (consumers know the meter; folding it in would erase syncopation).
+        /// Every sounding instant is listed, weak ones included: consumers
+        /// pick their own threshold. See <see cref="AccentDeriver"/>.
+        /// </summary>
+        public struct AccentPoint
+        {
+            public double beat;
+            public float weight;
         }
 
         /// <summary>

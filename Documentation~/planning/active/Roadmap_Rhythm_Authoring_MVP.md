@@ -245,6 +245,13 @@ this was persistence plumbing, not new track capability).
 
 ## Phase 9 — Phrasing / feel semantics as organic variation layer
 
+### Status (2026-11-12)
+Partially done. **Fills** (`fillEveryNMeasures`, `lastMeasuresAsFill`, plus the
+new `fillPalette`, `proceduralFillWeight`, `crashAfterFill`) and **accent
+contrast** (`accentContrast`) shipped in MGP-DRUM-FILL-1 / MGP-DRUM-ACCENT-1
+(runtime SSoT §3ter). Pending as their own batch (D5 = B): `kickDensity`,
+`snareGhostNoteChance`, `hatSubdivisionBias`.
+
 ### Goal
 Implement the currently exposed but semantically incomplete rhythm variation knobs **after** authoring tooling is in a healthier place.
 

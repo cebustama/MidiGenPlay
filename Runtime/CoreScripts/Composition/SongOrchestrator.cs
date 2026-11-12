@@ -196,6 +196,8 @@ namespace MidiGenPlay.Composition
                     var rhythmOnsetsByPart =
                         new Dictionary<SongConfig.PartConfig,
                         List<(string musicianId, List<MidiGenerator.RhythmOnset> onsets)>>();
+                    // MGP-DRUM-ACCENT-1 (D1=A): role-keyed accent channel.
+                    var accentsByPart = NewAccentStore();
 
                     // --- GENERATION CONTEXT ---
                     var ctx = new MidiGenerator.GenContext
@@ -288,7 +290,13 @@ namespace MidiGenPlay.Composition
                         SetRhythmOnsetsForPartMusician =
                             CreateSetRhythmOnsetsForPartMusician(rhythmOnsetsByPart, _settings),
                         GetRhythmOnsetsForPart =
-                            CreateGetRhythmOnsetsForPart(rhythmOnsetsByPart)
+                            CreateGetRhythmOnsetsForPart(rhythmOnsetsByPart),
+
+                        // MGP-DRUM-ACCENT-1 (D1=A)
+                        SetAccentsForPartMusician =
+                            CreateSetAccentsForPartMusician(accentsByPart, _settings),
+                        GetAccentsForPart =
+                            CreateGetAccentsForPart(accentsByPart)
                     };
 
                     // MGP-ALWTTT-BASS-ORDER-1 (D-ORD-MECH=A / D-ORD-SCOPE=A):
@@ -436,6 +444,8 @@ namespace MidiGenPlay.Composition
             var rhythmOnsetsByPart =
                 new Dictionary<SongConfig.PartConfig,
                 List<(string musicianId, List<MidiGenerator.RhythmOnset> onsets)>>();
+            // MGP-DRUM-ACCENT-1 (D1=A): role-keyed accent channel.
+            var accentsByPart = NewAccentStore();
 
             // --- GenContext (same delegates as GenerateSong) ---
             var partSeed = ResolvePartContextSeed(baseSeed, partIndex);
@@ -512,7 +522,13 @@ namespace MidiGenPlay.Composition
                 SetRhythmOnsetsForPartMusician =
                     CreateSetRhythmOnsetsForPartMusician(rhythmOnsetsByPart, _settings),
                 GetRhythmOnsetsForPart =
-                    CreateGetRhythmOnsetsForPart(rhythmOnsetsByPart)
+                    CreateGetRhythmOnsetsForPart(rhythmOnsetsByPart),
+
+                // MGP-DRUM-ACCENT-1 (D1=A)
+                SetAccentsForPartMusician =
+                    CreateSetAccentsForPartMusician(accentsByPart, _settings),
+                GetAccentsForPart =
+                    CreateGetAccentsForPart(accentsByPart)
             };
 
             // Channel allocation must mirror the session channel layout
@@ -1504,6 +1520,70 @@ namespace MidiGenPlay.Composition
                 return null;
             };
         }
+
+        // ------------------------------------------------------------------
+        // MGP-DRUM-ACCENT-1 (D1=A) — accent channel. Same idiom as the onset
+        // channel, keyed by (part, role): list-backed so the first publisher
+        // of a role wins by publication order; re-publication by the same
+        // (role, musicianId) replaces in place; empty/null payloads ignored.
+        // ------------------------------------------------------------------
+        public static Dictionary<SongConfig.PartConfig,
+            List<(TrackRole role, string musicianId, List<MidiGenerator.AccentPoint> accents)>>
+            NewAccentStore()
+            => new Dictionary<SongConfig.PartConfig,
+                List<(TrackRole, string, List<MidiGenerator.AccentPoint>)>>();
+
+        public static Action<SongConfig.PartConfig, TrackRole, string, List<MidiGenerator.AccentPoint>>
+            CreateSetAccentsForPartMusician(
+            Dictionary<SongConfig.PartConfig,
+                List<(TrackRole role, string musicianId, List<MidiGenerator.AccentPoint> accents)>> store,
+            MidiGenPlayConfig settings)
+        {
+            return (p, role, musicianId, accents) =>
+            {
+                if (p == null || accents == null || accents.Count == 0) return;
+
+                if (!store.TryGetValue(p, out var list))
+                {
+                    list = new List<(TrackRole, string, List<MidiGenerator.AccentPoint>)>();
+                    store[p] = list;
+                }
+
+                var key = musicianId ?? "";
+                int existing = list.FindIndex(e => e.role == role && (e.musicianId ?? "") == key);
+                if (existing >= 0) list[existing] = (role, key, accents);
+                else list.Add((role, key, accents));
+
+                if (settings?.logGenerator == true)
+                {
+                    Debug.Log($"<color=cyan>{LogTag} Published accents for part " +
+                              $"'{p.Name}' role={role} musician='{key}' count={accents.Count}</color>");
+                }
+            };
+        }
+
+        public static Func<SongConfig.PartConfig, TrackRole, List<MidiGenerator.AccentPoint>>
+            CreateGetAccentsForPart(
+            Dictionary<SongConfig.PartConfig,
+                List<(TrackRole role, string musicianId, List<MidiGenerator.AccentPoint> accents)>> store)
+        {
+            return (p, role) =>
+            {
+                if (p == null || !store.TryGetValue(p, out var list)) return null;
+                foreach (var (r, _, accents) in list)
+                    if (r == role && accents != null && accents.Count > 0)
+                        return accents;
+                return null;
+            };
+        }
+
+        // MGP-DRUM-FILL-1 (D6): dedicated fill substream seed, derived from
+        // the per-track seed like the articulation/walk substreams. Consumed
+        // as the KEY of a pure per-measure hash (DrumFillPlanner), never as a
+        // stateful stream; ctx.rng is untouched, so fills-off stays
+        // draw-for-draw identical.
+        public static int ResolveFillSeed(int trackSeed)
+            => StableHash32($"{trackSeed}|fill");
 
         private static MusicalTimeSpan GetBeatSpan(MusicTheory.MusicTheory.TimeSignature ts)
         {

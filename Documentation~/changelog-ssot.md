@@ -1,5 +1,62 @@
 # changelog-ssot
 
+## 2026-11-12 — MGP-DRUM-FILL-1 + MGP-DRUM-ACCENT-1: fills, accent contrast, published accents
+
+Runtime batch, opt-in, byte-identical when off (test-pinned). Queue session 1
+of `planning/active/Sesiones_MidiGenPlay.md`.
+
+### What changed
+
+- **Accents (D1 = A).** `AccentDeriver` (new, pure) turns the published onsets
+  into `MidiGenerator.AccentPoint { beat, weight }`: weight = max over the
+  instant of `InstrumentWeight × (velocity/127)²`, no metric term. New
+  role-keyed channel `ctx.SetAccentsForPartMusician` /
+  `ctx.GetAccentsForPart(part, role)`, wired in both orchestrator entry points
+  (`SongOrchestrator.NewAccentStore`, `CreateSetAccentsForPartMusician`,
+  `CreateGetAccentsForPart`). No consumer yet (D2 = A).
+- **Fills (D3 = library + procedural, D4).** `DrumFillPlanner` (new, pure):
+  fill measures from `fillEveryNMeasures` / `lastMeasuresAsFill`, weighted
+  pick between `RhythmCardConfigSO.fillPalette` entries (meter and grid-family
+  filtered) and the procedural fill (`proceduralFillWeight`), replacement from
+  the fill's first beat, crash after fill (`crashAfterFill`).
+- **Accent contrast.** `RhythmCardConfigSO.accentContrast` (0..1) widens every
+  velocity around the pattern's median (Claudio's request).
+- **Determinism (D6).** Pure hash keyed on
+  `SongOrchestrator.ResolveFillSeed(trackSeed)` and the measure; `ctx.rng`
+  untouched.
+  The draw is `Fmix32(StableHash32(...))`: FNV-1a alone was found nearly
+  linear across measures (keys differ only in the last character), so every
+  measure of a part drew almost the same number; caught by the C#/JS parity
+  check of the wrapped, fixed before commit.
+- **Scope (D7).** Grid path only.
+- **Authoring.** `MidiGenPlay ▸ Rhythm ▸ Import Pattern Library…`
+  (`DrumPatternLibraryImporter` pure + `DrumPatternLibraryImportWindow`):
+  a markdown file with one setup-card + DSL payload per `###` section and an
+  optional weight line becomes pattern assets and, optionally, a palette;
+  preview first, explicit button, never overwrites.
+- **Initial fill library** by Music Lab: 13 one-measure fills for the five
+  palettes, `research/2026-11-12_biblioteca_fills_music_lab.md` (all 13 parse
+  with zero warnings through the real importer; not yet heard).
+
+### Verified
+
+- EditMode suite green in Unity (765 MidiGenPlay tests, including the 19 of
+  `Tests/Editor/DrumFillAndAccentTests.cs`), run by Claudio on 2026-11-12.
+- Out-of-Unity compile of Runtime, Editor and Tests assemblies.
+
+### Wrapped
+
+https://claude.ai/artifact/5MyAUEhmSM5TuQCr2NXNcT (source in
+`research/acentos-fills-wrapped/`, `build.py`): 8-bar demo with the same
+planner logic, ported to JS and checked equal to C# on hash, draws and
+procedural fills.
+
+### Docs touched
+
+`runtime/SSoT_Composer_Rhythm_Track.md` (§3ter, §4, §6, §7), `CURRENT_STATE.md`,
+`planning/active/Roadmap_Rhythm_Authoring_MVP.md` (Phase 9 status),
+`authoring/SSoT_Authoring_Rhythm_Patterns.md` (library import).
+
 ## 2026-09-05 — MGP-MEL-DEGRADE-1: the chromatic motif note under `ScaleDegrees`
 
 Runtime batch with a deliberate, contained output change on the procedural

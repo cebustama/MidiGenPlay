@@ -26,10 +26,33 @@ namespace MidiGenPlay.Composition
         public string styleIdOverride; // How would this work?
 
         [Header("Phrasing (MVP hooks)")]
-        [Tooltip("Every N measures, allow a fill / variation. 0 = never.")]
+        [Tooltip("MGP-DRUM-FILL-1: a fill closes every N-measure phrase " +
+             "(measures N, 2N, ... of the part). 0 = never. Grid path only.")]
         public int fillEveryNMeasures = 0;
-        [Tooltip("If > 0, treat the last K measures of the part as a fill region.")]
+        [Tooltip("MGP-DRUM-FILL-1: if > 0, the LAST measure of the part gets a fill " +
+             "(closes the loop). v1: values > 1 behave as 1. Grid path only.")]
         public int lastMeasuresAsFill = 0;
+
+        [Header("Fills (MGP-DRUM-FILL-1)")]
+        [Tooltip("Optional weighted library of 1-measure fills. A fill replaces the " +
+             "groove from the beat of its first hit to the end of the measure. " +
+             "Only entries whose beats-per-measure match the Part meter are eligible.")]
+        public DrumPatternPaletteSO fillPalette;
+
+        [Tooltip("Weight of the procedural fill as one more entry next to the library. " +
+             "With no eligible library fill, the procedural fill is always used " +
+             "(unless this is 0, which then means: no fill).")]
+        [Min(0f)] public float proceduralFillWeight = 1f;
+
+        [Tooltip("Add crash + kick on the downbeat after a fill (only when that " +
+             "downbeat is inside the same part).")]
+        public bool crashAfterFill = true;
+
+        [Header("Accents (MGP-DRUM-ACCENT-1)")]
+        [Tooltip("0 = as authored. Up to 1 = the distance of every hit's velocity " +
+             "from the pattern's median velocity is doubled: strong hits get " +
+             "stronger, soft ones softer (clamped 1..127). Grid path only.")]
+        [Range(0f, 1f)] public float accentContrast = 0f;
 
         [Header("Density / Feel")]
         [Range(0f, 1f)] public float kickDensity = 0.5f;

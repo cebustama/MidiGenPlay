@@ -256,16 +256,58 @@ namespace MidiGenPlay.Composition
             // consumer side. Runs on the already TS-normalized `data`, so the
             // published beats are Part-meter truth. Skipped entirely when no
             // sink is installed (direct composer calls / tests without ctx).
-            if (hasGrid && ctx?.SetRhythmOnsetsForPartMusician != null)
+            //
+            // MGP-DRUM-FILL-1 / MGP-DRUM-ACCENT-1: the variation surface (fills,
+            // crash after fill, accent contrast). Built ONLY when the card turns
+            // something on; otherwise the legacy ComposeFromGrid /
+            // ExtractResolvedOnsets path runs untouched (fills-off is
+            // byte-identical, D6). Grid path only (D7).
+            List<DrumFillPlanner.Hit> surface = null;
+            if (hasGrid)
             {
-                var onsets = ExtractResolvedOnsets(
-                    kit, data, part.TimeSignature, part.Measures);
-                ctx.SetRhythmOnsetsForPartMusician(part, cfg.MusicianId, onsets);
+                var fillSettings = DrumFillPlanner.FromCard(cardCfg, ctx?.trackSeed ?? 0);
+                if (DrumFillPlanner.IsActive(fillSettings))
+                {
+                    var props = TimeSignatureProperties[part.TimeSignature];
+                    surface = DrumFillPlanner.BuildSurface(
+                        data, props.BeatsPerMeasure, props.BeatUnit, part.Measures,
+                        fillSettings, out var fillChoices);
+
+                    if (LogEnabled)
+                    {
+                        var fsb = new StringBuilder();
+                        fsb.Append($"{LogTag} [DrumFill] part='{part.Name}' mus='{cfg.MusicianId}' " +
+                                   $"contrast={fillSettings.accentContrast:0.##} fills={fillChoices.Count}");
+                        foreach (var c in fillChoices)
+                            fsb.Append($" | m{c.measure + 1}@b{c.startBeat + 1}:" +
+                                (c.procedural ? $"proc-V{c.proceduralVariant}" : $"lib '{c.libraryName}'"));
+                        Debug.Log(fsb.ToString());
+                    }
+                }
             }
 
-            var file = hasGrid
-                ? ComposeFromGrid(kit, data, bpm, part.TimeSignature, part.Measures, channel, LogEnabled)
-                : ComposeFromLegacy(kit, data, bpm, part.TimeSignature, part.Measures, channel, LogEnabled);
+            if (hasGrid && (ctx?.SetRhythmOnsetsForPartMusician != null ||
+                            ctx?.SetAccentsForPartMusician != null))
+            {
+                var onsets = surface != null
+                    ? ExtractOnsetsFromSurface(kit, surface, part.TimeSignature, part.Measures)
+                    : ExtractResolvedOnsets(kit, data, part.TimeSignature, part.Measures);
+                ctx.SetRhythmOnsetsForPartMusician?.Invoke(part, cfg.MusicianId, onsets);
+
+                // MGP-DRUM-ACCENT-1 (D1=A): accents derived from what sounds
+                // (post-fill, post-contrast). No consumer yet (D2=A).
+                var accents = AccentDeriver.FromOnsets(onsets);
+                ctx.SetAccentsForPartMusician?.Invoke(part, TrackRole.Rhythm, cfg.MusicianId, accents);
+                if (LogEnabled)
+                    Debug.Log($"{LogTag} [Accents] part='{part.Name}' mus='{cfg.MusicianId}' " +
+                              $"points={accents.Count} strong(>=0.7)={accents.Count(a => a.weight >= 0.7f)}");
+            }
+
+            var file = !hasGrid
+                ? ComposeFromLegacy(kit, data, bpm, part.TimeSignature, part.Measures, channel, LogEnabled)
+                : surface != null
+                    ? ComposeFromSurface(kit, surface, bpm, part.TimeSignature, channel, LogEnabled)
+                    : ComposeFromGrid(kit, data, bpm, part.TimeSignature, part.Measures, channel, LogEnabled);
 
             if (_settings != null && _settings.logGenerator)
             {
@@ -612,6 +654,99 @@ namespace MidiGenPlay.Composition
                 return c != 0 ? c : ((int)a.instrument).CompareTo((int)b.instrument);
             });
             return result;
+        }
+
+        /// <summary>
+        /// MGP-DRUM-FILL-1: onset publication over the variation surface. Same
+        /// three contract deltas as <see cref="ExtractResolvedOnsets"/>:
+        /// truncation to the part end, audibility filter (silent), sort by
+        /// (beat, instrument) — stable, so equal keys keep surface order.
+        /// </summary>
+        public static List<MidiGenerator.RhythmOnset> ExtractOnsetsFromSurface(
+            MIDIPercussionInstrumentSO kit,
+            IReadOnlyList<DrumFillPlanner.Hit> surface,
+            MusicTheory.MusicTheory.TimeSignature ts,
+            int partMeasures)
+        {
+            var result = new List<MidiGenerator.RhythmOnset>();
+            if (kit == null || surface == null) return result;
+
+            int beatsPerBar;
+            try { beatsPerBar = TimeSignatureProperties[ts].BeatsPerMeasure; }
+            catch { return result; }
+            double partEndBeat = Mathf.Max(1, partMeasures) * (double)beatsPerBar;
+
+            var audible = new Dictionary<GeneralMidiPercussion, bool>();
+            foreach (var h in surface)
+            {
+                if (!audible.TryGetValue(h.instrument, out bool ok))
+                {
+                    ok = TryResolveForCompose(kit, h.instrument, logSubstitutions: false, out _);
+                    audible[h.instrument] = ok;
+                }
+                if (!ok) continue;
+
+                double beat = h.Beat;
+                if (beat >= partEndBeat - 1e-9) continue; // truncation
+
+                result.Add(new MidiGenerator.RhythmOnset
+                {
+                    instrument = h.instrument,
+                    beat = beat,
+                    velocity = Mathf.Clamp(h.velocity, 1, 127),
+                });
+            }
+
+            return result
+                .OrderBy(o => o.beat)
+                .ThenBy(o => (int)o.instrument)
+                .ToList();
+        }
+
+        /// <summary>
+        /// MGP-DRUM-FILL-1: emission over the variation surface. Same note
+        /// placement as <see cref="ComposeFromGrid"/> (beatSpan × beat, one
+        /// step of the hit's own resolution as length, velocity clamped).
+        /// Percussion resolution is cached per instrument so substitution
+        /// logs appear once per instrument.
+        /// </summary>
+        private static MidiFile ComposeFromSurface(
+            MIDIPercussionInstrumentSO kit,
+            IReadOnlyList<DrumFillPlanner.Hit> surface,
+            int bpm,
+            MusicTheory.MusicTheory.TimeSignature ts,
+            int channel,
+            bool logSubstitutions)
+        {
+            var beatSpan = GetBeatSpan(ts);
+            var pb = new PatternBuilder().MoveToStart();
+
+            var resolved = new Dictionary<GeneralMidiPercussion,
+                (bool ok, Melanchall.DryWetMidi.MusicTheory.Note note)>();
+
+            foreach (var h in surface)
+            {
+                if (!resolved.TryGetValue(h.instrument, out var r))
+                {
+                    bool ok = TryResolveForCompose(kit, h.instrument, logSubstitutions, out var n);
+                    r = (ok, n);
+                    resolved[h.instrument] = r;
+                }
+                if (!r.ok) continue;
+
+                pb.MoveToTime(beatSpan.Multiply(h.Beat));
+                pb.Note(r.note,
+                    beatSpan.Multiply(1.0 / Mathf.Max(1, h.stepsPerBeat)),
+                    (SevenBitNumber)Mathf.Clamp(h.velocity, 1, 127));
+            }
+
+            var pattern = pb.Build();
+            var tempoMap = TempoMap.Create(Tempo.FromBeatsPerMinute(bpm));
+            var file = pattern.ToFile(tempoMap);
+
+            StampBankAndPatch(file, kit, channel);
+            ForceAllChannel(file, channel);
+            return file;
         }
 
         private static MidiFile ComposeFromGrid(

@@ -219,6 +219,70 @@ behavior.
 
 Test surface: `Tests/Editor/RhythmTrackComposer_OnsetPublicationTests.cs`.
 
+## 3ter. Fills, accent contrast and accent publication (MGP-DRUM-FILL-1 / MGP-DRUM-ACCENT-1, 2026-11-12)
+
+GRID path only (D7). Procedural styles and the legacy piano-roll path get no
+fills, no contrast and publish no accents.
+
+**Variation surface.** When the card turns something on
+(`fillEveryNMeasures > 0`, `lastMeasuresAsFill > 0` or `accentContrast > 0`),
+`RhythmTrackComposer` builds the full hit list with the pure
+`DrumFillPlanner.BuildSurface` and composes from it (`ComposeFromSurface`);
+onsets are then published from that surface (`ExtractOnsetsFromSurface`, same
+three deltas as §3bis). When everything is off the legacy
+`ComposeFromGrid` / `ExtractResolvedOnsets` path runs untouched:
+**fills-off is byte-identical** (test-pinned).
+
+**Where fills go (D4).** Measures `N, 2N, …` of the part when
+`fillEveryNMeasures = N`; the last measure when `lastMeasuresAsFill ≥ 1`
+(v1: values > 1 behave as 1). Union of both.
+
+**What a fill is (D3 = library + procedural).** One weighted pick per fill
+measure among:
+- the eligible entries of `RhythmCardConfigSO.fillPalette`
+  (`DrumPatternPaletteSO`, reused): only the FIRST measure of each asset; its
+  `beatsPerMeasure` must equal the Part meter's, and its grid family must match
+  the groove's (triplet grid `subdivisions % 3 == 0` vs straight);
+- the procedural fill, weighted `proceduralFillWeight` (default 1). With no
+  eligible library entry and weight 0, no fill.
+
+**Replacement rule.** A fill replaces the groove from the beat of its first hit
+(floored) to the end of the measure; before that beat the groove keeps
+playing. A half-bar fill is authored by leaving the first half empty.
+
+**Procedural fill.** Length: compound X/8 meters (beats a multiple of 3, ≥ 6)
+→ the last 3 eighths; otherwise `floor(beats/2)` beats (min 1). Resolution:
+X/4 → triplets on a triplet groove grid, 16ths if the groove has ≥ 4 steps per
+beat, else 8ths; X/8 → 16ths. Velocity crescendo 70 → 115. Variants: 0 snare
+roll; 1 descent, one drum per beat (snare → high tom → mid tom → floor tom);
+2 kick + snare on each beat, snare between; 3 "cut", one accented kick + snare
+then silence until the 1. Kick on the first hit. Rules reviewed by Music Lab
+(`research/2026-11-12_biblioteca_fills_music_lab.md` §2).
+
+**Crash after fill** (`crashAfterFill`, default on): `CrashCymbal1` (110) on
+the next downbeat, only when it is inside the same part; it removes the
+groove's hat/ride on that step, is not doubled if the groove already crashes,
+and adds a kick only if the groove has none there.
+
+**Accent contrast** (`accentContrast`, 0..1): every velocity of the surface
+becomes `pivot + (v − pivot)·(1 + c)`, rounded, clamped 1..127, with pivot =
+median velocity of the groove pattern. RNG-free.
+
+**Accent publication (D1 = A, D2 = A).** Next to the onsets, the composer
+publishes `AccentDeriver.FromOnsets(onsets)` through
+`ctx.SetAccentsForPartMusician(part, TrackRole.Rhythm, musicianId, accents)`.
+`MidiGenerator.AccentPoint { beat, weight }`: one per sounding instant, weight
+= max over its hits of `InstrumentWeight × (velocity/127)²`; metric position
+is deliberately NOT a term (it would erase syncopation). Suggested consumer
+threshold: `AccentDeriver.StrongThreshold = 0.6`. The channel is role-keyed and
+instrument-free so the bass can publish the same shape later
+(`GetAccentsForPart(part, role)`, first publisher per role wins; empty payloads
+ignored). **No consumer yet**: queue session 2 wires the bass, then comping,
+then melody. The ALWTTT Taller de batería shows the same accent row (manual
+mirror of the weight table).
+
+Test surface: `Tests/Editor/DrumFillAndAccentTests.cs`.
+
 ## 4. Determinism contract
 
 Rhythm generation must be deterministic under the orchestration seed/RNG context.
@@ -237,6 +301,13 @@ Current code-backed truth:
   fixed-order fallback table + first-mapped-substitute-wins, no RNG and no
   dictionary iteration — same kit + same requested member ⇒ same note, every
   render (`PercussionNoteResolverTests` determinism guard)
+
+- fills (§3ter) never touch `ctx.rng`: each choice is a pure hash
+  `Fmix32(StableHash32("{fillSeed}|m={m}"))` (and `|v` for the procedural variant;
+  the MurmurHash3 finalizer is needed because FNV-1a alone is nearly linear
+  across measures)
+  with `fillSeed = SongOrchestrator.ResolveFillSeed(trackSeed)`. Same seed ⇒
+  same fills; fills off ⇒ no hash computed and output byte-identical.
 
 Rhythm runtime should not silently depend on unrelated global randomness for style selection.
 
@@ -276,13 +347,14 @@ The following are already part of current runtime truth:
 
 The following controls already exist on `RhythmCardConfigSO`, but should **not** be documented as fully honored in runtime yet:
 
-- `fillEveryNMeasures`
-- `lastMeasuresAsFill`
 - `kickDensity`
 - `snareGhostNoteChance`
 - `hatSubdivisionBias`
 
 These fields are real package-facing inputs, but their full musical meaning is still an active implementation area.
+`fillEveryNMeasures` and `lastMeasuresAsFill` left this list on 2026-11-12
+(MGP-DRUM-FILL-1, §3ter); the three groove-variation knobs are deferred to
+their own batch (D5 = B).
 
 ## 7. Current package sequencing
 
@@ -292,7 +364,7 @@ The current package sequencing is:
 2. ~~text/DSL authoring mode~~ — done (Phase 7)
 3. ~~per-step velocity consumption in `ComposeFromGrid`~~ — done (2026-05-23)
 4. persistence/repository cleanup for rhythm tools (Phase 8)
-5. phrasing / feel semantics as a later runtime layer (Phase 9)
+5. phrasing / feel semantics as a later runtime layer (Phase 9) — fills and accent contrast done (2026-11-12, §3ter); groove-variation knobs pending
 
 ## 8. Boundary with authoring docs
 
