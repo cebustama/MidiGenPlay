@@ -4,11 +4,11 @@ Prompt de arranque de la sesión 2 de la cola `Sesiones_MidiGenPlay.md` (escrito
 
 ## Pegar en la sesión nueva
 
-> Lee y sigue `Documentation~/planning/active/ARRANQUE_los_demas_escuchan.md`. Objetivo: que el bajo (y después el comping de acordes y la melodía) sigan los acentos que la batería ya publica. Uno por batch: este es el del bajo. Empieza leyendo lo que existe y preséntame las decisiones en formato D antes de construir.
+> Lee y sigue `Documentation~/planning/active/ARRANQUE_los_demas_escuchan.md`. Objetivo: que el bajo siga los acentos que la batería ya publica, en el motor y en un **Taller de bajo** web nuevo donde se oigan juntos batería y bajo. Uno por batch: este es el del bajo (después, comping y melodía). Empieza leyendo lo que existe y preséntame las decisiones en formato D antes de construir.
 
 ## Antes de empezar: ¿toca esta semana?
 
-Regla de Claudio (2026-11-09): **las sesiones de MidiGenPlay se hacen solo si esa semana ya se cumplieron las sesiones de ALWTTT del plan DEMO-1211** (hoy, 3 por semana). Si no, se vuelve a ALWTTT. Preguntarlo al abrir.
+Regla de Claudio (2026-11-09, precisada el 2026-11-12): **las sesiones de MidiGenPlay se hacen cuando esa semana ya se cumplieron las sesiones de ALWTTT del plan DEMO-1211**; una vez cumplidas, **sin límite el resto de la semana**. La semana del 9 al 13 de noviembre ya está cumplida (S4, S4b, S5, S6, S7 y más): esta sesión no necesita preguntarlo.
 
 ## Lo que dejó la sesión 1 (comprobado el 2026-11-12; releer antes de afirmar)
 
@@ -19,6 +19,17 @@ Regla de Claudio (2026-11-09): **las sesiones de MidiGenPlay se hacen solo si es
 - **Taller de batería** (ALWTTT): ya muestra la fila de acentos y el contraste. Sirve para elegir grooves de prueba con acentos claros.
 - **Wrapped de la sesión 1:** https://claude.ai/artifact/5MyAUEhmSM5TuQCr2NXNcT (demo con la misma lógica del motor).
 
+## Taller de bajo (pedido de Claudio, 2026-11-12)
+
+Que el bajo tenga su propio taller web, como el de batería, para **oír la batería y el bajo juntos** y probar el seguimiento de acentos sin abrir Unity. El README del Taller de batería ya lo anunciaba: «primera de la serie por tipo de pista: después, bajo y melodía».
+
+- **Dónde:** `ALWTTT25/Docs/reference/taller-bajo/` (misma estructura: `template.html` + `build.py` → `index.html`; artefacto privado y copia en `/privado/taller-bajo/` de la web con `build.py --web`, enlazada desde `/privado/`). Se puede editar ALWTTT para esto (permiso de Claudio del 2026-11-12).
+- **Base que ya existe:** el kit sintetizado y el transporte del Taller de batería (`taller-bateria/template.html`), y el motor de fills y acentos ya portado y comprobado contra C# (objeto `FX`; también en `research/acentos-fills-wrapped/template.html`). La batería del taller de bajo es la «Parte con fills» de la v2.
+- **Lo nuevo:** una voz de bajo sintetizada (o un parche sencillo), una progresión de acordes por parte (de una carta de Backing real o del taller armónico) y el **espejo en JS del bajo** que toque esta sesión: como mínimo el modo nuevo que sigue acentos y el modo de hoy para comparar (A/B con un clic).
+- **Paridad:** como con la batería, una prueba que compare el JS con el C# (semilla, notas, tiempos) para el modo nuevo; si el modo de hoy es caro de portar entero, portar solo lo necesario y decirlo.
+- **Vista:** batería y bajo en la misma rejilla de compases, con la fila de acentos de la batería y las notas del bajo marcando cuáles caen en un acento.
+- **Orden sugerido:** decidir el modo (D1–D6), construirlo en C# con tests, portarlo al taller, comprobar paridad, publicar.
+
 ## Decisiones que la sesión debe presentar (formato D)
 
 1. **Qué hace el bajo con un acento:** colocar una nota (ataque) en cada acento fuerte; reforzar la velocidad de las notas que ya caen ahí; o elegir la figura rítmica (de una lista) que más acentos cubre. Que sirva a la vez para tónica larga, walking y slap.
@@ -27,6 +38,7 @@ Regla de Claudio (2026-11-09): **las sesiones de MidiGenPlay se hacen solo si es
 4. **Fills:** seguir, dejar hueco o ignorar (o dejarlo apagado hasta la sesión 3).
 5. **Degradación:** sin acentos publicados (batería procedural, o compuesta después), el bajo hace lo de hoy, byte-idéntico.
 6. **Determinismo:** sin sorteos nuevos en `ctx.rng`; si hace falta azar, hash como `DrumFillPlanner.Unit` (FNV + `Fmix32`).
+7. **Taller de bajo:** qué voz (síntesis propia o parche), de dónde salen los acordes (carta real exportada por `build.py` o taller armónico) y cuánto del bajo actual se porta para el A/B.
 
 ## Para después (no esta sesión)
 
