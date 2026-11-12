@@ -1599,6 +1599,12 @@ namespace MidiGenPlay.Composition
         public static int ResolveFillSeed(int trackSeed)
             => StableHash32($"{trackSeed}|fill");
 
+        // MGP-BASS-PHRASE-1 (D11=A): the bass phrase substream. Consumed only
+        // as the KEY of BassPhrasePlanner's pure hashes (mixed with the card's
+        // phraseSeed), never as a stream; ctx.rng is untouched.
+        public static int ResolveBassPhraseSeed(int trackSeed)
+            => StableHash32($"{trackSeed}|bassphrase");
+
         private static MusicalTimeSpan GetBeatSpan(MusicTheory.MusicTheory.TimeSignature ts)
         {
             int unit = TimeSignatureProperties[ts].BeatUnit;

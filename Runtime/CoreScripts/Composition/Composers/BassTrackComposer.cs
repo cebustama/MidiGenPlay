@@ -405,7 +405,36 @@ namespace MidiGenPlay.Composition
             // pre-batch body verbatim (byte-identity). Reads no rng.
             var accentSettings = BassAccentFollow.Settings.FromCard(bassStyle);
             List<MidiGenerator.AccentPoint> followAccents = null;
-            if (accentSettings.mode != AccentFollowMode.Off)
+
+            // MGP-BASS-PHRASE-1 (D13=A): Phrases replaces the per-event
+            // emission entirely. The per-event loop still runs (every ctx.rng
+            // draw and substream keeps its count and order, D10=A) but emits
+            // nothing; BassPhrasePlanner renders the part after the loop from
+            // the published drum onsets and accents. Neither missing onsets
+            // nor missing accents degrade it: chord starts are anchors anyway.
+            bool phrasesMode = accentSettings.mode == AccentFollowMode.Phrases;
+            List<MidiGenerator.RhythmOnset> phraseOnsets = null;
+            List<MidiGenerator.AccentPoint> phraseAccents = null;
+            var phraseEvents = phrasesMode ? new List<BassPhrasePlanner.ChordEv>() : null;
+            if (phrasesMode)
+            {
+                phraseOnsets = ctx?.GetRhythmOnsetsForPart?.Invoke(part);
+                phraseAccents = ctx?.GetAccentsForPart?.Invoke(part, TrackRole.Rhythm);
+                if (phraseOnsets == null || phraseOnsets.Count == 0)
+                    Debug.LogWarning(
+                        $"[BassTrackComposer] accentFollow=Phrases but no rhythm " +
+                        $"onsets are published for part '{part?.Name}' (no Rhythm " +
+                        $"track, or a procedural/legacy rhythm). Phrases anchor on " +
+                        $"chord starts only.");
+                if (chordExpression != ChordExpressionType.Block || pocketMode != PocketCouplingMode.Off ||
+                    toneMode != BassArpeggioToneMode.RepeatedNote)
+                    Debug.LogWarning(
+                        $"[BassTrackComposer] accentFollow=Phrases on card " +
+                        $"'{bassStyle?.name}' replaces the figure, walk and pocket " +
+                        $"(expr={chordExpression}, tone={toneMode}, pocket={pocketMode}); " +
+                        $"they are ignored.");
+            }
+            else if (accentSettings.mode != AccentFollowMode.Off)
             {
                 followAccents = ctx?.GetAccentsForPart?.Invoke(part, TrackRole.Rhythm);
                 if (followAccents == null || followAccents.Count == 0)
@@ -536,6 +565,15 @@ namespace MidiGenPlay.Composition
             // computed unconditionally and read only by the ImprovisedWalk
             // branch (byte-inert for every other mode).
             var orderedEvents = prog.events.OrderBy(e => e.startStep).ToList();
+
+            // MGP-BASS-PHRASE-1 (D10=A / D12=A): the phrase root floor (E1 = 28,
+            // or higher if the band or the instrument start higher), the real
+            // scale of the part and the part end.
+            int phraseFloor = Math.Max(BassPhrasePlanner.DefaultFloorMidi,
+                Math.Max(bandLow, playableFloor));
+            int[] phraseScale = phrasesMode
+                ? scaleNames.Select(n => (int)n).Distinct().ToArray() : null;
+            double phraseEnd = 0;
             int walkSeed = SongOrchestrator.ResolveWalkSeed(trackSeed);
 
             for (int eventIndex = 0; eventIndex < orderedEvents.Count; eventIndex++)
@@ -847,6 +885,23 @@ namespace MidiGenPlay.Composition
                     _segments.AddRange(planned);
                 }
 
+                // MGP-BASS-PHRASE-1: collect the event for the planner and emit
+                // nothing here. Root in the lowest octave of the band (D10=A).
+                if (phrasesMode)
+                {
+                    int rootPc = (int)chordPcs[0];
+                    phraseEvents.Add(new BassPhrasePlanner.ChordEv
+                    {
+                        start = startBeats,
+                        velocity = ce.velocity,
+                        rootMidi = phraseFloor + ((rootPc - phraseFloor % 12) % 12 + 12) % 12,
+                        quality = (int)ce.quality,
+                        scale = phraseScale,
+                    });
+                    phraseEnd = Math.Max(phraseEnd, startBeats + lenBeats);
+                    continue;
+                }
+
                 // The bass's single emission site (SD-F2-1 discipline over
                 // segments): one unconditional articulator call site.
                 foreach (var seg in _segments)
@@ -876,6 +931,43 @@ namespace MidiGenPlay.Composition
                     _articulator.Emit(pb, seg.playable, seg.startBeats, seg.lenBeats,
                                       beatSpan, beatsPerBar, seg.velocity, stepsPerBeat,
                                       seg.expression, seg.rate, seg.jitter);
+                }
+            }
+
+            int phraseNotes = 0, phraseDead = 0, phraseAnchors = 0;
+            if (phrasesMode)
+            {
+                legatoGestures.Clear();   // nothing of the skipped figure survives
+                if (part.Measures > 0)
+                    phraseEnd = Math.Min(phraseEnd, part.Measures * (double)beatsPerBar);
+                var onsetsIn = new List<BassPhrasePlanner.DrumOnset>();
+                if (phraseOnsets != null)
+                    foreach (var o in phraseOnsets)
+                        onsetsIn.Add(new BassPhrasePlanner.DrumOnset
+                        { beat = o.beat, gm = (int)o.instrument, velocity = o.velocity });
+                var ps = new BassPhrasePlanner.Settings
+                {
+                    style = bassStyle.phraseStyle,
+                    seed = BassPhrasePlanner.ResolveSeed(trackSeed, bassStyle.phraseSeed),
+                    threshold = bassStyle.accentThreshold,
+                    fillMode = bassStyle.accentFillMode,
+                    followSnare = bassStyle.phraseFollowSnare,
+                    deadNotes = bassStyle.phraseDeadNotes == PhraseDeadNotes.Snare,
+                    anticipation = bassStyle.phraseAnticipation,
+                    floorMidi = phraseFloor,
+                };
+                var planned = BassPhrasePlanner.Render(onsetsIn, phraseAccents, phraseEvents,
+                    ps, beatsPerBar, phraseEnd, out var phraseAnchorList);
+                phraseAnchors = phraseAnchorList.Count;
+                foreach (var n in planned)
+                {
+                    int midi = n.midi;
+                    while (midi > registerCeiling && midi - 12 >= 0) midi -= 12;   // D10=A ceiling fold
+                    var note = NoteTheory.Get((SevenBitNumber)midi);
+                    if (playableFloor > 0) note = LiftToPlayable(note, playableFloor, registerCeiling);
+                    if (n.dead) phraseDead++; else phraseNotes++;
+                    _articulator.Emit(pb, new[] { note }, n.start, n.dur, beatSpan, beatsPerBar,
+                        n.velocity, stepsPerBeat, ChordExpressionType.Block, ArpeggioRate.Eighth, default);
                 }
             }
 
@@ -916,6 +1008,10 @@ namespace MidiGenPlay.Composition
                                     ? $"published({followAccents.Count})" : "NONE(off)") +
                                 $" thr={accentSettings.threshold:0.##} reinforced={accentReinforced}" +
                                 $" attacks={accentAttacks} fill={accentSettings.fillMode}"
+                              : "") +
+                          (phrasesMode
+                              ? $" | PHRASE-2a-bis style={bassStyle.phraseStyle} anchors={phraseAnchors}" +
+                                $" notes={phraseNotes} dead={phraseDead} onsets={(phraseOnsets?.Count ?? 0)}"
                               : "") +
                           (articRoller != null
                               ? $" | CA-V1 roll {articRoller.DescribeRolls()}"

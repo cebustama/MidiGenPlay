@@ -448,6 +448,7 @@ namespace MidiGenPlay.Composition
             Off = 0,       // byte-identical to the pre-ACCENT-1 bass
             Reinforce = 1, // louder notes where a strong accent already falls
             Attacks = 2,   // Reinforce + re-strike long notes / pulse on strong accents
+            Phrases = 3,   // MGP-BASS-PHRASE-1: phrases anchored on kick / crash (replaces the figure)
         }
 
         /// <summary>MGP-BASS-ACCENT-1 (D4=B): what the bass does with accents
@@ -467,7 +468,10 @@ namespace MidiGenPlay.Composition
                  "accents that fall inside them (walk and pocket hits are " +
                  "only reinforced). Needs a Rhythm track on a GRID pattern in " +
                  "the same part; without published accents the bass renders " +
-                 "as Off and warns once.")]
+                 "as Off and warns once. Phrases = Music Lab's bass phrases " +
+                 "anchored on strong kicks / crashes and chord starts " +
+                 "(see the Phrases fields below); replaces the figure, walk " +
+                 "and pocket.")]
         public AccentFollowMode accentFollow = AccentFollowMode.Off;
 
         [Tooltip("Accent weight (0..1) from which an accent counts as strong. " +
@@ -498,6 +502,36 @@ namespace MidiGenPlay.Composition
                  "inside a fill, the bass leaves room (reinforce still " +
                  "applies). Follow = attack fills like any accent.")]
         public AccentFillMode accentFillMode = AccentFillMode.Gap;
+
+        /// <summary>MGP-BASS-PHRASE-1 (D5): the phrase style. Append-only.</summary>
+        public enum PhraseStyle { Rock = 0, Pop = 1, Funk = 2, Ballad = 3 }
+
+        /// <summary>MGP-BASS-PHRASE-1 (D7): dead notes. Append-only.</summary>
+        public enum PhraseDeadNotes { Off = 0, Snare = 1 }
+
+        [Header("Phrases (MGP-BASS-PHRASE-1, accentFollow = Phrases)")]
+        [Tooltip("Phrases mode: which of Music Lab's 12 phrases may play and " +
+                 "how (gate, anchors per bar, tail). Rock (default), Pop, " +
+                 "Funk (short notes, 4 anchors, octaves), Ballad (long notes, " +
+                 "2 anchors). Phrases REPLACES the figure, walk and pocket; " +
+                 "it uses Accent Threshold and Accent Fill Mode above.")]
+        public PhraseStyle phraseStyle = PhraseStyle.Rock;
+
+        [Tooltip("Phrases mode: strong snare hits start phrases too (weight 0.3).")]
+        public bool phraseFollowSnare = false;
+
+        [Tooltip("Phrases mode: muted ghost notes on strong snare hits, only " +
+                 "where the bass is silent (70 %, velocity ~32). Off by default.")]
+        public PhraseDeadNotes phraseDeadNotes = PhraseDeadNotes.Off;
+
+        [Tooltip("Phrases mode: an off-beat kick that falls within a beat " +
+                 "before a chord change plays the NEXT chord already.")]
+        public bool phraseAnticipation = true;
+
+        [Tooltip("Phrases mode: extra seed mixed into the track's phrase seed. " +
+                 "0 = the track seed alone. Change it to hear another take " +
+                 "with the same settings (the 🎲 of the Taller de bajo).")]
+        public int phraseSeed = 0;
 
         private void Reset()
         {
