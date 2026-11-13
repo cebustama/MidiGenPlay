@@ -70,6 +70,17 @@
 
 ## Just completed
 
+- **MGP-BASS-PHRASE-1 (2026-11-13)** — queue session 2a bis. The bass plays
+  phrases that start on the kick and the crash (`accentFollow = Phrases`:
+  four styles, optional snare, dead notes, anticipation, `phraseSeed`), pure
+  planner `BassPhrasePlanner` with JS = C# parity (1,824 cases), and the Bass
+  Workshop importer (TB1 / link / card JSON → preview → apply, with "used by").
+  Bass SSoT §3.9, changelog 2026-11-13. Suite green and heard in the game
+  (Claudio). Learned on the way (queue): tempo and instrument picks are
+  unseeded, three rhythm-card fields are dead, and there is no "style" object
+  grouping card configs — see `planning/active/Sesiones_MidiGenPlay.md`.
+  Next: `planning/active/ARRANQUE_pruebas_repetibles.md`.
+
 - **MGP-BASS-ACCENT-1 (2026-11-12)** — queue session 2a. The bass follows the
   drums' accents: `accentFollow` on `BasslineCardConfigSO` (Reinforce +16/−8,
   Attacks capped at 4 per bar, Gap/Follow in fills), pure planner

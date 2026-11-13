@@ -1129,6 +1129,61 @@ part's Rhythm hashes into the bass hash (`SongConfigBuilder.ListenSegment`,
 Test surface: `Tests/Editor/BassAccentFollowTests.cs` (14). Web mirror with
 parity (608 cases, all equal): ALWTTT `Docs/reference/taller-bajo/`.
 
+### 3.9 Phrases (MGP-BASS-PHRASE-1, 2026-11-13)
+
+Fourth accent-follow mode: `accentFollow = Phrases` (appended, value 3). The
+bass plays short phrases that **start** on the drum anchors (kick, crash; snare
+optional) and fill the gap to the next one, instead of decorating each chord
+event. Port 1:1 of mode C of the ALWTTT Taller de bajo; **JS = C# parity** on
+1,824 cases (70,535 notes, 1,794 dead), all equal
+(`ALWTTT25/Docs/reference/taller-bajo/paridad/`).
+
+**Card surface (appended fields).** `phraseStyle` (`PhraseStyle`: Rock / Pop /
+Funk / Ballad, default Rock), `phraseFollowSnare` (false), `phraseDeadNotes`
+(`PhraseDeadNotes`: Off / Snare, default Off), `phraseAnticipation` (true),
+`phraseSeed` (0 = track seed only). Reuses `accentThreshold` and
+`accentFillMode`. Styles: gate Rock 1.0 / Pop .90 / Funk .60 / Ballad 1.08;
+notes per phrase 3 / 3 / 4 / 2.
+
+**Planner.** `BassPhrasePlanner` (pure, no `ctx.rng`, no Unity): anchors from
+the published onsets (`ctx.GetRhythmOnsetsForPart`; GM kick 35/36, crash 49/57,
+snare 38/40) and accents (`isFill` honours `accentFillMode`), plus chord starts;
+a syncopated kick just before a chord change anticipates the next chord. Each
+anchor picks one of 12 templates (F1–F12, Music Lab) by an integer hash
+(`H3`, Murmur3 fmix, bit-identical to the page). Dead notes (salts 4/5) on
+snares that fall in the bass's silence. Stable sort of the result.
+
+**Seed (D11 = A).** `ResolveSeed(trackSeed, phraseSeed) =
+H3(SongOrchestrator.ResolveBassPhraseSeed(trackSeed), phraseSeed, 7)`; new
+substream `ResolveBassPhraseSeed = StableHash32("{trackSeed}|bassphrase")`.
+
+**Wiring (D10, D12, D13 = A).** In `BassTrackComposer`, Phrases **replaces**
+figure, walk and pocket (one warning if the card sets them). The event loop
+still runs (no rng draw moves) but only collects `ChordEv`s: root in the lowest
+octave of the band, floor E1 (MIDI 28), velocity = `ce.velocity` (the card's
+`velocityJitter` is not applied), approach notes from the part's real scale.
+Notes above the ceiling fold down an octave, then `LiftToPlayable`; each note is
+emitted as a one-note Block. Without onsets (no rhythm track, or a procedural
+one) phrases anchor on chord starts only, with one warning. Log segment
+`PHRASE-2a-bis style= anchors= notes= dead= onsets=`.
+
+**Consumer duty.** As §3.8: ALWTTT's `ListenSegment` already covers Phrases
+(`accentFollow != Off`), so a bass played before its drums is recomposed when
+the drums enter.
+
+**Authoring.** `Editor/BassWorkshopImport.cs` + window *MidiGenPlay ▸ Bass ▸
+Import Bass Workshop Version…* (D15, D16 = A): TB1 code, «Copiar enlace» link
+(`#tb1=`), «Copiar para la carta» JSON or raw controls → Normalize → Preview
+(field diff; tempo, measures, progression and rhythm seed as information only;
+"used by" list of payloads ← cards, with a warning when nothing uses the
+bundle, D20) → Apply (undoable) to the chosen cards or to new copies. The
+drum pattern is resolved by GUID; the fill palette is picked in the window.
+
+Test surface: `Tests/Editor/BassPhrasePlannerTests.cs` (hash pins, four
+planner cases, two orchestrator gates), `BassWorkshopImportTests.cs` (four).
+Suite green (Claudio, 2026-11-13). Heard in the game on the ALWTTT TEST cards
+(Claudio, 2026-11-13).
+
 ## 4. MIDI plumbing
 
 Unchanged by CA-F2: channel forcing on all ChannelEvents; bank/patch stamping
@@ -1150,6 +1205,8 @@ Update this document when any of the following change:
 - the per-render override policy (bass = warn + ignore) or the shared-progression
   readback changes (MGP-ALWTTT-DBG-1+3);
 - the accent-follow planner, its card fields or its wiring change (§3.8).
+- the phrase planner, its templates, seed derivation, card fields or the
+  importer's field mapping change (§3.9); keep the JS = C# parity green.
 - the chord-tone walk changes (§3.6): the opt-in surface, the voicing
   construction (tone set, anchoring, stacking), the zero-new-draws property,
   or the `ArpeggioFits` monophony guard,

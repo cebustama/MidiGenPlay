@@ -1,5 +1,30 @@
 # changelog-ssot
 
+## 2026-11-13 — MGP-BASS-PHRASE-1: the bass plays phrases anchored on the drums
+
+Runtime batch, opt-in (`accentFollow = Phrases`); every existing mode
+unchanged. Queue session 2a bis.
+
+### What changed
+
+- **Bass.** `AccentFollowMode.Phrases = 3`; `PhraseStyle`, `PhraseDeadNotes`;
+  card fields `phraseStyle`, `phraseFollowSnare`, `phraseDeadNotes`,
+  `phraseAnticipation`, `phraseSeed`. New pure `BassPhrasePlanner` (port of
+  the Taller de bajo's mode C), wired in `BassTrackComposer`.
+  `SSoT_Composer_Bass_Track.md` §3.9.
+- **Seeds (D11 = A).** New substream `SongOrchestrator.ResolveBassPhraseSeed`.
+  No `ctx.rng` draw added or moved (D10 = A).
+- **Authoring (D15, D16, D20 = A).** Bass Workshop importer (TB1 code, link,
+  card JSON) with normalize → preview → apply and a "used by" list.
+- **Parity (D14 = A).** 1,824 PHR cases JS = C#, all equal; ALWTTT
+  `Docs/reference/taller-bajo/paridad/`.
+- **Tests.** `BassPhrasePlannerTests`, `BassWorkshopImportTests`. Suite green
+  (Claudio). A first TB1 read bug (the code wraps the controls as `{name, s}`)
+  was caught in the preview before Apply and fixed with a test on the real shape.
+- **ALWTTT (same session).** DEV-TEST-1 (TEST cards with their own bundles) and
+  DEV-HAND-1 (fixed deck from a JSON) in Dev Mode — consumer tooling, no
+  package contract change.
+
 ## 2026-11-12 — MGP-BASS-ACCENT-1: the bass follows the drums' accents
 
 Runtime batch, opt-in, byte-identical when off (test-pinned). Queue session 2a.
