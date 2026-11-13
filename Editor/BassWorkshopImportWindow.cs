@@ -30,6 +30,7 @@ public class BassWorkshopImportWindow : EditorWindow
     DrumPatternData _pattern;
     List<BassWorkshopImport.Change> _diff = new List<BassWorkshopImport.Change>();
     string _status = "";
+    List<string> _bassUsers, _rhythmUsers; // D20: who uses each chosen bundle
     Vector2 _scroll, _textScroll;
 
     [MenuItem("MidiGenPlay/Bass/Import Bass Workshop Version…")]
@@ -99,6 +100,12 @@ public class BassWorkshopImportWindow : EditorWindow
             if (_pattern == null)
                 _v.warnings.Add($"El patrón de batería «{_v.patternName}» (GUID {_v.patternGuid}) no está en este proyecto: patternOverride no se toca.");
         }
+        _bassUsers = _bass != null ? UsersOf(_bass) : null;
+        _rhythmUsers = _rhythm != null ? UsersOf(_rhythm) : null;
+        if (_bassUsers != null && _bassUsers.Count == 0)
+            _v.warnings.Add($"Ninguna carta usa «{_bass.name}»: lo que apliques no se oirá en el juego. Usa la carta TEST Bass (ALWTTT ▸ Dev ▸ Create Test Cards).");
+        if (_rhythmUsers != null && _rhythmUsers.Count == 0)
+            _v.warnings.Add($"Ninguna carta usa «{_rhythm.name}»: lo que apliques no se oirá en el juego. Usa la carta TEST Rhythm.");
         if (_rhythm != null && _v.fills != BassWorkshopImport.FillSource.ProceduralOnly && _palette == null)
             _v.warnings.Add("La versión usa los fills de Music Lab y no hay paleta elegida: fillPalette quedaría vacía.");
         BuildDiff();
@@ -124,6 +131,9 @@ public class BassWorkshopImportWindow : EditorWindow
             var rows = _diff.Where(c => c.card == group).ToList();
             if (rows.Count == 0) continue;
             EditorGUILayout.LabelField(group == "bass" ? $"Bajo · {_bass.name}" : $"Ritmo · {_rhythm.name}", EditorStyles.miniBoldLabel);
+            var users = group == "bass" ? _bassUsers : _rhythmUsers;
+            if (users != null && users.Count > 0)
+                EditorGUILayout.LabelField("Usado por", string.Join(" · ", users), EditorStyles.wordWrappedMiniLabel);
             foreach (var c in rows)
             {
                 var style = c.Differs ? EditorStyles.boldLabel : EditorStyles.label;
@@ -165,6 +175,27 @@ public class BassWorkshopImportWindow : EditorWindow
         Debug.Log($"[BassWorkshopImport] «{_v.name}» ({_v.origin}) → {_status}");
         if (_asCopy) { _bass = bass ? bass : _bass; _rhythm = rhythm ? rhythm : _rhythm; _asCopy = false; }
         BuildDiff();
+    }
+
+    /// <summary>D20 — which assets use this bundle, two levels up (payload ← card),
+    /// by plain dependency search: works in any host project without knowing its
+    /// card types. "Payload ← Card" per entry; empty = nothing in the project uses it.</summary>
+    static List<string> UsersOf(Object target)
+    {
+        string path = AssetDatabase.GetAssetPath(target);
+        if (string.IsNullOrEmpty(path)) return new List<string>();
+        var all = AssetDatabase.FindAssets("t:ScriptableObject")
+            .Select(AssetDatabase.GUIDToAssetPath).Where(p => p.EndsWith(".asset")).Distinct().ToArray();
+        var deps = all.ToDictionary(a => a, a => AssetDatabase.GetDependencies(a, false));
+        List<string> Referrers(string p) => all.Where(a => a != p && deps[a].Contains(p)).ToList();
+        var result = new List<string>();
+        foreach (var direct in Referrers(path))
+        {
+            var cards = Referrers(direct).Select(Path.GetFileNameWithoutExtension).ToList();
+            string d = Path.GetFileNameWithoutExtension(direct);
+            result.Add(cards.Count == 0 ? d : $"{d} ← {string.Join(", ", cards)}");
+        }
+        return result;
     }
 
     static T CopyOf<T>(T src, string tag) where T : ScriptableObject
