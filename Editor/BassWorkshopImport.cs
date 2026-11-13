@@ -53,6 +53,13 @@ public static class BassWorkshopImport
         public bool last, crash, snare, dead, antic;
     }
 
+    /// <summary>What «Copiar código» and «Copiar enlace» actually encode: {name, s: controls}.</summary>
+    [Serializable] public class Wrapped
+    {
+        public string name;
+        public Snapshot s;
+    }
+
     // ---------- the normalized version ----------
 
     public enum FillSource { Both, LibraryOnly, ProceduralOnly }
@@ -89,15 +96,35 @@ public static class BassWorkshopImport
     {
         if (string.IsNullOrWhiteSpace(text)) throw new FormatException("Nada que importar: pega un código TB1 o el JSON de «Copiar para la carta».");
         string t = text.Trim();
-        if (t.StartsWith("TB1:", StringComparison.Ordinal))
+        var link = System.Text.RegularExpressions.Regex.Match(t, @"[#&]tb1=([A-Za-z0-9_-]+)");
+        if (link.Success)
+        {
+            // «Copiar enlace»: https://…#tb1=<base64url of {name, s}>
+            string b64 = link.Groups[1].Value.Replace('-', '+').Replace('_', '/');
+            b64 = b64.PadRight(b64.Length + (4 - b64.Length % 4) % 4, '=');
+            try { t = Encoding.UTF8.GetString(Convert.FromBase64String(b64)); }
+            catch (Exception) { throw new FormatException("El enlace del taller no trae un código válido."); }
+        }
+        else if (t.StartsWith("TB1:", StringComparison.Ordinal))
         {
             string b64 = t.Substring(4).Replace("\n", "").Replace("\r", "").Replace(" ", "");
             try { t = Encoding.UTF8.GetString(Convert.FromBase64String(b64)); }
             catch (Exception) { throw new FormatException("El código TB1 no es base64 válido."); }
         }
-        if (!t.StartsWith("{")) throw new FormatException("No es un código TB1 ni un JSON.");
+        t = t.Trim();
+        if (!t.StartsWith("{")) throw new FormatException("No es un código TB1, un enlace del taller ni un JSON.");
         if (t.Contains("\"rhythm\"") || t.Contains("\"bass\""))
             return FromCard(JsonUtility.FromJson<CardJson>(t));
+        if (System.Text.RegularExpressions.Regex.IsMatch(t, "\"s\"\\s*:\\s*\\{"))
+        {
+            // The page's TB1 code and link carry {name, s: controls}.
+            var w = JsonUtility.FromJson<Wrapped>(t);
+            if (w?.s == null || string.IsNullOrEmpty(w.s.M) && string.IsNullOrEmpty(w.s.pat))
+                throw new FormatException("El código no trae los controles del taller.");
+            var v = FromSnapshot(w.s);
+            v.name = w.name ?? "";
+            return v;
+        }
         if (t.Contains("\"pat\""))
             return FromSnapshot(JsonUtility.FromJson<Snapshot>(t));
         throw new FormatException("El JSON no tiene ni «rhythm»/«bass» (Copiar para la carta) ni los controles del taller (TB1).");

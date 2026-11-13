@@ -30,7 +30,11 @@ public class BassWorkshopImportTests
         "\"accentOffVelocityCut\":8,\"accentFillMode\":\"Follow\",\"phraseStyle\":\"Funk\",\"phraseFollowSnare\":true," +
         "\"phraseDeadNotes\":\"Snare\",\"phraseAnticipation\":false,\"phraseSeed\":42}}";
 
+    // What the page's «Copiar código» / «Copiar enlace» really encode: {name, s: controls}.
+    private static string Wrapped(string controls) => "{\"name\":\"Funk 42\",\"s\":" + controls + "}";
     private static string Tb1(string json) => "TB1:" + Convert.ToBase64String(Encoding.UTF8.GetBytes(json));
+    private static string Link(string json) => "https://claudiobustamante.com/privado/taller-bajo/#tb1=" +
+        Convert.ToBase64String(Encoding.UTF8.GetBytes(json)).TrimEnd('=').Replace('+', '-').Replace('/', '_');
 
     private static void AssertSameCardFields(BassWorkshopImport.Version a, BassWorkshopImport.Version b)
     {
@@ -57,11 +61,15 @@ public class BassWorkshopImportTests
     [Test]
     public void Tb1_CardJson_AndRawControls_NormalizeToTheSameVersion()
     {
-        var fromTb1 = BassWorkshopImport.Parse(Tb1(Controls));
+        var fromTb1 = BassWorkshopImport.Parse(Tb1(Wrapped(Controls)));
+        var fromLink = BassWorkshopImport.Parse(Link(Wrapped(Controls)));
         var fromRaw = BassWorkshopImport.Parse(Controls);
         var fromCard = BassWorkshopImport.Parse(Card);
         AssertSameCardFields(fromTb1, fromCard);
+        AssertSameCardFields(fromLink, fromCard);
         AssertSameCardFields(fromRaw, fromCard);
+        Assert.That(fromTb1.name, Is.EqualTo("Funk 42"));
+        Assert.That(fromTb1.tempoBpm, Is.EqualTo(112f));
         Assert.That(fromCard.accentFollow, Is.EqualTo(AccentFollowMode.Phrases));
         Assert.That(fromCard.phraseStyle, Is.EqualTo(PhraseStyle.Funk));
         Assert.That(fromCard.fills, Is.EqualTo(BassWorkshopImport.FillSource.LibraryOnly));

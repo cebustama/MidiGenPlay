@@ -52,7 +52,7 @@ public class BassWorkshopImportWindow : EditorWindow
     void OnGUI()
     {
         EditorGUILayout.LabelField("1 · Pega la versión del Taller de bajo", EditorStyles.boldLabel);
-        EditorGUILayout.HelpBox("Código TB1 («Copiar código»), JSON de «Copiar para la carta» o el JSON de los controles.", MessageType.None);
+        EditorGUILayout.HelpBox("Código TB1 («Copiar código»), enlace («Copiar enlace»), JSON de «Copiar para la carta» o el JSON de los controles.", MessageType.None);
         _textScroll = EditorGUILayout.BeginScrollView(_textScroll, GUILayout.Height(90));
         EditorGUI.BeginChangeCheck();
         _text = EditorGUILayout.TextArea(_text, GUILayout.ExpandHeight(true));
