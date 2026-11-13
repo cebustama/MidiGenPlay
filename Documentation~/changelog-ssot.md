@@ -1,5 +1,25 @@
 # changelog-ssot
 
+## 2026-11-14 — MGP-BENCH-1: card combinations heard without a gig
+
+Tanda extra P1. Consumer-only (ALWTTT `9937e88`); no package contract change.
+
+- **Card bench** (`ALWTTT ▸ Banco de cartas`, `Assets/Scripts/Music/Editor/CardBench/`):
+  part A of a card combination rendered offline with the gig's chain. The model
+  mutation is mirrored in `CardBenchModel`; everything after it is the gig's
+  code: `SongConfigBuilder.FromUI` now delegates to a pure `FromModel` core,
+  `InstrumentRules` gained data-asset overloads, `MidiMusicManager` gained
+  editor-only `InitForOfflineRender` and `ApplyMetronomeVolumeForPlayback`.
+- **Done criterion met:** the bench's bytes equal the gig's `DevDumpMidi` of the
+  first loop (Claudio, seed 12345, TEST cards on the quartet: IDÉNTICO). This
+  also confirms the `FromUI` extraction left the gig unchanged.
+- **Maestro in the editor:** `MPTK_Play(byte[])` runs its coroutine on
+  `Segment.RealtimeUpdate`, which never ticks outside Play (silence). The bench
+  runs `ThreadCorePlay(bytes)` on `Segment.EditorUpdate` instead.
+- Limits: part A only (later parts inherit from earlier ones), loop index does
+  not change the bytes, no Zig voice (SingerVoice is not in the MIDI), no live
+  player mix; random-mode effects are unseeded in the gig too.
+
 ## 2026-11-13 — MGP-REPRO-1: a pinned seed sounds the same twice
 
 Queue session 4 (tanda extra V1). Goal met: with the song seed pinned and the

@@ -70,13 +70,24 @@
 
 ## Just completed
 
+- **MGP-BENCH-1 (2026-11-14)** — tanda extra P1, consumer-only (no package
+  change). ALWTTT editor window *ALWTTT ▸ Banco de cartas*: renders part A of a
+  card combination with the gig's own chain (card → model → 
+  `SongConfigBuilder.FromModel` → `RenderSinglePart`) without Play; A/B columns,
+  seed, lineup, a labelled card picker per musician, random cards and seed,
+  DEV-HAND-1 deck, Maestro playback in the editor, `.mid` export and a byte
+  comparison against the gig's `DevDumpMidi`. **Byte parity verified by
+  Claudio: IDÉNTICO** against a real gig (seed 12345, the four TEST cards).
+  Limits: part A only, no Zig voice, no live mix. ALWTTT `9937e88`.
+  Next: `planning/active/ARRANQUE_melodias_por_figura.md` (V2).
+
 - **MGP-REPRO-1 (2026-11-13)** — queue session 4 (tanda extra V1). A pinned
   song seed now sounds the same twice in ALWTTT (verified by Claudio: BPM, key,
   instruments, kit, notes). Package side: Moderate tempo band 121–170 and the
   three dead rhythm knobs hidden until V5. Consumer side (ALWTTT): seeded BPM,
   root, instruments and kit; kit whitelist per musician; seed pin in
-  `GigDevSettingsSO`. Changelog 2026-11-13, orchestration SSoT §5.2. Next:
-  `planning/active/ARRANQUE_banco_combinaciones.md` (P1).
+  `GigDevSettingsSO`. Changelog 2026-11-13, orchestration SSoT §5.2. Next was
+  `planning/archive/ARRANQUE_banco_combinaciones.md` (done, MGP-BENCH-1).
 
 - **MGP-BASS-PHRASE-1 (2026-11-13)** — queue session 2a bis. The bass plays
   phrases that start on the kick and the crash (`accentFollow = Phrases`:
