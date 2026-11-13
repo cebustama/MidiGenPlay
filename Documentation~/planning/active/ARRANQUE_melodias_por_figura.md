@@ -71,3 +71,4 @@ Se hizo así:
 - Hay paridad JS = C# en todo el catálogo.
 - El importador aplica una versión del taller a una carta TEST de ALWTTT.
 - Claudio la oye en el juego con las cartas TEST (DEV-TEST-1) y la semilla fijada en F12. Para eso conviene haber hecho antes **V1, pruebas repetibles**.
+- **Oído con el banco (P1, hecho el 2026-11-14):** *ALWTTT ▸ Banco de cartas* renderiza la parte A con la cadena del gig sin Play, con paridad de bytes comprobada. Columna A con la carta de melodía actual y columna B con el modo figura, misma semilla, ⇄ para alternar. Es la forma rápida de la prueba de oído; el gig queda para la confirmación final.
