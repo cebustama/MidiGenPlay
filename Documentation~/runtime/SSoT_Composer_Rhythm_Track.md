@@ -359,6 +359,11 @@ These fields are real package-facing inputs, but their full musical meaning is s
 (MGP-DRUM-FILL-1, §3ter); the three groove-variation knobs are deferred to
 their own batch (D5 = B).
 
+**MGP-REPRO-1 (2026-11-13, D4 = A):** the three fields are `[HideInInspector]`
+(serialized values kept, still read only by the `RhythmTrackComposer` log), so
+nobody tunes a knob with no effect. Implementing them is queue item V5
+("densidad, ghosts y charles"), which un-hides them.
+
 ## 7. Current package sequencing
 
 The current package sequencing is:

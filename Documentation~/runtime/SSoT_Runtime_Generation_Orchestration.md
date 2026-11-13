@@ -171,6 +171,18 @@ Contract points:
   bit-identical to before. Only the previously-unseeded roll changes
   (unseeded → seeded); there is no reproducible baseline to preserve, so no
   golden is faked (determinism is asserted instead).
+- **Bands (MGP-REPRO-1, 2026-11-13, D5 = A):** VerySlow 70–100, Slow 101–120,
+  **Moderate 121–170** (was 131–170: 130 BPM was never rolled under
+  MultiplesOfTen), Fast 171–200, VeryFast 201–240. A full re-band (Music Lab
+  proposal, multiples of five, Moderate 115–135) is queued for an ear test; it
+  would move the consumer's default song tempo.
+- **Consumer use (ALWTTT, MGP-REPRO-1):** ALWTTT resolves the BPM itself and
+  passes it as `bpmOverride`; with a song seed it now calls
+  `RollTempoBpm(ResolveTempoSeed(songSeed, partIndex), range, MultiplesOfTen)`,
+  so its tempo equals the package's own seeded roll for the same seed. Its
+  root, melodic instruments and drum kit are hashes of
+  `songSeed|p|musician|role|what` over name-sorted pools (consumer policy; see
+  ALWTTT `SSoT_Dev_Mode.md` §20.3).
 
 ### 5.3 Per-track keying, readback, and per-render override (MGP-ALWTTT-DBG-1+3)
 

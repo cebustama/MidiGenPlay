@@ -54,10 +54,14 @@ namespace MidiGenPlay.Composition
              "stronger, soft ones softer (clamped 1..127). Grid path only.")]
         [Range(0f, 1f)] public float accentContrast = 0f;
 
-        [Header("Density / Feel")]
-        [Range(0f, 1f)] public float kickDensity = 0.5f;
-        [Range(0f, 1f)] public float snareGhostNoteChance = 0.0f;
-        [Range(0f, 1f)] public float hatSubdivisionBias = 0.5f; // 0=quarters, 1=16ths, in-between = 8ths/shuffle
+        // [MGP-REPRO-1 / D4=A] NOT WIRED: these three fields have no effect yet
+        // (they only appear in a RhythmTrackComposer log). Hidden from the
+        // Inspector so nobody tunes a dead knob; serialized values are kept.
+        // Implementation is queued as V5 "densidad, ghosts y charles"
+        // (Sesiones_MidiGenPlay.md; D5 = B of session 1).
+        [HideInInspector][Range(0f, 1f)] public float kickDensity = 0.5f;
+        [HideInInspector][Range(0f, 1f)] public float snareGhostNoteChance = 0.0f;
+        [HideInInspector][Range(0f, 1f)] public float hatSubdivisionBias = 0.5f; // 0=quarters, 1=16ths, in-between = 8ths/shuffle
 
         /// <summary>
         /// Legacy picker (unchanged behavior). Mirrors

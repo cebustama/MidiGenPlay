@@ -28,7 +28,7 @@ namespace MidiGenPlay.MusicTheory
         {
             { TempoRange.VerySlow, (70, 100) },
             { TempoRange.Slow, (101, 120) },
-            { TempoRange.Moderate, (131, 170) },
+            { TempoRange.Moderate, (121, 170) }, // [MGP-REPRO-1 / D5=A] was 131: 130 BPM never rolled
             { TempoRange.Fast, (171, 200) },
             { TempoRange.VeryFast, (201, 240) }
         };   

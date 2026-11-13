@@ -188,7 +188,7 @@ namespace MidiGenPlay.Tests.Editor
             int b = SongOrchestrator.RollTempoBpm(seed, TempoRange.Moderate, TempoRule.MultiplesOfTen);
             Assert.That(a, Is.EqualTo(b), "same tempo seed must reproduce the same BPM");
             Assert.That(a % 10, Is.EqualTo(0));
-            Assert.That(a, Is.InRange(121, 160)); // Moderate band
+            Assert.That(a, Is.InRange(121, 170)); // Moderate band [MGP-REPRO-1 / D5=A]
         }
 
         [Test]

@@ -1,5 +1,30 @@
 # changelog-ssot
 
+## 2026-11-13 — MGP-REPRO-1: a pinned seed sounds the same twice
+
+Queue session 4 (tanda extra V1). Goal met: with the song seed pinned and the
+DEV-HAND-1 fixed deck, two runs gave the same BPM, key, instruments, kit and
+notes (Claudio, seed 655931081). Suite green.
+
+### What changed
+
+- **Tempo bands (D5 = A).** `MusicTheory` Moderate 131–170 → **121–170** (130
+  BPM was never rolled under MultiplesOfTen). `SongOrchestratorSeedTests`
+  Moderate assertion re-anchored 121–160 → 121–170 (the old bound was wrong
+  against 131–170 and passed by luck). Full re-band proposal from Music Lab in
+  `research/2026-11-13_rangos_de_tempo_music_lab.md`, queued for an ear test.
+  `SSoT_Runtime_Generation_Orchestration.md` §5.2.
+- **Dead rhythm knobs (D4 = A).** `kickDensity`, `snareGhostNoteChance`,
+  `hatSubdivisionBias` are `[HideInInspector]` until V5 implements them.
+  `SSoT_Composer_Rhythm_Track.md`.
+- **ALWTTT (consumer, same session).** BPM from the package's
+  `RollTempoBpm(ResolveTempoSeed(songSeed, part))` when a song seed exists
+  (D1 = A); root, melodic instruments and drum kit as pure hashes of
+  `songSeed|p|musician|role|what` over name-sorted pools (D2 = A); the drum kit
+  honours the musician's `percussionInstruments` whitelist, empty = all (D3 = A);
+  song-seed pin in `GigDevSettingsSO` (survives Play mode; the F12 field wins).
+  No package contract change.
+
 ## 2026-11-13 — MGP-BASS-PHRASE-1: the bass plays phrases anchored on the drums
 
 Runtime batch, opt-in (`accentFollow = Phrases`); every existing mode

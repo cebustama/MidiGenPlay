@@ -70,6 +70,14 @@
 
 ## Just completed
 
+- **MGP-REPRO-1 (2026-11-13)** — queue session 4 (tanda extra V1). A pinned
+  song seed now sounds the same twice in ALWTTT (verified by Claudio: BPM, key,
+  instruments, kit, notes). Package side: Moderate tempo band 121–170 and the
+  three dead rhythm knobs hidden until V5. Consumer side (ALWTTT): seeded BPM,
+  root, instruments and kit; kit whitelist per musician; seed pin in
+  `GigDevSettingsSO`. Changelog 2026-11-13, orchestration SSoT §5.2. Next:
+  `planning/active/ARRANQUE_banco_combinaciones.md` (P1).
+
 - **MGP-BASS-PHRASE-1 (2026-11-13)** — queue session 2a bis. The bass plays
   phrases that start on the kick and the crash (`accentFollow = Phrases`:
   four styles, optional snare, dead notes, anticipation, `phraseSeed`), pure
@@ -79,7 +87,7 @@
   (Claudio). Learned on the way (queue): tempo and instrument picks are
   unseeded, three rhythm-card fields are dead, and there is no "style" object
   grouping card configs — see `planning/active/Sesiones_MidiGenPlay.md`.
-  Next: `planning/active/ARRANQUE_pruebas_repetibles.md`.
+  Next was `planning/archive/ARRANQUE_pruebas_repetibles.md` (done, MGP-REPRO-1).
 
 - **MGP-BASS-ACCENT-1 (2026-11-12)** — queue session 2a. The bass follows the
   drums' accents: `accentFollow` on `BasslineCardConfigSO` (Reinforce +16/−8,
