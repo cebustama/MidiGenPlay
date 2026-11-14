@@ -1,5 +1,28 @@
 # changelog-ssot
 
+## 2026-11-14 — MGP-MEL-FIGURE-1: melodies by figure
+
+Tanda extra V2. Opt-in; byte-identical when off. Suite green (Claudio).
+
+- **`MelodyFigurePlanner`** (Runtime, pure): port of the Taller de melodías composer
+  (7 figures, cell rhythm and Rise Up's 3 + 1, rules, crescendo, signature). JS = C#
+  parity on 5.088 cases / 129.564 notes (ALWTTT `Docs/reference/taller-melodia/paridad/figuras/`).
+- **`MelodyCardConfigSO`**: `melodyMode` (Procedural | Figure), `figureSettings`,
+  `figureSeed`, `figureVaryPerSong`, `progressionOverride`. `ResolvedSource.CardFigure`.
+- **`MelodyTrackComposer`**: `ComposeFigure` after the card pattern, before
+  `TrackParameters.Pattern`; 4/4 only; `ResolveProgression` extracted (+ `progressionOverride`).
+- **Importer** *MidiGenPlay ▸ Melody ▸ Import Melody Workshop Version…* (TM1 / JSON).
+- **D-MELFIG-12 = A**: the signature no longer overlaps the previous note (the workshop's
+  `filter().pop()` found earlier signatures); fixed in JS and C#, parity re-run.
+- Field renamed `figure` → `figureSettings` (`FormerlySerializedAs`) to fix the Inspector
+  error «Foldout is not compatible with Enum property figure.figure».
+- Documented: runtime SSoT §7 (precedence step 2) and §7.3; authoring SSoT §4b row 1b and
+  Recipe 4. Known gap: chromatic chords are read as their diatonic triad.
+- ALWTTT: TEST Melody Figure card (*Create Test Cards*); heard in the card bench by Claudio
+  («se nota la diferencia y es bastante mejor»); importer tried with a TM1 («funciona muy bien»).
+  Taller de melodías: recipe selector and highlighted shape controls.
+
+
 ## 2026-11-14 — MGP-BENCH-1: card combinations heard without a gig
 
 Tanda extra P1. Consumer-only (ALWTTT `9937e88`); no package contract change.

@@ -73,6 +73,9 @@ namespace MidiGenPlay.Composition
         /// this member using the seeding result). Appended member: values
         /// 0..6 are serialized/logged surface and unchanged.</summary>
         HostDefault = 7,
+        /// <summary>MGP-MEL-FIGURE-1: the melody card's figure mode planned the
+        /// part (MelodyFigurePlanner); sourceAssetName = the card. Appended member.</summary>
+        CardFigure = 8,
     }
 
     /// <summary>

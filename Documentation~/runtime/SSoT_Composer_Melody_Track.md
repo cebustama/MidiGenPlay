@@ -157,9 +157,12 @@ The authored melody can reach the composer two ways, in this precedence (mirrori
 1. **`MelodyCardConfigSO.patternOverride`** (D-MEL-INT1) — read off `TrackParameters.Style`
    when the bundle is a `MelodyCardConfigSO` with a non-null `patternOverride`. This is the
    consumer-card path (e.g. ALWTTT).
-2. **`TrackParameters.Pattern`** (D-MEL4.1) — a track-level `PatternDataSO`; no new serialized
+2. **Figure mode** (MGP-MEL-FIGURE-1, §7.3) — `MelodyCardConfigSO.melodyMode = Figure` with
+   no pattern selected above: `ComposeFigure` plans the part (4/4 only; other meters fall
+   through with a warning).
+3. **`TrackParameters.Pattern`** (D-MEL4.1) — a track-level `PatternDataSO`; no new serialized
    field. The fallback when no card override is present.
-3. otherwise the **procedural pipeline**.
+4. otherwise the **procedural pipeline**.
 
 At the top of `Compose`, after the instrument null-check and before progression resolution:
 
@@ -188,6 +191,44 @@ melody's harmonic context arrives via `ctx.GetProgressionForPart` from the chord
 track regardless, and `ComposeFromPattern` does not consult it. The card's `patternOverride`
 carries an authored melody; the card's other fields remain *procedural* overrides used only
 when no pattern is selected.
+
+### 7.3 Figure mode (`ComposeFigure`, MGP-MEL-FIGURE-1, 2026-11-14)
+
+A melody card can plan the whole part with `MelodyFigurePlanner`, a pure port of the
+Taller de melodías composer (ALWTTT `Docs/reference/taller-melodia/motor-canto.js`).
+
+- **Opt-in.** `MelodyCardConfigSO.melodyMode = Figure` (default `Procedural`). Settings in
+  `figureSettings` (`MelodyFigurePlanner.Settings`: figure Staircase / ZigZag / Leaps / Wave /
+  Pedal / Sequence / Walk, direction, range, cell rhythm or Rise Up's 3 + 1, density, syncopation,
+  rests, swing, variation, rules post-leap / chord-on-strong / cadence / signature, crescendo,
+  phrase length), `figureSeed` (default 7) and `figureVaryPerSong` (off: the same seed plays the
+  same melody in degrees in every song; on: `FigureSeed` mixes in `ctx.trackSeed`). Off => the
+  render is byte-identical to before (tests in `MelodyFigurePlannerTests`).
+- **Precedence** (section 7 list): after the card `patternOverride`, before `TrackParameters.Pattern`.
+- **Meter.** 4/4 only (`BeatsPerBar = 4`); any other meter logs a warning and falls back to the
+  procedural pipeline (D-MELFIG-5).
+- **Harmony.** The Backing leads (D-MELFIG-3): `ResolveProgression` returns the shared progression
+  (`ctx.GetProgressionForPart`); if none exists, the card's optional `progressionOverride` is set
+  as the shared one (a late override only warns), else the procedural build of the old path.
+  `ChordRootLookup` tiles it by `TotalSteps` and the planner builds a triad **by thirds inside the
+  part scale** on that root (non-7-note scales: root + the degree nearest a fifth).
+- **Guarantees** (tests): every note is a scale degree of the part tonality (never chromatic);
+  with a 7-note scale and chord-on-strong, every non-cadence note on beats 1 and 3 is a tone of
+  that diatonic triad (`SevenNoteScales_StrongBeats_AreChordTones`, 8.736 notes swept). Phrase
+  ends aim at the key (cadence), not at the chord. **Known gap:** a chromatic chord (blues I7,
+  secondary dominants, borrowed chords) is heard as its diatonic triad, so the melody can clash
+  with its altered tone.
+- **Signature** (D-MELFIG-12 = A, fixed in JS and C#): the note before each signature is trimmed
+  exactly to it, so they never overlap (`Signature_IsNeverOverlappedByThePreviousNote`).
+- **Register.** One root octave, `ChooseFigureRootOctave`, the one that keeps the whole planned
+  line inside the instrument's octave band, centred; no RNG (D-MELFIG-7). A line wider than the
+  band warns and is centred anyway.
+- **Emission** mirrors `ComposeFromPattern`: TonalityAudit (label `figure`), guide notes for
+  harmony, bank/patch stamp, all-channel; `ResolvedSource.CardFigure`.
+- **Parity.** JS = C# on 5.088 cases / 129.564 notes (time, duration, degree, MIDI, velocity),
+  harness in ALWTTT `Docs/reference/taller-melodia/paridad/figuras/`.
+- **Authoring.** *MidiGenPlay > Melody > Import Melody Workshop Version...* (TM1 code, «Copiar para
+  la carta» JSON or raw JSON -> preview in degrees -> apply, undoable; see the authoring SSoT 4b).
 
 ### Degree → pitch resolution (D-MEL4.2)
 
@@ -634,6 +675,8 @@ re-derive the seam or write a second bend path.
 Update this SSoT when:
 
 - phrase planner/composer responsibilities change,
+- figure mode changes (§7.3): its precedence slot, the 4/4 gate, the harmony source or the
+  diatonic-triad rule, the register choice, the seed rule, or the JS = C# parity contract,
 - override precedence changes (incl. the per-render `patternOverride` step 0 and
   the card `patternOverride` ↔ `TrackParameters.Pattern` order),
 - strategy/style resolution changes,

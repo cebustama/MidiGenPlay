@@ -109,6 +109,7 @@ It is package truth even when an external project chooses to inject it through a
 |---|---------|-----------|----------|
 | 0 | Per-render `ctx.patternOverride` (host) | everything | all procedural surfaces |
 | 1 | `MelodyCardConfigSO.patternOverride` | 2..6 | style, palettes, leadings (P6.2 signal fires, logGenerator-gated) |
+| 1b | `MelodyCardConfigSO.melodyMode = Figure` (MGP-MEL-FIGURE-1, 4/4 only) | 2..6 | same as 1; `figureSettings` + `figureSeed` plan the part (runtime SSoT §7.3) |
 | 2 | `TrackParameters.Pattern` (as `MelodyPatternData`) | 3..6 | same as 1 |
 | 3 | `MelodyCardConfigSO.phrasePaletteOverride` | 4 (palette slot only) | `leadingOverride.phrasePalette` AND the default leading's palette — **a palette set inside a `MelodicLeadingConfig` used as `leadingOverride` is INERT when the card also carries `phrasePaletteOverride`** |
 | 4 | `MelodyCardConfigSO.leadingOverride` | 5 | constructor/default leading (all fields) |
@@ -255,6 +256,17 @@ follow the harmony's timing); chord tones are weighted ×1.8, so the chosen
 degree follows the sounding chord; the final slot cadences deliberately to the
 tonic two octaves up (`octs = 2` is currently hardcoded — recorded gap). Needs
 an instrument range of roughly 2.5 octaves or more for an 8-chord part.
+
+### Recipe 4 — figure melody (MGP-MEL-FIGURE-1)
+
+`melodyMode = Figure`, no `patternOverride`. Shape the line in the Taller de melodías
+(ALWTTT, also at `/privado/taller-melodia/`): a recipe or your own figure, rhythm and rules,
+then «Copiar código TM1». Paste it in *MidiGenPlay ▸ Melody ▸ Import Melody Workshop
+Version…*, pick the melody card (or «create a copy»), Normalize → Preview (field diff,
+which cards use the bundle, the melody in degrees bar by bar) → Apply (undoable).
+Tonic, scale, chords, BPM and length are informative only: in the game the part decides.
+Rise Up (exacto) is refused (it already exists as a pattern card). Same seed ⇒ same shape in
+degrees in every song unless `figureVaryPerSong`.
 
 ## 5. Canonical melody pattern format (Phase 1)
 

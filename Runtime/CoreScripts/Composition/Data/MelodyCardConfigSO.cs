@@ -27,5 +27,32 @@ namespace MidiGenPlay.Composition
         // bypassing the procedural pipeline (and the leading/palette/style fields above).
         // Wins over TrackParameters.Pattern, mirroring RhythmCardConfigSO.patternOverride.
         public MelodyPatternData patternOverride;
+
+        // MGP-MEL-FIGURE-1 — melodies by figure (Taller de melodías port).
+        public enum MelodyMode { Procedural = 0, Figure = 1 }
+
+        [Header("Figure mode (MGP-MEL-FIGURE-1, opt-in)")]
+        [Tooltip("Procedural: the per-note pipeline (leading / palette / style). " +
+                 "Figure: MelodyFigurePlanner plans the whole part (figure + cell rhythm + rules), " +
+                 "as in the Taller de melodías. Only in 4/4; other meters fall back to Procedural. " +
+                 "A patternOverride still wins.")]
+        public MelodyMode melodyMode = MelodyMode.Procedural;
+
+        [Tooltip("Figure mode: the workshop's «Melodía nueva» controls.")]
+        [UnityEngine.Serialization.FormerlySerializedAs("figure")]
+        public MelodyFigurePlanner.Settings figureSettings = new MelodyFigurePlanner.Settings();
+
+        [Tooltip("Figure mode: the workshop's seed. With 'vary per song' off, the same seed " +
+                 "plays the same melody (in degrees) in every song, like in the workshop.")]
+        public int figureSeed = 7;
+
+        [Tooltip("Figure mode: mix the track seed into figureSeed, so each song gets its own melody.")]
+        public bool figureVaryPerSong = false;
+
+        [Header("Progression (optional, D-MELFIG-3b)")]
+        [Tooltip("Forces this progression for the part, but only if the part has none yet " +
+                 "(the melody renders before the backing). If the backing already set one, it " +
+                 "wins and this is ignored with a warning. Applies to both melody modes.")]
+        public ChordProgressionData progressionOverride;
     }
 }

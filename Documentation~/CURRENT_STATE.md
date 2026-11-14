@@ -70,6 +70,13 @@
 
 ## Just completed
 
+- **MGP-MEL-FIGURE-1 (2026-11-14)** — tanda extra V2: melodies by figure. Pure
+  `MelodyFigurePlanner` (port of the Taller de melodías, JS = C# on 5.088 cases), figure
+  mode on `MelodyCardConfigSO` (opt-in, byte-identical off, 4/4 only), `ComposeFigure` +
+  `ResolveProgression` (+ `progressionOverride`), workshop importer (TM1), D-MELFIG-12
+  signature fix on both sides. Suite green, heard in the ALWTTT card bench (Claudio).
+  Contract: runtime SSoT §7.3. Decisions: `planning/archive/DECISIONES_melodias_por_figura.md`.
+
 - **MGP-BENCH-1 (2026-11-14)** — tanda extra P1, consumer-only (no package
   change). ALWTTT editor window *ALWTTT ▸ Banco de cartas*: renders part A of a
   card combination with the gig's own chain (card → model → 

@@ -86,6 +86,24 @@ namespace MidiGenPlay.Composition
             // track-level TrackParameters.Pattern is used. When present, render the authored pattern
             // directly and skip the procedural pipeline (cf. RhythmTrackComposer's ComposeFromGrid).
             var cardPattern = (cfg.Parameters?.Style as MelodyCardConfigSO)?.patternOverride;
+
+            // MGP-MEL-FIGURE-1 (D-MELFIG-2=A): figure mode sits after the render
+            // override and the card's patternOverride, before TrackParameters.Pattern.
+            // Off (Procedural, the default) this block is skipped entirely.
+            var figureCard = cfg.Parameters?.Style as MelodyCardConfigSO;
+            if (overridePattern == null && cardPattern == null && figureCard != null &&
+                figureCard.melodyMode == MelodyCardConfigSO.MelodyMode.Figure)
+            {
+                if (part.TimeSignature == MidiGenPlay.MusicTheory.MusicTheory.TimeSignature.FourFour)
+                    return ComposeFigure(instrument, bpm, part, cfg, figureCard, channel, ctx);
+
+                // D-MELFIG-5=A: the cells are 4/4 only.
+                Debug.LogWarning(
+                    $"[MelodyTrackComposer] Card '{figureCard.name}' is in Figure mode but part " +
+                    $"'{part?.Name}' is in {part.TimeSignature}; figure melodies are 4/4 only. " +
+                    "Falling back to the procedural pipeline.");
+            }
+
             var melodyPattern = overridePattern
                                 ?? cardPattern
                                 ?? (cfg.Parameters?.Pattern as MelodyPatternData);
@@ -133,8 +151,45 @@ namespace MidiGenPlay.Composition
             // Tonality profile for this part (Dorian, Mixolydian, Pentatonic, etc.)
             var profile = ctx?.GetTonalityProfileForPart?.Invoke(part);
 
+            var prog = ResolveProgression(part, cfg, ctx);
+
+            //return ComposePerBeatMelody(instrument, bpm, part, prog, channel, ctx);
+            return ComposeMelodyFromProgression(instrument, bpm, part, cfg, prog, channel, ctx, profile);
+        }
+
+        /// <summary>
+        /// The part's progression: the shared one, else the card's
+        /// progressionOverride (D-MELFIG-3b=A: only when the part has none yet; it
+        /// is then shared), else TrackParameters.Pattern, else a procedural one
+        /// built and shared. With no progressionOverride this is exactly the
+        /// pre-MGP-MEL-FIGURE-1 inline code (same calls, same rng draws, same logs).
+        /// </summary>
+        private ChordProgressionData ResolveProgression(
+            SongConfig.PartConfig part,
+            SongConfig.PartConfig.TrackConfig cfg,
+            MidiGenerator.GenContext ctx)
+        {
+            var shared = ctx?.GetProgressionForPart?.Invoke(part);
+            var forced = (cfg.Parameters?.Style as MelodyCardConfigSO)?.progressionOverride;
+            if (forced != null)
+            {
+                if (shared == null)
+                {
+                    ctx?.SetProgressionForPart?.Invoke(part, forced);
+                    if (_settings?.logGenerator == true)
+                        Debug.Log($"[MelodyTrackComposer] Card progressionOverride '{forced.name}' " +
+                                  $"set as the shared progression of part '{part.Name}'.");
+                    return forced;
+                }
+                if (!ReferenceEquals(shared, forced))
+                    Debug.LogWarning(
+                        $"[MelodyTrackComposer] Card progressionOverride '{forced.name}' ignored for " +
+                        $"part '{part?.Name}': the part already has a progression ('{shared.name}'), " +
+                        "set by a track that rendered first. The shared one wins (D-MELFIG-3b).");
+            }
+
             // Get an existing progression or build+store one
-            var prog = ctx?.GetProgressionForPart?.Invoke(part)
+            var prog = shared
                     ?? (cfg.Parameters?.Pattern as ChordProgressionData);
 
             if (prog == null)
@@ -155,8 +210,167 @@ namespace MidiGenPlay.Composition
                 Debug.Log($"[MelodyTrackComposer] Using cached/authored progression: {seq}");
             }
 
-            //return ComposePerBeatMelody(instrument, bpm, part, prog, channel, ctx);
-            return ComposeMelodyFromProgression(instrument, bpm, part, cfg, prog, channel, ctx, profile);
+            return prog;
+        }
+
+        // ------------------------------------------------------------------
+        // MGP-MEL-FIGURE-1 — figure mode (Taller de melodías port)
+        // ------------------------------------------------------------------
+
+        /// <summary>
+        /// Renders the part with <see cref="MelodyFigurePlanner"/>: the planner plans in
+        /// scale degrees and beats against the part's scale and the shared progression's
+        /// chord roots (D-MELFIG-3=A); one base octave keeps the whole melody inside the
+        /// instrument (D-MELFIG-7=A); emission mirrors <see cref="ComposeFromPattern"/>
+        /// (audit, guide notes for Harmony, bank/patch, channel). The melody itself
+        /// draws nothing from ctx.rng (the planner owns its mulberry32 streams); a
+        /// missing progression is built exactly as on the procedural path.
+        /// </summary>
+        private MidiFile ComposeFigure(
+            MIDIInstrumentSO instrument,
+            int bpm,
+            SongConfig.PartConfig part,
+            SongConfig.PartConfig.TrackConfig trackCfg,
+            MelodyCardConfigSO card,
+            int channel,
+            MidiGenerator.GenContext ctx)
+        {
+            var prog = ResolveProgression(part, trackCfg, ctx);
+
+            var tempoMap = TempoMap.Create(Tempo.FromBeatsPerMinute(bpm));
+            var pb = new PatternBuilder().MoveToStart();
+            var beatSpan = GetBeatSpan(part.TimeSignature);
+            const int beatsPerBar = MelodyFigurePlanner.BeatsPerBar;
+
+            // Scale as semitone offsets from the root (7 modes in the game; the planner takes any length).
+            var scale = GetScaleFromTonality(part.Tonality, part.RootNote);
+            var scaleNotes = GetNotesFromScale(scale, part.RootNote, 4, 7);
+            var intervals = new int[scaleNotes.Count];
+            for (int i = 0; i < intervals.Length; i++)
+                intervals[i] = scaleNotes[i].NoteNumber - scaleNotes[0].NoteNumber;
+
+            int seed = FigureSeed(card.figureSeed, card.figureVaryPerSong, ctx?.trackSeed ?? 0);
+            var chordAt = ChordRootLookup(prog, beatsPerBar);
+            var planned = MelodyFigurePlanner.Plan(
+                (card.figureSettings ?? new MelodyFigurePlanner.Settings()).Clone(),
+                seed, Mathf.Max(1, part.Measures), intervals, (bar, beat) => chordAt(beat));
+
+            int rootOct = ChooseFigureRootOctave(planned, intervals, (int)part.RootNote,
+                instrument.octaveMin, instrument.octaveMax, out bool fits);
+            int rootMidi = (rootOct + 1) * 12 + (int)part.RootNote;
+
+            var auditScaleNames = scaleNotes.Select(n => n.NoteName).ToArray();
+            var capturedMelody = new List<MidiGenerator.GuideNote>(planned.Count);
+            foreach (var n in planned)
+            {
+                int midi = Mathf.Clamp(MelodyFigurePlanner.DegreeToMidi(intervals, rootMidi, n.degree), 0, 127);
+                var note = DryWetMidiNote.Get((SevenBitNumber)midi);
+                double dur = Math.Max(MinNoteBeats, n.dur);
+
+                Diagnostics.TonalityAudit.Check(
+                    "Melody", note, auditScaleNames, null,
+                    n.beat, beatsPerBar,
+                    part.Tonality, part.RootNote,
+                    "figure", card.name,
+                    _settings == null || _settings.tonalityAuditShowInfo);
+
+                pb.MoveToTime(BeatsToSpan(n.beat, beatSpan));
+                pb.Note(note, BeatsToSpan(dur, beatSpan), (SevenBitNumber)Mathf.Clamp(n.velocity, 1, 127));
+                capturedMelody.Add(new MidiGenerator.GuideNote { startBeats = n.beat, durBeats = dur, note = note });
+            }
+
+            var file = pb.Build().ToFile(tempoMap);
+            StampBankAndPatch(file, instrument, channel);
+            ForceAllChannel(file, channel);
+
+            if (!fits)
+                Debug.LogWarning($"[MelodyTrackComposer] (figure) '{card.name}': the melody is wider " +
+                                 $"than '{instrument.name}' (octaves {instrument.octaveMin - 1}..{instrument.octaveMax - 1}); " +
+                                 $"some notes fall outside it. Lower the figure's range.");
+            if (_settings?.logGenerator == true)
+            {
+                var (tracks, notes, lastTick) = Inspect(file);
+                Debug.Log($"[MelodyTrackComposer] (figure) '{card.name}' figure={card.figureSettings?.figure} " +
+                          $"seed={seed} (card {card.figureSeed}, varyPerSong={card.figureVaryPerSong}) " +
+                          $"rootOctave={rootOct} notes={notes} lastTick={lastTick} part='{part.Name}'.");
+            }
+
+            if (ctx != null && ctx.SetMelodyForPartMusician != null)
+                ctx.SetMelodyForPartMusician(part, trackCfg?.MusicianId, capturedMelody);
+
+            ctx?.ReportResolved?.Invoke(new ResolvedTrackChoice
+            {
+                source = ResolvedSource.CardFigure,
+                sourceAssetName = card.name,
+            });
+
+            return file;
+        }
+
+        /// <summary>D-MELFIG-6=A: the card's seed, or mixed with the track seed (murmur3 fmix).</summary>
+        public static int FigureSeed(int cardSeed, bool varyPerSong, int trackSeed)
+        {
+            if (!varyPerSong) return cardSeed;
+            unchecked
+            {
+                uint h = (uint)trackSeed;
+                h ^= h >> 16; h *= 0x85ebca6bu; h ^= h >> 13; h *= 0xc2b2ae35u; h ^= h >> 16;
+                return cardSeed ^ (int)h;
+            }
+        }
+
+        /// <summary>Chord ROOT degree (0..6) sounding at a beat, the progression tiled
+        /// over the part. The degree accidental is ignored: the planner builds the
+        /// triad in the scale, as the workshop does. No progression → the tonic.</summary>
+        public static Func<double, int> ChordRootLookup(ChordProgressionData prog, int beatsPerBar)
+        {
+            var evts = (prog?.events ?? new List<ChordProgressionData.ChordEvent>())
+                .OrderBy(e => e.startStep).ToList();
+            if (evts.Count == 0) return _ => 0;
+            int sub = Math.Max(1, prog.subdivisions);
+            int total = prog.TotalSteps(beatsPerBar);
+            if (total <= 0) total = evts.Max(e => e.startStep + Math.Max(1, e.lengthSteps));
+            return beat =>
+            {
+                int step = (int)Math.Floor(beat * sub + 1e-9);
+                step = ((step % total) + total) % total;
+                int pick = 0;
+                for (int i = 0; i < evts.Count; i++) if (evts[i].startStep <= step) pick = i;
+                return (int)evts[pick].degree;
+            };
+        }
+
+        /// <summary>
+        /// D-MELFIG-7=A: the root octave that puts the whole planned melody inside the
+        /// instrument band (octaveMin-1 .. octaveMax-1, the ChooseMelodicRegister
+        /// convention), centred; ties go low. If none fits, the least overflow.
+        /// </summary>
+        public static int ChooseFigureRootOctave(
+            IReadOnlyList<MelodyFigurePlanner.Note> planned, int[] intervals, int rootPc,
+            int instrumentOctaveMin, int instrumentOctaveMax, out bool fits)
+        {
+            int minOct = instrumentOctaveMin - 1, maxOct = instrumentOctaveMax - 1;
+            int lowMidi = (minOct + 1) * 12, highMidi = (maxOct + 1) * 12 + 11;
+            int lo = int.MaxValue, hi = int.MinValue;
+            foreach (var n in planned)
+            {
+                int rel = MelodyFigurePlanner.DegreeToMidi(intervals, 0, n.degree);
+                lo = Math.Min(lo, rel); hi = Math.Max(hi, rel);
+            }
+            if (lo > hi) { lo = 0; hi = 0; }
+            double bandCenter = (lowMidi + highMidi) / 2.0;
+            int best = Mathf.Clamp((minOct + maxOct) / 2, minOct, maxOct);
+            double bestOver = double.MaxValue, bestDist = double.MaxValue;
+            for (int o = minOct - 3; o <= maxOct + 1; o++)
+            {
+                int root = (o + 1) * 12 + rootPc;
+                double over = Math.Max(0, lowMidi - (root + lo)) + Math.Max(0, (root + hi) - highMidi);
+                double dist = Math.Abs(root + (lo + hi) / 2.0 - bandCenter);
+                if (over < bestOver || (over == bestOver && dist < bestDist))
+                { best = o; bestOver = over; bestDist = dist; }
+            }
+            fits = bestOver == 0;
+            return best;
         }
 
         private MidiFile ComposeMelodyFromProgression(
