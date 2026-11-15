@@ -43,6 +43,11 @@ recorded as post-MVP. Both are in
 `runtime/SSoT_Composer_Melody_Track.md` §7 / §7.1. **If the symptom is not that
 axis, it is a new finding and must be said so.**
 
+**Related idea (2026-11-15):** metric grouping — a `grouping` field (7/8 = 2+2+3,
+10/8 = 3+3+2+2), new odd meters (5/8, 10/8, 11/8) and group-start accents that the
+listening tracks already follow. See `active/IDEA_agrupacion_metrica.md`; fold it into
+this audit's phased proposal.
+
 **Scope is an audit first, then a system.** Not a 6/8 patch. Three questions:
 a per-composer, per-route audit of meter adaptation (correct / silently
 degraded / broken, across simple, odd and compound meters); an enumeration of
