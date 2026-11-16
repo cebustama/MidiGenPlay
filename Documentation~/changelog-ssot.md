@@ -1,5 +1,9 @@
 # changelog-ssot
 
+## 2026-11-16 — Bass instruments get their playable floor (data only, from ALWTTT WALKBASS)
+
+- `lowestNote = 28` (E1) on Acoustic, Fingered, Fretless, Picked, Slap Bass 1 and Slap Bass 2. The perilla already existed (D-LOWNOTE=A, `LiftToPlayable`); every asset had the sentinel 0, so the improvised walk dipped to MIDI 22 and sounded faint. Synth Bass 1/2 stay at 0. No code change. Not byte-identical any more for renders with those instruments that went below E1 (pinned-seed comparisons from MGP-REPRO-1 change). Found and heard by Claudio in ALWTTT; set in the Inspector.
+
 ## 2026-11-14 — MGP-MEL-FIGURE-1: melodies by figure
 
 Tanda extra V2. Opt-in; byte-identical when off. Suite green (Claudio).

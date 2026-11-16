@@ -20,3 +20,5 @@ MonoBehaviour:
   PatchIndex: 32
   octaveMin: 2
   octaveMax: 3
+  lowestNote: 28
+  volume01: 1
