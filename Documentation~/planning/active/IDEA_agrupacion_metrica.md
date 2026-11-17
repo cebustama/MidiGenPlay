@@ -24,6 +24,10 @@ Prototipo de oído: **Metrónomo de compases irregulares** (https://claude.ai/ar
 4. **Generación:** que los patrones procedurales y los fills respeten los grupos (golpes fuertes al inicio, fills que terminan en la frontera de grupo).
 5. **Taller primero:** agrupación en el Taller de batería (campo, fila de acentos por grupo, clics del metrónomo), solo JS, para oírlo antes de portar. Luego C# con paridad, como el bajo por frases.
 
+## Precedente: el círculo de ritmo de Oliveros
+
+En *Deep Listening* (2005), el círculo de ritmo practica en grupo esta misma agrupación: hemiola (3+3 y luego 2+2+2, con los pies en el acento), grupos de 5 (3+2), 8 (2+3+3) y 7 (3+2+2), y una improvisación de acentos que se mueven sobre una palmada común. Ficha: `../../research/2026-11-17-oliveros-deep-listening.md`.
+
 ## Preguntas abiertas
 
 - ¿La agrupación vive en el patrón, en la parte o en los dos (y quién manda)?

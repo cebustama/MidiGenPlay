@@ -402,6 +402,36 @@ ul{padding-left:1.2em;margin:0}
   </div>
 </section>
 
+<section id="ciclos">
+  <div class="stack">
+    <p class="kicker">Instrumento 10 · 1994</p>
+    <h2>Sola, en diálogo, juntos</h2>
+    <div class="stack read">
+      <p>En 1989 Oliveros bautizó su práctica como <em>Deep Listening</em>, y en 2005 la reunió en un manual. Distingue oír, que es físico, de escuchar, que es atender. Y distingue dos atenciones: la focal, nítida como una lente, y la global, difusa, que abarca todo lo que suena. Su ejemplo es el murmullo de un estadio que se vuelve un solo grito cuando hay un jonrón.</p>
+      <p>Entre las piezas del libro está <em>Sound Cycles</em>, de Stan Hoffman (1994). Cada participante elige un sonido y no lo cambia. Un guía da tres vueltas al círculo con un gong, y en cada vuelta cambia la manera de escuchar a los demás:</p>
+      <ul>
+        <li><b>Sola:</b> suena separado de cualquier otro sonido.</li>
+        <li><b>En diálogo:</b> suena justo antes o justo después de otro.</li>
+        <li><b>Juntos:</b> suena a la vez que otro y lo sostiene.</li>
+      </ul>
+      <p>Los sonidos son los mismos en las tres vueltas; lo que cambia es la regla de escucha, y con ella la textura. La partitura avisa de que la primera vuelta funciona peor con mucha gente. Sube el número de participantes y lo verás en los choques.</p>
+    </div>
+    <div class="bench">
+      <canvas id="cv10" class="cv-wide" style="height:260px" aria-label="Una fila por participante con sus sonidos en el tiempo, en tres franjas: sola, en diálogo y juntos"></canvas>
+      <div class="controls">
+        <button class="play" id="b10" type="button" aria-pressed="false">▶ Dar las tres vueltas</button>
+        <label class="ctl" for="n10">participantes <input type="range" id="n10" min="3" max="12" step="1" value="6"><output id="n10o" class="mono">6</output></label>
+        <label class="ctl" for="sp10">velocidad
+          <select id="sp10"><option value="1">×1</option><option value="2" selected>×2</option><option value="4">×4</option></select>
+        </label>
+      </div>
+      <div class="readout" id="r10"></div>
+      <p class="note-s">Simplifico: cada vuelta dura 30 s, cada participante tarda 0,15 s en oír a los demás (de ahí los choques en la vuelta «sola»), en el diálogo solo modelo la respuesta que llega justo después, y en «juntos» el sonido se alarga de 4 a 8 s.</p>
+    </div>
+    <p class="tl read"><b>En tus talleres:</b> el <a href="https://claudiobustamante.com/privado/taller-bajo/" target="_blank" rel="noopener">Taller de bajo</a> ya tiene una de las tres relaciones (el bajo sigue a la batería). Las tres juntas, como modos de una pista (callar en los huecos, responder, acompañar), están en la cola de MidiGenPlay para después de la demo.</p>
+  </div>
+</section>
+
 <section id="tuyo">
   <div class="stack read">
     <p class="kicker">Con lo tuyo</p>
@@ -432,6 +462,7 @@ ul{padding-left:1.2em;margin:0}
       <li>Brian Eno, <em>Ambient 1: Music for Airports</em> (1978) y <em>Discreet Music</em> (1975), con el diagrama del sistema en sus notas.</li>
       <li>Terry Riley, <em>In C</em> (1964): 53 frases.</li>
       <li>Pauline Oliveros, <em>Sonic Meditations</em> (marzo a noviembre de 1971), Smith Publications, dedicadas al ♀ Ensemble y a Amelia Earhart. <a href="https://www.soundportraits.info/wp-content/uploads/2019/06/Oliveros_Pauline_Sonic_Meditations_1974.pdf" target="_blank" rel="noopener">PDF</a> (partitura escaneada). Fuente del instrumento 9.</li>
+      <li>Pauline Oliveros, <em>Deep Listening: A Composer's Sound Practice</em> (iUniverse, 2005), con <em>Sound Cycles</em> de Stan Hoffman (1994). Fuente del instrumento 10.</li>
       <li>Steve Reich, <em>It's Gonna Rain</em> (1965) y el ensayo «Music as a Gradual Process» (1968), en <em>Writings on Music</em> (2002).</li>
       <li>Martin Gardner, «Mathematical Games», <em>Scientific American</em> 223 (4), octubre de 1970: el Juego de la vida.</li>
       <li>Kevin Kelly, <em>Out of Control</em> (1994).</li>
@@ -837,6 +868,76 @@ function draw9(){const {g,w,h}=c9;g.clearRect(0,0,w,h);const lx=34,top=10,bot=h-
   g.fillStyle=PAL.muted;g.textAlign='right';g.textBaseline='top';g.fillText(Math.round(S.t)+' s',w-6,bot+4);}
 report9();
 
+/* ---------- 10 · Sound Cycles (Hoffman 1994, en Deep Listening; simulación propia) ---------- */
+const P10={n:6,speed:2,on:false,S:null};
+const bus10=Bus();const L10=30,PRE10=2;
+const PITCH10=[50,53,55,57,60,62,65,67,69,72,74,77];
+const MODE10=['sola','en diálogo','juntos'];
+function newSim10(seed){const r=rng(seed);const S={t:0,r,ag:[],gongs:[],stats:[{n:0,clash:0},{n:0,resp:0,lag:0},{sum:0,cnt:0}],pend:[]};
+  const pool=PITCH10.slice();for(let i=pool.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]];}
+  for(let j=0;j<P10.n;j++)S.ag.push({m:pool[j%pool.length],pan:(j/Math.max(1,P10.n-1)-.5)*1.4,busy:0,urge:PRE10+r()*4,segs:[]});
+  return S;}
+const cyc10=t=>t<PRE10?-1:Math.min(3,Math.floor((t-PRE10)/L10));
+function sounding10(S,t,ex){return S.ag.some((a,k)=>k!==ex&&a.segs.some(s=>s[0]<=t&&t<s[1]));}
+function lastOnset10(S,ex,before=1e9){let o=-99;S.ag.forEach((a,k)=>{if(k===ex)return;a.segs.forEach(s=>{if(s[0]<=before)o=Math.max(o,s[0]);});});return o;}
+function start10(S,j,dur,c,play){const a=S.ag[j],t=S.t;
+  if(c===0){S.stats[0].n++;if(sounding10(S,t,j))S.stats[0].clash++;}
+  a.segs.push([t,t+dur,c]);a.busy=t+dur;
+  if(c===1){S.ag.forEach((b,k)=>{if(k===j)return;if(S.r()<Math.min(.9,1.6/Math.max(1,P10.n-1)))S.pend.push({k,at:t+dur+.1+S.r()*.35,src:t+dur});});}
+  if(play)play(a,dur,c);}
+function gong10(S,times,play){for(let i=0;i<times;i++){S.gongs.push(S.t+i*.35);if(play)play(null,i*.35,-1);}}
+function step10(S,dt,play){const t0=S.t;S.t+=dt;const t=S.t,r=S.r;const c=cyc10(t);
+  [PRE10-1.5,PRE10+L10,PRE10+2*L10,PRE10+3*L10].forEach((g,i)=>{if(t0<g&&t>=g)gong10(S,i===0?2:i===3?3:1,play);});
+  if(c>=3)return t>PRE10+3*L10+4;
+  if(c<0)return false;
+  const heard=sounding10(S,t-.15,-1);
+  S.ag.forEach((a,j)=>{if(t<a.busy)return;
+    if(c===0){if(t<a.urge)return;
+      if(!sounding10(S,t-.15,j)&&lastOnset10(S,j,t-.15)<t-.6){start10(S,j,.8+r()*.8,0,play);a.urge=a.busy+2+r()*P10.n*1.4;}
+      else a.urge=t+.3+r()*.7;}
+    else if(c===1){const pi=S.pend.findIndex(p=>p.k===j&&t>=p.at);
+      if(pi>=0){const p=S.pend[pi];S.pend=S.pend.filter(q=>q.k!==j);
+        if(lastOnset10(S,j)<p.src){S.stats[1].resp++;S.stats[1].lag+=t-p.src;start10(S,j,.7+r()*.6,1,play);}}
+      else if(lastOnset10(S,-1)<t-3&&!heard&&t>=a.urge){start10(S,j,.7+r()*.6,1,play);a.urge=t+3+r()*4;}}
+    else{const join=heard?dt*.5:(t>=a.urge?dt*.6:0);if(r()<join){start10(S,j,4+r()*4,2,play);a.urge=a.busy+.5+r()*2;}}});
+  if(c===1)S.pend=S.pend.filter(p=>p.at>t-.6);
+  if(c===2){S.stats[2].sum+=S.ag.filter(a=>a.segs.some(s=>s[0]<=t&&t<s[1])).length*dt;S.stats[2].cnt+=dt;}
+  return false;}
+function play10(a,dur,c){const T=AC.currentTime+.02;
+  if(!a){note(T+dur/P10.speed,38,{kind:'pluck',dur:3.5,gain:.2,send:.6,dest:bus10.get()});note(T+dur/P10.speed,57,{kind:'pluck',dur:2.5,gain:.06,send:.6,dest:bus10.get()});return;}
+  const g=Math.min(.14,.4/Math.sqrt(P10.n));
+  note(T,a.m,{kind:c===2?'pad':'pluck',dur:dur/P10.speed,gain:c===2?g*.8:g,pan:a.pan,send:c===2?.5:.3,dest:bus10.get()});}
+function report10(){const S=P10.S;if(!S){$('r10').textContent=`${P10.n} participantes, cada uno con su sonido. Tres vueltas de ${L10} s: sola, en diálogo y juntos.`;return;}
+  const c=cyc10(S.t),st=S.stats;const parts=[];
+  if(st[0].n)parts.push(`sola: ${st[0].n} sonidos, ${st[0].clash} chocaron con otro`);
+  if(st[1].resp)parts.push(`diálogo: ${st[1].resp} respuestas, a ${fmtNum(st[1].lag/st[1].resp,2)} s del final del anterior`);
+  if(st[2].cnt>1)parts.push(`juntos: de media suenan ${fmtNum(st[2].sum/st[2].cnt,1)} a la vez`);
+  const now=c<0?'El guía toca el gong dos veces.':c<3?`Vuelta ${c+1}: ${MODE10[c]}.`:'Fin: tres golpes de gong.';
+  $('r10').textContent=now+(parts.length?' · '+parts.join(' · '):'');}
+function startPlay10(){ac();P10.S=newSim10(Math.floor(Math.random()*1e6));P10.on=true;setPlay($('b10'),true,'■ Parar','');}
+const stop10=()=>{P10.on=false;bus10.kill();setPlay($('b10'),false,'','▶ Dar las tres vueltas');};
+stops.push(stop10);
+$('b10').onclick=()=>{P10.on?stop10():startPlay10();};
+$('n10').oninput=e=>{P10.n=parseInt(e.target.value,10);$('n10o').textContent=P10.n;if(P10.on)stop10();P10.S=null;report10();};
+$('sp10').onchange=e=>{P10.speed=parseFloat(e.target.value);};
+function tick10(dt){if(!P10.on||!P10.S)return;const fin=step10(P10.S,dt*P10.speed,play10);report10();if(fin){P10.on=false;setPlay($('b10'),false,'','▶ Dar las tres vueltas');}}
+const c10=makeCanvas('cv10');
+function draw10(){const {g,w,h}=c10;g.clearRect(0,0,w,h);const S=P10.S;const lx=40,top=22,bot=h-8;const n=P10.n,rh=(bot-top)/n;
+  const T=PRE10+3*L10+4,X=t=>lx+t/T*(w-lx-6);
+  g.font='10px "IBM Plex Mono", monospace';g.textBaseline='middle';
+  for(let c=0;c<3;c++){const x0=X(PRE10+c*L10),x1=X(PRE10+(c+1)*L10);g.fillStyle=c===1?PAL.soft:'transparent';g.fillRect(x0,top,x1-x0,bot-top);
+    g.strokeStyle=PAL.line;g.lineWidth=1;g.beginPath();g.moveTo(x0,top-4);g.lineTo(x0,bot);g.stroke();
+    g.fillStyle=PAL.muted;g.textAlign='center';g.fillText(MODE10[c],(x0+x1)/2,top-11);}
+  for(let j=0;j<n;j++){const y=top+rh*(j+.5);g.fillStyle=PAL.muted;g.textAlign='right';g.fillText(String(j+1),lx-8,y);
+    g.strokeStyle=PAL.line;g.globalAlpha=.5;g.beginPath();g.moveTo(lx,y);g.lineTo(w-6,y);g.stroke();g.globalAlpha=1;}
+  if(!S){g.fillStyle=PAL.muted;g.textAlign='center';g.fillText('pulsa ▶ y el guía empieza a dar la vuelta al círculo',lx+(w-lx)/2,(top+bot)/2);return;}
+  S.ag.forEach((a,j)=>{const y=top+rh*j+rh*.2,hh=Math.max(3,rh*.6);
+    a.segs.forEach(s=>{const x0=X(s[0]),x1=Math.max(x0+2,X(Math.min(s[1],S.t)));if(s[0]>S.t)return;
+      const live=s[0]<=S.t&&S.t<s[1];g.fillStyle=live?PAL.note:PAL.accent;g.globalAlpha=live?1:.8;g.fillRect(x0,y,x1-x0,hh);g.globalAlpha=1;});});
+  g.fillStyle=PAL.ink;S.gongs.forEach(t=>{if(t>S.t)return;const x=X(t);g.beginPath();g.moveTo(x-4,top-3);g.lineTo(x+4,top-3);g.lineTo(x,top+3);g.fill();});
+  const xn=X(Math.min(S.t,T));g.strokeStyle=PAL.ink;g.lineWidth=1;g.beginPath();g.moveTo(xn,top);g.lineTo(xn,bot);g.stroke();}
+report10();
+
 /* ---------- 8 · matriz de reglas (estilo Scape, reglas propias) ---------- */
 const CH8=[[50,57,62,65],[48,55,60,64],[46,53,58,62]];
 const E8=[
@@ -895,7 +996,7 @@ function drawStatic(){
   const tl=$('timeline');if(tl){tl.innerHTML='';const X=y=>40+(y-1960)/60*680;
     el('line',{x1:30,y1:95,x2:730,y2:95,stroke:PAL.ink,'stroke-width':2},tl);
     [1960,1970,1980,1990,2000,2010,2020].forEach(y=>{el('line',{x1:X(y),y1:91,x2:X(y),y2:99,stroke:PAL.muted},tl);el('text',{x:X(y),y:116,fill:PAL.muted,'font-size':11,'text-anchor':'middle'},tl,String(y));});
-    const ev=[[1964,'In C · Riley',1,1],[1965,"It's Gonna Rain · Reich",2,1],[1970,'Juego de la vida · Conway',1,-1],[1975,'Discreet Music',2,-1],[1971,'Sonic Meditations · Oliveros',4,-1],[1978,'Music for Airports',3,1],
+    const ev=[[1964,'In C · Riley',1,1],[1965,"It's Gonna Rain · Reich",2,1],[1970,'Juego de la vida · Conway',1,-1],[1975,'Discreet Music',2,-1],[1971,'Sonic Meditations · Oliveros',4,-1],[1989,'Deep Listening',1,1],[1978,'Music for Airports',3,1],
       [1976,'ensayo de la variedad',3,-1],[1994,'Out of Control · Kelly',1,-1],[1996,'la charla · Koan',2,1],[2008,'Bloom',2,-1],[2012,'Scape · con Chilvers',3,1],[2017,'Reflection',1,1]];
     ev.forEach(([y,lab,lvl,s])=>{const x=X(y);const yy=s>0?95-lvl*24:95+18+lvl*18;
       el('line',{x1:x,y1:95,x2:x,y2:s>0?yy+4:yy-12,stroke:PAL.line},tl);
@@ -926,6 +1027,7 @@ function frame(now){const dt=Math.min(.1,(now-last)/1000);last=now;
   if(c5.vis)draw5();if(c6.vis)draw6();
   tick7(dt);if(c7.vis)draw7();if(c8.vis)draw8();
   tick9(dt);if(c9.vis)draw9();
+  tick10(dt);if(c10.vis)draw10();
   requestAnimationFrame(frame);}
 requestAnimationFrame(frame);
 })();
