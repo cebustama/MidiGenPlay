@@ -25,6 +25,9 @@ namespace MidiGenPlay.Composition
     public sealed class DrumSoloRequest
     {
         public DrumSoloShape shape = DrumSoloShape.ChainedFills;
+        /// <summary>(2026-11-17, Claudio) true = the shape is picked by hash of the fill
+        /// seed (same seed, same shape) and <see cref="shape"/> is ignored.</summary>
+        public bool shapeFromSeed;
         /// <summary>-1 = picked by hash of the fill seed; else 0..SoloVariantCount-1.</summary>
         public int variant = -1;
         /// <summary>The solo's accent contrast is max(card, this).</summary>
@@ -39,7 +42,7 @@ namespace MidiGenPlay.Composition
         public int halfTimeAboveBpm = 150;
 
         public override string ToString()
-            => $"shape={shape} variant={(variant < 0 ? "hash" : variant.ToString())} " +
+            => $"shape={(shapeFromSeed ? "hash" : shape.ToString())} variant={(variant < 0 ? "hash" : variant.ToString())} " +
                $"minContrast={minAccentContrast:0.##} entrance={entranceCrash} cadence={cadence} " +
                $"halfTimeAbove={halfTimeAboveBpm}";
     }
@@ -91,6 +94,7 @@ namespace MidiGenPlay.Composition
             public bool solo;            // planned by the solo planner
             public bool cadence;         // the solo's closing measure
             public int soloVariant;      // meaningful only when solo
+            public DrumSoloShape soloShape; // meaningful only when solo (resolved)
         }
 
         public sealed class Settings
@@ -527,6 +531,17 @@ namespace MidiGenPlay.Composition
         public const int CadenceHitVelocity = 127;
 
         /// <summary>The solo's character for this seed (request wins when ≥ 0).</summary>
+        public const int SoloShapeCount = 3;
+
+        /// <summary>The request's shape, or one picked by hash when <c>shapeFromSeed</c>.</summary>
+        public static DrumSoloShape ResolveSoloShape(DrumSoloRequest req, int fillSeed)
+        {
+            if (req == null) return DrumSoloShape.ChainedFills;
+            if (!req.shapeFromSeed) return req.shape;
+            int k = (int)(Unit(fillSeed, "solo|shape") * SoloShapeCount);
+            return (DrumSoloShape)Mathf.Clamp(k, 0, SoloShapeCount - 1);
+        }
+
         public static int ResolveSoloVariant(DrumSoloRequest req, int fillSeed)
         {
             if (req != null && req.variant >= 0)
@@ -546,25 +561,26 @@ namespace MidiGenPlay.Composition
         {
             var req = s.solo;
             int variant = ResolveSoloVariant(req, s.fillSeed);
+            var shape = ResolveSoloShape(req, s.fillSeed);
 
             for (int m = 0; m < pm; m++)
             {
                 bool last = m == pm - 1;
                 if (last && req.cadence)
                 {
-                    int cStart = req.shape == DrumSoloShape.GrooveAndFills ? bpb / 2 : 0;
+                    int cStart = shape == DrumSoloShape.GrooveAndFills ? bpb / 2 : 0;
                     fillHits.AddRange(SoloCadence(m, bpb, beatUnit, grooveSpb, cStart, s.soloHalfTime));
                     choices.Add(new FillChoice
                     {
                         measure = m, startBeat = cStart, procedural = true,
                         proceduralVariant = -1, libraryName = null,
-                        solo = true, cadence = true, soloVariant = variant,
+                        solo = true, cadence = true, soloVariant = variant, soloShape = shape,
                     });
                     continue;
                 }
 
                 int start;
-                switch (req.shape)
+                switch (shape)
                 {
                     case DrumSoloShape.GrooveAndFills:
                     {
@@ -589,7 +605,7 @@ namespace MidiGenPlay.Composition
                 {
                     measure = m, startBeat = start, procedural = true,
                     proceduralVariant = -1, libraryName = null,
-                    solo = true, cadence = false, soloVariant = variant,
+                    solo = true, cadence = false, soloVariant = variant, soloShape = shape,
                 });
             }
         }
@@ -795,7 +811,7 @@ namespace MidiGenPlay.Composition
             int v = choices[0].soloVariant;
             var parts = choices.Select(c => $"m{c.measure + 1}@b{c.startBeat + 1}" + (c.cadence ? ":cadencia" : ""));
             string name = v >= 0 && v < SoloVariantNames.Length ? SoloVariantNames[v] : "?";
-            return $"V{v} {name} | {string.Join(" ", parts)}";
+            return $"V{v} {name} · forma {choices[0].soloShape} | {string.Join(" ", parts)}";
         }
 
         // ------------------------------------------------------------------

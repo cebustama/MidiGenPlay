@@ -557,6 +557,29 @@ namespace MidiGenPlay.Tests.Editor
             Assert.That(seen.Count, Is.EqualTo(DrumFillPlanner.SoloVariantCount));
         }
 
+        // 2026-11-17 (Claudio): the shape can be picked by the seed too.
+        [Test]
+        public void Solo_ShapeFromSeed_SameSeedSameShape_SeedsPickAllThree()
+        {
+            var seen = new HashSet<DrumSoloShape>();
+            for (int seed = 1; seed <= 60; seed++)
+            {
+                var req = new DrumSoloRequest { shapeFromSeed = true, shape = DrumSoloShape.Trading };
+                var a = DrumFillPlanner.ResolveSoloShape(req, seed);
+                Assert.That(DrumFillPlanner.ResolveSoloShape(req, seed), Is.EqualTo(a), $"seed {seed}");
+                seen.Add(a);
+
+                var s = Solo(DrumSoloShape.Trading, seed: seed);
+                s.solo.shapeFromSeed = true;
+                Build(Groove(), 4, s, out var choices);
+                Assert.That(choices.All(c => c.soloShape == DrumFillPlanner.ResolveSoloShape(s.solo, s.fillSeed)), Is.True);
+            }
+            Assert.That(seen.Count, Is.EqualTo(3), "60 seeds reach the three shapes");
+
+            var fixedReq = new DrumSoloRequest { shape = DrumSoloShape.Trading };
+            Assert.That(DrumFillPlanner.ResolveSoloShape(fixedReq, 7), Is.EqualTo(DrumSoloShape.Trading));
+        }
+
         // D-SOLO-BPM (2026-11-17): above the threshold the solo halves its grid.
         [Test]
         public void Solo_HalfTime_HalvesSixteenthsAndSextuplets_KeepsEighths()
