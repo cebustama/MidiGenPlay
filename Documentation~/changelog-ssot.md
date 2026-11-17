@@ -1,5 +1,14 @@
 # changelog-ssot
 
+## 2026-11-17 — PATRON-BPM-1: each drum pattern with its comfortable tempo
+
+Before the demo; D-BPM-1 = A and D1–D7 = A (Claudio). Opt-in; byte-identical when no pattern of a palette has a range.
+
+- `DrumPatternData.bpmMin` / `bpmMax` (0 = unbounded side), `HasBpmRange`, `FitsBpm`, `BpmRangeLabel`.
+- `PatternFinder.Pick` gains `partBpm` + `out TempoFilterInfo`; `RhythmCardConfigSO.PickPatternOverride` gains `partBpm`; `RhythmTrackComposer` passes the part BPM. Filter before the TS tiers, same single draw (rng state unchanged), weight-0 never fits, nothing fits = all + log.
+- Readback: `TempoFilterStatus`, `TempoFilterInfo`, `PatternPickInfo.tempo`, `ResolvedTrackChoice.patternBpmMin/Max`, `tempoFilter`, `patternOutOfRange`.
+- Runtime SSoT Rhythm §3.D «Tempo filter». Tests `PatternTempoFilterTests` (10). Why: `FF_DiscoPulse` at 190 BPM «se escucha muy mal», at 100 «muy bien».
+
 ## 2026-11-16 — Bass instruments get their playable floor (data only, from ALWTTT WALKBASS)
 
 - `lowestNote = 28` (E1) on Acoustic, Fingered, Fretless, Picked, Slap Bass 1 and Slap Bass 2. The perilla already existed (D-LOWNOTE=A, `LiftToPlayable`); every asset had the sentinel 0, so the improvised walk dipped to MIDI 22 and sounded faint. Synth Bass 1/2 stay at 0. No code change. Not byte-identical any more for renders with those instruments that went below E1 (pinned-seed comparisons from MGP-REPRO-1 change). Found and heard by Claudio in ALWTTT; set in the Inspector.

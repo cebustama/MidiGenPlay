@@ -116,7 +116,8 @@ This path still exists for compatibility, but it should not be treated as the fo
 
 When a card carries a `patternPalette` and no `patternOverride`,
 `RhythmTrackComposer.Compose` resolves its working pattern through the TS-aware
-`RhythmCardConfigSO.PickPatternOverride(pickRng, part.TimeSignature, settings, verbose)`:
+`RhythmCardConfigSO.PickPatternOverride(pickRng, part.TimeSignature, settings, out pickInfo, verbose, bpm)`
+(`bpm` = the part BPM `Compose` receives; PATRON-BPM-1, see «Tempo filter» below):
 
 - `pickRng` is `ctx.rng`. When `ctx.rng` is null *and* a palette is present, the composer
   logs a warning and falls back to `System.Random(settings.defaultSeed)` so output stays
@@ -138,6 +139,33 @@ This shares one selector with the backing composer's
 `BackingCardConfigSO.PickProgressionOverride` seam. Both palettes'
 `preferExact*TimeSignatureMatches` toggles are consumed in that single selector, so the
 PCE-era TS-toggle asymmetry no longer exists.
+
+**Tempo filter (PATRON-BPM-1, 2026-11-17; D-BPM-1 = A).** `DrumPatternData` has an
+optional comfortable range `bpmMin` / `bpmMax` (ints, `0` = that side unbounded;
+`FitsBpm(bpm)` is inclusive; a pattern without a range fits any BPM). Before the TS tiers,
+`PatternFinder.Pick(..., partBpm, out TempoFilterInfo)` narrows the candidate list:
+
+- **No candidate has a range, or `partBpm <= 0`** → list untouched: the pick and the rng
+  state afterwards are byte-identical to the pre-batch pick (`NoRanges`).
+- Otherwise the candidates that fit are those with **weight > 0** (D4 = A: a weight-0
+  entry never "fits", although the selector would floor it to 0.0001) and `FitsBpm(partBpm)`.
+  At least one → pick only among them (`Filtered`). None → pick among all (`FellBack`) and
+  log `[PATRON-BPM] … no pattern's range fits` (always, not only verbose).
+- **D3 = A:** tempo first, then Tier A/B/C on what remains.
+- **D2 = A:** the filter only removes candidates; `PaletteSelector.Pick` still consumes
+  exactly one `rng.NextDouble()`, so everything drawn from `ctx.rng` after the pick is the
+  same with and without the filter (only the chosen pattern can change).
+- **D5 = A:** `patternOverride`, the per-render override and `TrackParameters.Pattern`
+  are never filtered; the readback flags them when the part BPM is outside their range.
+- Readback: `PatternPickInfo.tempo` and, on `ResolvedTrackChoice`, `patternBpmMin` /
+  `patternBpmMax`, `tempoFilter` (status, partBpm, fitCount, totalCount) and
+  `patternOutOfRange`. `NormalizeGridPatternForPartIfNeeded` and `DeepCloneRuntime` carry
+  the range; the Drum Pattern Editor's «Save As New» keeps it.
+- Out of scope (D7 = A): the fill palette is not tempo-filtered; automatic half-time when
+  the BPM exceeds the range (option C) is deferred.
+- Tests: `Tests/Editor/PatternTempoFilterTests.cs`.
+- Consumer: ALWTTT's Banco de cartas shows the range and the filter outcome on the «↳» line
+  and warns on `FellBack` / out-of-range overrides.
 
 **Runtime drum-palette enumeration (Ask B, MGP-ALWTTT-DBG-2).**
 `DrumPatternPaletteSO` assets are enumerable at runtime with

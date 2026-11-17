@@ -1868,6 +1868,10 @@ public class DrumPatternEditorWindow : EditorWindow
 
         Undo.RecordObject(newAsset, "Drum Pattern Editor: Save As New");
         CopyWorkingInto(newAsset, Path.GetFileNameWithoutExtension(path));
+        // PATRON-BPM-1: "Save As New" keeps the comfortable tempo range of the
+        // pattern it came from (plain Save leaves the asset's own range alone).
+        newAsset.bpmMin = _working.bpmMin;
+        newAsset.bpmMax = _working.bpmMax;
         _drumStore.Save(newAsset);
 
         targetAsset = newAsset;

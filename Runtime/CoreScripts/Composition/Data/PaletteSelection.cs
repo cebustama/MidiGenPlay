@@ -321,18 +321,72 @@ namespace MidiGenPlay.Composition
             int minHarmonicSubdivisions,
             System.Random rng,
             bool verbose = false)
+            => Pick(palette, desiredTs, minHarmonicSubdivisions, rng, 0, out _, verbose);
+
+        /// <summary>
+        /// PATRON-BPM-1 (D-BPM-1 = A): same TS-aware pick, first narrowed to the
+        /// patterns whose comfortable range holds <paramref name="partBpm"/>.
+        /// - No candidate has a range, or partBpm &lt;= 0: candidate list untouched
+        ///   (byte-identical to the pre-batch pick).
+        /// - D4 = A: with the filter active, a weight-0 entry never "fits".
+        /// - Patterns without a range fit any BPM.
+        /// - Nothing fits: all candidates (FellBack), logged with [PATRON-BPM].
+        /// D2 = A: the filter only removes candidates before
+        /// <see cref="PaletteSelector.Pick{T}"/>, which consumes exactly one
+        /// rng.NextDouble() either way, so the rng state after the pick is the
+        /// same with and without the filter. D3 = A: tempo first, then TS tiers.
+        /// </summary>
+        public static DrumPatternData Pick(
+            DrumPatternPaletteSO palette,
+            TimeSignature desiredTs,
+            int minHarmonicSubdivisions,
+            System.Random rng,
+            int partBpm,
+            out TempoFilterInfo tempo,
+            bool verbose = false)
         {
+            tempo = default;
             if (palette == null || palette.entries == null || palette.entries.Count == 0)
                 return null;
 
             int groupCount = PaletteSelector.DefaultGroupingCount(desiredTs);
 
             var candidates = new List<Candidate<DrumPatternData>>(palette.entries.Count);
+            bool anyRange = false;
             foreach (var e in palette.entries)
             {
                 if (e == null || e.pattern == null) continue;
                 candidates.Add(new Candidate<DrumPatternData>(
                     e.pattern, e.weight, FeaturesFor(e.pattern, groupCount)));
+                if (e.pattern.HasBpmRange) anyRange = true;
+            }
+
+            if (anyRange && partBpm > 0 && candidates.Count > 0)
+            {
+                var fit = new List<Candidate<DrumPatternData>>(candidates.Count);
+                foreach (var c in candidates)
+                    if (c.Weight > 0f && c.Item.FitsBpm(partBpm))
+                        fit.Add(c);
+
+                tempo.partBpm = partBpm;
+                tempo.fitCount = fit.Count;
+                tempo.totalCount = candidates.Count;
+
+                if (fit.Count > 0)
+                {
+                    tempo.status = TempoFilterStatus.Filtered;
+                    if (verbose)
+                        Debug.Log($"[PATRON-BPM] palette='{palette.GetDisplayName()}' bpm={partBpm} " +
+                                  $"fit {fit.Count}/{candidates.Count}.");
+                    candidates = fit;
+                }
+                else
+                {
+                    tempo.status = TempoFilterStatus.FellBack;
+                    Debug.Log($"[PATRON-BPM] palette='{palette.GetDisplayName()}' bpm={partBpm}: " +
+                              $"no pattern's range fits ({candidates.Count} candidates); " +
+                              "picking among all.");
+                }
             }
 
             return PaletteSelector.Pick(

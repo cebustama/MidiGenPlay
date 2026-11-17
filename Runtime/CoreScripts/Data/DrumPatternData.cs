@@ -72,6 +72,38 @@ namespace MidiGenPlay
         public List<Lane> lanes = new List<Lane>();
 
         // -----------------------------
+        // Comfortable tempo (PATRON-BPM-1, D1 = A)
+        // -----------------------------
+        [Header("Tempo cómodo (PATRON-BPM-1)")]
+        [Tooltip("Lowest part BPM this groove sounds good at. 0 = no lower limit. " +
+                 "When any pattern of a palette has a range, the palette only picks " +
+                 "patterns whose range contains the part BPM (if none fits, it picks " +
+                 "among all and says so in the log).")]
+        [Min(0)] public int bpmMin = 0;
+
+        [Tooltip("Highest part BPM this groove sounds good at. 0 = no upper limit.")]
+        [Min(0)] public int bpmMax = 0;
+
+        /// <summary>True when at least one side of the comfortable range is set.</summary>
+        public bool HasBpmRange => bpmMin > 0 || bpmMax > 0;
+
+        /// <summary>True when <paramref name="bpm"/> is inside the comfortable range
+        /// (an unset side is unbounded; no range at all = always fits).</summary>
+        public bool FitsBpm(int bpm) =>
+            (bpmMin <= 0 || bpm >= bpmMin) && (bpmMax <= 0 || bpm <= bpmMax);
+
+        /// <summary>"90–125", "≥ 90", "≤ 125" or "" when there is no range.</summary>
+        public string BpmRangeLabel => FormatBpmRange(bpmMin, bpmMax);
+
+        public static string FormatBpmRange(int min, int max)
+        {
+            if (min > 0 && max > 0) return $"{min}–{max}";
+            if (min > 0) return $"≥ {min}";
+            if (max > 0) return $"≤ {max}";
+            return "";
+        }
+
+        // -----------------------------
         // Runtime-friendly helpers
         // -----------------------------
 
@@ -188,6 +220,8 @@ namespace MidiGenPlay
             clone.beatsPerMeasure = beatsPerMeasure;
             clone.subdivisions = subdivisions;
             clone.TimeSignature = TimeSignature;
+            clone.bpmMin = bpmMin;
+            clone.bpmMax = bpmMax;
 
             clone.lanes = new List<Lane>(lanes.Count);
             foreach (var l in lanes)
@@ -209,6 +243,16 @@ namespace MidiGenPlay
         // Legacy (optional) � kept for backward compatibility with
         // older PianoRoll-based assets. Not used by the new grid.
         // -----------------------------
+#if UNITY_EDITOR
+        private void OnValidate()
+        {
+            if (bpmMin > 0 && bpmMax > 0 && bpmMin > bpmMax)
+                Debug.LogWarning($"[PATRON-BPM] '{name}': bpmMin ({bpmMin}) > bpmMax ({bpmMax}); " +
+                                 "no tempo fits this pattern, so palettes will never pick it " +
+                                 "unless nothing else fits.", this);
+        }
+#endif
+
         [Header("Legacy (PianoRoll-based) � optional / ignored by new grid")]
         public MusicalTimeSpan noteLength = MusicalTimeSpan.Eighth;
         public int velocity = 80;

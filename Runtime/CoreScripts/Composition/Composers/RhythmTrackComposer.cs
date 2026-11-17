@@ -83,6 +83,7 @@ namespace MidiGenPlay.Composition
             var resolvedSource = ResolvedSource.None;
             string resolvedName = null;
             string resolvedPalette = null;
+            var resolvedTempo = default(TempoFilterInfo); // PATRON-BPM-1
 
             if (overrideData != null)
             {
@@ -95,7 +96,7 @@ namespace MidiGenPlay.Composition
                 var pickInfo = default(PatternPickInfo);
                 data = cardCfg != null
                     ? cardCfg.PickPatternOverride(
-                        pickRng, part.TimeSignature, _settings, out pickInfo, LogEnabled)
+                        pickRng, part.TimeSignature, _settings, out pickInfo, LogEnabled, bpm)
                     : null;
 
                 if (data != null)
@@ -104,6 +105,7 @@ namespace MidiGenPlay.Composition
                         ? ResolvedSource.CardPalette : ResolvedSource.CardOverride;
                     resolvedName = pickInfo.sourceAssetName;
                     resolvedPalette = pickInfo.paletteName;
+                    resolvedTempo = pickInfo.tempo;
                 }
                 else if (cfg.Parameters?.Pattern is DrumPatternData trackPattern)
                 {
@@ -123,6 +125,12 @@ namespace MidiGenPlay.Composition
                     sourceAssetName = resolvedName,
                     paletteName = resolvedPalette,
                     proceduralStyleId = styleId,
+                    // PATRON-BPM-1: range of the rendered pattern + what the
+                    // filter did; overrides are only flagged (D5 = A).
+                    patternBpmMin = data != null ? data.bpmMin : 0,
+                    patternBpmMax = data != null ? data.bpmMax : 0,
+                    tempoFilter = resolvedTempo,
+                    patternOutOfRange = data != null && data.HasBpmRange && !data.FitsBpm(bpm),
                 });
             }
 
@@ -411,6 +419,8 @@ namespace MidiGenPlay.Composition
             clone.Measures = measures;
             clone.beatsPerMeasure = dstBeats;
             clone.subdivisions = subdivisions;
+            clone.bpmMin = src.bpmMin; // PATRON-BPM-1: readback keeps the range
+            clone.bpmMax = src.bpmMax;
 
             clone.lanes = new List<DrumPatternData.Lane>();
 

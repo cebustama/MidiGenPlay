@@ -155,6 +155,19 @@ namespace MidiGenPlay.Composition
         /// <summary>The tonality adopted when <see cref="tonalityAdopted"/>;
         /// default otherwise.</summary>
         public Tonality adoptedTonality;
+
+        /// <summary>Rhythm, PATRON-BPM-1: comfortable range of the rendered
+        /// pattern (0 = unset side).</summary>
+        public int patternBpmMin, patternBpmMax;
+
+        /// <summary>Rhythm, PATRON-BPM-1: what the part-BPM filter did to the
+        /// palette pick (NoRanges for overrides and procedural output).</summary>
+        public TempoFilterInfo tempoFilter;
+
+        /// <summary>Rhythm, PATRON-BPM-1 (D5 = A): the rendered pattern has a
+        /// range and the part BPM is outside it. Overrides are never filtered,
+        /// only flagged; a FellBack palette pick can also be out of range.</summary>
+        public bool patternOutOfRange;
     }
 
     /// <summary>
@@ -173,5 +186,34 @@ namespace MidiGenPlay.Composition
 
         /// <summary>Palette asset name when <see cref="fromPalette"/>.</summary>
         public string paletteName;
+
+        /// <summary>PATRON-BPM-1: how the part BPM filtered the palette
+        /// (default <see cref="TempoFilterStatus.NoRanges"/> = untouched).</summary>
+        public TempoFilterInfo tempo;
+    }
+
+    /// <summary>PATRON-BPM-1: what the part-BPM filter did to a palette pick.</summary>
+    public enum TempoFilterStatus
+    {
+        /// <summary>No candidate has a range (or no BPM was given): the pick is
+        /// the pre-PATRON-BPM-1 pick, byte for byte.</summary>
+        NoRanges = 0,
+        /// <summary>Picked only among the candidates whose range holds the BPM.</summary>
+        Filtered = 1,
+        /// <summary>Some candidate has a range but none fits the BPM: picked
+        /// among all (D-BPM-1 = A) and logged.</summary>
+        FellBack = 2,
+    }
+
+    /// <summary>PATRON-BPM-1: readback of the part-BPM filter for one pick.</summary>
+    public struct TempoFilterInfo
+    {
+        public TempoFilterStatus status;
+        /// <summary>The part BPM the filter used (0 = none given).</summary>
+        public int partBpm;
+        /// <summary>Candidates that fit the BPM (Filtered/FellBack only).</summary>
+        public int fitCount;
+        /// <summary>Usable candidates in the palette (Filtered/FellBack only).</summary>
+        public int totalCount;
     }
 }

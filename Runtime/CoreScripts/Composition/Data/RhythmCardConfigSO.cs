@@ -126,13 +126,19 @@ namespace MidiGenPlay.Composition
         /// + override-vs-palette) so the composer's readback can name what was
         /// picked without relying on Unity clone-name suffixes. Filling
         /// <paramref name="pickInfo"/> changes no draw and no pick behavior.
+        ///
+        /// PATRON-BPM-1: <paramref name="partBpm"/> &gt; 0 narrows the palette to
+        /// the patterns whose comfortable range holds it (see
+        /// <see cref="PatternFinder.Pick(DrumPatternPaletteSO, TimeSignature, int, System.Random, int, out TempoFilterInfo, bool)"/>).
+        /// 0 = no filter. The explicit patternOverride is never filtered (D5 = A).
         /// </summary>
         public DrumPatternData PickPatternOverride(
             System.Random rng,
             TimeSignature desiredTimeSignature,
             MidiGenPlayConfig settings,
             out PatternPickInfo pickInfo,
-            bool verbose = false)
+            bool verbose = false,
+            int partBpm = 0)
         {
             pickInfo = default;
             rng ??= new System.Random();
@@ -150,7 +156,9 @@ namespace MidiGenPlay.Composition
             {
                 int minHarmonicSubdivisions = settings != null ? settings.minHarmonicSubdivisions : 4;
                 var picked = PatternFinder.Pick(
-                    patternPalette, desiredTimeSignature, minHarmonicSubdivisions, rng, verbose);
+                    patternPalette, desiredTimeSignature, minHarmonicSubdivisions, rng,
+                    partBpm, out var tempo, verbose);
+                pickInfo.tempo = tempo;
                 if (picked != null)
                 {
                     pickInfo.fromPalette = true;
