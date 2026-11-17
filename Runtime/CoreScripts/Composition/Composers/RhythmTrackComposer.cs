@@ -272,6 +272,9 @@ namespace MidiGenPlay.Composition
                 // BATERÍA-SOLO-1: the render-scoped solo request (null = off).
                 var soloReq = cfg.Parameters?.DrumSolo;
                 var fillSettings = DrumFillPlanner.FromCard(cardCfg, ctx?.trackSeed ?? 0, soloReq);
+                // D-SOLO-BPM: fast parts play the solo at half resolution.
+                if (fillSettings != null && soloReq != null)
+                    fillSettings.soloHalfTime = soloReq.halfTimeAboveBpm > 0 && bpm > soloReq.halfTimeAboveBpm;
                 if (DrumFillPlanner.IsActive(fillSettings))
                 {
                     var props = TimeSignatureProperties[part.TimeSignature];
@@ -297,7 +300,8 @@ namespace MidiGenPlay.Composition
                     if (soloReq != null)
                         Debug.Log($"[BATERIA-SOLO] part='{part.Name}' mus='{cfg.MusicianId}' " +
                                   $"trackSeed={ctx?.trackSeed ?? 0} fillSeed={fillSettings.fillSeed} " +
-                                  $"{soloReq} contrast={fillSettings.accentContrast:0.##} | " +
+                                  $"{soloReq} bpm={bpm} halfTime={fillSettings.soloHalfTime} " +
+                                  $"contrast={fillSettings.accentContrast:0.##} | " +
                                   DrumFillPlanner.DescribeSolo(fillChoices));
                 }
             }

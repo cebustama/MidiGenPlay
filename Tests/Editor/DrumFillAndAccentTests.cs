@@ -557,6 +557,46 @@ namespace MidiGenPlay.Tests.Editor
             Assert.That(seen.Count, Is.EqualTo(DrumFillPlanner.SoloVariantCount));
         }
 
+        // D-SOLO-BPM (2026-11-17): above the threshold the solo halves its grid.
+        [Test]
+        public void Solo_HalfTime_HalvesSixteenthsAndSextuplets_KeepsEighths()
+        {
+            Assert.That(DrumFillPlanner.HalfTimeResolution(4, true), Is.EqualTo(2));
+            Assert.That(DrumFillPlanner.HalfTimeResolution(6, true), Is.EqualTo(3));
+            Assert.That(DrumFillPlanner.HalfTimeResolution(3, true), Is.EqualTo(3));
+            Assert.That(DrumFillPlanner.HalfTimeResolution(2, true), Is.EqualTo(2));
+            Assert.That(DrumFillPlanner.HalfTimeResolution(4, false), Is.EqualTo(4));
+        }
+
+        [Test]
+        public void Solo_HalfTime_EveryCharacter_PlaysAtMostEighthTriplets_SameEnding()
+        {
+            for (int v = 0; v < DrumFillPlanner.SoloVariantCount; v++)
+            {
+                var slow = Solo(DrumSoloShape.ChainedFills, seed: 3, variant: v);
+                var fast = Solo(DrumSoloShape.ChainedFills, seed: 3, variant: v);
+                fast.soloHalfTime = true;
+
+                var a = Build(Groove(), 4, slow, out _);
+                var b = Build(Groove(), 4, fast, out var choices);
+
+                Assert.That(b.Max(h => h.stepsPerBeat), Is.LessThanOrEqualTo(4), $"V{v}: cadence grid at most 2×2");
+                // Beat 0 also carries the entrance crash on the groove's grid; skip it.
+                Assert.That(b.Where(h => h.Beat > 1e-9 && h.Beat < 12).Max(h => h.stepsPerBeat), Is.LessThanOrEqualTo(3),
+                    $"V{v}: solo measures at most 8th triplets");
+                Assert.That(b.Count, Is.LessThan(a.Count), $"V{v}: fewer hits than at full resolution");
+                Assert.That(b.Max(h => h.Beat), Is.EqualTo(15.0).Within(1e-9), $"V{v}: same final hit");
+                Assert.That(choices.Last().cadence, Is.True);
+            }
+        }
+
+        [Test]
+        public void Solo_HalfTime_OffByDefault_InTheSettings()
+        {
+            Assert.That(Solo(DrumSoloShape.ChainedFills).soloHalfTime, Is.False);
+            Assert.That(new DrumSoloRequest().halfTimeAboveBpm, Is.EqualTo(150));
+        }
+
         [Test]
         public void Solo_SixEight_EndsOnTheLastEighth()
         {

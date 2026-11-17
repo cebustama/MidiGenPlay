@@ -33,10 +33,15 @@ namespace MidiGenPlay.Composition
         public bool entranceCrash = true;
         /// <summary>The last measure is a crescendo ending in one hit with crash, then silence.</summary>
         public bool cadence = true;
+        /// <summary>D-SOLO-BPM (2026-11-17): above this tempo the solo plays at half
+        /// resolution (16ths → 8ths, sextuplets → 8th triplets, cadence roll too).
+        /// 0 = never. The composer compares it with the part's BPM.</summary>
+        public int halfTimeAboveBpm = 150;
 
         public override string ToString()
             => $"shape={shape} variant={(variant < 0 ? "hash" : variant.ToString())} " +
-               $"minContrast={minAccentContrast:0.##} entrance={entranceCrash} cadence={cadence}";
+               $"minContrast={minAccentContrast:0.##} entrance={entranceCrash} cadence={cadence} " +
+               $"halfTimeAbove={halfTimeAboveBpm}";
     }
 
     /// <summary>
@@ -100,6 +105,9 @@ namespace MidiGenPlay.Composition
             public int fillSeed;
             /// <summary>BATERÍA-SOLO-1: null = normal fills.</summary>
             public DrumSoloRequest solo;
+            /// <summary>D-SOLO-BPM: set by the composer when the part's BPM is above
+            /// <see cref="DrumSoloRequest.halfTimeAboveBpm"/>.</summary>
+            public bool soloHalfTime;
         }
 
         public const int ProceduralVariantCount = 4;
@@ -545,7 +553,7 @@ namespace MidiGenPlay.Composition
                 if (last && req.cadence)
                 {
                     int cStart = req.shape == DrumSoloShape.GrooveAndFills ? bpb / 2 : 0;
-                    fillHits.AddRange(SoloCadence(m, bpb, beatUnit, grooveSpb, cStart));
+                    fillHits.AddRange(SoloCadence(m, bpb, beatUnit, grooveSpb, cStart, s.soloHalfTime));
                     choices.Add(new FillChoice
                     {
                         measure = m, startBeat = cStart, procedural = true,
@@ -576,7 +584,7 @@ namespace MidiGenPlay.Composition
                         break;
                 }
 
-                fillHits.AddRange(SoloPhrase(variant, m, bpb, beatUnit, grooveSpb, start, s.fillSeed));
+                fillHits.AddRange(SoloPhrase(variant, m, bpb, beatUnit, grooveSpb, start, s.fillSeed, s.soloHalfTime));
                 choices.Add(new FillChoice
                 {
                     measure = m, startBeat = start, procedural = true,
@@ -589,6 +597,11 @@ namespace MidiGenPlay.Composition
         /// <summary>Base solo resolution: X/8 → 2 per eighth; triplet grid → 3; else 16ths.</summary>
         public static int SoloResolution(int beatUnit, int grooveSpb)
             => beatUnit == 8 ? 2 : IsTripletGrid(grooveSpb) ? 3 : 4;
+
+        /// <summary>D-SOLO-BPM: half resolution for fast tempos. Only 4 (16ths) and
+        /// 6 (sextuplets) halve; 8ths and 8th triplets are already playable.</summary>
+        public static int HalfTimeResolution(int res, bool halfTime)
+            => halfTime && res >= 4 && res % 2 == 0 ? res / 2 : res;
 
         private static int Ramp(int i, int n, int from, int to)
             => n > 1 ? Mathf.RoundToInt(from + (to - from) * (float)i / (n - 1)) : to;
@@ -604,7 +617,8 @@ namespace MidiGenPlay.Composition
         /// measure, in the given character. Pure: (variant, m, meter, seed).
         /// </summary>
         public static List<Hit> SoloPhrase(
-            int variant, int m, int bpb, int beatUnit, int grooveSpb, int startBeat, int fillSeed)
+            int variant, int m, int bpb, int beatUnit, int grooveSpb, int startBeat, int fillSeed,
+            bool halfTime = false)
         {
             var hits = new List<Hit>();
             int beats = bpb - startBeat;
@@ -621,7 +635,7 @@ namespace MidiGenPlay.Composition
             {
                 case 0: // tom triplets (Bonham): hand, hand, foot
                 {
-                    int res = beatUnit == 8 ? 2 : 6;
+                    int res = HalfTimeResolution(beatUnit == 8 ? 2 : 6, halfTime);
                     int n = beats * res;
                     int b0 = (m * bpb + startBeat) * res;
                     var pairs = new[]
@@ -647,7 +661,7 @@ namespace MidiGenPlay.Composition
                 }
                 case 1: // cascade (Moon): each beat runs round the kit from a hashed drum
                 {
-                    int res = SoloResolution(beatUnit, grooveSpb);
+                    int res = HalfTimeResolution(SoloResolution(beatUnit, grooveSpb), halfTime);
                     int n = beats * res;
                     int b0 = (m * bpb + startBeat) * res;
                     for (int k = 0; k < beats; k++)
@@ -670,7 +684,7 @@ namespace MidiGenPlay.Composition
                 }
                 case 2: // rudiments (Buddy Rich): snare singles, accents every 3 move round the kit
                 {
-                    int res = SoloResolution(beatUnit, grooveSpb);
+                    int res = HalfTimeResolution(SoloResolution(beatUnit, grooveSpb), halfTime);
                     int n = beats * res;
                     int b0 = (m * bpb + startBeat) * res;
                     for (int i = 0; i < n; i++)
@@ -715,7 +729,7 @@ namespace MidiGenPlay.Composition
                 }
                 default: // 4 machine (industrial): flat, kick on every beat, metal on the off-beat
                 {
-                    int res = SoloResolution(beatUnit, grooveSpb);
+                    int res = HalfTimeResolution(SoloResolution(beatUnit, grooveSpb), halfTime);
                     int n = beats * res;
                     int b0 = (m * bpb + startBeat) * res;
                     for (int i = 0; i < n; i++)
@@ -743,11 +757,12 @@ namespace MidiGenPlay.Composition
         /// double density on the beat before the last; then ONE hit (snare +
         /// kick + crash) on the measure's last beat and silence to the end.
         /// </summary>
-        public static List<Hit> SoloCadence(int m, int bpb, int beatUnit, int grooveSpb, int startBeat)
+        public static List<Hit> SoloCadence(int m, int bpb, int beatUnit, int grooveSpb, int startBeat,
+            bool halfTime = false)
         {
             var hits = new List<Hit>();
             int finalBeat = bpb - 1;
-            int res = SoloResolution(beatUnit, grooveSpb);
+            int res = HalfTimeResolution(SoloResolution(beatUnit, grooveSpb), halfTime);
 
             // Roll steps over a doubled grid so the last beat can double up.
             int fine = res * 2;
