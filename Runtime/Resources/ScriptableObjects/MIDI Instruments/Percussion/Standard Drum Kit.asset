@@ -42,7 +42,28 @@ MonoBehaviour:
     octave: 2
   - percussionType: 45
     noteName: 9
-    octave: 2
+    octave: 1
   - percussionType: 50
+    noteName: 2
+    octave: 2
+  - percussionType: 37
+    noteName: 1
+    octave: 1
+  - percussionType: 39
+    noteName: 3
+    octave: 1
+  - percussionType: 41
+    noteName: 5
+    octave: 1
+  - percussionType: 43
+    noteName: 7
+    octave: 1
+  - percussionType: 47
     noteName: 11
+    octave: 1
+  - percussionType: 48
+    noteName: 0
+    octave: 2
+  - percussionType: 53
+    noteName: 5
     octave: 2

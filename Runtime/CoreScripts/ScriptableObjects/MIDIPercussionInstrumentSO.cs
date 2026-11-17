@@ -33,8 +33,11 @@ public class MIDIPercussionInstrumentSO : MIDIInstrumentSO
         new PercussionMapping { percussionType = GeneralMidiPercussion.OpenHiHat, noteName = NoteName.ASharp, octave = 1 },
         new PercussionMapping { percussionType = GeneralMidiPercussion.CrashCymbal1, noteName = NoteName.CSharp, octave = 2 },
         new PercussionMapping { percussionType = GeneralMidiPercussion.RideCymbal1, noteName = NoteName.DSharp, octave = 2 },
-        new PercussionMapping { percussionType = GeneralMidiPercussion.LowTom, noteName = NoteName.A, octave = 2 },
-        new PercussionMapping { percussionType = GeneralMidiPercussion.HighTom, noteName = NoteName.B, octave = 2 }
+        new PercussionMapping { percussionType = GeneralMidiPercussion.LowTom, noteName = NoteName.A, octave = 1 },   // 45 [D-KIT-1]
+        new PercussionMapping { percussionType = GeneralMidiPercussion.HighTom, noteName = NoteName.D, octave = 2 }   // 50 [D-KIT-1]
+        // [D-KIT-1 B, 2026-11-17] The shipped kit assets also map side stick, clap, floor/mid
+        // toms and ride bell at their GM keys. This default stays at 8 entries on purpose:
+        // PercussionNoteResolverTests use it as the "partial kit" that exercises substitution.
     };
 
     /// <summary>
