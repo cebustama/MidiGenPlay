@@ -105,7 +105,7 @@ ul{padding-left:1.2em;margin:0}
     <div class="stack read">
       <p class="eyebrow">Brian Eno · «Generative Music» · charla en San Francisco, 8 de junio de 1996</p>
       <h1>Semillas de Eno</h1>
-      <p class="lead">En 1996 Eno propuso otra forma de componer: no escribes la pieza, escribes las reglas y dejas que las reglas la hagan. Esta página recorre esa charla, el ensayo de 1976 donde empezó a pensarlo y la presentación de <em>Scape</em> con Peter Chilvers, y te deja oír y tocar las ideas.</p>
+      <p class="lead">En 1996 Eno propuso otra forma de componer: no escribes la pieza, escribes las reglas y dejas que las reglas la hagan. Esta página recorre esa charla, el ensayo de 1976 donde empezó a pensarlo la presentación de <em>Scape</em> con Peter Chilvers y, como contrapunto, las <em>Sonic Meditations</em> de Pauline Oliveros, y te deja oír y tocar las ideas.</p>
       <p class="find">Dónde leerla: la transcripción completa de la charla está gratis en <a href="https://inmotionmagazine.com/eno1.html" target="_blank" rel="noopener">In Motion Magazine</a>, publicada el 7 de julio de 1996 (unos 20 minutos de lectura, en inglés). El ensayo de 1976 está en <a href="https://www.bussigel.com/systemsforplay/wp-content/uploads/2013/12/Eno_Generating.pdf" target="_blank" rel="noopener">este PDF</a> y la presentación de <em>Scape</em>, en <a href="https://youtu.be/JFsUQpP1afM" target="_blank" rel="noopener">YouTube</a>.</p>
       <p class="tl"><b>Talleres musicales.</b> Esta página es la de fundamentos: de dónde vienen las ideas de tus talleres. Cada instrumento dice cuál lo usa. Índice: <a href="https://claudiobustamante.com/privado/talleres-musicales/" target="_blank" rel="noopener">Talleres musicales</a>.</p>
       <p class="note-s">El sonido empieza solo cuando tocas un botón ▶. El botón ■ Silencio, abajo a la derecha, apaga todo.</p>
@@ -175,7 +175,7 @@ ul{padding-left:1.2em;margin:0}
     <div class="bench scroll" role="img" aria-label="Línea de tiempo de 1964 a 2017">
       <svg viewBox="0 0 760 190" id="timeline"></svg>
     </div>
-    <p class="note-s read">Las tres primeras las cita la charla de 1996 (Riley, Reich y Conway). <em>Discreet Music</em>, el ensayo de 1976, <em>Bloom</em>, <em>Scape</em> y <em>Reflection</em> no aparecen en ella; las añado porque marcan el antes y el después. La fecha de la presentación de <em>Scape</em> es probable, no comprobada.</p>
+    <p class="note-s read">Las tres primeras las cita la charla de 1996 (Riley, Reich y Conway). <em>Discreet Music</em>, las <em>Sonic Meditations</em>, el ensayo de 1976, <em>Bloom</em>, <em>Scape</em> y <em>Reflection</em> no aparecen en ella; las añado porque marcan el antes y el después. La fecha de la presentación de <em>Scape</em> es probable, no comprobada.</p>
   </div>
 </section>
 
@@ -372,6 +372,36 @@ ul{padding-left:1.2em;margin:0}
   </div>
 </section>
 
+<section id="oliveros">
+  <div class="stack">
+    <p class="kicker">Instrumento 9 · 1971</p>
+    <h2>Afinarse hacia el centro</h2>
+    <div class="stack read">
+      <p>En 1971, mientras Eno empezaba a pensar en sistemas, Pauline Oliveros escribió las <em>Sonic Meditations</em> para el ♀ Ensemble, su grupo de mujeres en California. Son 25 piezas sin notas: instrucciones de texto para hacer sonidos, imaginarlos, escuchar los que hay y recordarlos. No hace falta saber música. La introducción dice que la música es un subproducto bienvenido: lo que se busca es la atención del grupo.</p>
+      <p>También es una idea sobre el poder. Según Oliveros, la Iglesia, las cortes y luego el Muzak de las tiendas siempre han decidido qué se oye; las meditaciones quieren devolver el control del sonido a cada persona. La orquesta como ejército de Eno (1976) es la misma pregunta vista desde la partitura.</p>
+      <p>La meditación XVI tiene la regla más cercana a <em>Paragraph 7</em>, pero al revés. Todos empiezan a la vez, cada uno en una nota cualquiera, cada nota lo que dura un aliento. Cada uno escucha el centro de lo que suena el grupo y en el aliento siguiente corrige un poco hacia él, hasta que todos cantan la misma nota. Mantienen ese unísono más o menos el tiempo que tardaron en llegar y luego se van alejando del centro. En Cardew cada cantante busca una nota que oye; aquí todos buscan el centro. Allí sale un acorde; aquí, primero un unísono y después otra vez un acorde.</p>
+      <blockquote><p>«Become performers by not performing.»</p><p class="tr">Sed intérpretes sin interpretar (meditación XVII, <em>Ear Ly</em>).</p></blockquote>
+    </div>
+    <div class="bench">
+      <canvas id="cv9" class="cv-wide" style="height:280px" aria-label="Una línea por voz: la altura de cada una a lo largo del tiempo, y el centro del grupo punteado"></canvas>
+      <div class="controls">
+        <button class="play" id="b9" type="button" aria-pressed="false">▶ Respirar y cantar</button>
+        <button id="q9" type="button">Otras voces</button>
+        <label class="ctl" for="n9">voces <input type="range" id="n9" min="3" max="16" step="1" value="8"><output id="n9o" class="mono">8</output></label>
+        <label class="ctl" for="st9">corrección por aliento <input type="range" id="st9" min="0.1" max="1.5" step="0.05" value="0.4"><output id="st9o" class="mono">0,40 st</output></label>
+        <label class="ctl" for="er9">oído imperfecto <input type="range" id="er9" min="0" max="0.6" step="0.05" value="0.15"></label>
+        <label class="ctl" for="rt9"><input type="checkbox" id="rt9"> volver a la nota de partida (la variación)</label>
+        <label class="ctl" for="sp9">velocidad
+          <select id="sp9"><option value="1">×1</option><option value="3" selected>×3</option><option value="8">×8</option></select>
+        </label>
+      </div>
+      <div class="readout" id="r9"></div>
+      <p class="note-s">Simplifico: el «centro» es el promedio de lo que suena, cada aliento dura de 3 a 6 s, y llamo unísono a que todas las voces estén a menos de un sexto de semitono. Las alturas son continuas: entre el principio y el unísono se oyen los batidos de notas casi iguales. «Alejarse» lo leo como irse a otra nota a una distancia parecida a la de partida; la partitura no dice más.</p>
+    </div>
+    <p class="tl read"><b>En tus talleres:</b> la meditación XXIII, de tono puro a banda de ruido en cada aliento, y la XIV, siempre hacia abajo, son modos de voz posibles para el <a href="https://claudiobustamante.com/privado/taller-melodia/" target="_blank" rel="noopener">Taller de melodías</a>; en <em>Telepathic Improvisation</em> (III) el público «envía» a los músicos una altura, cuándo parar, el volumen o un carácter, como el público de ALWTTT empuja a la banda.</p>
+  </div>
+</section>
+
 <section id="tuyo">
   <div class="stack read">
     <p class="kicker">Con lo tuyo</p>
@@ -379,6 +409,7 @@ ul{padding-left:1.2em;margin:0}
     <ul class="stack">
       <li><b>Los demás escuchan.</b> (<a href="https://claudiobustamante.com/privado/taller-bajo/" target="_blank" rel="noopener">Taller de bajo</a>) La regla de Cardew y la matriz de <em>Scape</em> son el mismo principio que tu bajo y tu comping cuando siguen los acentos de la batería: cada pista decide mirando a las otras. Reglas del tipo «solo si…» serían el paso siguiente.</li>
       <li><b>Niveles de pista.</b> <em>Scape</em> desbloquea paletas con el uso, y a sus usuarios les gustó. Es un precedente de tu idea de subir de nivel las pistas al rejugar o mejorar una carta en ALWTTT.</li>
+      <li><b>Escuchar en lugar de tocar.</b> Las <em>Sonic Meditations</em> de Oliveros llevan la idea al otro extremo: la regla no produce una obra, produce atención. Y suman una compositora a una historia que suele contarse solo con hombres (el efecto Matilda que te interesa). Ojo: algunas meditaciones prometen telepatía o sanación sin pruebas, y dos títulos usan imágenes indígenas (<em>Native</em>, <em>The Flaming Indian</em>) sin contexto en la partitura.</li>
       <li><b>Algoritmo o heurística.</b> En la distinción de Beer que usa Eno, tu agente de armonía es una heurística: busca una meta que no conoce y evalúa el progreso contra un criterio.</li>
       <li><b>Poder y jerarquía.</b> En 1976 Eno lee la orquesta como un ejército y la música experimental como otra forma de organizarse; en 2012 lo liga con sociedades que se organizan solas. Toca tu interés por el poder. Ojo con su nota 1: afirma sin pruebas que el rango en la música clásica india refleja el sistema de castas.</li>
       <li><b>MidiGenPlay y ALWTTT.</b> Tu motor es generativo en el sentido de Eno (reglas, no partituras), pero determinista: la semilla fijada de MGP-REPRO-1 hace repetible lo que Eno quería irrepetible. ALWTTT puede tener las dos cosas: semilla nueva en cada gig, semilla fija para probar.</li>
@@ -400,6 +431,7 @@ ul{padding-left:1.2em;margin:0}
       <li>Brian Eno y Peter Chilvers, presentación de <em>Scape</em> en Londres (probablemente 2012), <a href="https://youtu.be/JFsUQpP1afM" target="_blank" rel="noopener">vídeo del canal Star Sessions</a>, 45 min. Fuente de la sección de 2012 (los minutos van entre paréntesis).</li>
       <li>Brian Eno, <em>Ambient 1: Music for Airports</em> (1978) y <em>Discreet Music</em> (1975), con el diagrama del sistema en sus notas.</li>
       <li>Terry Riley, <em>In C</em> (1964): 53 frases.</li>
+      <li>Pauline Oliveros, <em>Sonic Meditations</em> (marzo a noviembre de 1971), Smith Publications, dedicadas al ♀ Ensemble y a Amelia Earhart. <a href="https://www.soundportraits.info/wp-content/uploads/2019/06/Oliveros_Pauline_Sonic_Meditations_1974.pdf" target="_blank" rel="noopener">PDF</a> (partitura escaneada). Fuente del instrumento 9.</li>
       <li>Steve Reich, <em>It's Gonna Rain</em> (1965) y el ensayo «Music as a Gradual Process» (1968), en <em>Writings on Music</em> (2002).</li>
       <li>Martin Gardner, «Mathematical Games», <em>Scientific American</em> 223 (4), octubre de 1970: el Juego de la vida.</li>
       <li>Kevin Kelly, <em>Out of Control</em> (1994).</li>
@@ -751,6 +783,60 @@ function draw7(){const {g,w,h}=c7;g.clearRect(0,0,w,h);const topH=h*.58,rows=HI7
   line(P7.silent&&P7.silent.curve,PAL.muted,1.5);if(P7.live)line(P7.live.curve,PAL.accent,2.5);}
 silent7();
 
+/* ---------- 9 · Oliveros, meditación XVI (simulación propia) ---------- */
+const P9={n:8,step:.4,err:.15,ret:false,speed:3,on:false,S:null,seed:1971};
+const bus9=Bus();const LO9=48,HI9=72;
+function newSim9(seed){const r=rng(seed);const S={t:0,r,phase:'conv',tConv:0,tDron:0,voices:[]};
+  for(let j=0;j<P9.n;j++){const p=LO9+r()*(HI9-LO9);S.voices.push({orig:p,p,end:r()*1.5,target:null,trace:[[0,p]],done:false});}
+  return S;}
+const center9=S=>{const v=S.voices.filter(x=>!x.done);return v.reduce((a,x)=>a+x.p,0)/Math.max(1,v.length);};
+const spread9=S=>{const v=S.voices.filter(x=>!x.done).map(x=>x.p);return v.length?Math.max(...v)-Math.min(...v):0;};
+function step9(S,dt,onBreath){S.t+=dt;const r=S.r;
+  if(S.phase==='dron'&&S.t>=S.tDron){S.phase='div';const c=center9(S);
+    S.voices.forEach(v=>{v.target=P9.ret?v.orig:Math.max(LO9-4,Math.min(HI9+4,c+(v.orig-c)*(.6+.8*r())+(r()-.5)*3));});}
+  S.voices.forEach((v,j)=>{if(v.done||S.t<v.end)return;
+    const c=center9(S);const heard=c+(r()*2-1)*P9.err*Math.min(1,spread9(S)/2);
+    if(S.phase==='conv'){const d=heard-v.p;v.p+=Math.sign(d)*Math.min(Math.abs(d),P9.step*(.6+.8*r()));}
+    else if(S.phase==='dron'){v.p+=(c-v.p)*.8;}
+    else if(S.phase==='div'){const d=v.target-v.p;if(Math.abs(d)<.05){v.done=true;v.trace.push([S.t,v.p]);return;}v.p+=Math.sign(d)*Math.min(Math.abs(d),P9.step*(.6+.8*r()));}
+    else return;
+    const br=3+r()*3;v.end=S.t+br;v.trace.push([S.t,v.p]);if(onBreath)onBreath(v,j,br);});
+  if(S.phase==='conv'&&S.t>2&&(spread9(S)<1/6||S.t>240)){S.phase='dron';S.forced=spread9(S)>=1/6;S.tConv=S.t;S.tDron=S.t+Math.min(90,S.t);}
+  if(S.phase==='div'&&S.voices.every(v=>v.done))S.phase='fin';
+  return S.phase==='fin';}
+function report9(){const S=P9.S;if(!S){$('r9').textContent=`${P9.n} voces, cada una en una nota al azar entre Do3 y Do5.`;return;}
+  const sp=fmtNum(spread9(S),1);const lab={conv:`Se buscan: entre la voz más grave y la más aguda hay ${sp} semitonos.`,
+    dron:S.forced?`En 240 s no llegaron al unísono (con correcciones tan pequeñas tardarían mucho): sostienen el acorde estrecho que tienen.`:`Unísono a los ${Math.round(S.tConv)} s. Lo sostienen otro tanto.`,div:`Se alejan del centro (llegaron al unísono a los ${Math.round(S.tConv)} s).`,fin:`Terminó: unísono a los ${Math.round(S.tConv)} s, ${Math.round(S.t)} s en total.`};
+  $('r9').textContent=lab[S.phase];}
+function voice9(v,j,br){const g=Math.min(.11,.32/Math.sqrt(P9.n));note(AC.currentTime+.02,v.p,{kind:'pad',dur:br/P9.speed,gain:g,pan:(j/Math.max(1,P9.n-1)-.5)*1.4,send:.5,dest:bus9.get()});}
+function start9(){ac();P9.S=newSim9(P9.seed);P9.on=true;setPlay($('b9'),true,'■ Parar','');}
+const stop9=()=>{P9.on=false;bus9.kill();setPlay($('b9'),false,'','▶ Respirar y cantar');};
+stops.push(stop9);
+$('b9').onclick=()=>{P9.on?stop9():start9();};
+$('q9').onclick=()=>{P9.seed=Math.floor(Math.random()*1e6);if(P9.on){bus9.kill();start9();}else{P9.S=null;report9();}};
+$('n9').oninput=e=>{P9.n=parseInt(e.target.value,10);$('n9o').textContent=P9.n;if(P9.on)stop9();P9.S=null;report9();};
+$('st9').oninput=e=>{P9.step=parseFloat(e.target.value);$('st9o').textContent=fmtNum(P9.step,2)+' st';};
+$('er9').oninput=e=>{P9.err=parseFloat(e.target.value);};
+$('rt9').onchange=e=>{P9.ret=e.target.checked;};
+$('sp9').onchange=e=>{P9.speed=parseFloat(e.target.value);};
+function tick9(dt){if(!P9.on||!P9.S)return;const fin=step9(P9.S,dt*P9.speed,voice9);report9();if(fin){P9.on=false;setPlay($('b9'),false,'','▶ Respirar y cantar');}}
+const c9=makeCanvas('cv9');
+function draw9(){const {g,w,h}=c9;g.clearRect(0,0,w,h);const lx=34,top=10,bot=h-20;const S=P9.S;
+  const lo=LO9-5,hi=HI9+5,Y=m=>bot-(m-lo)/(hi-lo)*(bot-top);
+  g.font='10px "IBM Plex Mono", monospace';g.textAlign='left';g.textBaseline='middle';
+  [[48,'Do3'],[60,'Do4'],[72,'Do5']].forEach(([m,l])=>{g.fillStyle=PAL.muted;g.fillText(l,2,Y(m));g.strokeStyle=PAL.line;g.lineWidth=1;g.beginPath();g.moveTo(lx,Y(m));g.lineTo(w-4,Y(m));g.stroke();});
+  if(!S){g.fillStyle=PAL.muted;g.textAlign='center';g.fillText('pulsa ▶ para que empiecen a respirar',lx+(w-lx)/2,(top+bot)/2);return;}
+  const T=Math.max(60,S.t*1.08),X=t=>lx+t/T*(w-lx-6);
+  if(S.tConv){g.fillStyle=PAL.soft;g.fillRect(X(S.tConv),top,X(Math.min(S.t,S.tDron))-X(S.tConv),bot-top);g.fillStyle=PAL.muted;g.textAlign='left';g.textBaseline='top';g.fillText('unísono',X(S.tConv)+4,top+2);}
+  S.voices.forEach(v=>{g.strokeStyle=PAL.accent;g.globalAlpha=.75;g.lineWidth=1.6;g.beginPath();let py=0;
+    v.trace.forEach(([t,p],i)=>{const x=X(t),y=Y(p);if(i){g.lineTo(x,py);g.lineTo(x,y);}else g.moveTo(x,y);py=y;});
+    if(!v.done)g.lineTo(X(S.t),py);g.stroke();g.globalAlpha=1;
+    if(!v.done){g.fillStyle=PAL.note;g.beginPath();g.arc(X(S.t),py,3.5,0,7);g.fill();}});
+  if(S.phase!=='fin'){const c=center9(S);g.setLineDash([4,4]);g.strokeStyle=PAL.ink;g.lineWidth=1;g.beginPath();g.moveTo(lx,Y(c));g.lineTo(w-4,Y(c));g.stroke();g.setLineDash([]);
+    g.fillStyle=PAL.ink;g.textAlign='right';g.textBaseline='bottom';g.fillText('centro',w-6,Y(c)-2);}
+  g.fillStyle=PAL.muted;g.textAlign='right';g.textBaseline='top';g.fillText(Math.round(S.t)+' s',w-6,bot+4);}
+report9();
+
 /* ---------- 8 · matriz de reglas (estilo Scape, reglas propias) ---------- */
 const CH8=[[50,57,62,65],[48,55,60,64],[46,53,58,62]];
 const E8=[
@@ -809,7 +895,7 @@ function drawStatic(){
   const tl=$('timeline');if(tl){tl.innerHTML='';const X=y=>40+(y-1960)/60*680;
     el('line',{x1:30,y1:95,x2:730,y2:95,stroke:PAL.ink,'stroke-width':2},tl);
     [1960,1970,1980,1990,2000,2010,2020].forEach(y=>{el('line',{x1:X(y),y1:91,x2:X(y),y2:99,stroke:PAL.muted},tl);el('text',{x:X(y),y:116,fill:PAL.muted,'font-size':11,'text-anchor':'middle'},tl,String(y));});
-    const ev=[[1964,'In C · Riley',1,1],[1965,"It's Gonna Rain · Reich",2,1],[1970,'Juego de la vida · Conway',1,-1],[1975,'Discreet Music',2,-1],[1978,'Music for Airports',3,1],
+    const ev=[[1964,'In C · Riley',1,1],[1965,"It's Gonna Rain · Reich",2,1],[1970,'Juego de la vida · Conway',1,-1],[1975,'Discreet Music',2,-1],[1971,'Sonic Meditations · Oliveros',4,-1],[1978,'Music for Airports',3,1],
       [1976,'ensayo de la variedad',3,-1],[1994,'Out of Control · Kelly',1,-1],[1996,'la charla · Koan',2,1],[2008,'Bloom',2,-1],[2012,'Scape · con Chilvers',3,1],[2017,'Reflection',1,1]];
     ev.forEach(([y,lab,lvl,s])=>{const x=X(y);const yy=s>0?95-lvl*24:95+18+lvl*18;
       el('line',{x1:x,y1:95,x2:x,y2:s>0?yy+4:yy-12,stroke:PAL.line},tl);
@@ -839,6 +925,7 @@ function frame(now){const dt=Math.min(.1,(now-last)/1000);last=now;
   if(c4a.vis||c4b.vis)draw4();
   if(c5.vis)draw5();if(c6.vis)draw6();
   tick7(dt);if(c7.vis)draw7();if(c8.vis)draw8();
+  tick9(dt);if(c9.vis)draw9();
   requestAnimationFrame(frame);}
 requestAnimationFrame(frame);
 })();
