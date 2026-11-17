@@ -1,0 +1,674 @@
+<title>Semillas de Eno</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Mono:wght@400;500&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap">
+<style>
+/* Layout: una columna de lectura (~68ch) con instrumentos más anchos; cada instrumento es una mesa de trabajo con su lienzo y sus perillas. Paleta de terminal de aeropuerto al amanecer: gris azulado, tinta pizarra, azul de pantalla de salidas y ámbar de nota. */
+:root{
+  --bg:#E8EDEC; --surface:#F5F7F6; --ink:#17222A; --muted:#566369; --line:#C3CECC;
+  --accent:#2C6B84; --note:#B97A12; --soft:rgba(44,107,132,.10);
+  --f-display:"Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --f-body:"Source Serif 4", Georgia, "Times New Roman", serif;
+  --f-mono:"IBM Plex Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0D1418; --surface:#142027; --ink:#E1EAEA; --muted:#93A3A8; --line:#2A3B43;
+  --accent:#7CC1D5; --note:#E5AE48; --soft:rgba(124,193,213,.10); color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0D1418; --surface:#142027; --ink:#E1EAEA; --muted:#93A3A8; --line:#2A3B43;
+  --accent:#7CC1D5; --note:#E5AE48; --soft:rgba(124,193,213,.10); color-scheme:dark}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:17px;line-height:1.6;
+  padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px));padding-block:0 96px}
+.wrap{max-width:1040px;margin:0 auto}
+.read{max-width:68ch}
+h1,h2,h3{font-family:var(--f-display);font-weight:700;line-height:1.1;text-wrap:balance;margin:0}
+h1{font-size:clamp(2.6rem,7vw,4.6rem);letter-spacing:-.02em}
+h2{font-size:clamp(1.5rem,3.4vw,2.1rem);letter-spacing:-.01em}
+h3{font-size:1.1rem}
+p{margin:0}
+a{color:var(--accent);text-underline-offset:3px}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.eyebrow,.kicker{font-family:var(--f-mono);font-size:.74rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.mono{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+.stack{display:flex;flex-direction:column;gap:14px}
+section{padding-block:56px 8px;border-top:1px solid var(--line)}
+section.hero{border-top:0;padding-top:40px}
+.hero-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;align-items:center}
+.lead{font-size:1.18rem}
+.find{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:12px 14px;font-size:.98rem}
+blockquote{margin:0;padding-left:14px;border-left:3px solid var(--note)}
+blockquote p{font-style:italic}
+blockquote .tr{font-style:normal;color:var(--muted);font-size:.93rem}
+.bench{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:16px;display:flex;flex-direction:column;gap:14px;min-width:0}
+canvas{display:block;width:100%;border-radius:4px;touch-action:manipulation}
+.cv-sq{aspect-ratio:1/1;max-width:520px;margin:0 auto}
+.cv-wide{height:260px}
+.cv-roll{height:200px}
+.controls{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
+.ctl{display:flex;align-items:center;gap:8px;font-family:var(--f-mono);font-size:.82rem;color:var(--muted)}
+.ctl input[type=range]{width:140px;accent-color:var(--accent)}
+button{font-family:var(--f-mono);font-size:.84rem;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:5px;padding:7px 12px;cursor:pointer}
+button:hover{border-color:var(--accent)}
+button.play{background:var(--accent);color:var(--bg);border-color:var(--accent);font-weight:500}
+button.play[aria-pressed="true"]{background:var(--note);border-color:var(--note)}
+select,input[type=number]{font-family:var(--f-mono);font-size:.84rem;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:5px;padding:5px 6px}
+input[type=number]{width:7.5em}
+.readout{font-family:var(--f-mono);font-size:.86rem;color:var(--ink);background:var(--soft);border-radius:5px;padding:8px 10px}
+.loop-row{display:grid;grid-template-columns:auto 9.5em minmax(0,1fr) 6.5em;gap:8px;align-items:center;font-family:var(--f-mono);font-size:.82rem}
+.loop-row input[type=range]{width:100%;accent-color:var(--accent)}
+.tag{font-size:.68rem;letter-spacing:.06em;text-transform:uppercase;border:1px solid var(--accent);color:var(--accent);border-radius:3px;padding:0 4px;margin-left:4px}
+.tag.me{border-color:var(--muted);color:var(--muted)}
+.note-s{font-size:.88rem;color:var(--muted)}
+.twins{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.twins figure{margin:0;display:flex;flex-direction:column;gap:6px}
+.twins figcaption{font-family:var(--f-mono);font-size:.78rem;color:var(--muted)}
+.cv-life{aspect-ratio:40/26}
+.rules{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.rule{display:flex;flex-direction:column;gap:6px;align-items:center;text-align:center;font-size:.86rem}
+.mini{display:grid;grid-template-columns:repeat(3,18px);grid-template-rows:repeat(3,18px);gap:2px}
+.mini i{background:var(--bg);border:1px solid var(--line)}
+.mini i.on{background:var(--ink);border-color:var(--ink)}
+.mini i.c{outline:2px solid var(--note);outline-offset:-2px}
+.pairs{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:6px 14px;align-items:baseline}
+.pairs .h{font-family:var(--f-display);font-weight:700}
+.pairs .l{text-align:right}
+.pairs .mid{color:var(--muted);font-family:var(--f-mono);font-size:.8rem}
+.scroll{overflow-x:auto}
+.scroll svg{min-width:640px;width:100%;height:auto;display:block}
+svg text{font-family:var(--f-mono)}
+.pads{display:flex;flex-wrap:wrap;gap:8px}
+.pads button{min-width:56px;padding:12px 10px}
+.links li{margin-bottom:10px}
+ul{padding-left:1.2em;margin:0}
+.fab{position:fixed;right:calc(16px + env(safe-area-inset-right, 0px));bottom:calc(16px + env(safe-area-inset-bottom, 0px));z-index:20;background:var(--ink);color:var(--bg);border-color:var(--ink);box-shadow:0 4px 18px rgba(0,0,0,.18)}
+.diagram svg{width:100%;height:auto;display:block;max-width:720px}
+@media (max-width:760px){
+  .hero-grid,.twins{grid-template-columns:minmax(0,1fr)}
+  .rules{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .loop-row{grid-template-columns:auto 8em minmax(0,1fr);}
+  .loop-row output{grid-column:2 / 4}
+  .pairs{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .pairs .mid{display:none}
+}
+@media (prefers-reduced-motion: reduce){*{scroll-behavior:auto}}
+</style>
+
+<button class="fab" id="silence" type="button">■ Silencio</button>
+
+<main class="wrap">
+
+<section class="hero">
+  <div class="hero-grid">
+    <div class="stack read">
+      <p class="eyebrow">Brian Eno · «Generative Music» · charla en San Francisco, 8 de junio de 1996</p>
+      <h1>Semillas de Eno</h1>
+      <p class="lead">En 1996 Eno propuso otra forma de componer: no escribes la pieza, escribes las reglas y dejas que las reglas la hagan. Esta página recorre las ideas de esa charla y te deja oírlas y tocarlas.</p>
+      <p class="find">Dónde leerla: la transcripción completa está gratis en <a href="https://inmotionmagazine.com/eno1.html" target="_blank" rel="noopener">In Motion Magazine</a>, publicada el 7 de julio de 1996. Son unos 20 minutos de lectura, en inglés.</p>
+      <p class="note-s">El sonido empieza solo cuando tocas un botón ▶. El botón ■ Silencio, abajo a la derecha, apaga todo.</p>
+    </div>
+    <div class="bench">
+      <canvas id="cv1" class="cv-sq" aria-label="Seis anillos, uno por bucle de cinta; cada punto suena al pasar por arriba"></canvas>
+      <div class="controls">
+        <button class="play" id="b1" type="button" aria-pressed="false">▶ Escuchar los bucles</button>
+        <label class="ctl" for="sp1">velocidad
+          <select id="sp1"><option value="1">×1 real</option><option value="4" selected>×4</option><option value="16">×16</option></select>
+        </label>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="airports">
+  <div class="stack">
+    <p class="kicker">Instrumento 1 · 1978</p>
+    <h2>Bucles que no vuelven a coincidir</h2>
+    <div class="stack read">
+      <p>Eno explica <em>Music for Airports</em> (1978) con su propio estudio: notas cantadas grabadas en cintas largas que daban vueltas alrededor de unas sillas de aluminio en el estudio de Conny Plank. Una nota se repite cada 23 ½ segundos, otra cada 25 ⅞ y otra cada 29 <sup>15</sup>⁄<sub>16</sub>. La pieza no está escrita: es lo que pasa cuando esos ciclos se cruzan.</p>
+      <blockquote><p>«They are what's called incommensurable cycles—they are not likely to come back into sync again.»</p><p class="tr">Son ciclos inconmensurables: no es probable que vuelvan a sincronizarse.</p></blockquote>
+      <p>Eno dice que el disco tiene seis elementos. En la charla solo da tres largos; los otros tres de aquí son inventados, igual que las alturas de las notas. Activa bucles, mueve los largos y mira cuánto tardarían en volver a sonar juntos como al principio.</p>
+    </div>
+    <div class="bench">
+      <div id="loops1" class="stack"></div>
+      <div class="readout" id="lcm1"></div>
+    </div>
+  </div>
+</section>
+
+<section id="idea">
+  <div class="stack">
+    <p class="kicker">La idea central</p>
+    <h2>Especificar la obra o especificar las reglas</h2>
+    <div class="stack read">
+      <p>Eno contrapone dos maneras de hacer. La clásica <q>specifies an entity in advance and then builds it</q> (decide la obra de antemano y la construye). La generativa <q>specifies a set of rules and then lets them make the thing</q> (da reglas y deja que ellas hagan la cosa). Toma prestada una frase de Kevin Kelly, autor de <em>Out of Control</em> (1994): la música generativa está fuera de control y la clásica, bajo control.</p>
+    </div>
+    <div class="bench">
+      <div class="pairs">
+        <span class="h l">Clásica</span><span class="mid"></span><span class="h">Generativa</span>
+        <span class="l">decide la obra de antemano</span><span class="mid">↔</span><span>da reglas y deja que hagan</span>
+        <span class="l">predecible</span><span class="mid">↔</span><span>impredecible</span>
+        <span class="l">repetible</span><span class="mid">↔</span><span>irrepetible</span>
+        <span class="l">terminada</span><span class="mid">↔</span><span>inacabada</span>
+        <span class="l">somete las circunstancias</span><span class="mid">↔</span><span>sensible a las circunstancias</span>
+        <span class="l">un centro</span><span class="mid">↔</span><span>muchos centros</span>
+        <span class="l">bajo control</span><span class="mid">↔</span><span>fuera de control</span>
+      </div>
+      <div class="scroll" role="img" aria-label="Una línea entre clásica y generativa con obras ubicadas a lo largo">
+        <svg viewBox="0 0 720 120" id="spectrum"></svg>
+      </div>
+      <p class="note-s">«It's not either or»: Eno dice que la música puede estar en cualquier punto de esa línea. Las posiciones de las obras en la línea son una interpretación mía, no suya.</p>
+    </div>
+    <div class="stack read">
+      <p>La grabación añade otra pieza a esta historia. Según Eno, hasta hace unos cien años nadie oía la misma música dos veces. El disco permitió llevarla a cualquier parte, pero siempre igual. Lo que él buscaba en 1996 era un híbrido: música que suena donde quieras, como un disco, pero distinta cada vez.</p>
+    </div>
+  </div>
+</section>
+
+<section id="linea">
+  <div class="stack">
+    <p class="kicker">Línea de tiempo</p>
+    <h2>De dónde viene y hacia dónde fue</h2>
+    <div class="bench scroll" role="img" aria-label="Línea de tiempo de 1964 a 2017">
+      <svg viewBox="0 0 760 190" id="timeline"></svg>
+    </div>
+    <p class="note-s read">Las tres primeras las cita la propia charla (Riley, Reich y Conway). <em>Discreet Music</em>, <em>Bloom</em> y <em>Reflection</em> no aparecen en ella; las añado porque marcan el antes y el después.</p>
+  </div>
+</section>
+
+<section id="riley">
+  <div class="stack">
+    <p class="kicker">Instrumento 2 · 1964</p>
+    <h2>Instrucciones en lugar de notas</h2>
+    <div class="stack read">
+      <p>Eno pone <em>In C</em> (1964), de Terry Riley, entre los antecedentes: una lista de frases cortas en Do y una sola instrucción para los músicos, <q>proceed through those bars at any speed you choose</q> (avanzad por esos compases a la velocidad que queráis). Cada intérprete repite su frase las veces que quiere y pasa a la siguiente. Las frases se superponen de maneras que nadie escribió.</p>
+      <p>Eno habla de 52 compases; la partitura publicada tiene 53 frases. Aquí suenan 12 frases mías, no las de Riley, con dos reglas: cada voz repite su frase y, al terminarla, decide al azar si avanza. Ninguna se adelanta más de 3 frases a la más atrasada.</p>
+    </div>
+    <div class="bench">
+      <canvas id="cv3" class="cv-wide" aria-label="Doce columnas de frases; cada voz es un punto que avanza"></canvas>
+      <div class="controls">
+        <button class="play" id="b3" type="button" aria-pressed="false">▶ Tocar con 5 voces</button>
+        <label class="ctl" for="p3">probabilidad de avanzar <input type="range" id="p3" min="0.1" max="0.9" step="0.05" value="0.3"><output id="p3o" class="mono">0,30</output></label>
+        <label class="ctl" for="pl3"><input type="checkbox" id="pl3" checked> pulso en corcheas</label>
+      </div>
+      <div class="readout" id="r3">Cinco voces en la frase 1. Con probabilidad baja, la pieza dura más y las frases se superponen más tiempo.</div>
+    </div>
+  </div>
+</section>
+
+<section id="reich">
+  <div class="stack">
+    <p class="kicker">Instrumento 3 · 1965</p>
+    <h2>Dos copias que se desfasan</h2>
+    <div class="stack read">
+      <p>Eno describe <em>It's Gonna Rain</em> (1965), de Steve Reich: un predicador dice «It's gonna rain» en un bucle de cinta, y dos copias del mismo bucle se van desfasando durante unos 17 minutos. De ese desfase salen ritmos y ecos que no están en la grabación.</p>
+      <p>En lugar de la voz, aquí suena una frase de 12 notas mía. La voz A va a un tempo fijo y la B un poco más rápida. Mira cómo la B le va sacando pasos de ventaja hasta dar la vuelta completa y volver al unísono.</p>
+    </div>
+    <div class="bench">
+      <canvas id="cv2" class="cv-sq" style="max-width:360px" aria-label="Dos anillos de doce pasos, A por fuera y B por dentro"></canvas>
+      <div class="controls">
+        <button class="play" id="b2" type="button" aria-pressed="false">▶ Desfasar</button>
+        <label class="ctl" for="d2">B más rápida <input type="range" id="d2" min="0" max="0.04" step="0.0025" value="0.01"><output id="d2o" class="mono">1,0 %</output></label>
+        <button id="r2b" type="button">Volver al unísono</button>
+      </div>
+      <div class="readout" id="r2">A y B empiezan juntas.</div>
+    </div>
+  </div>
+</section>
+
+<section id="life">
+  <div class="stack">
+    <p class="kicker">Instrumento 4 · 1970</p>
+    <h2>Cuatro reglas, una historia entera</h2>
+    <div class="stack read">
+      <p>La parte más larga de la charla trata del Juego de la vida de John Conway, que Martin Gardner dio a conocer en <em>Scientific American</em> en octubre de 1970. Eno cuenta que Conway pasó cerca de un año afinando estas reglas, que se aplican a cada casilla y a sus ocho vecinas:</p>
+    </div>
+    <div class="bench">
+      <div class="rules">
+        <div class="rule"><div class="mini"><i class="on"></i><i></i><i></i><i></i><i class="on c"></i><i></i><i></i><i></i><i></i></div><span><b>0 o 1 vecina</b>: muere de soledad</span></div>
+        <div class="rule"><div class="mini"><i class="on"></i><i></i><i class="on"></i><i></i><i class="on c"></i><i></i><i></i><i></i><i></i></div><span><b>2 vecinas</b>: sigue como está</span></div>
+        <div class="rule"><div class="mini"><i class="on"></i><i></i><i class="on"></i><i></i><i class="c"></i><i></i><i></i><i class="on"></i><i></i></div><span><b>3 vecinas</b>: vive o nace</span></div>
+        <div class="rule"><div class="mini"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i class="on c"></i><i class="on"></i><i></i><i></i><i></i></div><span><b>4 o más</b>: muere por hacinamiento</span></div>
+      </div>
+    </div>
+    <div class="stack read">
+      <blockquote><p>«Very simple rules, clustering together, can produce very complex and actually rather beautiful results.»</p><p class="tr">Reglas muy simples, al agruparse, pueden producir resultados muy complejos y de hecho bastante bellos.</p></blockquote>
+      <p>También le impresionó lo sensible que es al punto de partida: <q>If I had drawn it one dot different it would have had a totally different history</q> (si lo hubiera dibujado con un punto distinto, habría tenido una historia totalmente distinta). Los dos tableros de abajo empiezan iguales salvo por una casilla. En el de la derecha, en ámbar, lo que ya es distinto del izquierdo.</p>
+    </div>
+    <div class="bench">
+      <div class="twins">
+        <figure><canvas id="cv4a" class="cv-life" aria-label="Tablero original"></canvas><figcaption>Original · toca para cambiar casillas</figcaption></figure>
+        <figure><canvas id="cv4b" class="cv-life" aria-label="Tablero con una casilla distinta"></canvas><figcaption>Una casilla distinta (marcada al inicio)</figcaption></figure>
+      </div>
+      <div class="controls">
+        <button class="play" id="b4" type="button" aria-pressed="false">▶ Correr</button>
+        <button id="s4" type="button">Un paso</button>
+        <label class="ctl" for="k4">inicio
+          <select id="k4"><option value="random">sopa al azar</option><option value="r">R-pentominó</option><option value="glider">planeadores</option></select>
+        </label>
+        <button id="n4" type="button">Otra semilla</button>
+        <label class="ctl" for="snd4"><input type="checkbox" id="snd4"> sonido de los nacimientos</label>
+      </div>
+      <div class="readout" id="r4"></div>
+      <p class="note-s">El tablero es un toro: lo que sale por un borde entra por el opuesto. El de Conway es un plano infinito.</p>
+    </div>
+  </div>
+</section>
+
+<section id="discreet">
+  <div class="stack">
+    <p class="kicker">Instrumento 5 · 1975</p>
+    <h2>Una máquina que recuerda</h2>
+    <div class="stack read">
+      <p>La charla no lo menciona, pero el primer sistema de Eno es <em>Discreet Music</em> (1975). En las notas del disco dibujó el montaje: un sintetizador entra en un magnetófono que graba, la cinta pasa a un segundo magnetófono que la reproduce unos segundos después, y esa salida vuelve a entrar en el primero. Cada frase reaparece una y otra vez, más tenue, y se mezcla con lo que tocas después.</p>
+    </div>
+    <div class="bench diagram">
+      <svg viewBox="0 0 720 170" id="tape" role="img" aria-label="Sintetizador, magnetófono que graba, magnetófono que reproduce, y la salida vuelve al primero"></svg>
+    </div>
+    <div class="bench">
+      <canvas id="cv5" class="cv-wide" aria-label="Notas y sus ecos en el tiempo; la línea vertical es ahora"></canvas>
+      <div class="pads" id="pads5" aria-label="Notas para tocar"></div>
+      <div class="controls">
+        <button class="play" id="b5" type="button" aria-pressed="false">▶ Encender el eco</button>
+        <label class="ctl" for="dl5">retardo <input type="range" id="dl5" min="1" max="9" step="0.1" value="4"><output id="dl5o" class="mono">4,0 s</output></label>
+        <label class="ctl" for="fb5">realimentación <input type="range" id="fb5" min="0" max="0.92" step="0.01" value="0.72"><output id="fb5o" class="mono">0,72</output></label>
+        <label class="ctl" for="au5"><input type="checkbox" id="au5" checked> notas solas</label>
+      </div>
+      <p class="note-s">Al mover el retardo con el eco sonando, el tono se dobla un momento, como pasaba al cambiar la velocidad de una cinta.</p>
+    </div>
+  </div>
+</section>
+
+<section id="koan">
+  <div class="stack">
+    <p class="kicker">Instrumento 6 · 1996</p>
+    <h2>Plantar semillas en el ordenador</h2>
+    <div class="stack read">
+      <p>La charla termina con el presente de 1996. Una empresa inglesa, SSEYO, le mandó un programa que generaba música. Ese año Eno publicó con él <em>Generative Music 1</em>, una obra hecha para correr en el programa (Koan) y no para escucharse grabada. Sobre las reglas dice <q>There are a hundred and fifty of these kinds of rules</q> y <q>all of the rules are probabilistic</q>: unas ciento cincuenta, todas con probabilidad. Lo describe como usar el CD-ROM <q>as a way of planting seeds into your computer</q>, para que el ordenador haga crecer esas semillas.</p>
+      <p>Y deja abierta la pregunta de la autoría: <q>You never know who made it.</q> Si compras el sistema, ¿eres tú el compositor?</p>
+      <p>Abajo hay un generador mínimo con cinco reglas probabilísticas. Eno quería que nunca sonara igual dos veces. MidiGenPlay hizo lo contrario a propósito: con la semilla fijada, la misma prueba suena igual. La casilla «fijar semilla» es esa diferencia, y la huella lo demuestra.</p>
+    </div>
+    <div class="bench">
+      <canvas id="cv6" class="cv-roll" aria-label="Rollo de piano con lo que generan las reglas"></canvas>
+      <div class="controls">
+        <button class="play" id="b6" type="button" aria-pressed="false">▶ Escuchar</button>
+        <button id="a6" type="button">Otra vez</button>
+        <label class="ctl" for="fx6"><input type="checkbox" id="fx6" checked> fijar semilla</label>
+        <label class="ctl" for="sd6">semilla <input type="number" id="sd6" value="1996" min="0" max="999999"></label>
+      </div>
+      <div class="controls">
+        <label class="ctl" for="sc6">escala
+          <select id="sc6"><option value="penta">pentatónica</option><option value="dorian">dórica</option><option value="lydian">lidia</option></select>
+        </label>
+        <label class="ctl" for="dn6">densidad <input type="range" id="dn6" min="0.1" max="0.9" step="0.05" value="0.45"></label>
+        <label class="ctl" for="rp6">repetir nota <input type="range" id="rp6" min="0" max="0.7" step="0.05" value="0.2"></label>
+        <label class="ctl" for="jp6">salto máximo <input type="range" id="jp6" min="1" max="5" step="1" value="2"></label>
+        <label class="ctl" for="lg6">notas largas <input type="range" id="lg6" min="0" max="0.8" step="0.05" value="0.3"></label>
+      </div>
+      <div class="readout" id="r6"></div>
+    </div>
+  </div>
+</section>
+
+<section id="tuyo">
+  <div class="stack read">
+    <p class="kicker">Con lo tuyo</p>
+    <h2>Dónde toca tus proyectos</h2>
+    <ul class="stack">
+      <li><b>MidiGenPlay y ALWTTT.</b> Tu motor es generativo en el sentido de Eno (reglas, no partituras), pero determinista: la semilla fijada de MGP-REPRO-1 hace repetible lo que Eno quería irrepetible. ALWTTT puede tener las dos cosas: semilla nueva en cada gig, semilla fija para probar.</li>
+      <li><b>Metrónomo de compases irregulares.</b> Los bucles de <em>Airports</em> son la versión extrema de tus capas con ciclos distintos: ciclos tan desiguales que casi nunca vuelven a coincidir.</li>
+      <li><b>Islands y la emergencia.</b> Eno llega a la música generativa por el Juego de la vida: reglas locales que producen orden. Es el mismo hilo que tu canción de 2023 sobre el orden que surge del caos, y la misma sensibilidad a la semilla que ves en NoiseLab.</li>
+      <li><b>La línea de diálogo y debate.</b> Eno abre la charla con metáforas: cita a Lakoff y Johnson (<em>Metaphors We Live By</em>, 1980) y su ejemplo «discutir es una guerra» frente a «discutir es un baile». Sirve para las conversaciones de sobremesa.</li>
+      <li><b>Tangente para después.</b> El desfase y los patrones entrelazados no son un invento europeo. Reich estudió percusión ewe en Ghana en 1970, antes de <em>Drumming</em> (1971), y luego gamelán balinés. Riley estudió canto indostaní con Pandit Pran Nath. Vale la pena seguir esa genealogía.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="fuentes">
+  <div class="stack read">
+    <p class="kicker">Fuentes</p>
+    <h2>Para comprobar</h2>
+    <ul class="links">
+      <li>Brian Eno, «Generative Music», charla en la Imagination Conference, San Francisco, 8 de junio de 1996. <a href="https://inmotionmagazine.com/eno1.html" target="_blank" rel="noopener">In Motion Magazine</a>, 7 de julio de 1996. Fuente de todas las citas.</li>
+      <li>Brian Eno, <em>Ambient 1: Music for Airports</em> (1978) y <em>Discreet Music</em> (1975), con el diagrama del sistema en sus notas.</li>
+      <li>Terry Riley, <em>In C</em> (1964): 53 frases.</li>
+      <li>Steve Reich, <em>It's Gonna Rain</em> (1965) y el ensayo «Music as a Gradual Process» (1968), en <em>Writings on Music</em> (2002).</li>
+      <li>Martin Gardner, «Mathematical Games», <em>Scientific American</em> 223 (4), octubre de 1970: el Juego de la vida.</li>
+      <li>Kevin Kelly, <em>Out of Control</em> (1994).</li>
+      <li>Brian Eno, <em>Generative Music 1</em> (SSEYO Koan, 1996); con Peter Chilvers, <em>Bloom</em> (2008) y <em>Reflection</em> (2017).</li>
+    </ul>
+    <p class="note-s">Los instrumentos de esta página usan frases, alturas y sonidos propios. No reproducen ninguna de esas obras.</p>
+  </div>
+</section>
+
+</main>
+
+<script>
+(()=>{
+const $=id=>document.getElementById(id);
+const mtof=m=>440*Math.pow(2,(m-69)/12);
+const fmtNum=(x,d)=>x.toFixed(d).replace('.',',');
+let PAL={};
+function refreshPal(){const s=getComputedStyle(document.documentElement);for(const k of ['bg','surface','ink','muted','line','accent','note','soft'])PAL[k]=s.getPropertyValue('--'+k).trim();drawStatic();}
+const REDUCE=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function makeCanvas(id){const cv=$(id);const o={cv,g:cv.getContext('2d'),w:1,h:1,vis:true};
+  const fit=()=>{const dpr=Math.min(2,window.devicePixelRatio||1);const r=cv.getBoundingClientRect();o.w=Math.max(1,r.width);o.h=Math.max(1,r.height);cv.width=Math.round(o.w*dpr);cv.height=Math.round(o.h*dpr);o.g.setTransform(dpr,0,0,dpr,0,0);};
+  new ResizeObserver(fit).observe(cv);fit();
+  new IntersectionObserver(es=>{o.vis=es[0].isIntersecting;}).observe(cv);
+  return o;}
+
+/* ---------- audio ---------- */
+let AC=null,OUT=null,VERB=null;
+function ac(){
+  if(!AC){AC=new (window.AudioContext||window.webkitAudioContext)();
+    const comp=AC.createDynamicsCompressor();comp.threshold.value=-18;comp.connect(AC.destination);
+    OUT=AC.createGain();OUT.gain.value=.8;OUT.connect(comp);
+    const cv=AC.createConvolver();const n=Math.floor(AC.sampleRate*3.2),b=AC.createBuffer(2,n,AC.sampleRate);
+    for(let c=0;c<2;c++){const d=b.getChannelData(c);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,3);}
+    cv.buffer=b;VERB=AC.createGain();VERB.gain.value=.5;VERB.connect(cv);const wet=AC.createGain();wet.gain.value=.55;cv.connect(wet);wet.connect(comp);}
+  if(AC.state==='suspended')AC.resume();return AC;}
+function Bus(){let g=null;return{get(){ac();if(!g){g=AC.createGain();g.connect(OUT);}return g;},kill(){if(g&&AC){const old=g;old.gain.setTargetAtTime(0,AC.currentTime,.04);setTimeout(()=>{try{old.disconnect();}catch(e){}},500);g=null;}}};}
+function note(t,m,o={}){
+  const a=ac();const kind=o.kind||'pluck',dur=o.dur||1,gain=o.gain||.15,pan=o.pan||0,send=o.send==null?.4:o.send;
+  const g=a.createGain(),f=a.createBiquadFilter();f.type='lowpass';const fr=mtof(m);const oscs=[];
+  if(kind==='pad'){
+    for(const [type,det,lv] of [['sine',0,1],['triangle',7,.45],['triangle',-7,.45]]){const os=a.createOscillator();os.type=type;os.frequency.value=fr;os.detune.value=det;const og=a.createGain();og.gain.value=lv;os.connect(og);og.connect(f);oscs.push(os);}
+    f.frequency.value=Math.min(3500,fr*4);const att=Math.min(1.4,dur*.3);
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(gain,t+att);g.gain.setTargetAtTime(0,t+att,dur/4);
+  }else{
+    const o1=a.createOscillator();o1.type='triangle';o1.frequency.value=fr;const o2=a.createOscillator();o2.type='sine';o2.frequency.value=fr*2;const g2=a.createGain();g2.gain.value=.25;o2.connect(g2);g2.connect(f);o1.connect(f);oscs.push(o1,o2);
+    f.frequency.setValueAtTime(Math.min(8000,fr*8),t);f.frequency.exponentialRampToValueAtTime(Math.max(200,fr*1.5),t+dur);
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(gain,t+.006);g.gain.exponentialRampToValueAtTime(.0008,t+dur);
+  }
+  f.connect(g);let last=g;if(a.createStereoPanner){const p=a.createStereoPanner();p.pan.value=Math.max(-1,Math.min(1,pan));g.connect(p);last=p;}
+  last.connect(o.dest||OUT);if(send>0){const s=a.createGain();s.gain.value=send;last.connect(s);s.connect(VERB);}
+  const end=t+(kind==='pad'?dur*2.4:dur)+.1;oscs.forEach(os=>{os.start(t);os.stop(end);});
+}
+function rng(seed){let s=seed|0;return function(){s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+function setPlay(btn,on,txtOn,txtOff){btn.setAttribute('aria-pressed',String(on));btn.textContent=on?txtOn:txtOff;}
+const stops=[];
+$('silence').onclick=()=>stops.forEach(f=>f());
+
+/* ---------- 1 · bucles inconmensurables ---------- */
+const NAMES={61:'Re♭',63:'Mi♭',65:'Fa',68:'La♭',70:'Si♭',72:'Do'};
+const D1={on:false,t:0,speed:4,loops:[
+  {len:23.5,m:65,eno:true,act:true},{len:25.875,m:68,eno:true,act:true},{len:29.9375,m:72,eno:true,act:true},
+  {len:19.8125,m:61,act:false},{len:21.25,m:63,act:false},{len:34.4375,m:70,act:false}]};
+const bus1=Bus();
+function fmtLen(x){const n=Math.round(x*16),w=Math.floor(n/16);let r=n%16,d=16;if(!r)return w+' s';while(r%2===0){r/=2;d/=2;}return w+' '+r+'/'+d+' s';}
+function fmtDur(s){
+  if(s<120)return fmtNum(s,1)+' segundos';if(s<7200)return fmtNum(s/60,1)+' minutos';if(s<172800)return fmtNum(s/3600,1)+' horas';
+  const y=s/31557600;if(y<2)return Math.round(s/86400).toLocaleString('es-ES')+' días';
+  if(y<1e6)return Math.round(y).toLocaleString('es-ES')+' años';
+  return y.toExponential(2).replace('.',',').replace('e+',' × 10^')+' años';}
+function bgcd(a,b){while(b){[a,b]=[b,a%b];}return a;}
+function updateLcm(){
+  const act=D1.loops.filter(l=>l.act);const el=$('lcm1');
+  if(act.length<2){el.textContent='Con un solo bucle, la pieza se repite cada vuelta.';return;}
+  let L=act.map(l=>BigInt(Math.round(l.len*16))).reduce((x,y)=>x/bgcd(x,y)*y);
+  const s=Number(L)/16;
+  el.textContent=`Con ${act.length} bucles activos, el comienzo exacto se repite cada ${fmtDur(s)}.`+(s>31557600*80?' Más que una vida humana: en la práctica, nunca.':'');}
+D1.loops.forEach((l,i)=>{
+  const row=document.createElement('div');row.className='loop-row';
+  row.innerHTML=`<input type="checkbox" id="l1c${i}" ${l.act?'checked':''}><label for="l1c${i}">${NAMES[l.m]}${l.eno?'<span class="tag">Eno</span>':'<span class="tag me">inventado</span>'}</label><input type="range" id="l1r${i}" min="12" max="40" step="0.0625" value="${l.len}" aria-label="Largo del bucle ${NAMES[l.m]} en segundos"><output id="l1o${i}" class="mono">${fmtLen(l.len)}</output>`;
+  $('loops1').appendChild(row);
+  row.querySelector('input[type=checkbox]').onchange=e=>{l.act=e.target.checked;updateLcm();};
+  row.querySelector('input[type=range]').oninput=e=>{l.len=parseFloat(e.target.value);$('l1o'+i).textContent=fmtLen(l.len);updateLcm();};
+});
+updateLcm();
+$('sp1').onchange=e=>{D1.speed=parseFloat(e.target.value);};
+const stop1=()=>{D1.on=false;bus1.kill();setPlay($('b1'),false,'','▶ Escuchar los bucles');};
+stops.push(stop1);
+$('b1').onclick=()=>{if(D1.on){stop1();return;}ac();D1.on=true;D1.t=-0.01;setPlay($('b1'),true,'■ Parar los bucles','');};
+const c1=makeCanvas('cv1');
+function tick1(now,dt){
+  const prev=D1.t;if(D1.on||!REDUCE)D1.t+=dt*D1.speed;
+  const act=D1.loops.filter(l=>l.act);
+  act.forEach((l,i)=>{if(Math.floor(prev/l.len)!==Math.floor(D1.t/l.len)){l.flash=now;
+    if(D1.on)note(AC.currentTime+.03,l.m,{kind:'pad',dur:1+5/Math.sqrt(D1.speed),gain:.15,pan:act.length>1?(i/(act.length-1)-.5)*1.2:0,send:.55,dest:bus1.get()});}});
+}
+function draw1(now){
+  const {g,w,h}=c1;g.clearRect(0,0,w,h);const cx=w/2,cy=h/2,R=Math.min(w,h)/2-12,n=D1.loops.length;
+  g.strokeStyle=PAL.muted;g.lineWidth=1;g.setLineDash([2,4]);g.beginPath();g.moveTo(cx,cy-R-6);g.lineTo(cx,cy-R*.28);g.stroke();g.setLineDash([]);
+  D1.loops.forEach((l,i)=>{
+    const r=R*(.3+.7*(i+1)/n);const ph=((D1.t%l.len)+l.len)%l.len/l.len;const a=-Math.PI/2+ph*2*Math.PI;
+    g.globalAlpha=l.act?1:.25;g.strokeStyle=PAL.line;g.lineWidth=l.act?2:1;g.beginPath();g.arc(cx,cy,r,0,7);g.stroke();
+    if(l.act){g.strokeStyle=PAL.accent;g.globalAlpha=.35;g.lineWidth=3;g.beginPath();g.arc(cx,cy,r,-Math.PI/2,a);g.stroke();g.globalAlpha=1;}
+    g.fillStyle=l.act?PAL.note:PAL.muted;g.beginPath();g.arc(cx+Math.cos(a)*r,cy+Math.sin(a)*r,l.act?5.5:3,0,7);g.fill();
+    const age=(now-(l.flash||-1e9))/1000;
+    if(l.act&&age<1.4){g.globalAlpha=1-age/1.4;g.strokeStyle=PAL.note;g.lineWidth=2;g.beginPath();g.arc(cx,cy-r,6+age*16,0,7);g.stroke();}
+    g.globalAlpha=1;
+  });
+  g.fillStyle=PAL.ink;g.font='500 13px "IBM Plex Mono", monospace';g.textAlign='center';g.textBaseline='middle';
+  const t=Math.max(0,D1.t),mm=Math.floor(t/60),ss=Math.floor(t%60);
+  g.fillText(`${mm}:${String(ss).padStart(2,'0')}`,cx,cy-7);g.fillStyle=PAL.muted;g.font='11px "IBM Plex Mono", monospace';g.fillText('×'+D1.speed,cx,cy+10);
+}
+
+/* ---------- 2 · desfase ---------- */
+const CELL2=[57,60,64,67,69,67,64,62,60,64,67,62];
+const D2={on:false,rate:7,drift:.01,v:[{i:0,next:0,hist:[]},{i:0,next:0,hist:[]}],timer:null};
+const bus2=Bus();
+function sched2(){const now=AC.currentTime;
+  D2.v.forEach((v,k)=>{const rate=D2.rate*(k?1+D2.drift:1);
+    while(v.next<now+.12){note(v.next,CELL2[v.i%12],{kind:'pluck',dur:.45,gain:.11,pan:k?.65:-.65,send:.18,dest:bus2.get()});v.hist.push([v.next,v.i]);v.i++;v.next+=1/rate;}
+    if(v.hist.length>48)v.hist.splice(0,v.hist.length-48);});}
+function pos2(k){if(!AC)return 0;const v=D2.v[k],now=AC.currentTime;const rate=D2.rate*(k?1+D2.drift:1);let lt=null,li=0;
+  for(const [t,i] of v.hist){if(t<=now){lt=t;li=i;}}if(lt===null)return 0;return li+Math.min(1,(now-lt)*rate);}
+function start2(){ac();const t0=AC.currentTime+.1;D2.v.forEach(v=>{v.i=0;v.next=t0;v.hist=[];});clearInterval(D2.timer);D2.timer=setInterval(sched2,25);D2.on=true;setPlay($('b2'),true,'■ Parar','');}
+const stop2=()=>{D2.on=false;clearInterval(D2.timer);bus2.kill();D2.v.forEach(v=>v.hist=[]);setPlay($('b2'),false,'','▶ Desfasar');};
+stops.push(stop2);
+$('b2').onclick=()=>{D2.on?stop2():start2();};
+$('r2b').onclick=()=>{if(D2.on){bus2.kill();start2();}};
+$('d2').oninput=e=>{D2.drift=parseFloat(e.target.value);$('d2o').textContent=fmtNum(D2.drift*100,1)+' %';};
+const c2=makeCanvas('cv2');
+function draw2(){
+  const {g,w,h}=c2;g.clearRect(0,0,w,h);const cx=w/2,cy=h/2,R=Math.min(w,h)/2-14;
+  const pa=D2.on?pos2(0):0,pb=D2.on?pos2(1):0;
+  [[R,pa,PAL.accent,'A'],[R*.62,pb,PAL.note,'B']].forEach(([r,p,col,lab])=>{
+    g.strokeStyle=PAL.line;g.lineWidth=1;g.beginPath();g.arc(cx,cy,r,0,7);g.stroke();
+    const cur=Math.floor(p)%12;
+    for(let s=0;s<12;s++){const a=-Math.PI/2+s/12*2*Math.PI;const sz=2.5+(CELL2[s]-55)/5;
+      g.fillStyle=(D2.on&&s===cur)?col:PAL.muted;g.globalAlpha=(D2.on&&s===cur)?1:.45;g.beginPath();g.arc(cx+Math.cos(a)*r,cy+Math.sin(a)*r,sz,0,7);g.fill();}
+    g.globalAlpha=1;const a=-Math.PI/2+(p%12)/12*2*Math.PI;g.strokeStyle=col;g.lineWidth=2;g.beginPath();g.moveTo(cx,cy);g.lineTo(cx+Math.cos(a)*(r-10),cy+Math.sin(a)*(r-10));g.stroke();
+    g.fillStyle=col;g.font='500 12px "IBM Plex Mono", monospace';g.textAlign='center';g.textBaseline='middle';g.fillText(lab,cx+Math.cos(-Math.PI/2)*(r)+16,cy-r);
+  });
+  if(D2.on){const off=pb-pa;const m=((off%12)+12)%12;
+    $('r2').textContent=`B va ${fmtNum(m,1)} pasos por delante de A`+(off>=12?` (y ya le sacó ${Math.floor(off/12)} vuelta${off>=24?'s':''})`:'')+'.';}
+}
+
+/* ---------- 3 · instrucciones (estilo In C, frases propias) ---------- */
+const CELLS3=[
+  [[60,2],[64,2]],[[62,1],[64,1],[62,2]],[[null,1],[67,1],[64,1],[67,1]],[[67,3],[65,1]],
+  [[64,1],[62,1],[60,2]],[[72,4]],[[null,2],[60,1],[62,1]],[[65,1],[67,1],[69,1],[67,1]],
+  [[69,2],[71,1],[72,1]],[[71,1],[69,1],[67,2]],[[null,3],[74,1]],[[72,2],[67,2]]];
+const cellLen=c=>c.reduce((s,x)=>s+x[1],0);
+const TR=[0,12,-12,0,12];
+const D3={on:false,ept:4.5,p:.3,pulse:true,voices:[],k:0,next:0,t0:0,timer:null,end:null};
+const bus3=Bus();
+function rest3(){D3.voices=TR.map((tr,j)=>({c:0,off:0,done:false,tr,pan:(j/4-.5)*1.4,fl:-1}));}
+rest3();
+function sched3(){const now=AC.currentTime;
+  while(D3.next<now+.12){const t=D3.next,k=D3.k,dt=1/D3.ept;const live=D3.voices.filter(v=>!v.done);
+    if(!live.length){D3.end=t-D3.t0;stop3(true);return;}
+    const minC=Math.min(...live.map(v=>v.c)),maxC=Math.max(...live.map(v=>v.c));
+    if(D3.pulse)note(t,84,{kind:'pluck',dur:.07,gain:.03,send:.05,dest:bus3.get()});
+    for(const v of live){let cell=CELLS3[v.c];let rel=k-v.off;
+      if(rel>=cellLen(cell)){let p=D3.p;if(v.c-minC>=3)p=0;else if(v.c===minC&&maxC-minC>=3)p=Math.max(p,.8);
+        if(Math.random()<p){v.c++;if(v.c>=CELLS3.length){v.done=true;continue;}}
+        v.off=k;rel=0;cell=CELLS3[v.c];}
+      let acc=0;for(const [m,d] of cell){if(acc===rel&&m!=null){note(t,m+v.tr,{kind:'pluck',dur:Math.min(1.6,d*dt*1.8),gain:.085,pan:v.pan,send:.35,dest:bus3.get()});v.fl=t;}acc+=d;}}
+    D3.k++;D3.next+=dt;}}
+function stop3(finished){D3.on=false;clearInterval(D3.timer);if(!finished)bus3.kill();setPlay($('b3'),false,'','▶ Tocar con 5 voces');
+  if(finished&&D3.end!=null)$('r3').textContent=`Fin: todas las voces salieron de la frase 12. Esta vez duró ${Math.round(D3.end)} segundos; la próxima durará otra cosa.`;}
+stops.push(()=>stop3(false));
+$('b3').onclick=()=>{if(D3.on){stop3(false);return;}ac();rest3();D3.k=0;D3.next=AC.currentTime+.1;D3.t0=D3.next;D3.end=null;clearInterval(D3.timer);D3.timer=setInterval(sched3,25);D3.on=true;setPlay($('b3'),true,'■ Parar','');$('r3').textContent='Las voces avanzan cada una a su ritmo.';};
+$('p3').oninput=e=>{D3.p=parseFloat(e.target.value);$('p3o').textContent=fmtNum(D3.p,2);};
+$('pl3').onchange=e=>{D3.pulse=e.target.checked;};
+const c3=makeCanvas('cv3');
+function draw3(){
+  const {g,w,h}=c3;g.clearRect(0,0,w,h);const top=58,colW=w/12,rowH=(h-top-8)/5;
+  for(let c=0;c<12;c++){const x0=c*colW;
+    g.fillStyle=PAL.muted;g.font='11px "IBM Plex Mono", monospace';g.textAlign='center';g.textBaseline='top';g.fillText(String(c+1),x0+colW/2,2);
+    const cell=CELLS3[c],L=cellLen(cell);let acc=0;const bx=x0+5,bw=colW-10;
+    for(const [m,d] of cell){if(m!=null){const y=48-(m-58)*1.6;g.fillStyle=PAL.ink;g.fillRect(bx+acc/L*bw,y,Math.max(2,d/L*bw-2),3);}acc+=d;}
+    g.strokeStyle=PAL.line;g.lineWidth=1;g.beginPath();g.moveTo(x0+.5,top-4);g.lineTo(x0+.5,h-4);g.stroke();}
+  const now=AC?AC.currentTime:0;
+  D3.voices.forEach((v,j)=>{const y=top+rowH*(j+.5);
+    g.strokeStyle=PAL.line;g.setLineDash([2,4]);g.beginPath();g.moveTo(0,y);g.lineTo(w,y);g.stroke();g.setLineDash([]);
+    const x=(Math.min(v.c,11)+.5)*colW;const age=D3.on?now-v.fl:9;
+    if(age>=0&&age<.35){g.fillStyle=PAL.note;g.globalAlpha=.3;g.beginPath();g.arc(x,y,9+age*20,0,7);g.fill();g.globalAlpha=1;}
+    g.fillStyle=v.done?'transparent':PAL.accent;g.strokeStyle=PAL.accent;g.lineWidth=2;g.beginPath();g.arc(x,y,6,0,7);v.done?g.stroke():g.fill();});
+}
+
+/* ---------- 4 · Juego de la vida ---------- */
+const W4=40,H4=26;let A4=new Uint8Array(W4*H4),B4=new Uint8Array(W4*H4),gen4=0,seed4=7,flip4={x:0,y:0};
+const D4={on:false,acc:0,rate:6,sound:false,kind:'random'};
+function init4(){A4.fill(0);const r=rng(seed4);const cx=W4/2|0,cy=H4/2|0;
+  if(D4.kind==='random'){for(let y=7;y<H4-7;y++)for(let x=12;x<W4-12;x++)A4[y*W4+x]=r()<.36?1:0;}
+  else if(D4.kind==='r'){[[1,0],[2,0],[0,1],[1,1],[1,2]].forEach(([x,y])=>A4[(cy+y-1)*W4+cx+x-1]=1);}
+  else{const gl=[[1,0],[2,1],[0,2],[1,2],[2,2]];for(let k=0;k<4;k++){const ox=4+Math.floor(r()*30),oy=3+Math.floor(r()*18);gl.forEach(([x,y])=>A4[(oy+y)*W4+ox+x]=1);}}
+  B4=A4.slice();
+  if(D4.kind==='r'){flip4={x:cx+3,y:cy};}else{flip4={x:cx-3+Math.floor(r()*6),y:cy-2+Math.floor(r()*4)};}
+  B4[flip4.y*W4+flip4.x]^=1;gen4=0;report4();}
+function step4(G,collect){const N=new Uint8Array(W4*H4);const births=[];
+  for(let y=0;y<H4;y++)for(let x=0;x<W4;x++){let n=0;
+    for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){if(dx||dy)n+=G[((y+dy+H4)%H4)*W4+(x+dx+W4)%W4];}
+    const i=y*W4+x,a=G[i];if(a&&(n===2||n===3))N[i]=1;else if(!a&&n===3){N[i]=1;if(collect)births.push([x,y]);}}
+  return [N,births];}
+const PENTA=[0,2,4,7,9];
+function adv4(){const [na,births]=step4(A4,true);A4=na;B4=step4(B4,false)[0];gen4++;
+  if(D4.sound&&D4.on&&births.length){const pick=births.sort(()=>Math.random()-.5).slice(0,3);
+    pick.forEach(([x,y])=>{const idx=Math.floor((H4-1-y)/H4*10);note(AC.currentTime+.02,57+12*Math.floor(idx/5)+PENTA[idx%5],{kind:'pluck',dur:.5,gain:.05,pan:x/W4*1.6-.8,send:.3});});}
+  report4();}
+function report4(){let d=0,la=0,lb=0;for(let i=0;i<A4.length;i++){if(A4[i]!==B4[i])d++;la+=A4[i];lb+=B4[i];}
+  $('r4').textContent=`Generación ${gen4} · vivas: ${la} y ${lb} · casillas distintas: ${d}`;}
+const c4a=makeCanvas('cv4a'),c4b=makeCanvas('cv4b');
+function drawGrid(c,G,other,mark){const {g,w,h}=c;const cs=Math.min(w/W4,h/H4);g.fillStyle=PAL.bg;g.fillRect(0,0,w,h);
+  for(let y=0;y<H4;y++)for(let x=0;x<W4;x++){const i=y*W4+x;if(G[i]){g.fillStyle=(other&&other[i]!==G[i])?PAL.note:PAL.ink;g.fillRect(x*cs+.5,y*cs+.5,cs-1,cs-1);}
+    else if(other&&other[i]){g.fillStyle=PAL.note;g.globalAlpha=.25;g.fillRect(x*cs+.5,y*cs+.5,cs-1,cs-1);g.globalAlpha=1;}}
+  if(mark&&gen4===0){g.strokeStyle=PAL.note;g.lineWidth=2;g.beginPath();g.arc((flip4.x+.5)*cs,(flip4.y+.5)*cs,cs*1.4,0,7);g.stroke();}}
+function draw4(){drawGrid(c4a,A4,null,false);drawGrid(c4b,B4,A4,true);}
+function clickGrid(c,which){c.cv.addEventListener('pointerdown',e=>{const r=c.cv.getBoundingClientRect();const cs=Math.min(r.width/W4,r.height/H4);
+  const x=Math.floor((e.clientX-r.left)/cs),y=Math.floor((e.clientY-r.top)/cs);if(x<0||y<0||x>=W4||y>=H4)return;
+  (which==='a'?A4:B4)[y*W4+x]^=1;report4();draw4();});}
+clickGrid(c4a,'a');clickGrid(c4b,'b');
+const stop4=()=>{D4.on=false;setPlay($('b4'),false,'','▶ Correr');};
+stops.push(stop4);
+$('b4').onclick=()=>{if(D4.on){stop4();return;}if(D4.sound)ac();D4.on=true;setPlay($('b4'),true,'■ Pausa','');};
+$('s4').onclick=()=>{adv4();draw4();};
+$('k4').onchange=e=>{D4.kind=e.target.value;init4();draw4();};
+$('n4').onclick=()=>{seed4=Math.floor(Math.random()*1e6);init4();draw4();};
+$('snd4').onchange=e=>{D4.sound=e.target.checked;if(D4.sound)ac();};
+init4();
+
+/* ---------- 5 · eco de cinta ---------- */
+const PADS5=[62,64,67,69,71,74],PADN=['Re','Mi','Sol','La','Si','Re′'];
+const D5={on:false,D:4,fb:.72,auto:true,events:[],nodes:null,autoT:null};
+const clock5=()=>AC?AC.currentTime:performance.now()/1000;
+(function seedEvents(){const n=clock5();D5.events=[{t:n-3.2,m:67,D:4,fb:.72},{t:n-1.4,m:71,D:4,fb:.72},{t:n-.4,m:62,D:4,fb:.72}];})();
+function build5(){ac();if(D5.nodes)return;const inG=AC.createGain();const dl=AC.createDelay(12);dl.delayTime.value=D5.D;
+  const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=2400;const fb=AC.createGain();fb.gain.value=D5.fb;
+  const wet=AC.createGain();wet.gain.value=.9;inG.connect(OUT);inG.connect(dl);dl.connect(lp);lp.connect(fb);fb.connect(dl);lp.connect(wet);wet.connect(OUT);
+  const s=AC.createGain();s.gain.value=.35;wet.connect(s);s.connect(VERB);D5.nodes={inG,dl,fb,wet};}
+function play5(m){if(!D5.on)start5();note(AC.currentTime+.01,m,{kind:'pad',dur:1.1,gain:.16,send:.15,dest:D5.nodes.inG});D5.events.push({t:AC.currentTime,m,D:D5.D,fb:D5.fb});if(D5.events.length>60)D5.events.shift();}
+function autoLoop5(){if(!D5.on||!D5.auto)return;play5(PADS5[Math.floor(Math.random()*6)]);D5.autoT=setTimeout(autoLoop5,1600+Math.random()*1800);}
+function start5(){const fresh=!AC;build5();if(fresh)D5.events=[];D5.on=true;const n=AC.currentTime;D5.nodes.fb.gain.setTargetAtTime(D5.fb,n,.05);D5.nodes.wet.gain.setTargetAtTime(.9,n,.05);
+  setPlay($('b5'),true,'■ Apagar el eco','');clearTimeout(D5.autoT);if(D5.auto)D5.autoT=setTimeout(autoLoop5,300);}
+const stop5=()=>{D5.on=false;clearTimeout(D5.autoT);if(D5.nodes){const n=AC.currentTime;D5.nodes.fb.gain.setTargetAtTime(0,n,.05);D5.nodes.wet.gain.setTargetAtTime(0,n,.05);}
+  D5.events=D5.events.map(e=>({...e,fb:0,cut:clock5()}));setPlay($('b5'),false,'','▶ Encender el eco');};
+stops.push(stop5);
+$('b5').onclick=()=>{D5.on?stop5():start5();};
+PADS5.forEach((m,i)=>{const b=document.createElement('button');b.type='button';b.textContent=PADN[i];b.setAttribute('aria-label','Tocar '+PADN[i]);b.onclick=()=>play5(m);$('pads5').appendChild(b);});
+$('dl5').oninput=e=>{D5.D=parseFloat(e.target.value);$('dl5o').textContent=fmtNum(D5.D,1)+' s';if(D5.nodes)D5.nodes.dl.delayTime.setTargetAtTime(D5.D,AC.currentTime,.25);};
+$('fb5').oninput=e=>{D5.fb=parseFloat(e.target.value);$('fb5o').textContent=fmtNum(D5.fb,2);if(D5.nodes&&D5.on)D5.nodes.fb.gain.setTargetAtTime(D5.fb,AC.currentTime,.05);};
+$('au5').onchange=e=>{D5.auto=e.target.checked;clearTimeout(D5.autoT);if(D5.on&&D5.auto)autoLoop5();};
+const c5=makeCanvas('cv5');
+function draw5(){const {g,w,h}=c5;g.clearRect(0,0,w,h);const now=clock5(),t0=now-4,t1=now+20,X=t=>(t-t0)/(t1-t0)*w;
+  const rowH=(h-30)/6;
+  for(let i=0;i<6;i++){const y=8+rowH*(5-i)+rowH/2;g.fillStyle=PAL.muted;g.font='11px "IBM Plex Mono", monospace';g.textAlign='left';g.textBaseline='middle';g.fillText(PADN[i],4,y);
+    g.strokeStyle=PAL.line;g.lineWidth=1;g.beginPath();g.moveTo(30,y);g.lineTo(w,y);g.stroke();}
+  for(const e of D5.events){const row=PADS5.indexOf(e.m);const y=8+rowH*(5-row)+rowH/2;
+    for(let k=0;k<40;k++){const amp=k===0?1:.9*Math.pow(e.fb,k-1);if(amp<.03)break;const tk=e.t+k*e.D;if(e.cut!=null&&k>0&&tk>e.cut)break;if(tk>t1)break;
+      const x=X(tk);if(x<30-40)continue;g.globalAlpha=amp;g.fillStyle=k===0?PAL.note:PAL.accent;
+      const bw=Math.max(6,1.1/(t1-t0)*w);g.fillRect(x,y-rowH*.3,bw,rowH*.6);}}
+  g.globalAlpha=1;const xn=X(now);g.strokeStyle=PAL.ink;g.lineWidth=2;g.beginPath();g.moveTo(xn,0);g.lineTo(xn,h-20);g.stroke();
+  g.fillStyle=PAL.muted;g.font='11px "IBM Plex Mono", monospace';g.textAlign='center';g.textBaseline='bottom';g.fillText('ahora',xn,h-4);
+  g.textAlign='right';g.fillText('ecos que vendrán →',w-4,h-4);
+  D5.events=D5.events.filter(e=>e.t>now-4-200);}
+
+/* ---------- 6 · semillas ---------- */
+const SCALES={penta:[0,2,4,7,9],dorian:[0,2,3,5,7,9,10],lydian:[0,2,4,6,7,9,11]};
+const D6={seed:1996,fixed:true,scale:'penta',dens:.45,rep:.2,jump:2,long:.3,notes:[],hash:'',playing:false,t0:0,sp:.24,hist:[],endT:null};
+const bus6=Bus();
+function gen6(){const r=rng(D6.seed);const sc=SCALES[D6.scale],L=sc.length;let deg=L+Math.floor(r()*L);const out=[];
+  for(let i=0;i<64;){if(r()<D6.dens){if(r()>=D6.rep){let j=0;while(j===0)j=Math.floor(r()*(2*D6.jump+1))-D6.jump;deg=Math.max(0,Math.min(3*L-1,deg+j));}
+      const dur=r()<D6.long?2+Math.floor(r()*3):1;out.push({i,midi:50+12*Math.floor(deg/L)+sc[deg%L],dur});i+=dur;}else i++;}
+  D6.notes=out;let hh=2166136261;for(const n of out){hh^=n.i*131+n.midi*7+n.dur;hh=Math.imul(hh,16777619);}D6.hash=(hh>>>0).toString(16).padStart(8,'0').slice(0,6);report6();}
+function report6(){$('r6').textContent=`Semilla ${D6.seed} · ${D6.notes.length} notas · huella ${D6.hash}`+(D6.hist.length?` · últimas escuchas: ${D6.hist.join(', ')}`:'');}
+function play6(){bus6.kill();ac();D6.t0=AC.currentTime+.1;const dest=bus6.get();
+  for(const n of D6.notes)note(D6.t0+n.i*D6.sp,n.midi,{kind:n.dur>1?'pad':'pluck',dur:n.dur>1?n.dur*D6.sp*.9:.7,gain:n.dur>1?.1:.12,send:.45,dest});
+  D6.playing=true;D6.endT=D6.t0+64*D6.sp;D6.hist.push(D6.hash);if(D6.hist.length>5)D6.hist.shift();report6();setPlay($('b6'),true,'■ Parar','');}
+const stop6=()=>{D6.playing=false;bus6.kill();setPlay($('b6'),false,'','▶ Escuchar');};
+stops.push(stop6);
+$('b6').onclick=()=>{D6.playing?stop6():play6();};
+$('a6').onclick=()=>{if(!D6.fixed){D6.seed=Math.floor(Math.random()*1e6);$('sd6').value=D6.seed;}gen6();play6();};
+$('fx6').onchange=e=>{D6.fixed=e.target.checked;};
+$('sd6').onchange=e=>{const v=parseInt(e.target.value,10);D6.seed=isNaN(v)?0:v;gen6();};
+$('sc6').onchange=e=>{D6.scale=e.target.value;gen6();};
+[['dn6','dens'],['rp6','rep'],['jp6','jump'],['lg6','long']].forEach(([id,k])=>{$(id).oninput=e=>{D6[k]=parseFloat(e.target.value);gen6();};});
+const c6=makeCanvas('cv6');
+function draw6(){const {g,w,h}=c6;g.clearRect(0,0,w,h);const lo=48,hi=88,X=i=>i/64*w,Y=m=>h-8-(m-lo)/(hi-lo)*(h-16);
+  for(let b=0;b<=8;b++){g.strokeStyle=PAL.line;g.lineWidth=1;g.beginPath();g.moveTo(X(b*8)+.5,0);g.lineTo(X(b*8)+.5,h);g.stroke();}
+  let ph=-1;if(D6.playing&&AC){ph=(AC.currentTime-D6.t0)/D6.sp;if(AC.currentTime>D6.endT+1)stop6();}
+  for(const n of D6.notes){const on=ph>=n.i&&ph<n.i+n.dur;g.fillStyle=on?PAL.note:(n.dur>1?PAL.accent:PAL.ink);g.globalAlpha=on?1:.85;
+    g.fillRect(X(n.i)+1,Y(n.midi)-3,Math.max(3,X(n.dur)-2),6);}
+  g.globalAlpha=1;if(ph>=0&&ph<=64){g.strokeStyle=PAL.note;g.lineWidth=2;g.beginPath();g.moveTo(X(ph),0);g.lineTo(X(ph),h);g.stroke();}}
+gen6();
+
+/* ---------- figuras estáticas ---------- */
+const NS='http://www.w3.org/2000/svg';
+function el(tag,attrs,parent,text){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(text!=null)e.textContent=text;parent.appendChild(e);return e;}
+function drawStatic(){
+  const sp=$('spectrum');if(sp){sp.innerHTML='';
+    el('line',{x1:40,y1:60,x2:680,y2:60,stroke:PAL.ink,'stroke-width':2},sp);
+    el('text',{x:40,y:96,fill:PAL.ink,'font-size':13,'text-anchor':'start'},sp,'clásica');
+    el('text',{x:680,y:96,fill:PAL.ink,'font-size':13,'text-anchor':'end'},sp,'generativa');
+    [[0.04,'partitura clásica',1],[0.12,'disco grabado',-1],[0.5,'In C',1],[0.6,"It's Gonna Rain",-1],[0.8,'Music for Airports',1],[0.95,'Koan',-1]].forEach(([p,lab,s])=>{
+      const x=40+p*640;el('circle',{cx:x,cy:60,r:5,fill:PAL.note},sp);el('line',{x1:x,y1:60,x2:x,y2:60-s*18,stroke:PAL.muted,'stroke-width':1},sp);
+      el('text',{x:x,y:s>0?34:92,fill:PAL.muted,'font-size':12,'text-anchor':p<.1?'start':p>.9?'end':'middle'},sp,lab);});}
+  const tl=$('timeline');if(tl){tl.innerHTML='';const X=y=>40+(y-1960)/60*680;
+    el('line',{x1:30,y1:95,x2:730,y2:95,stroke:PAL.ink,'stroke-width':2},tl);
+    [1960,1970,1980,1990,2000,2010,2020].forEach(y=>{el('line',{x1:X(y),y1:91,x2:X(y),y2:99,stroke:PAL.muted},tl);el('text',{x:X(y),y:116,fill:PAL.muted,'font-size':11,'text-anchor':'middle'},tl,String(y));});
+    const ev=[[1964,'In C · Riley',1,1],[1965,"It's Gonna Rain · Reich",2,1],[1970,'Juego de la vida · Conway',1,-1],[1975,'Discreet Music',2,-1],[1978,'Music for Airports',3,1],
+      [1994,'Out of Control · Kelly',1,-1],[1996,'la charla · Koan',2,1],[2008,'Bloom',2,-1],[2017,'Reflection',1,1]];
+    ev.forEach(([y,lab,lvl,s])=>{const x=X(y);const yy=s>0?95-lvl*24:95+18+lvl*18;
+      el('line',{x1:x,y1:95,x2:x,y2:s>0?yy+4:yy-12,stroke:PAL.line},tl);
+      el('circle',{cx:x,cy:95,r:y===1996?6:4,fill:y===1996?PAL.note:PAL.accent},tl);
+      el('text',{x:x,y:yy,fill:PAL.ink,'font-size':12,'text-anchor':x>620?'end':'start',dx:x>620?-4:4},tl,`${y} ${lab}`);});}
+  const tp=$('tape');if(tp){tp.innerHTML='';
+    const box=(x,y,w,h,t1,t2)=>{el('rect',{x,y,width:w,height:h,rx:6,fill:PAL.surface,stroke:PAL.ink,'stroke-width':1.5},tp);el('text',{x:x+w/2,y:y+h/2-4,fill:PAL.ink,'font-size':13,'text-anchor':'middle'},tp,t1);if(t2)el('text',{x:x+w/2,y:y+h/2+14,fill:PAL.muted,'font-size':11,'text-anchor':'middle'},tp,t2);};
+    const arr=(d,col)=>{el('path',{d,fill:'none',stroke:col||PAL.ink,'stroke-width':1.6,'marker-end':'url(#ah)'},tp);};
+    const defs=el('defs',{},tp);const mk=el('marker',{id:'ah',viewBox:'0 0 10 10',refX:9,refY:5,markerWidth:7,markerHeight:7,orient:'auto-start-reverse'},defs);el('path',{d:'M0,0 L10,5 L0,10 z',fill:PAL.ink},mk);
+    box(10,50,120,56,'sintetizador','lo que tocas');box(190,50,150,56,'magnetófono 1','graba');box(400,50,150,56,'magnetófono 2','reproduce');
+    el('text',{x:690,y:82,fill:PAL.ink,'font-size':13,'text-anchor':'end'},tp,'salida');
+    arr('M130,78 L188,78');arr('M340,78 L398,78');el('text',{x:369,y:70,fill:PAL.muted,'font-size':11,'text-anchor':'middle'},tp,'cinta');
+    arr('M550,78 L640,78');arr('M475,106 C475,150 265,150 265,108',PAL.note);
+    el('text',{x:370,y:160,fill:PAL.note,'font-size':12,'text-anchor':'middle'},tp,'realimentación: la salida vuelve a grabarse, más tenue');
+    el('text',{x:370,y:30,fill:PAL.muted,'font-size':11,'text-anchor':'middle'},tp,'retardo = lo que tarda la cinta en ir de una máquina a la otra');}
+}
+refreshPal();
+try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',refreshPal);}catch(e){}
+new MutationObserver(refreshPal).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+
+/* ---------- bucle de dibujo ---------- */
+let last=performance.now();
+function frame(now){const dt=Math.min(.1,(now-last)/1000);last=now;
+  tick1(now,dt);if(c1.vis)draw1(now);
+  if(c2.vis)draw2();if(c3.vis)draw3();
+  if(D4.on){D4.acc+=dt;const iv=1/D4.rate;while(D4.acc>=iv){D4.acc-=iv;adv4();}}
+  if(c4a.vis||c4b.vis)draw4();
+  if(c5.vis)draw5();if(c6.vis)draw6();
+  requestAnimationFrame(frame);}
+requestAnimationFrame(frame);
+})();
+</script>
