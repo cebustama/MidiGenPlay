@@ -91,3 +91,18 @@ DoD:
 ## Después
 
 MUSICA-1 en ALWTTT: encender fills, acentos y el bajo por frases en las cartas del mazo, carta a carta y de oído, antes del 27-nov.
+
+## Estado al 2026-11-17: construida, falta el oído
+
+Decisiones: D1 = A, D2 = las tres formas como perilla (B por defecto), D3 = A, D4 = solo los Finisher de C2 (Claudio dio las referencias: Bonham «Moby Dick», Keith Moon «Bargain», Gabriel Parra «La Poderosa Muerte», Buddy Rich, el final de *Whiplash*, beat industrial a lo NIN). Contrato y caracteres en `runtime/SSoT_Composer_Rhythm_Track.md` §3ter.1.
+
+**Smokes (Claudio):**
+0. Suite EditMode: 10 tests nuevos `Solo_*` y `Compose_Solo_*` en `DrumFillAndAccentTests`; los de fills de siempre siguen en verde.
+1. Banco de cartas: misma semilla, columna A sin solo y B con «Solo de batería» (Encadenados, Semilla). ▶ las dos. Luego, B con cada carácter (Toms 3, Cascada, Rudim., Rituales, Máquina) y cada forma. Es la hoja A/B de D2.
+2. Gig: jugar Redoble Final. En el loop final, la consola dice `[BATERIA-SOLO] Pedido: …` (ALWTTT) y `[BATERIA-SOLO] part=… | V… …` (paquete). Tiene que sonar a solo, con un cierre claro, y el loop siguiente vuelve a la normalidad.
+3. Semilla fijada (GigDevSettings): repetir el 2 y comprobar que la línea `[BATERIA-SOLO]` y el sonido son iguales.
+4. F12 ▸ Inspiración ▸ apagar «Solo de batería»: el break es como antes (solo volumen).
+
+Dudas para el oído: ¿la cadencia en el último pulso deja demasiado hueco antes del loop siguiente? ¿«Máquina» pide un kit electrónico? Hoy usa el kit del músico; el kit es una idea para después de la demo.
+
+Después: paridad en el Taller de batería (casilla «Solo» en «Parte con fills»; las tres copias del motor) y archivar este arranque.

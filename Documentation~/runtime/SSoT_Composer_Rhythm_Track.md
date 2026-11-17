@@ -286,6 +286,75 @@ mirror of the weight table).
 
 Test surface: `Tests/Editor/DrumFillAndAccentTests.cs`.
 
+### 3ter.1 Drum solo (BATERÍA-SOLO-1, 2026-11-17)
+
+A render-scoped request to play a Rhythm track as a drum solo. Consumer:
+ALWTTT's final loop for a Finisher of a musician with no melodic solo (C2).
+Built in code; **not yet confirmed by ear or by the suite** (Claudio runs both).
+
+**Contract (D1 = A).** `TrackParameters.DrumSolo` (`DrumSoloRequest`,
+`[NonSerialized]`, null = off). No new role, no new channel: the track keeps
+its `MusicianTrackKey`. The request lives as long as the `SongConfig` that
+carries it (ALWTTT rebuilds it every loop). `NonSerialized` is load-bearing:
+Unity would otherwise instantiate the field wherever `TrackParameters` is
+serialized, and those tracks would solo.
+
+**Off = legacy.** `DrumFillPlanner.FromCard(card, trackSeed, null)` returns
+exactly what `FromCard(card, trackSeed)` returned. The only change on the
+legacy path is a refactor of the crash loop into a list of downbeats, with the
+same order and the same effect. Test-pinned.
+
+**Settings.** With a request, the planner settings exist even without a card,
+`crashAfterFill` is forced on, and `accentContrast = max(card,
+minAccentContrast)` (default 0.6). Library fills are not used by the solo
+(v1). Same `fillSeed` (`ResolveFillSeed(trackSeed)`); keys are prefixed
+`solo|…`, so they never collide with the phrase-fill keys. ctx.rng is
+untouched, and the groove pick is unchanged (the track seed does not depend
+on the request).
+
+**Shapes (D2, chosen by ear; default B).**
+- A `GrooveAndFills`: every measure keeps its groove up to a long fill, which
+  takes half the measure or all but its first beat (by hash).
+- B `ChainedFills`: every measure is a full-measure fill.
+- C `Trading`: even measures are groove, odd measures a full-measure fill.
+
+In all three, the last measure is the **cadence** when `cadence` is on
+(default). There is also an **entrance crash**: crash + kick on the part's
+first downbeat, with the crash-after-fill rules.
+
+**Character.** One per solo, so the solo has an identity. It is the request's
+`variant` when ≥ 0, else `Unit(fillSeed, "solo|v") × 5`. Per-measure details
+come from hashes of `(fillSeed, solo|m=…)`.
+
+| # | Name | What it plays | Resolution | Reference |
+|---|---|---|---|---|
+| 0 | tresillos de toms | groups of 3: tom, tom, kick; tom pair hashed per group; crescendo 80 → 116 | X/4: 16th-note triplets (6/beat); X/8: 2 per eighth | Bonham, «Moby Dick» |
+| 1 | cascada | each beat runs round snare → high → mid → floor tom from a hashed drum; crash + kick on beat heads (first beat always, others p = 0.4) | base | Keith Moon, «Bargain» |
+| 2 | rudimentos | snare singles, ghost 45 → 80; accent every 3 steps (112 → 127) on snare / high tom / floor tom by hash; kick on the first step | base | Buddy Rich |
+| 3 | toms rituales | 3+3+2 tresillo per 8 steps: floor tom + kick on 0, 3, 6; mid/high tom by hash between | X/4: 8ths (triplet grid: 3); X/8: 2 | Gabriel Parra (Los Jaivas) |
+| 4 | máquina | flat velocities: kick + hand clap on every beat, snare on every step, ride bell on the off-beat | base | industrial (NIN) |
+
+Base resolution = `SoloResolution`: X/8 → 2 per eighth; triplet groove grid
+→ 3; otherwise 16ths.
+
+**Cadence** (`SoloCadence`, shared, «Whiplash»). It starts at `bpb/2` in shape
+A and at 0 in B and C. A snare roll with kick on each beat, crescendo 60 → 124,
+at double the base resolution on the beat before the last. Then ONE hit
+(snare + kick + crash, 127) on the measure's last beat, and silence to the end.
+
+**Accents.** Solo fills are ordinary `FillChoice`s (append-only fields `solo`,
+`cadence`, `soloVariant`), so `MarkFills` flags them with `isFill` and the
+bass follows its fill policy.
+
+**Logs.** `[BATERIA-SOLO]` is always logged when a request reaches the grid
+path. It carries `trackSeed`, `fillSeed`, the request, the contrast and
+`DescribeSolo` (character + measures with fill + cadence). A request that
+reaches the procedural or legacy (non-grid) path logs a `[BATERIA-SOLO]` warning and
+is ignored.
+
+Not mirrored yet: the ALWTTT Taller de batería («Parte con fills») has no
+«Solo» checkbox. Parity is the next step.
+
 ## 4. Determinism contract
 
 Rhythm generation must be deterministic under the orchestration seed/RNG context.

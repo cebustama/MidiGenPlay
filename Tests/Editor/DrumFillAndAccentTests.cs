@@ -381,7 +381,7 @@ namespace MidiGenPlay.Tests.Editor
         // ------------------------------------------------------------------
 
         private static (ulong hash, List<MidiGenerator.RhythmOnset> onsets, List<MidiGenerator.AccentPoint> accents)
-            Compose(RhythmCardConfigSO card, int measures = 2)
+            Compose(RhythmCardConfigSO card, int measures = 2, DrumSoloRequest solo = null)
         {
             var settings = Dbg1Fixtures.Settings();
             var composer = new RhythmTrackComposer(settings);
@@ -403,7 +403,7 @@ namespace MidiGenPlay.Tests.Editor
                 Role = TrackRole.Rhythm,
                 MusicianId = "drummer",
                 PercussionInstrument = Dbg1Fixtures.Kit(),
-                Parameters = new TrackParameters { Pattern = Groove(), Style = card },
+                Parameters = new TrackParameters { Pattern = Groove(), Style = card, DrumSolo = solo },
             };
             var file = composer.Compose(part, cfg, bpm: 120, channel: 9, ctx);
             return (Dbg1Fixtures.Fnv(file), onsets, accents);
@@ -441,6 +441,139 @@ namespace MidiGenPlay.Tests.Editor
 
             // Same seed, same render.
             Assert.That(Compose(card).hash, Is.EqualTo(on.hash));
+        }
+
+        // ------------------------------------------------------------------
+        // BATERÍA-SOLO-1 — drum solo
+        // ------------------------------------------------------------------
+
+        private static DrumFillPlanner.Settings Solo(DrumSoloShape shape, int seed = 1, int variant = -1)
+        {
+            var s = S(seed: seed);
+            s.solo = new DrumSoloRequest { shape = shape, variant = variant };
+            s.accentContrast = 0f; // isolate timing from velocity math
+            return s;
+        }
+
+        private static bool IsHat(DrumFillPlanner.Hit h) => h.instrument == GeneralMidiPercussion.ClosedHiHat;
+
+        [Test]
+        public void Solo_FromCard_NullRequest_IsTheLegacySettings()
+        {
+            var card = ScriptableObject.CreateInstance<RhythmCardConfigSO>();
+            card.fillEveryNMeasures = 2; card.accentContrast = 0.3f;
+            var a = DrumFillPlanner.FromCard(card, 99);
+            var b = DrumFillPlanner.FromCard(card, 99, null);
+            Assert.That(b.solo, Is.Null);
+            Assert.That((b.fillEveryNMeasures, b.accentContrast, b.fillSeed, b.crashAfterFill),
+                Is.EqualTo((a.fillEveryNMeasures, a.accentContrast, a.fillSeed, a.crashAfterFill)));
+            Assert.That(DrumFillPlanner.FromCard(null, 99, null), Is.Null);
+        }
+
+        [Test]
+        public void Solo_FromCard_RaisesContrast_AndWorksWithoutCard()
+        {
+            var req = new DrumSoloRequest();
+            var card = ScriptableObject.CreateInstance<RhythmCardConfigSO>(); // contrast 0, fills off
+            var s = DrumFillPlanner.FromCard(card, 5, req);
+            Assert.That(s.accentContrast, Is.EqualTo(0.6f).Within(1e-6));
+            Assert.That(DrumFillPlanner.IsActive(s), Is.True);
+            var noCard = DrumFillPlanner.FromCard(null, 5, req);
+            Assert.That(noCard, Is.Not.Null);
+            Assert.That(noCard.fillSeed, Is.EqualTo(s.fillSeed));
+        }
+
+        [Test]
+        public void Solo_Chained_EveryMeasureIsSolo_LastIsTheCadence()
+        {
+            var hits = Build(Groove(), 4, Solo(DrumSoloShape.ChainedFills), out var choices);
+            Assert.That(choices.Select(c => c.measure), Is.EqualTo(new[] { 0, 1, 2, 3 }));
+            Assert.That(choices.All(c => c.solo && c.startBeat == 0), Is.True);
+            Assert.That(choices.Last().cadence, Is.True);
+            Assert.That(hits.Any(IsHat), Is.False, "no groove left");
+
+            // Cadence: one hit with crash on the last beat, then silence.
+            double last = 15.0;
+            Assert.That(hits.Max(h => h.Beat), Is.EqualTo(last).Within(1e-9));
+            var final = hits.Where(h => System.Math.Abs(h.Beat - last) < 1e-9).Select(h => h.instrument).ToList();
+            Assert.That(final, Does.Contain(GeneralMidiPercussion.CrashCymbal1));
+            Assert.That(final, Does.Contain(GeneralMidiPercussion.AcousticBassDrum));
+            Assert.That(final, Does.Contain(GeneralMidiPercussion.AcousticSnare));
+        }
+
+        [Test]
+        public void Solo_Trading_AlternatesGrooveAndFill()
+        {
+            var hits = Build(Groove(), 4, Solo(DrumSoloShape.Trading), out var choices);
+            Assert.That(choices.Select(c => c.measure), Is.EqualTo(new[] { 1, 3 }));
+            Assert.That(hits.Any(h => IsHat(h) && h.Beat < 4), Is.True, "m1 grooves");
+            Assert.That(hits.Any(h => IsHat(h) && h.Beat >= 4 && h.Beat < 8), Is.False, "m2 trades");
+            Assert.That(hits.Any(h => IsHat(h) && h.Beat >= 8 && h.Beat < 12), Is.True, "m3 grooves");
+        }
+
+        [Test]
+        public void Solo_GrooveAndFills_LongFillsStartEarly()
+        {
+            var hits = Build(Groove(), 4, Solo(DrumSoloShape.GrooveAndFills), out var choices);
+            Assert.That(choices.Select(c => c.measure), Is.EqualTo(new[] { 0, 1, 2, 3 }));
+            foreach (var c in choices.Where(c => !c.cadence))
+                Assert.That(c.startBeat, Is.EqualTo(1).Or.EqualTo(2));
+            Assert.That(choices.Last().startBeat, Is.EqualTo(2));
+            Assert.That(hits.Any(h => IsHat(h) && h.Beat >= 0.5 && h.Beat < 1), Is.True, "groove before the fill");
+        }
+
+        [Test]
+        public void Solo_EntranceCrash_OnTheFirstDownbeat()
+        {
+            var hits = Build(Groove(), 2, Solo(DrumSoloShape.Trading), out _);
+            Assert.That(hits.Any(h => h.instrument == GeneralMidiPercussion.CrashCymbal1 && h.Beat == 0), Is.True);
+            Assert.That(hits.Any(h => IsHat(h) && h.Beat == 0), Is.False, "the crash replaces the time-keeper");
+        }
+
+        [Test]
+        public void Solo_EveryVariant_StaysInsideThePart_WithValidVelocities()
+        {
+            for (int v = 0; v < DrumFillPlanner.SoloVariantCount; v++)
+            foreach (int sub in new[] { 2, 3, 4 })
+            {
+                var hits = Build(Groove(sub), 4, Solo(DrumSoloShape.ChainedFills, variant: v), out var choices);
+                Assert.That(choices.All(c => c.soloVariant == v), Is.True);
+                Assert.That(hits.All(h => h.Beat >= 0 && h.Beat < 16 - 1e-9), Is.True, $"V{v} sub{sub}");
+                Assert.That(hits.All(h => h.velocity >= 1 && h.velocity <= 127), Is.True);
+                Assert.That(hits.Count(h => h.Beat >= 4 && h.Beat < 8), Is.GreaterThan(4), $"V{v} plays m2");
+            }
+        }
+
+        [Test]
+        public void Solo_SameSeedSameSolo_SeedsPickDifferentCharacters()
+        {
+            string Sig(int seed) => string.Join(",", Build(Groove(), 4, Solo(DrumSoloShape.ChainedFills, seed), out _)
+                .Select(h => $"{(int)h.instrument}@{h.Beat:0.###}:{h.velocity}"));
+            Assert.That(Sig(11), Is.EqualTo(Sig(11)));
+
+            var seen = new HashSet<int>();
+            for (int seed = 0; seed < 64; seed++)
+                seen.Add(DrumFillPlanner.ResolveSoloVariant(new DrumSoloRequest(), seed));
+            Assert.That(seen.Count, Is.EqualTo(DrumFillPlanner.SoloVariantCount));
+        }
+
+        [Test]
+        public void Solo_SixEight_EndsOnTheLastEighth()
+        {
+            var hits = DrumFillPlanner.BuildSurface(Groove(), 6, 8, 2, Solo(DrumSoloShape.ChainedFills), out var choices);
+            Assert.That(choices.Last().cadence, Is.True);
+            Assert.That(hits.Max(h => h.Beat), Is.EqualTo(11.0).Within(1e-9));
+        }
+
+        [Test]
+        public void Compose_Solo_ChangesTheRender_SameSeedSameBytes()
+        {
+            var off = Compose(null, measures: 4);
+            var req = new DrumSoloRequest { shape = DrumSoloShape.ChainedFills };
+            var on = Compose(null, measures: 4, solo: req);
+            Assert.That(on.hash, Is.Not.EqualTo(off.hash));
+            Assert.That(Compose(null, measures: 4, solo: req).hash, Is.EqualTo(on.hash));
+            Assert.That(on.accents.Any(a => a.isFill), Is.True);
         }
     }
 }

@@ -157,5 +157,11 @@ namespace MidiGenPlay
 
         public HarmonicLeadingConfig harmonicLeadingOverride;
         public HarmonyStrategyId harmonyStrategyId;
+
+        // BATERÍA-SOLO-1 (D1=A): render-scoped drum-solo request for a Rhythm
+        // track. null = off (byte-identical). NonSerialized on purpose: Unity
+        // would otherwise instantiate it (never null) wherever TrackParameters
+        // is serialized, and every such track would solo.
+        [NonSerialized] public DrumSoloRequest DrumSolo;
     }
 }

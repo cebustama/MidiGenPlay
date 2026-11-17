@@ -195,6 +195,9 @@ namespace MidiGenPlay.Composition
                               $"notes={notes} lastTick={last}");
                 }
 
+                if (cfg.Parameters?.DrumSolo != null)
+                    Debug.LogWarning($"[BATERIA-SOLO] part='{part.Name}' mus='{cfg.MusicianId}': " +
+                                     "procedural style (no pattern), so the solo is ignored (grid path only).");
                 return pFile;
             }
 
@@ -266,7 +269,9 @@ namespace MidiGenPlay.Composition
             List<DrumFillPlanner.FillChoice> surfaceFills = null; // BASS-ACCENT-1 (D4=B)
             if (hasGrid)
             {
-                var fillSettings = DrumFillPlanner.FromCard(cardCfg, ctx?.trackSeed ?? 0);
+                // BATERÍA-SOLO-1: the render-scoped solo request (null = off).
+                var soloReq = cfg.Parameters?.DrumSolo;
+                var fillSettings = DrumFillPlanner.FromCard(cardCfg, ctx?.trackSeed ?? 0, soloReq);
                 if (DrumFillPlanner.IsActive(fillSettings))
                 {
                     var props = TimeSignatureProperties[part.TimeSignature];
@@ -282,10 +287,24 @@ namespace MidiGenPlay.Composition
                                    $"contrast={fillSettings.accentContrast:0.##} fills={fillChoices.Count}");
                         foreach (var c in fillChoices)
                             fsb.Append($" | m{c.measure + 1}@b{c.startBeat + 1}:" +
-                                (c.procedural ? $"proc-V{c.proceduralVariant}" : $"lib '{c.libraryName}'"));
+                                (c.solo ? (c.cadence ? "solo-cadence" : $"solo-S{c.soloVariant}")
+                                 : c.procedural ? $"proc-V{c.proceduralVariant}" : $"lib '{c.libraryName}'"));
                         Debug.Log(fsb.ToString());
                     }
+
+                    // BATERÍA-SOLO-1: always logged (one loop per Finisher; it is
+                    // the smoke's evidence). Seed, measures with fill, character.
+                    if (soloReq != null)
+                        Debug.Log($"[BATERIA-SOLO] part='{part.Name}' mus='{cfg.MusicianId}' " +
+                                  $"trackSeed={ctx?.trackSeed ?? 0} fillSeed={fillSettings.fillSeed} " +
+                                  $"{soloReq} contrast={fillSettings.accentContrast:0.##} | " +
+                                  DrumFillPlanner.DescribeSolo(fillChoices));
                 }
+            }
+            else if (cfg.Parameters?.DrumSolo != null)
+            {
+                Debug.LogWarning($"[BATERIA-SOLO] part='{part.Name}' mus='{cfg.MusicianId}': " +
+                                 "the pattern has no grid, so the solo is ignored (grid path only).");
             }
 
             if (hasGrid && (ctx?.SetRhythmOnsetsForPartMusician != null ||

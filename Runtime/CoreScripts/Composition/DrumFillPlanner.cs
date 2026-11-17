@@ -5,6 +5,40 @@ using UnityEngine;
 
 namespace MidiGenPlay.Composition
 {
+    /// <summary>BATERÍA-SOLO-1 (D2): the three solo forms, chosen by ear.</summary>
+    public enum DrumSoloShape
+    {
+        /// <summary>A: groove, with a long fill closing every measure.</summary>
+        GrooveAndFills = 0,
+        /// <summary>B: chained full-measure fills, no groove (default).</summary>
+        ChainedFills = 1,
+        /// <summary>C: trading — groove measure, fill measure, alternating.</summary>
+        Trading = 2,
+    }
+
+    /// <summary>
+    /// BATERÍA-SOLO-1 (D1=A): render-scoped request to play a rhythm track as a
+    /// drum solo. Lives on <see cref="TrackParameters.DrumSolo"/> (null = off,
+    /// byte-identical). Grid path only. Same seed → same solo (pure hashes of
+    /// the fill seed; ctx.rng untouched).
+    /// </summary>
+    public sealed class DrumSoloRequest
+    {
+        public DrumSoloShape shape = DrumSoloShape.ChainedFills;
+        /// <summary>-1 = picked by hash of the fill seed; else 0..SoloVariantCount-1.</summary>
+        public int variant = -1;
+        /// <summary>The solo's accent contrast is max(card, this).</summary>
+        public float minAccentContrast = 0.6f;
+        /// <summary>Crash + kick on the first downbeat of the part.</summary>
+        public bool entranceCrash = true;
+        /// <summary>The last measure is a crescendo ending in one hit with crash, then silence.</summary>
+        public bool cadence = true;
+
+        public override string ToString()
+            => $"shape={shape} variant={(variant < 0 ? "hash" : variant.ToString())} " +
+               $"minContrast={minAccentContrast:0.##} entrance={entranceCrash} cadence={cadence}";
+    }
+
     /// <summary>
     /// MGP-DRUM-FILL-1 + MGP-DRUM-ACCENT-1 — the drum "variation surface".
     /// Pure, Unity-API-light (Mathf only), RNG-free: every choice is a pure hash
@@ -48,6 +82,10 @@ namespace MidiGenPlay.Composition
             public bool procedural;
             public int proceduralVariant; // -1 for library fills
             public string libraryName;   // null for procedural
+            // BATERÍA-SOLO-1 (append-only)
+            public bool solo;            // planned by the solo planner
+            public bool cadence;         // the solo's closing measure
+            public int soloVariant;      // meaningful only when solo
         }
 
         public sealed class Settings
@@ -60,6 +98,8 @@ namespace MidiGenPlay.Composition
             public bool crashAfterFill = true;
             public float accentContrast;
             public int fillSeed;
+            /// <summary>BATERÍA-SOLO-1: null = normal fills.</summary>
+            public DrumSoloRequest solo;
         }
 
         public const int ProceduralVariantCount = 4;
@@ -72,8 +112,26 @@ namespace MidiGenPlay.Composition
         // ------------------------------------------------------------------
 
         public static Settings FromCard(RhythmCardConfigSO card, int trackSeed)
+            => FromCard(card, trackSeed, null);
+
+        /// <summary>
+        /// BATERÍA-SOLO-1: with a solo request the settings exist even without
+        /// a card, and the accent contrast is at least the request's minimum.
+        /// With <paramref name="solo"/> null this is exactly the legacy result.
+        /// </summary>
+        public static Settings FromCard(RhythmCardConfigSO card, int trackSeed, DrumSoloRequest solo)
         {
-            if (card == null) return null;
+            if (card == null)
+            {
+                if (solo == null) return null;
+                return new Settings
+                {
+                    crashAfterFill = true,
+                    accentContrast = Mathf.Clamp01(solo.minAccentContrast),
+                    fillSeed = SongOrchestrator.ResolveFillSeed(trackSeed),
+                    solo = solo,
+                };
+            }
             var s = new Settings
             {
                 fillEveryNMeasures = Mathf.Max(0, card.fillEveryNMeasures),
@@ -83,6 +141,12 @@ namespace MidiGenPlay.Composition
                 accentContrast = Mathf.Clamp01(card.accentContrast),
                 fillSeed = SongOrchestrator.ResolveFillSeed(trackSeed),
             };
+            if (solo != null)
+            {
+                s.solo = solo;
+                s.crashAfterFill = true;
+                s.accentContrast = Mathf.Max(s.accentContrast, Mathf.Clamp01(solo.minAccentContrast));
+            }
             if (card.fillPalette != null && card.fillPalette.entries != null)
             {
                 foreach (var e in card.fillPalette.entries)
@@ -93,7 +157,7 @@ namespace MidiGenPlay.Composition
         }
 
         public static bool FillsEnabled(Settings s)
-            => s != null && (s.fillEveryNMeasures > 0 || s.lastMeasuresAsFill > 0);
+            => s != null && (s.solo != null || s.fillEveryNMeasures > 0 || s.lastMeasuresAsFill > 0);
 
         public static bool IsActive(Settings s)
             => s != null && (FillsEnabled(s) || s.accentContrast > 0f);
@@ -140,7 +204,12 @@ namespace MidiGenPlay.Composition
             // --- 1. plan fills ---
             var fillHits = new List<Hit>();
             var fillStartBeat = new Dictionary<int, int>(); // measure -> beat
-            if (FillsEnabled(s))
+            if (s.solo != null)
+            {
+                PlanSolo(pm, bpb, beatUnit, spbG, s, choices, fillHits);
+                foreach (var c in choices) fillStartBeat[c.measure] = c.startBeat;
+            }
+            else if (FillsEnabled(s))
             {
                 foreach (int m in FillMeasures(pm, s.fillEveryNMeasures, s.lastMeasuresAsFill))
                 {
@@ -181,11 +250,17 @@ namespace MidiGenPlay.Composition
             hits.AddRange(fillHits);
 
             // --- 4. crash (+ kick) after each fill ---
+            // BATERÍA-SOLO-1: the solo also crashes on the part's first
+            // downbeat (entrance). Without a solo the downbeat list is exactly
+            // the legacy one, in the same order.
             if (s.crashAfterFill)
             {
-                foreach (var c in choices)
+                var crashMeasures = new List<int>();
+                if (s.solo != null && s.solo.entranceCrash) crashMeasures.Add(0);
+                foreach (var c in choices) crashMeasures.Add(c.measure + 1);
+
+                foreach (int next in crashMeasures)
                 {
-                    int next = c.measure + 1;
                     if (next >= pm) continue; // next downbeat belongs to another part
                     int downbeat = next * bpb; // in beats, spb = 1
 
@@ -417,6 +492,295 @@ namespace MidiGenPlay.Composition
             if (L <= 1) return Descent[0];
             int idx = Mathf.Clamp(k * (Descent.Length - 1) / (L - 1), 0, Descent.Length - 1);
             return Descent[idx];
+        }
+
+        // ------------------------------------------------------------------
+        // BATERÍA-SOLO-1 — the drum solo
+        // ------------------------------------------------------------------
+
+        public const int SoloVariantCount = 5;
+
+        /// <summary>
+        /// Solo characters (the reference behind each, for the ear test):
+        /// 0 tom triplets (Bonham, «Moby Dick»); 1 cascade of toms with crashes
+        /// (Keith Moon, «Bargain»); 2 snare rudiments with shifting accents
+        /// (Buddy Rich); 3 ritual toms on a 3+3+2 tresillo (Gabriel Parra, Los
+        /// Jaivas); 4 machine (industrial, NIN): flat velocities, kick on every
+        /// beat. The cadence is shared: a Whiplash-style crescendo roll that
+        /// doubles its density on the last beat before one final hit.
+        /// </summary>
+        public static readonly string[] SoloVariantNames =
+        {
+            "tresillos de toms", "cascada", "rudimentos", "toms rituales", "maquina",
+        };
+
+        public const int CadenceVelocityStart = 60;
+        public const int CadenceVelocityEnd = 124;
+        public const int CadenceHitVelocity = 127;
+
+        /// <summary>The solo's character for this seed (request wins when ≥ 0).</summary>
+        public static int ResolveSoloVariant(DrumSoloRequest req, int fillSeed)
+        {
+            if (req != null && req.variant >= 0)
+                return Mathf.Clamp(req.variant, 0, SoloVariantCount - 1);
+            int v = (int)(Unit(fillSeed, "solo|v") * SoloVariantCount);
+            return Mathf.Clamp(v, 0, SoloVariantCount - 1);
+        }
+
+        /// <summary>
+        /// Plans every measure of the solo (D2 shapes). One character per solo
+        /// (identity), per-measure detail by hash. The last measure is the
+        /// cadence when requested.
+        /// </summary>
+        private static void PlanSolo(
+            int pm, int bpb, int beatUnit, int grooveSpb, Settings s,
+            List<FillChoice> choices, List<Hit> fillHits)
+        {
+            var req = s.solo;
+            int variant = ResolveSoloVariant(req, s.fillSeed);
+
+            for (int m = 0; m < pm; m++)
+            {
+                bool last = m == pm - 1;
+                if (last && req.cadence)
+                {
+                    int cStart = req.shape == DrumSoloShape.GrooveAndFills ? bpb / 2 : 0;
+                    fillHits.AddRange(SoloCadence(m, bpb, beatUnit, grooveSpb, cStart));
+                    choices.Add(new FillChoice
+                    {
+                        measure = m, startBeat = cStart, procedural = true,
+                        proceduralVariant = -1, libraryName = null,
+                        solo = true, cadence = true, soloVariant = variant,
+                    });
+                    continue;
+                }
+
+                int start;
+                switch (req.shape)
+                {
+                    case DrumSoloShape.GrooveAndFills:
+                    {
+                        // Longer than a phrase fill and starting earlier: half
+                        // the measure or all but its first beat.
+                        int half = Mathf.Max(1, (bpb + 1) / 2);
+                        int L = Unit(s.fillSeed, $"solo|m={m}|len") < 0.5 ? half : Mathf.Max(1, bpb - 1);
+                        start = bpb - L;
+                        break;
+                    }
+                    case DrumSoloShape.Trading:
+                        if (m % 2 == 0) continue; // groove measure
+                        start = 0;
+                        break;
+                    default: // ChainedFills
+                        start = 0;
+                        break;
+                }
+
+                fillHits.AddRange(SoloPhrase(variant, m, bpb, beatUnit, grooveSpb, start, s.fillSeed));
+                choices.Add(new FillChoice
+                {
+                    measure = m, startBeat = start, procedural = true,
+                    proceduralVariant = -1, libraryName = null,
+                    solo = true, cadence = false, soloVariant = variant,
+                });
+            }
+        }
+
+        /// <summary>Base solo resolution: X/8 → 2 per eighth; triplet grid → 3; else 16ths.</summary>
+        public static int SoloResolution(int beatUnit, int grooveSpb)
+            => beatUnit == 8 ? 2 : IsTripletGrid(grooveSpb) ? 3 : 4;
+
+        private static int Ramp(int i, int n, int from, int to)
+            => n > 1 ? Mathf.RoundToInt(from + (to - from) * (float)i / (n - 1)) : to;
+
+        private static readonly GeneralMidiPercussion[] SoloToms =
+        {
+            GeneralMidiPercussion.AcousticSnare, GeneralMidiPercussion.HighTom,
+            GeneralMidiPercussion.LowMidTom, GeneralMidiPercussion.HighFloorTom,
+        };
+
+        /// <summary>
+        /// One solo measure from <paramref name="startBeat"/> to the end of the
+        /// measure, in the given character. Pure: (variant, m, meter, seed).
+        /// </summary>
+        public static List<Hit> SoloPhrase(
+            int variant, int m, int bpb, int beatUnit, int grooveSpb, int startBeat, int fillSeed)
+        {
+            var hits = new List<Hit>();
+            int beats = bpb - startBeat;
+            if (beats <= 0) return hits;
+
+            void Add(GeneralMidiPercussion inst, int step, int spb, int vel)
+                => hits.Add(new Hit
+                {
+                    instrument = inst, absStep = step, stepsPerBeat = spb,
+                    velocity = Mathf.Clamp(vel, 1, 127),
+                });
+
+            switch (variant)
+            {
+                case 0: // tom triplets (Bonham): hand, hand, foot
+                {
+                    int res = beatUnit == 8 ? 2 : 6;
+                    int n = beats * res;
+                    int b0 = (m * bpb + startBeat) * res;
+                    var pairs = new[]
+                    {
+                        (GeneralMidiPercussion.HighTom, GeneralMidiPercussion.LowMidTom),
+                        (GeneralMidiPercussion.LowMidTom, GeneralMidiPercussion.HighFloorTom),
+                        (GeneralMidiPercussion.AcousticSnare, GeneralMidiPercussion.HighFloorTom),
+                    };
+                    for (int i = 0; i < n; i++)
+                    {
+                        int grp = i / 3;
+                        int pi = Mathf.Clamp((int)(Unit(fillSeed, $"solo|m={m}|g={grp}") * pairs.Length), 0, pairs.Length - 1);
+                        var (a, b) = pairs[pi];
+                        int vel = Ramp(i, n, 80, 116);
+                        switch (i % 3)
+                        {
+                            case 0: Add(a, b0 + i, res, vel + 8); break;
+                            case 1: Add(b, b0 + i, res, vel); break;
+                            default: Add(GeneralMidiPercussion.AcousticBassDrum, b0 + i, res, vel); break;
+                        }
+                    }
+                    break;
+                }
+                case 1: // cascade (Moon): each beat runs round the kit from a hashed drum
+                {
+                    int res = SoloResolution(beatUnit, grooveSpb);
+                    int n = beats * res;
+                    int b0 = (m * bpb + startBeat) * res;
+                    for (int k = 0; k < beats; k++)
+                    {
+                        int d0 = Mathf.Clamp((int)(Unit(fillSeed, $"solo|m={m}|k={k}|d") * SoloToms.Length), 0, SoloToms.Length - 1);
+                        bool crash = k == 0 || Unit(fillSeed, $"solo|m={m}|k={k}|c") < 0.4;
+                        for (int j = 0; j < res; j++)
+                        {
+                            int i = k * res + j;
+                            int vel = Ramp(i, n, 96, 120);
+                            Add(SoloToms[(d0 + j) % SoloToms.Length], b0 + i, res, vel);
+                            if (j == 0 && crash)
+                            {
+                                Add(GeneralMidiPercussion.CrashCymbal1, b0 + i, res, 115);
+                                Add(GeneralMidiPercussion.AcousticBassDrum, b0 + i, res, 115);
+                            }
+                        }
+                    }
+                    break;
+                }
+                case 2: // rudiments (Buddy Rich): snare singles, accents every 3 move round the kit
+                {
+                    int res = SoloResolution(beatUnit, grooveSpb);
+                    int n = beats * res;
+                    int b0 = (m * bpb + startBeat) * res;
+                    for (int i = 0; i < n; i++)
+                    {
+                        if (i % 3 == 0)
+                        {
+                            double u = Unit(fillSeed, $"solo|m={m}|a={i}");
+                            var inst = u < 0.6 ? GeneralMidiPercussion.AcousticSnare
+                                : u < 0.8 ? GeneralMidiPercussion.HighTom
+                                : GeneralMidiPercussion.HighFloorTom;
+                            Add(inst, b0 + i, res, Ramp(i, n, 112, 127));
+                        }
+                        else
+                            Add(GeneralMidiPercussion.AcousticSnare, b0 + i, res, Ramp(i, n, 45, 80));
+                        if (i == 0) Add(GeneralMidiPercussion.AcousticBassDrum, b0 + i, res, 112);
+                    }
+                    break;
+                }
+                case 3: // ritual toms (Parra): 3+3+2 tresillo on floor tom + kick
+                {
+                    int res = beatUnit == 8 ? 2 : (IsTripletGrid(grooveSpb) ? 3 : 2);
+                    int n = beats * res;
+                    int offset = startBeat * res; // position inside the measure
+                    int b0 = (m * bpb + startBeat) * res;
+                    for (int i = 0; i < n; i++)
+                    {
+                        int pos = (offset + i) % 8;
+                        int vel = Ramp(i, n, 72, 104);
+                        if (pos == 0 || pos == 3 || pos == 6)
+                        {
+                            Add(GeneralMidiPercussion.HighFloorTom, b0 + i, res, vel + 18);
+                            Add(GeneralMidiPercussion.AcousticBassDrum, b0 + i, res, vel + 14);
+                        }
+                        else
+                        {
+                            var inst = Unit(fillSeed, $"solo|m={m}|r={i}") < 0.5
+                                ? GeneralMidiPercussion.LowMidTom : GeneralMidiPercussion.HighTom;
+                            Add(inst, b0 + i, res, vel - 6);
+                        }
+                    }
+                    break;
+                }
+                default: // 4 machine (industrial): flat, kick on every beat, metal on the off-beat
+                {
+                    int res = SoloResolution(beatUnit, grooveSpb);
+                    int n = beats * res;
+                    int b0 = (m * bpb + startBeat) * res;
+                    for (int i = 0; i < n; i++)
+                    {
+                        int j = i % res;
+                        if (j == 0)
+                        {
+                            Add(GeneralMidiPercussion.AcousticBassDrum, b0 + i, res, 120);
+                            Add(GeneralMidiPercussion.HandClap, b0 + i, res, 112);
+                        }
+                        Add(GeneralMidiPercussion.AcousticSnare, b0 + i, res, j == 0 ? 112 : 96);
+                        if (res % 2 == 0 && j == res / 2)
+                            Add(GeneralMidiPercussion.RideBell, b0 + i, res, 110);
+                    }
+                    break;
+                }
+            }
+            return hits;
+        }
+
+        /// <summary>
+        /// The solo's closing measure (Whiplash): from <paramref name="startBeat"/>
+        /// a snare roll with kick on each beat, crescendo
+        /// <see cref="CadenceVelocityStart"/>→<see cref="CadenceVelocityEnd"/>,
+        /// double density on the beat before the last; then ONE hit (snare +
+        /// kick + crash) on the measure's last beat and silence to the end.
+        /// </summary>
+        public static List<Hit> SoloCadence(int m, int bpb, int beatUnit, int grooveSpb, int startBeat)
+        {
+            var hits = new List<Hit>();
+            int finalBeat = bpb - 1;
+            int res = SoloResolution(beatUnit, grooveSpb);
+
+            // Roll steps over a doubled grid so the last beat can double up.
+            int fine = res * 2;
+            var steps = new List<int>(); // absolute steps at `fine`
+            for (int beat = startBeat; beat < finalBeat; beat++)
+            {
+                int stride = beat == finalBeat - 1 ? 1 : 2;
+                for (int j = 0; j < fine; j += stride)
+                    steps.Add((m * bpb + beat) * fine + j);
+            }
+            for (int i = 0; i < steps.Count; i++)
+            {
+                int vel = Ramp(i, steps.Count, CadenceVelocityStart, CadenceVelocityEnd);
+                hits.Add(new Hit { instrument = GeneralMidiPercussion.AcousticSnare, absStep = steps[i], stepsPerBeat = fine, velocity = vel });
+                if (steps[i] % fine == 0)
+                    hits.Add(new Hit { instrument = GeneralMidiPercussion.AcousticBassDrum, absStep = steps[i], stepsPerBeat = fine, velocity = vel });
+            }
+
+            int finalStep = m * bpb + finalBeat; // spb = 1
+            foreach (var inst in new[] { GeneralMidiPercussion.AcousticSnare,
+                         GeneralMidiPercussion.AcousticBassDrum, GeneralMidiPercussion.CrashCymbal1 })
+                hits.Add(new Hit { instrument = inst, absStep = finalStep, stepsPerBeat = 1, velocity = CadenceHitVelocity });
+            return hits;
+        }
+
+        /// <summary>One line for logs: "V2 rudimentos | m1@b1 m2@b1 m4@b1:cadencia".</summary>
+        public static string DescribeSolo(IReadOnlyList<FillChoice> choices)
+        {
+            if (choices == null || choices.Count == 0) return "sin compases de solo";
+            int v = choices[0].soloVariant;
+            var parts = choices.Select(c => $"m{c.measure + 1}@b{c.startBeat + 1}" + (c.cadence ? ":cadencia" : ""));
+            string name = v >= 0 && v < SoloVariantNames.Length ? SoloVariantNames[v] : "?";
+            return $"V{v} {name} | {string.Join(" ", parts)}";
         }
 
         // ------------------------------------------------------------------
