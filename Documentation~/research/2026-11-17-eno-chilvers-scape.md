@@ -3,7 +3,7 @@
 - **Tipo y origen:** video, captura de Claudio del 2026-11-17. «Brian Eno Breaks Down the Future of Generative Music, Creativity & Technology (Full Interview)», canal Star Sessions, 45:25 min: https://youtu.be/JFsUQpP1afM
 - **Qué es:** Brian Eno y Peter Chilvers presentan su app *Scape* ante público en Londres, con demo y preguntas. El canal lo subió hace unos 3 años; la charla es probablemente de 2012, el año en que salió *Scape* (sin comprobar).
 - **Estado:** semilla. Ficha propia: la transcripción no se guarda (copyright).
-- **Usada en:** el wrapped «Semillas de Eno» (`eno-musica-generativa/semillas-de-eno.html`, https://claude.ai/artifact/UAoMovMkV7eJV842Y7uMvQ), sección *Scape*.
+- **Usada en:** el wrapped «Semillas de Eno» (`eno-musica-generativa/semillas-de-eno.html`, https://claude.ai/artifact/UAoMovMkV7eJV842Y7uMvQ), sección *Scape*. Copia en la web privada (`/privado/semillas-eno/`), enlazada desde el índice de talleres musicales como «Fundamentos»; cada instrumento enlaza al taller que usa su idea.
 
 ## Lo importante, con minutos
 
