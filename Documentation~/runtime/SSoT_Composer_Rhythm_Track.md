@@ -352,6 +352,10 @@ path. It carries `trackSeed`, `fillSeed`, the request, the contrast and
 reaches the procedural or legacy (non-grid) path logs a `[BATERIA-SOLO]` warning and
 is ignored.
 
+**Half time (D-SOLO-BPM, 2026-11-17).** `DrumSoloRequest.halfTimeAboveBpm` (default 150, 0 = never). When the part's BPM is above it, the composer sets `Settings.soloHalfTime` and the solo halves its grid (`HalfTimeResolution`): 16ths → 8ths and sextuplets → 8th triplets, in the characters and the cadence roll. 8ths and 8th triplets stay. The `[BATERIA-SOLO]` line carries `bpm` and `halfTime`. Test-pinned.
+
+**Kits (D-KIT-1, 2026-11-17).** The solo's toms rely on the kit mappings: every shipped kit maps LowTom 45 and HighTom 50 (they used to hit 57/59, a crash and a ride), plus side stick 37, clap 39, floor toms 41/43, mid toms 47/48 and ride bell 53. Orchestra follows the GM orchestra layout (hats 27/29, ride 30, crash 57, toms = timpani). `PercussionKitAssetsTests`.
+
 Not mirrored yet: the ALWTTT Taller de batería («Parte con fills») has no
 «Solo» checkbox. Parity is the next step.
 
