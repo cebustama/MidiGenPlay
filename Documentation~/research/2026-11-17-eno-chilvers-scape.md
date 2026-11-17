@@ -43,3 +43,5 @@
 
 - `eno-musica-generativa/semillas-de-eno.html` (wrapped).
 - `ALWTTT25/Docs/reference/ideas/2026-11-12_niveles_de_pista.md`.
+- Idea de Claudio: música de ambiente al estilo de *Scape* para la nave, `ALWTTT25/Docs/reference/ideas/2026-11-17_musica_ambiente_nave.md`.
+- El ensayo de 1976: `2026-11-17-eno-variedad-1976.md`.
