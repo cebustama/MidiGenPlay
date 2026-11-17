@@ -255,6 +255,9 @@ namespace MidiGenPlay
 
         [Header("Legacy (PianoRoll-based) � optional / ignored by new grid")]
         public MusicalTimeSpan noteLength = MusicalTimeSpan.Eighth;
+        // noteLength is not serialized, so Unity never draws the header above;
+        // without this one, `velocity` showed under «Tempo cómodo» (PATRON-BPM-1).
+        [Header("Legacy (PianoRoll) — ignorado por la rejilla")]
         public int velocity = 80;
 
         [System.Serializable]
