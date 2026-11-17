@@ -312,7 +312,7 @@ minAccentContrast)` (default 0.6). Library fills are not used by the solo
 untouched, and the groove pick is unchanged (the track seed does not depend
 on the request).
 
-**Shapes (D2, chosen by ear; default B).**
+**Shapes (D2).** The request carries `shape`, or `shapeFromSeed = true` to pick it by hash of the fill seed (`ResolveSoloShape`, key `solo|shape`; same seed, same shape). ALWTTT asks by seed for now (Claudio, 2026-11-17: random until the options are understood). Confirmed by ear in the game on 2026-11-17. A musician with a percussion whitelist never gets a melodic solo in ALWTTT (C2 used to fall back to an Acoustic Bass), so its Finisher always reaches the drum solo.
 - A `GrooveAndFills`: every measure keeps its groove up to a long fill, which
   takes half the measure or all but its first beat (by hash).
 - B `ChainedFills`: every measure is a full-measure fill.
