@@ -251,6 +251,11 @@ Selection is a PERSISTENT authored field pair on the new bassline card
   declared alongside the card; append-only (`RepeatedNote = 0`,
   `ChordToneWalk = 1`), never renumbered.
 
+No bar-plan schedule (MGP-ARTIC-SCHED-1, D-SCHED-BASS=B): the bass roller is
+built with the default `ArticulationSchedule.PerEvent`, so a Random bass card
+keeps the per-event `randomRerollChance` rule (Backing §8.5). Wiring the same
+three fields here is deferred until the backing A/B is heard in ALWTTT.
+
 Resolved once at `Compose` entry from the track's `Parameters.Style` slot via
 the internal test seam `BassTrackComposer.ResolveArticulation`. It applies to
 the whole render; the §6/§7 snapshot-and-clear lifecycle does not apply, and

@@ -191,4 +191,28 @@ namespace MidiGenPlay.Composition
         /// </summary>
         Random = 3,
     }
+
+    /// <summary>
+    /// MGP-ARTIC-SCHED-1: how a <see cref="ChordExpressionType.Random"/> card
+    /// distributes its rolled figures over the part. Consulted ONLY when the
+    /// card's expression is the Random sentinel; a fixed figure ignores it.
+    /// Append-only: values are serialized in assets.
+    /// See runtime/SSoT_Composer_Backing_Track.md §8.5 (Bar-plan schedules).
+    /// </summary>
+    public enum ArticulationSchedule
+    {
+        /// <summary>Default: per chord event, gated by randomRerollChance
+        /// (MGP-ALWTTT-ARTIC-1 behavior, byte-identical).</summary>
+        PerEvent = 0,
+
+        /// <summary>Figure A for the first N−1 bars of every N-bar phrase,
+        /// figure B on the last bar (the turn before the phrase returns).
+        /// N = articulationPhraseBars, phrases anchored at bar 0.</summary>
+        HoldThenTurn = 1,
+
+        /// <summary>Figure A and figure B alternate in blocks of
+        /// articulationAlternateEvery bars (1 = ABAB, 2 = AABB), anchored at
+        /// bar 0.</summary>
+        AlternateBars = 2,
+    }
 }

@@ -1,5 +1,15 @@
 # changelog-ssot
 
+## 2026-11-20 — MGP-ARTIC-SCHED-1: the chord articulation follows a bar plan
+
+From ALWTTT MUSICA-1: Random articulation sounded «muy random» even at reroll 0.25. Opt-in per card; byte-identical when off. Suite green (Claudio). Decisions D-SCHED-* taken as recommended defaults, pending Claudio's confirmation after the ALWTTT A/B.
+
+- `ArticulationSchedule` (append-only: `PerEvent`, `HoldThenTurn`, `AlternateBars`); `BackingCardConfigSO.articulationSchedule`, `articulationPhraseBars` (4, ≥ 2), `articulationAlternateEvery` (1, ≥ 1).
+- `RandomArticulationRoller`: `NextFigure(int barIndex)`; under a plan, A and B drawn once (two draws, B from the pool minus A); `PerEvent` is exactly `NextFigure()`. Reroll chance ignored under a plan; rate axis unchanged.
+- `ChordTrackComposer`: both emission sites pass `BarIndexOf(startBeats, beatsPerBar)` (Part meter, absolute across repeats).
+- Anchor at bar 0, same as `fillEveryNMeasures`: equal values put the turn on the fill bar; no automatic coupling. The bass is not wired (D-SCHED-BASS=B).
+- SSoT Backing §8.5 «Bar-plan schedules», Bass §3.1 note. Tests `ChordTrackComposer_ArticulationScheduleTests`.
+
 ## 2026-11-20 — V4: the comping listens to the accents (MGP-COMP-ACCENT-1 / -2) + MGP-BASS-TILE-1
 
 Session V4 of the MidiGenPlay queue (2b). Opt-in; byte-identical when off. Suite green and all in-game tests approved (Claudio).

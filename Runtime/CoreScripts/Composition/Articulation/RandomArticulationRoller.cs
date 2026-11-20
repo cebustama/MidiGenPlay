@@ -62,6 +62,17 @@ namespace MidiGenPlay.Composition
         private bool _hasCurrent;
         private ChordExpressionType _current;
 
+        // MGP-ARTIC-SCHED-1: bar-plan schedule. PerEvent (default) keeps the
+        // ARTIC-1 per-event gate untouched. Under a plan, figures A and B are
+        // drawn lazily on the first figure request (2 draws, fixed), and every
+        // later request is a pure function of the bar index: zero draws.
+        private readonly ArticulationSchedule _schedule;
+        private readonly int _phraseBars;
+        private readonly int _alternateEvery;
+        private bool _hasPlan;
+        private ChordExpressionType _planA;
+        private ChordExpressionType _planB;
+
         // CA-V1 (D-V1-RATE-STREAM=A): the arpeggio-rate roll runs on its OWN
         // System.Random, so enabling/disabling it cannot shift a single figure
         // draw. Null when the card's rate is fixed.
@@ -74,7 +85,10 @@ namespace MidiGenPlay.Composition
             System.Random rng,
             float rerollChance,
             IReadOnlyList<ChordExpressionWeight> weights,
-            System.Random rateRng = null)
+            System.Random rateRng = null,
+            ArticulationSchedule schedule = ArticulationSchedule.PerEvent,
+            int phraseBars = 4,
+            int alternateEvery = 1)
         {
             _rng = rng ?? throw new ArgumentNullException(nameof(rng));
             _rerollChance = Mathf.Clamp01(rerollChance);
@@ -83,6 +97,13 @@ namespace MidiGenPlay.Composition
             // card's arpeggioRate is the Random sentinel; null keeps ARTIC-1
             // behavior and call sites compiling unchanged.
             _rateRng = rateRng;
+
+            // MGP-ARTIC-SCHED-1: an undefined value (only reachable by a cast)
+            // degrades to PerEvent. Lengths are clamped, never rejected.
+            _schedule = Enum.IsDefined(typeof(ArticulationSchedule), schedule)
+                ? schedule : ArticulationSchedule.PerEvent;
+            _phraseBars = Mathf.Max(2, phraseBars);
+            _alternateEvery = Mathf.Max(1, alternateEvery);
 
             var (figures, cumulative, total, usedFallback, hadEntries) =
                 BuildWeightTable(weights);
@@ -127,6 +148,52 @@ namespace MidiGenPlay.Composition
             _history.Add(_current);
             return _current;
         }
+
+        /// <summary>
+        /// MGP-ARTIC-SCHED-1: resolves the figure for a chord event that STARTS
+        /// in bar <paramref name="barIndex"/> (0-based, absolute in the part,
+        /// computed from the Part meter). With the PerEvent schedule this is
+        /// exactly <see cref="NextFigure()"/> (the bar is ignored, same draws).
+        /// Under a plan: the first call draws A then B (B from the pool minus A
+        /// when the pool has two or more figures); every call then returns the
+        /// plan's figure for that bar with no further draws. Never returns
+        /// <see cref="ChordExpressionType.Random"/>.
+        /// </summary>
+        public ChordExpressionType NextFigure(int barIndex)
+        {
+            if (_schedule == ArticulationSchedule.PerEvent)
+                return NextFigure();
+
+            if (!_hasPlan)
+            {
+                _planA = RollFigure();                // draw 1
+                _planB = RollFigureExcluding(_planA); // draw 2
+                _hasPlan = true;
+            }
+
+            _current = PlanFigure(barIndex);
+            _hasCurrent = true;
+            _history.Add(_current);
+            return _current;
+        }
+
+        /// <summary>Pure plan lookup (after A/B are drawn).</summary>
+        private ChordExpressionType PlanFigure(int barIndex)
+        {
+            int bar = Mathf.Max(0, barIndex);
+            switch (_schedule)
+            {
+                case ArticulationSchedule.HoldThenTurn:
+                    return (bar % _phraseBars) == _phraseBars - 1 ? _planB : _planA;
+                case ArticulationSchedule.AlternateBars:
+                    return ((bar / _alternateEvery) % 2) == 0 ? _planA : _planB;
+                default:
+                    return _planA;
+            }
+        }
+
+        /// <summary>Plan schedule in effect (observability / tests).</summary>
+        internal ArticulationSchedule Schedule => _schedule;
 
         /// <summary>
         /// CA-V1: resolves the effective arpeggio rate for the next chord event.
@@ -176,13 +243,53 @@ namespace MidiGenPlay.Composition
         /// <summary>One-line trace of the policy + the rolls so far. Feeds the
         /// composer's logGenerator-guarded trace; has no effect on the draws.</summary>
         internal string DescribeRolls()
-            => $"chance={_rerollChance:0.##} " +
+            => (_schedule != ArticulationSchedule.PerEvent
+                   ? $"plan={_schedule}/" +
+                     (_schedule == ArticulationSchedule.HoldThenTurn
+                         ? _phraseBars : _alternateEvery) +
+                     (_hasPlan ? $" A={_planA} B={_planB} " : " ")
+                   : "") +
+               $"chance={_rerollChance:0.##} " +
                $"pool=[{string.Join(",", _figures)}]" +
                (_usedFallback ? " (uniform fallback)" : "") +
                $" rolls=[{string.Join(", ", _history)}]" +
                (_rateRng != null
                    ? $" rates=[{string.Join(", ", _rateHistory)}]"
                    : "");
+
+        // MGP-ARTIC-SCHED-1: one draw over the weight table with `exclude`
+        // removed (the rest keep their relative weights). A single-figure pool
+        // cannot honour B != A: it returns that figure, still after exactly
+        // one draw, so the draw count never depends on the pool shape.
+        private ChordExpressionType RollFigureExcluding(ChordExpressionType exclude)
+        {
+            double excluded = 0.0;
+            double prev = 0.0;
+            for (int i = 0; i < _figures.Length; i++)
+            {
+                if (_figures[i] == exclude) excluded = _cumulative[i] - prev;
+                prev = _cumulative[i];
+            }
+
+            double rest = _total - excluded;
+            double r = _rng.NextDouble();          // one draw per pick
+            if (rest <= 0.0) return exclude;       // single-figure pool
+
+            r *= rest;
+            prev = 0.0;
+            double run = 0.0;
+            ChordExpressionType last = exclude;
+            for (int i = 0; i < _figures.Length; i++)
+            {
+                double w = _cumulative[i] - prev;
+                prev = _cumulative[i];
+                if (_figures[i] == exclude) continue;
+                run += w;
+                last = _figures[i];
+                if (r < run) return _figures[i];
+            }
+            return last;                           // fp edge guard
+        }
 
         private ChordExpressionType RollFigure()
         {

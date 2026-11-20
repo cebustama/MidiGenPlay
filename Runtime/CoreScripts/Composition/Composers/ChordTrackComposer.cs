@@ -468,7 +468,14 @@ namespace MidiGenPlay.Composition
                     new System.Random(SongOrchestrator.ResolveArticulationSeed(trackSeed)),
                     backingStyle != null ? backingStyle.randomRerollChance : 1f,
                     backingStyle != null ? backingStyle.randomFigureWeights : null,
-                    new System.Random(SongOrchestrator.ResolveArticulationRateSeed(trackSeed)));
+                    new System.Random(SongOrchestrator.ResolveArticulationRateSeed(trackSeed)),
+                    // MGP-ARTIC-SCHED-1: bar-plan schedule (PerEvent default =
+                    // ARTIC-1 behavior, byte-identical). Only the figure axis
+                    // reads it; the rate axis stays per event.
+                    backingStyle != null ? backingStyle.articulationSchedule
+                                         : ArticulationSchedule.PerEvent,
+                    backingStyle != null ? backingStyle.articulationPhraseBars : 4,
+                    backingStyle != null ? backingStyle.articulationAlternateEvery : 1);
             }
 
             // MGP-ARTIC-RATE-1 (D-MGP-ARTIC-2=B): assertion, not a degrade path.
@@ -912,7 +919,8 @@ namespace MidiGenPlay.Composition
                     var effectiveExpression =
                         articRoller != null &&
                         chordExpression == ChordExpressionType.Random
-                            ? articRoller.NextFigure() : chordExpression;
+                            ? articRoller.NextFigure(BarIndexOf(startBeats, beatsPerBar))
+                            : chordExpression;
                     // CA-V1: independent axis on its own substream. A fixed
                     // figure with a Random rate rolls rates only, and vice versa
                     // — and consumes ZERO figure draws (§8.5).
@@ -1000,6 +1008,17 @@ namespace MidiGenPlay.Composition
                 return rn;
             }));
         }
+
+        /// <summary>
+        /// MGP-ARTIC-SCHED-1: 0-based bar of an event start, from the Part
+        /// meter (§5 of SSoT_CONTRACTS.md: beatsPerBar is Part-derived, so 3/4
+        /// and 5/4 bars are counted correctly). The same helper at both
+        /// emission sites (§8.4 both-sites discipline). An event that spans
+        /// several bars takes the plan figure of the bar it starts in. Public
+        /// as a test seam (the convention on record, Runtime/AssemblyInfo.cs).
+        /// </summary>
+        public static int BarIndexOf(double startBeats, int beatsPerBar)
+            => (int)System.Math.Floor(startBeats / System.Math.Max(1, beatsPerBar) + 1e-9);
 
         /// <summary>
         /// MGP-ALWTTT-DBG-1 (Ask A / ID-3): snapshot of the roller's resolved
@@ -1824,7 +1843,8 @@ namespace MidiGenPlay.Composition
                     var effectiveExpression =
                         articRoller != null &&
                         chordExpression == ChordExpressionType.Random
-                            ? articRoller.NextFigure() : chordExpression;
+                            ? articRoller.NextFigure(BarIndexOf(startBeats, beatsPerBar))
+                            : chordExpression;
                     // CA-V1: independent axis on its own substream. A fixed
                     // figure with a Random rate rolls rates only, and vice versa.
                     var effectiveRate =

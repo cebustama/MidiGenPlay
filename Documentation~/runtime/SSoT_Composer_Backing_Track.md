@@ -717,6 +717,52 @@ The rate sentinel is consumed by the arpeggio figures AND by Tier-2 `Chugging`
 (which overloads `arpeggioRate` as its pulse rate, §8.6) — no extra rule was
 added for that overload.
 
+**Bar-plan schedules (MGP-ARTIC-SCHED-1).** Opt-in per card; the default is
+byte-identical. `BackingCardConfigSO.articulationSchedule :
+ArticulationSchedule` (enum in `ChordExpressionType.cs`, append-only:
+`PerEvent = 0`, `HoldThenTurn = 1`, `AlternateBars = 2`) decides how the
+figure axis lays its rolls over the part. It is read ONLY when
+`chordExpression == Random`; a fixed figure builds no figure roll and ignores
+it.
+
+- **PerEvent (default).** The granularity rule above, unchanged. The composer
+  now calls `NextFigure(barIndex)`, which under `PerEvent` ignores the bar and
+  is exactly `NextFigure()` — same draws, same render (test-pinned at the roller
+  and at the composer).
+- **HoldThenTurn.** Figure A on the first N−1 bars of every N-bar phrase, figure
+  B on the last bar (the turn before the phrase returns).
+  N = `articulationPhraseBars` (default 4; clamped to ≥ 2).
+- **AlternateBars.** A and B alternate in blocks of
+  `articulationAlternateEvery` bars (default 1 = ABAB; 2 = AABB; clamped to
+  ≥ 1).
+- **Draws (D-SCHED-DRAW).** On the articulation stream (never `ctx.rng`, never
+  the rate stream): the first figure request draws A (one `NextDouble` over the
+  weight table) and B (one `NextDouble` over the same table with A removed, the
+  rest keeping their relative weights). Exactly two draws per render, whatever
+  the bar count or the chance; every later request is a pure lookup. B ≠ A
+  whenever the pool has two or more figures; a single-figure pool plays that
+  figure throughout (never throws, still two draws).
+- **Reroll chance (D-SCHED-REROLL=A).** Ignored under a plan: A and B are fixed
+  for the render. Per-loop variety comes from the host's per-render
+  `seedOverride`, as with `randomRerollChance = 0`.
+- **Bars (D-SCHED-BAR).** `ChordTrackComposer.BarIndexOf(startBeats,
+  beatsPerBar)`: 0-based, absolute in the part (it keeps counting across
+  progression repeats), from the Part meter (§5 of `SSoT_CONTRACTS.md`), so 3/4
+  and 5/4 bars count correctly. Same helper at both emission sites (§8.4). An
+  event that spans bars takes the figure of the bar it STARTS in.
+- **Anchor (D-SCHED-ANCHOR=A).** Phrases and blocks start at bar 0, the same
+  anchor as the drum planner's `fillEveryNMeasures` (fills on bars N−1, 2N−1,
+  …). With `articulationPhraseBars == fillEveryNMeasures` the turn lands on the
+  fill bar by construction; there is no automatic coupling to the rhythm card
+  (D-SCHED-FILL=A). A phrase longer than the part never reaches its turn: the
+  whole part plays A, as a fill period longer than the part plays no fill.
+- **Rate axis.** Unaffected: a Random rate stays per event under any schedule.
+- **Bass (D-SCHED-BASS=B).** Not wired in v1. `BassTrackComposer` builds its
+  roller without a schedule (`PerEvent`), so the bass is byte-identical; see
+  `SSoT_Composer_Bass_Track.md`.
+- **Observability.** `History` (and so `resolvedFigures`) records the planned
+  figure per chord event; `DescribeRolls` prefixes `plan=<schedule>/<n> A=… B=…`.
+
 Per-event `chd:` markers are unaffected by either axis (they are stamped
 outside the `Emit` call, one per event). Test surface, in two layers:
 
@@ -733,6 +779,12 @@ outside the `Emit` call, one per event). Test surface, in two layers:
   under the rate knob, and that a rolled rate actually REACHES the articulator
   rather than being dropped. The seam layer alone is insufficient and was
   green throughout F-ARTIC-RATE-GRID-1 (§8.4).
+- **Schedules** — `Tests/Editor/ChordTrackComposer_ArticulationScheduleTests.cs`
+  (MGP-ARTIC-SCHED-1). Both layers: `PerEvent` identity with the ARTIC-1 draws,
+  plan shapes, the two-draw budget, B ≠ A and pool edges at the roller; at the
+  GRID site, off = identical render, plan figures on the right bars across
+  repeats and in 3/4 and 5/4, a fixed figure ignores the plan, same seed = same
+  notes.
 
 The roller's resolved figure history (`RandomArticulationRoller.History`,
 observability-only, no extra draws) is snapshotted into the backing track's

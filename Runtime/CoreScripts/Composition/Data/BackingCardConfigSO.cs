@@ -45,6 +45,28 @@ namespace MidiGenPlay.Composition
         public List<ChordExpressionWeight> randomFigureWeights =
             new List<ChordExpressionWeight>();
 
+        [Tooltip("MGP-ARTIC-SCHED-1. How the rolled figures are laid over the " +
+                 "bars. PerEvent (default) = the reroll chance above, per chord. " +
+                 "HoldThenTurn = figure A for the first N-1 bars of each N-bar " +
+                 "phrase, figure B on the last (the turn). AlternateBars = A and B " +
+                 "alternate every n bars. A and B come from the pool above (B != A " +
+                 "when the pool has two or more figures), drawn once per render; " +
+                 "under a plan the reroll chance is ignored. Ignored unless " +
+                 "chordExpression = Random.")]
+        public ArticulationSchedule articulationSchedule = ArticulationSchedule.PerEvent;
+
+        [Tooltip("MGP-ARTIC-SCHED-1. Phrase length in bars for HoldThenTurn " +
+                 "(4 or 8 are the musical values; minimum 2). Phrases start at " +
+                 "bar 0, the same anchor as the drum fills' fillEveryNMeasures, so " +
+                 "equal values put the turn on the fill bar.")]
+        [Min(2)]
+        public int articulationPhraseBars = 4;
+
+        [Tooltip("MGP-ARTIC-SCHED-1. Block length in bars for AlternateBars: " +
+                 "1 = ABAB, 2 = AABB. Minimum 1.")]
+        [Min(1)]
+        public int articulationAlternateEvery = 1;
+
         [Tooltip("CA-V1 (D-V1-JIT-SCOPE=A). Seeded per-hit velocity jitter, in " +
                  "MIDI velocity units: every articulation hit is offset by a " +
                  "deterministic amount uniform in [-n, +n] and clamped 1..127. " +
