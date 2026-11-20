@@ -523,5 +523,28 @@ public class CompAccentFollowTests
         Assert.That(rb.settings.mode, Is.EqualTo(Mode.Attacks));
         Assert.That(rb.attacks, Is.EqualTo(1), "re-struck on the beat-3 kick");
     }
+
+    // MGP-BASS-TILE-1: a progression shorter than the part repeats in the bass,
+    // as in the chords (before: one pass, then silence).
+    [Test]
+    public void Bass_RepeatsAShortProgression_ToTheEndOfThePart()
+    {
+        var orch = Dbg1Fixtures.Orchestrator(Dbg1Fixtures.Settings());
+        var inst = Dbg1Fixtures.Instrument();
+        var prog = Prog(); // 1 bar
+        var key = new MusicianTrackKey(Dbg1Fixtures.Musician, TrackRole.Bassline);
+
+        int BassNotes(int measures)
+        {
+            var part = Dbg1Fixtures.Part(Dbg1Fixtures.Track(TrackRole.Bassline, inst, pattern: prog,
+                style: Bass(Mode.Off)));
+            part.Measures = measures;
+            return Notes(Dbg1Fixtures.Render(orch, part, null, seed: 7).stemsByMusician[key]);
+        }
+
+        int one = BassNotes(1);
+        Assert.That(one, Is.GreaterThan(0));
+        Assert.That(BassNotes(4), Is.EqualTo(4 * one), "one pass per bar, all four bars");
+    }
 }
 }

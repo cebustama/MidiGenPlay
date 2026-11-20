@@ -594,6 +594,34 @@ namespace MidiGenPlay.Composition
             // branch (byte-inert for every other mode).
             var orderedEvents = prog.events.OrderBy(e => e.startStep).ToList();
 
+            // MGP-BASS-TILE-1 (Claudio, 2026-11-20): a progression shorter than
+            // the part repeats until the part ends, exactly like the chords
+            // (ChordTrackComposer numRepeats). Before, the bass played one pass
+            // and fell silent (a 2-bar progression in an 8-bar part = 2 notes).
+            // A progression that already covers the part is untouched (same
+            // list, same draws, same bytes). Events are cloned: the shared
+            // progression is never written.
+            int tilePatternSteps = Mathf.Max(1, prog.Measures) * beatsPerBar * stepsPerBeat;
+            int tilePartSteps = Mathf.Max(1, part.Measures) * beatsPerBar * stepsPerBeat;
+            if (orderedEvents.Count > 0 && tilePatternSteps < tilePartSteps)
+            {
+                var onePass = orderedEvents;
+                orderedEvents = new List<ChordProgressionData.ChordEvent>();
+                for (int rep = 0; rep * tilePatternSteps < tilePartSteps; rep++)
+                    foreach (var e in onePass)
+                    {
+                        int st = e.startStep + rep * tilePatternSteps;
+                        if (st >= tilePartSteps) break;
+                        var c = rep == 0 ? e
+                            : JsonUtility.FromJson<ChordProgressionData.ChordEvent>(JsonUtility.ToJson(e));
+                        c.startStep = st;
+                        orderedEvents.Add(c);
+                    }
+                if (_settings?.logGenerator == true)
+                    Debug.Log($"[BassTrackComposer] BASS-TILE-1 '{prog.name}' {prog.Measures} bar(s) " +
+                              $"repeated over {part.Measures} bar(s): {orderedEvents.Count} events.");
+            }
+
             // MGP-BASS-PHRASE-1 (D10=A / D12=A): the phrase root floor (E1 = 28,
             // or higher if the band or the instrument start higher), the real
             // scale of the part and the part end.
