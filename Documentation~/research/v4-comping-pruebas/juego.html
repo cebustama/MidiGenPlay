@@ -131,7 +131,7 @@ const END=[
 // Receta base de TEST Chords (Accent Follow Settings); cada prueba dice solo lo que cambia.
 // Nombres = los del inspector y del Banco de cartas (inglés); decimales con punto, como Unity.
 const CH0={"Chord Expression":"Block","Arpeggio Rate":"Eighth","Accent Follow":"Attacks",Threshold:"0.6","Max Attacks Per Bar":"2","Velocity Boost":"16","Off Velocity Cut":"8","Fill Mode":"Gap","Stab Beats":"0","Full Chord On Accent":"—","Fill Entry / Close Hit":"— / —",Lanes:"Everything","Avoid Claimed Accents":"✓"};
-const BASS={"Chord Expression":"Block","Arpeggio Tone Mode":"RepeatedNote","Accent Follow":"Attacks",Lanes:"Kick","Avoid Claimed Accents":"✓","Fill Entry / Close Hit":"— / —"};
+const BASS={"Chord Expression":"Block","Arpeggio Tone Mode":"RepeatedNote","Accent Follow":"Attacks",Threshold:"0.6","Max Attacks Per Bar":"4",Lanes:"Kick","Avoid Claimed Accents":"✓","Fill Entry / Close Hit":"— / —"};
 const PROG="V4_Imaj7_vim7";
 const T=[
   {id:"1",page:"A",t:"Block",groove:"V4_Funk",bpm:96,ch:{},listen:"El acorde se vuelve a atacar en la <b>caja de los tiempos 2 y 4</b>, más fuerte. Con Off, un acorde largo por compás.",pre:{r:"ok",n:"Suena muy bien, genial! Se nota claramente la diferencia con Off."}},
@@ -161,7 +161,7 @@ function recipe(t,r){const c=r.ch,L=[`bench bpm=${t.bpm} pattern=${t.groove} pro
   x+=` mode=${c["Accent Follow"]} thr=${c.Threshold} max=${c["Max Attacks Per Bar"]} stab=${c["Stab Beats"]} lanes=${c.Lanes}`+
      ` boost=${c["Velocity Boost"]} cut=${c["Off Velocity Cut"]} fill=${c["Fill Mode"]} ${fe(c["Fill Entry / Close Hit"])}`+
      ` fullChord=${yes(c["Full Chord On Accent"])} avoid=${yes(c["Avoid Claimed Accents"])}`;L.push(x);
-  if(r.bs){const b=r.bs;L.push(`bass expr=${b["Chord Expression"]} tone=${b["Arpeggio Tone Mode"]} mode=${b["Accent Follow"]} lanes=${b.Lanes} ${fe(b["Fill Entry / Close Hit"])} avoid=${yes(b["Avoid Claimed Accents"])}`)}
+  if(r.bs){const b=r.bs;L.push(`bass expr=${b["Chord Expression"]} tone=${b["Arpeggio Tone Mode"]} mode=${b["Accent Follow"]} thr=${b.Threshold} max=${b["Max Attacks Per Bar"]} lanes=${b.Lanes} ${fe(b["Fill Entry / Close Hit"])} avoid=${yes(b["Avoid Claimed Accents"])}`)}
   return L.join("\n")+`\n# V4 prueba ${t.id}`}
 
 let st={};try{st=JSON.parse(localStorage.getItem(KEY)||"{}")||{}}catch(e){st={}}
