@@ -70,6 +70,17 @@
 
 ## Just completed
 
+- **V4 — MGP-COMP-ACCENT-1 / -2 + MGP-BASS-TILE-1 (2026-11-20)** — the comping
+  listens to the drum accents, as the bass does. Shared `AccentFollowSettings`
+  block and `AccentFollowPlanner` (bass + chords), AttacksAndGaps, stab, full
+  chord, lanes, fill entry / close, claims between followers (the bass avoids
+  what the chords took), Random by track seed, readback. Rhythm → Backing passes.
+  Bass now repeats short progressions. Suite green; listening page A–Z and
+  in-game tests 1–8 approved (Claudio: «ME ENCANTA ESTA DIRECCIÓN»). Contracts:
+  Backing §8.8, Bass §1.x / §3.8, Orchestration §5.7. Next in the queue: 2c, the
+  melody listens; then the second round of tests with the whole band
+  (coordination levels, `planning/active/IDEA_niveles_de_coordinacion.md`).
+
 - **MGP-MEL-FIGURE-1 (2026-11-14)** — tanda extra V2: melodies by figure. Pure
   `MelodyFigurePlanner` (port of the Taller de melodías, JS = C# on 5.088 cases), figure
   mode on `MelodyCardConfigSO` (opt-in, byte-identical off, 4/4 only), `ComposeFigure` +

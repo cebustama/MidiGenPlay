@@ -347,16 +347,29 @@ sites that described any of the above as "internal" were corrected at B0.
 `GenerateSong`, D-ORD-SCOPE=A) compose each part in three passes over the SAME
 track list:
 
-- **PASS 0 — `Backing`.** The shared-harmony publisher. Runs first,
-  unconditionally, so the resolved / TS-normalized / re-qualified progression is
-  published before any consumer composes.
-- **PASS 1a — `Rhythm`** (MGP-BASS-ACCENT-1, 2026-11-12). Publishes onsets and
-  accents before any listener composes, so a Bassline listed before the Rhythm
-  row still hears it.
+- **PASS 0 — `Rhythm`** (MGP-BASS-ACCENT-1 moved it ahead of the listeners;
+  MGP-COMP-ACCENT-1, D1=D, 2026-11-20, moved it ahead of Backing too).
+  Publishes onsets and accents before any listener composes — the Backing now
+  listens as well — so a listener listed before the Rhythm row still hears it.
+  Rhythm consumes no shared harmony, so running before Backing changes no
+  Rhythm byte.
+- **PASS 0b — `Backing`.** The shared-harmony publisher. Runs before every
+  harmony consumer, so the resolved / TS-normalized / re-qualified progression
+  is published before any consumer composes. It also publishes its accent
+  claims (role `Backing`) for the bass (§5.7 «Accent claims» below).
 - **PASS 1b — everything except `Backing`, `Rhythm` and `Harmony`.**
 - **PASS 2 — `Harmony`.** Reads Melody via the guide-note cache; the cache's
   contract, including which melody is followed and what Harmony writes back,
   is §5.9.
+
+**Accent claims (MGP-COMP-ACCENT-1, D10).** A follower that strikes NEW hits
+on drum accents (Backing, Bassline) publishes the instants it took through the
+existing accent channel under its own role
+(`ctx.SetAccentsForPartMusician(part, role, …)`, read with
+`AccentFollowPlanner.ClaimedBeats`). Because Backing composes before the bass,
+a bass with `avoidClaimedAccents` skips the accents the chords already struck.
+Fill entry / close hits are always shared. Nothing is published when no
+follower strikes, so every pre-V4 render is unchanged.
 
 **Deferred merge.** Passes no longer merge into the part file as they go. Each
 track's composed, trimmed, tagged, gain-applied and shifted `MidiFile` is

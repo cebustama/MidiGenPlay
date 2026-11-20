@@ -1,5 +1,18 @@
 # changelog-ssot
 
+## 2026-11-20 — V4: the comping listens to the accents (MGP-COMP-ACCENT-1 / -2) + MGP-BASS-TILE-1
+
+Session V4 of the MidiGenPlay queue (2b). Opt-in; byte-identical when off. Suite green and all in-game tests approved (Claudio).
+
+- **Shared block** `AccentFollowSettings` (D3=B) on the bass and backing cards; bass fields migrated (`OnAfterDeserialize`, forwarding properties). `AccentFollowMode.AttacksAndGaps` (4) and `Random` (5); `AccentLanes` flags.
+- **`AccentFollowPlanner`** (pure, shared): every figure can split, instants budget, gap hits, stab, full chord on accent, lanes, fill entry / close, claims; JS = C# parity 72/72 with the listening page. `BassAccentFollow` delegates (bass bytes unchanged).
+- **`ChordArticulator`**: `Emit` = `PlanHits` + `EmitHits`. **`ChordTrackComposer`**: `EmitWithAccents` at both sites, Backing claims.
+- **Orchestration §5.7**: PASS 0 Rhythm, PASS 0b Backing (D1=D); accent claims between followers (D10).
+- **Random** (D11=A) by track-seed hash; **readback** `ResolvedTrackChoice.accentFollow` (D12).
+- **MGP-BASS-TILE-1**: the bass repeats a progression shorter than the part (was silent after one pass). Not byte-identical for short progressions.
+- SSoT Backing §8.8, Bass §1.x and §3.8, Orchestration §5.7. Tests `CompAccentFollowTests`. Research `research/v4-comping-pruebas/` (page A–Z, in-game checklist, results); recipe `reference/receta-pruebas-de-oido.md`.
+- ALWTTT (consumer): `ListenSegment` `|rx:` / `|bx:`; card bench with per-slot Accent Follow, Chord Expression, Arpeggio Rate, progression, folded Accent Follow Settings, «escucha» line with copy, «📥 Pegar receta».
+
 ## 2026-11-17 — PATRON-BPM-1: each drum pattern with its comfortable tempo
 
 Before the demo; D-BPM-1 = A and D1–D7 = A (Claudio). Opt-in; byte-identical when no pattern of a palette has a range.

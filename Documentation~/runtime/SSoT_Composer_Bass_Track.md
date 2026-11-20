@@ -145,6 +145,18 @@ field, and the D-DBG4=A warn+ignore on Bassline `patternOverride` is unchanged.
   the Ask-A readback stays meaningful), mirroring the override discipline: no
   runtime state points at the asset instance.
 
+### 1.x Short progressions repeat (MGP-BASS-TILE-1, 2026-11-20)
+
+A progression shorter than the part (`prog.Measures` < `part.Measures`, in
+steps) is repeated until the part ends, like the chords
+(`ChordTrackComposer` `numRepeats`). Events of later passes are clones with the
+offset `startStep`; the shared progression is never written; an event that
+would start at or after the part end is dropped. Before, the bass played one
+pass and fell silent (found with a 2-bar progression in an 8-bar part, V4
+in-game test 7). A progression that already covers the part is untouched:
+same list, same draws, same bytes. Not byte-identical for short progressions
+(that is the fix). Test: `CompAccentFollowTests.Bass_RepeatsAShortProgression_ToTheEndOfThePart`.
+
 ## 2. Note selection & rng contract
 
 Per event, in `prog.events.OrderBy(startStep)` order: the degree root is
@@ -1116,7 +1128,19 @@ so no rng draw moves.
 **No publisher.** A bass that listens on a part with no published accents logs
 one warning and behaves as Off.
 
-**Order.** Rhythm now composes in its own pass (PASS 1a) before every other
+**V4 (MGP-COMP-ACCENT-1, 2026-11-20).** The six fields above moved into the
+shared block `BasslineCardConfigSO.accentFollowSettings` (`AccentFollowSettings`,
+D3=B; same meaning, plus the V4 fields of `SSoT_Composer_Backing_Track.md`
+§8.8: AttacksAndGaps, stab, full chord, lanes, fill entry / close, avoid
+claimed, Random). The old names remain as forwarding properties; old assets
+migrate once in `OnAfterDeserialize` (hidden `[FormerlySerializedAs]` fields,
+sentinel −1 on the mode). `BassAccentFollow.PlanEvent` delegates to the shared
+`AccentFollowPlanner` with `keepAtomOrder` (bass bytes unchanged). The bass
+reads the Backing claims (`avoidClaimedAccents`) and publishes its own
+(role `Bassline`). Readback `ResolvedTrackChoice.accentFollow` as for the
+Backing (Phrases excluded).
+
+**Order.** Rhythm now composes first (PASS 0), then Backing (PASS 0b), before every other
 non-Backing, non-Harmony track (`SSoT_Runtime_Generation_Orchestration.md`
 §5.7), so a Bassline row listed before the Rhythm row still hears it. This also
 lifts the §3.7 D-PKT-ORDER hazard.

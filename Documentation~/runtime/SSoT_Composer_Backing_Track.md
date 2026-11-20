@@ -33,7 +33,8 @@ Important documented behavior:
 - and normalizes or adapts progression timing against the **Part** meter.
 
 **Scheduling and the host default (MGP-ALWTTT-BASS-ORDER-1).** The Backing
-composer now runs in a dedicated PASS 0, before every harmony consumer,
+composer now runs in a dedicated pass (PASS 0b, right after Rhythm since
+MGP-COMP-ACCENT-1), before every harmony consumer,
 whatever its position in the track list
 (`SSoT_Runtime_Generation_Orchestration.md` §5.7). Two consequences for this
 composer, neither of which changes its own resolution logic:
@@ -992,6 +993,67 @@ DELIVERS the jitter to `Emit` at each emission site is pinned separately by
 CA-V1 until this batch, F-ARTIC-RATE-GRID-3, with every engine-level test
 green).
 
+## 8.8 Accent follow (MGP-COMP-ACCENT-1 / -2, 2026-11-20)
+
+The chords follow the accents the Rhythm track publishes, as the bass does
+(`SSoT_Composer_Bass_Track.md` §3.8). Opt-in; **Off is byte-identical**
+(test-pinned: `CompAccentFollowTests`).
+
+**Card surface.** `BackingCardConfigSO.accentFollowSettings`, the block SHARED
+with the bass card (`AccentFollowSettings`, D3=B; default `maxAttacksPerBar` 2):
+`mode` (Off / Reinforce / Attacks / AttacksAndGaps / Random; Phrases is
+bass-only and renders as Off here, with a warning), `threshold` 0.6,
+`maxAttacksPerBar`, `velocityBoost` 16, `offVelocityCut` 8, `fillMode`
+(Gap / Follow), `stabBeats` 0, `fullChordOnAccent`, `fullChordBoost` 0,
+`fillEntryHit`, `fillCloseHit`, `lanes` (`AccentLanes` flags, All = the
+published list), `avoidClaimedAccents` (true). Every V4 field defaults to the
+pre-V4 behaviour.
+
+**Planner.** `AccentFollowPlanner.PlanEvent` (pure, no rng), shared with the
+bass. `ChordArticulator.Emit` was split into `PlanHits` + `EmitHits`; the
+composer's two emission sites call `EmitWithAccents`, which is the old `Emit`
+verbatim when the card does not listen. Rules on top of the ACCENT-1 bass rules:
+
+- **Every figure can split (D2=A).** Block, pulses, arpeggios, Bossa,
+  Chugging… The budget counts INSTANTS: simultaneous atoms share one slot.
+- **AttacksAndGaps (D9=A).** Attacks, plus a short new hit (≤ 0.5 beat, the
+  full chord, curved velocity + boost) where a strong accent falls in silence
+  inside the event window.
+- **Stab (`stabBeats`).** Caps the length of re-strikes and gap hits
+  (0 = sustain to the next hit).
+- **Full chord on accent.** Arpeggio / register figures play the whole chord
+  on a strong accent, with `fullChordBoost`.
+- **Lanes (D8=B).** `FilterByLanes` re-derives accents from the onsets of the
+  kept drum lanes (`LaneOf`), copying `isFill`; forced beats are added back
+  (`WithForced`).
+- **Fill entry / close.** `ForcedBeats` = first / last accent of each fill;
+  they ignore threshold, budget, Gap and claims.
+- **Claims (D10).** New hits are published as Backing claims (orchestration
+  §5.7); claimed beats are skipped when `avoidClaimedAccents`.
+
+**Random (MGP-COMP-ACCENT-2, D11=A).** `mode = Random`:
+`AccentFollowPlanner.ResolveRandom(block, ctx.trackSeed)` picks, from a hash of
+the track seed (no rng draw), mode (Reinforce / Attacks / AttacksAndGaps), stab
+(0 / ½ / ¼), lanes (All / Snare+Cymbals / Kick / Kick+Snare), full chord and
+fill hits (none / entry / close / both). The other fields stay the card's. The
+same combination set by hand renders the same bytes (test-pinned). Bass too.
+
+**Readback (D12).** `ResolvedTrackChoice.accentFollow`
+(`AccentFollowReadback`): the resolved, clamped settings, `fromRandom`,
+`heard` (false = nothing published, rendered as Off), and counts (accents,
+reinforced, attacks — gap hits included —, gapHits, forced, claimed). Null when
+the mode is Off. The ALWTTT card bench shows it as the «escucha» line.
+
+**No publisher.** With nothing published, one warning and Off.
+
+**Consumer duty (ALWTTT).** A listening Backing depends on the Rhythm bytes, and
+a listening bass on the Backing claims: `SongConfigBuilder.ListenSegment` adds
+`|rx:` to the Backing hash and `|bx:` to the bass hash (Random counts as
+striking).
+
+Listening tests (cases A–Z and in-game tests 1–8, all approved by Claudio):
+`research/v4-comping-pruebas/`.
+
 ## 9. Update triggers
 
 Update this SSoT when:
@@ -1003,6 +1065,8 @@ Update this SSoT when:
 - directional modulation hint semantics change (§6),
 - per-chord inversion pin semantics change (§7),
 - chord expression / articulation semantics change (§8),
+- accent-follow semantics change (§8.8): the shared block, the planner rules,
+  claims, Random lists or the readback,
 - Tier-2 voicing-reshaping semantics change (§8.6): the reshaper seam contract,
   the power-chord/chugging reductions, the `arpeggioRate` chug overload, or the
   §7.5 reshape-vs-pin precedence,
