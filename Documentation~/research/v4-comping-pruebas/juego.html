@@ -72,6 +72,8 @@ textarea{width:100%;min-height:52px;font:14px/1.45 var(--f-body);color:var(--ink
 .out{display:grid;gap:8px}
 .out pre{background:var(--sheet);border:1px solid var(--line);border-radius:4px;padding:12px;font:12.5px/1.5 var(--f-mono);white-space:pre-wrap;overflow-x:auto;margin:0;min-height:60px}
 .toast{font:500 13px var(--f-mono);color:var(--good)}
+.rcp{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-start}
+.rcp pre{flex:1 1 320px;min-width:0;margin:0;background:var(--paper);border:1px solid var(--line);border-radius:4px;padding:8px 10px;font:12px/1.5 var(--f-mono);white-space:pre-wrap;overflow-wrap:anywhere}
 @media (prefers-reduced-motion: reduce){.meter i{transition:none}}
 </style>
 
@@ -118,28 +120,30 @@ textarea{width:100%;min-height:52px;font:14px/1.45 var(--f-body);color:var(--ink
 const KEY="v4-juego";
 const PREP=[
   "Unity con foco, para que relea las cartas TEST (TEST_Chords en Block, no Random).",
-  "Banco de cartas, columna A: Robot C2 → TEST Rhythm y Sibi → TEST Chords.",
-  "Semilla fija (cualquiera, la misma en todas las pruebas).",
-  "Para comparar: renderiza con Mode = Off, escucha, cambia al modo de la prueba y renderiza otra vez.",
+  "Banco de cartas, columnas A y B: Robot C2 → TEST Rhythm y Sibi → TEST Chords (en las pruebas 7–8, también el bajista → TEST Bass). «B usa la semilla de A» marcado.",
+  "Cada prueba trae su receta: «Copiar receta» aquí y «📥 Pegar receta» en el Banco, en A y en B. Pone BPM, patrón, progresión, Chord Expression y Accent Follow Settings solo para el render; las cartas no se tocan.",
+  "En B, Accent Follow = Off. Así A y B difieren solo en la escucha.",
 ];
 const END=[
-  "En ALWTTT: git checkout Assets/Dev/TestCards/ (vuelve TEST Chords a Random, TEST Bass a Phrases y TEST Rhythm a DiscoPulse).",
+  "En ALWTTT: git checkout Assets/Dev/TestCards/ (vuelve TEST Chords a Random, TEST Bass a Phrases y TEST Rhythm a DiscoPulse). Con las recetas ya no hace falta tocar las cartas.",
   "Copia los resultados y pégalos en el chat.",
 ];
 // Receta base de TEST Chords (Accent Follow Settings); cada prueba dice solo lo que cambia.
-const CH0={Figura:"Block","Arpeggio Rate":"Eighth",Mode:"Attacks",Threshold:"0,6","Max Attacks":"2",Boost:"16",Cut:"8","Fill Mode":"Gap",Stab:"0","Full Chord":"—","Fill Entry / Close":"— / —",Lanes:"Everything","Avoid Claimed":"✓"};
-const BASS={Figura:"Block","Tone Mode":"Repeated Note",Mode:"Attacks",Lanes:"Kick","Avoid Claimed":"✓","Fill Entry / Close":"— / —"};
+// Nombres = los del inspector y del Banco de cartas (inglés); decimales con punto, como Unity.
+const CH0={"Chord Expression":"Block","Arpeggio Rate":"Eighth","Accent Follow":"Attacks",Threshold:"0.6","Max Attacks Per Bar":"2","Velocity Boost":"16","Off Velocity Cut":"8","Fill Mode":"Gap","Stab Beats":"0","Full Chord On Accent":"—","Fill Entry / Close Hit":"— / —",Lanes:"Everything","Avoid Claimed Accents":"✓"};
+const BASS={"Chord Expression":"Block","Arpeggio Tone Mode":"RepeatedNote","Accent Follow":"Attacks",Lanes:"Kick","Avoid Claimed Accents":"✓","Fill Entry / Close Hit":"— / —"};
+const PROG="V4_Imaj7_vim7";
 const T=[
   {id:"1",page:"A",t:"Block",groove:"V4_Funk",bpm:96,ch:{},listen:"El acorde se vuelve a atacar en la <b>caja de los tiempos 2 y 4</b>, más fuerte. Con Off, un acorde largo por compás.",pre:{r:"ok",n:"Suena muy bien, genial! Se nota claramente la diferencia con Off."}},
-  {id:"2",page:"M",t:"Stab de ½ tiempo",groove:"V4_Push",bpm:100,ch:{Stab:"0,5"},listen:"Golpes <b>cortos</b> de medio tiempo sobre la caja y el «4 y» del crash. Compáralo con Stab 0 (caso L): el mismo ataque, pero sostenido."},
-  {id:"3",page:"F",t:"Offbeat + golpes en el silencio",groove:"V4_Funk",bpm:96,ch:{Figura:"Offbeat",Mode:"Attacks And Gaps",Stab:"0"},listen:"Además de los contratiempos, un <b>golpe corto en la caja</b> (2 y 4), que cae en silencio. Con Attacks solo (caso E) solo se parte el contratiempo del 1, en el bombo de semicorchea."},
-  {id:"4",page:"H",t:"Arpegio: acorde entero en el acento",groove:"V4_Funk",bpm:96,ch:{Figura:"Arpeggio Up",Mode:"Attacks","Full Chord":"✓"},listen:"En los acentos suena <b>el acorde entero</b> en lugar de una nota del arpegio. Fíjate en el volumen respecto de las notas sueltas (tu nota de la H): Full Chord Boost está en 0."},
-  {id:"5",page:"I",t:"Chugging",groove:"V4_Funk",bpm:96,ch:{Figura:"Chugging","Full Chord":"—"},listen:"Dinámica dentro del pulso: crece en la caja y <b>se parte en el bombo de semicorchea</b>."},
-  {id:"6",page:"J",t:"Bossa",groove:"V4_Bossa",bpm:126,ch:{Figura:"Bossa",Threshold:"0,35"},listen:"Las voces se parten en el <b>aro</b>. Con 0,6 no pasa nada, porque esta batería es suave."},
-  {id:"7",page:"S",t:"Bajo en el bombo, acordes en la caja",groove:"V4_Funk",bpm:96,ch:{Figura:"Block",Threshold:"0,6",Lanes:"Snare"},bass:{},listen:"Añade al bajista con <b>TEST Bass</b>. El bajo marca los <b>bombos</b> y los acordes la <b>caja</b>: se complementan."},
+  {id:"2",page:"M",t:"Stab de ½ tiempo",groove:"V4_Push",bpm:100,ch:{"Stab Beats":"0.5"},listen:"Golpes <b>cortos</b> de medio tiempo sobre la caja y el «4 y» del crash. Compáralo con Stab 0 (caso L): el mismo ataque, pero sostenido."},
+  {id:"3",page:"F",t:"Offbeat + golpes en el silencio",groove:"V4_Funk",bpm:96,ch:{"Chord Expression":"Offbeat","Accent Follow":"AttacksAndGaps","Stab Beats":"0"},listen:"Además de los contratiempos, un <b>golpe corto en la caja</b> (2 y 4), que cae en silencio. Con Attacks solo (caso E) solo se parte el contratiempo del 1, en el bombo de semicorchea."},
+  {id:"4",page:"H",t:"Arpegio: acorde entero en el acento",groove:"V4_Funk",bpm:96,ch:{"Chord Expression":"ArpeggioUp","Accent Follow":"Attacks","Full Chord On Accent":"✓"},listen:"En los acentos suena <b>el acorde entero</b> en lugar de una nota del arpegio. Fíjate en el volumen respecto de las notas sueltas (tu nota de la H): Full Chord Boost está en 0."},
+  {id:"5",page:"I",t:"Chugging",groove:"V4_Funk",bpm:96,ch:{"Chord Expression":"Chugging","Full Chord On Accent":"—"},listen:"Dinámica dentro del pulso: crece en la caja y <b>se parte en el bombo de semicorchea</b>."},
+  {id:"6",page:"J",t:"Bossa",groove:"V4_Bossa",bpm:126,ch:{"Chord Expression":"Bossa",Threshold:"0.35"},listen:"Las voces se parten en el <b>aro</b>. Con 0,6 no pasa nada, porque esta batería es suave."},
+  {id:"7",page:"S",t:"Bajo en el bombo, acordes en la caja",groove:"V4_Funk",bpm:96,ch:{"Chord Expression":"Block",Threshold:"0.6",Lanes:"Snare"},bass:{},listen:"Añade al bajista con <b>TEST Bass</b>. El bajo marca los <b>bombos</b> y los acordes la <b>caja</b>: se complementan."},
   {id:"7b",page:"nuevo",t:"Los dos escuchan todo y no se pisan",groove:"V4_Funk",bpm:96,ch:{Lanes:"Everything"},bass:{Lanes:"Everything"},listen:"La regla nueva (D10): los acordes componen primero y toman sus acentos; el bajo <b>salta los que ya tienen golpe</b> y cubre los que quedan libres. Ésta no estaba en la página."},
-  {id:"7c",page:"P",t:"Unísono a propósito",groove:"V4_Funk",bpm:96,ch:{},bass:{"Avoid Claimed":"—"},listen:"Sin la regla: bajo y acordes golpean <b>juntos en los mismos acentos</b>. Es lo que podría activar una carta o un combo."},
-  {id:"8",page:"Z",t:"La banda marca la entrada y el cierre del fill",groove:"V4_Rock",bpm:108,ch:{"Fill Entry / Close":"✓ / ✓"},bass:{"Avoid Claimed":"✓","Fill Entry / Close":"✓ / ✓"},listen:"En el compás con fill (cada 4 compases): acordes y bajo marcan <b>dónde empieza</b>, dejan hueco y <b>cierran con el último golpe</b>. El fill es el que sortee TEST Rhythm, no el de la página."},
+  {id:"7c",page:"P",t:"Unísono a propósito",groove:"V4_Funk",bpm:96,ch:{},bass:{"Avoid Claimed Accents":"—"},listen:"Sin la regla: bajo y acordes golpean <b>juntos en los mismos acentos</b>. Es lo que podría activar una carta o un combo."},
+  {id:"8",page:"Z",t:"La banda marca la entrada y el cierre del fill",groove:"V4_Rock",bpm:108,ch:{"Fill Entry / Close Hit":"✓ / ✓"},bass:{"Avoid Claimed Accents":"✓","Fill Entry / Close Hit":"✓ / ✓"},listen:"En el compás con fill (cada 4 compases): acordes y bajo marcan <b>dónde empieza</b>, dejan hueco y <b>cierran con el último golpe</b>. El fill es el que sortee TEST Rhythm, no el de la página."},
 ];
 // Recetas acumuladas: cada prueba hereda de la anterior.
 let ch={...CH0},bs=null,prevCh={...CH0},prevBs=null,prevGroove=null,prevBpm=null;
@@ -148,6 +152,17 @@ const rec=T.map(t=>{ch={...ch,...t.ch};if(t.bass){bs={...(bs||BASS),...t.bass}}
     bsChg:new Set(bs?Object.keys(bs).filter(k=>!prevBs||bs[k]!==prevBs[k]):[]),
     gChg:t.groove!==prevGroove,bChg:t.bpm!==prevBpm};
   prevCh={...ch};prevBs=bs?{...bs}:null;prevGroove=t.groove;prevBpm=t.bpm;return r});
+
+// Receta para «📥 Pegar receta» del Banco de cartas: lo que dice la ficha, en líneas bench / chords / bass.
+const yes=v=>v==="✓"?1:0;
+function fe(v){const [a,b]=v.split(" / ");return`entry=${yes(a)} close=${yes(b)}`}
+function recipe(t,r){const c=r.ch,L=[`bench bpm=${t.bpm} pattern=${t.groove} progression=${PROG}`];
+  let x=`chords expr=${c["Chord Expression"]}`;if(c["Chord Expression"].startsWith("Arpeggio"))x+=` rate=${c["Arpeggio Rate"]}`;
+  x+=` mode=${c["Accent Follow"]} thr=${c.Threshold} max=${c["Max Attacks Per Bar"]} stab=${c["Stab Beats"]} lanes=${c.Lanes}`+
+     ` boost=${c["Velocity Boost"]} cut=${c["Off Velocity Cut"]} fill=${c["Fill Mode"]} ${fe(c["Fill Entry / Close Hit"])}`+
+     ` fullChord=${yes(c["Full Chord On Accent"])} avoid=${yes(c["Avoid Claimed Accents"])}`;L.push(x);
+  if(r.bs){const b=r.bs;L.push(`bass expr=${b["Chord Expression"]} tone=${b["Arpeggio Tone Mode"]} mode=${b["Accent Follow"]} lanes=${b.Lanes} ${fe(b["Fill Entry / Close Hit"])} avoid=${yes(b["Avoid Claimed Accents"])}`)}
+  return L.join("\n")+`\n# V4 prueba ${t.id}`}
 
 let st={};try{st=JSON.parse(localStorage.getItem(KEY)||"{}")||{}}catch(e){st={}}
 if(!st.tests){st.tests={};T.forEach(t=>{if(t.pre)st.tests[t.id]={r:t.pre.r,n:t.pre.n,steps:[true,true,true]}})}
@@ -165,7 +180,9 @@ function kv(obj,chg){return`<dl class="kv">${Object.entries(obj).map(([k,v])=>`<
 const box=document.getElementById("tests");
 T.forEach((t,i)=>{const r=rec[i];const s=st.tests[t.id]=st.tests[t.id]||{r:"",n:"",steps:[]};
   const el=document.createElement("article");el.className="test";el.id="t"+t.id;
-  const stepsT=[`Ritmo ${t.groove} en Pattern Override de TEST_Rhythm, BPM ${t.bpm} en el Banco`,"TEST Chords ajustado"+(r.bs?" y TEST Bass ajustado (el bajista → TEST Bass)":""),"Escuchado con Off y encendido"];
+  const stepsT=["Columnas A y B con TEST Rhythm y TEST Chords"+(r.bs?" y TEST Bass":"")+"; «Copiar receta» y «📥 Pegar receta» en las dos",
+    "En la columna B: Accent Follow = Off"+(r.bs?" en los acordes y en el bajo":""),"Renderizar las dos y escuchar A (encendido) contra B (Off)"];
+  const rcp=recipe(t,r);
   el.innerHTML=`<div class="thead"><span class="tid">${t.id}</span><span class="ttitle">${esc(t.t)}</span>
     ${t.page==="nuevo"?`<span class="page new">NUEVO · D10</span>`:`<a class="page" href="https://claude.ai/artifact/Uw3R7cfAzvkYQyWLxzFTxv" target="_blank" rel="noopener">CASO ${t.page}</a>`}</div>
     <div class="recipe">
@@ -173,6 +190,7 @@ T.forEach((t,i)=>{const r=rec[i];const s=st.tests[t.id]=st.tests[t.id]||{r:"",n:
       <div class="card chord"><h4>Sibi · TEST Chords</h4>${kv(r.ch,r.chChg)}</div>
       ${r.bs?`<div class="card bass"><h4>Bajo · TEST Bass</h4>${kv(r.bs,r.bsChg)}</div>`:""}
     </div>
+    <div class="rcp"><pre>${esc(rcp)}</pre><button class="btn" data-copy>Copiar receta</button></div>
     <p class="listen">${t.listen}</p>
     <ul class="steps"></ul>
     <div class="trow"><span class="rate" role="group" aria-label="Valoración de la prueba ${t.id}">
@@ -180,9 +198,12 @@ T.forEach((t,i)=>{const r=rec[i];const s=st.tests[t.id]=st.tests[t.id]||{r:"",n:
     <textarea id="n${t.id}" placeholder="Nota: cómo suena, qué cambiarías…" aria-label="Nota de la prueba ${t.id}"></textarea>`;
   stepsList(el.querySelector(".steps"),stepsT,s.steps,"s"+t.id+"_");
   const ta=el.querySelector("textarea");ta.value=s.n||"";ta.oninput=()=>{s.n=ta.value;save();update()};
+  el.querySelector("[data-copy]").onclick=e=>copyText(rcp,e.target);
   el.querySelectorAll(".rate .btn").forEach(b=>b.onclick=()=>{s.r=s.r===b.dataset.r?"":b.dataset.r;save();update()});
   box.appendChild(el)});
 
+function copyText(txt,btn){const old=btn.textContent;const ok=()=>{btn.textContent="Copiada";setTimeout(()=>btn.textContent=old,1500)};
+  try{navigator.clipboard.writeText(txt).then(ok,()=>{btn.textContent="Selecciónala y Ctrl+C"})}catch(e){btn.textContent="Selecciónala y Ctrl+C"}}
 const SYM={ok:"✓",meh:"~",bad:"✗"};
 function block(){return"V4-JUEGO\n"+T.map(t=>{const s=st.tests[t.id];return`${t.id} ${SYM[s.r]||"·"} ${t.t}${s.n?" — "+s.n.replace(/\s+/g," ").trim():""}`}).join("\n")}
 function update(){let n=0;T.forEach(t=>{const s=st.tests[t.id],el=document.getElementById("t"+t.id);const done=!!(s.r||s.n);if(done)n++;
