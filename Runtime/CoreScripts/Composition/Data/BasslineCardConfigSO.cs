@@ -33,7 +33,7 @@ namespace MidiGenPlay.Composition
     /// exists, so cards serialized before this batch render byte-identical.
     /// </summary>
     [CreateAssetMenu(menuName = "MidiGenPlay/TrackConfigs/BasslineCardConfig")]
-    public class BasslineCardConfigSO : TrackStyleBundleSO
+    public class BasslineCardConfigSO : TrackStyleBundleSO, ISerializationCallbackReceiver
     {
         [Header("Chord Expression (Tier 1 articulation)")]
         [Tooltip("Rhythmic articulation applied over the bass line for the whole " +
@@ -449,6 +449,7 @@ namespace MidiGenPlay.Composition
             Reinforce = 1, // louder notes where a strong accent already falls
             Attacks = 2,   // Reinforce + re-strike long notes / pulse on strong accents
             Phrases = 3,   // MGP-BASS-PHRASE-1: phrases anchored on kick / crash (replaces the figure)
+            AttacksAndGaps = 4, // MGP-COMP-ACCENT-1 (V4, D9=A): Attacks + a short new hit on strong accents that fall in silence
         }
 
         /// <summary>MGP-BASS-ACCENT-1 (D4=B): what the bass does with accents
@@ -459,49 +460,78 @@ namespace MidiGenPlay.Composition
             Follow = 1, // fills are followed like any other accent
         }
 
-        [Header("Accent Follow (MGP-BASS-ACCENT-1)")]
-        [Tooltip("Follow the drummer's published accents. Off (default) = " +
-                 "byte-identical to previous output. Reinforce = bass notes " +
-                 "that fall on a strong accent get +Velocity Boost. Attacks = " +
-                 "Reinforce, and long notes / the repeated-note pulse are " +
-                 "re-struck (same note, legato to the next hit) on strong " +
-                 "accents that fall inside them (walk and pocket hits are " +
-                 "only reinforced). Needs a Rhythm track on a GRID pattern in " +
-                 "the same part; without published accents the bass renders " +
-                 "as Off and warns once. Phrases = Music Lab's bass phrases " +
-                 "anchored on strong kicks / crashes and chord starts " +
-                 "(see the Phrases fields below); replaces the figure, walk " +
-                 "and pocket.")]
-        public AccentFollowMode accentFollow = AccentFollowMode.Off;
+        [Header("Accent Follow (MGP-BASS-ACCENT-1 · shared block MGP-COMP-ACCENT-1)")]
+        [Tooltip("How the bass follows the drummer's published accents. The " +
+                 "same block as the Backing card (V4, D3=B). Attacks re-strikes " +
+                 "long notes / the repeated-note pulse only (walk and pocket " +
+                 "hits are only reinforced). Phrases replaces the figure, walk " +
+                 "and pocket (see the Phrases fields below) and uses Threshold " +
+                 "and Fill Mode from this block.")]
+        public AccentFollowSettings accentFollowSettings = new AccentFollowSettings();
 
-        [Tooltip("Accent weight (0..1) from which an accent counts as strong. " +
-                 "Kick/snare/crash at full velocity weigh 1.0; a closed hat " +
-                 "0.3. Default 0.6 (AccentDeriver.StrongThreshold).")]
-        [Range(0.05f, 1f)]
-        public float accentThreshold = 0.6f;
+        // --- MGP-COMP-ACCENT-1 (D3=B) migration --------------------------------
+        // The six ACCENT-1 fields used to live at the root of the card.
+        // [FormerlySerializedAs] cannot move a field into a nested class, so the
+        // old keys are read into these hidden legacy fields and copied into the
+        // block in OnAfterDeserialize. The mode field starts at a sentinel: it
+        // only differs from it when the YAML actually carried the old key.
+        // Assets are never rewritten by code; the next save drops the old keys.
+        private const int LegacyAbsent = -1;
+        [SerializeField, HideInInspector, FormerlySerializedAs("accentFollow")]
+        private AccentFollowMode legacyAccentFollow = (AccentFollowMode)LegacyAbsent;
+        [SerializeField, HideInInspector, FormerlySerializedAs("accentThreshold")]
+        private float legacyAccentThreshold = 0.6f;
+        [SerializeField, HideInInspector, FormerlySerializedAs("accentMaxAttacksPerBar")]
+        private int legacyAccentMaxAttacksPerBar = 4;
+        [SerializeField, HideInInspector, FormerlySerializedAs("accentVelocityBoost")]
+        private int legacyAccentVelocityBoost = 16;
+        [SerializeField, HideInInspector, FormerlySerializedAs("accentOffVelocityCut")]
+        private int legacyAccentOffVelocityCut = 8;
+        [SerializeField, HideInInspector, FormerlySerializedAs("accentFillMode")]
+        private AccentFillMode legacyAccentFillMode = AccentFillMode.Gap;
 
-        [Tooltip("Attacks mode: maximum NEW notes per bar. The heaviest " +
-                 "accents win; ties go to the earlier one. Default 4.")]
-        [Range(0, 16)]
-        public int accentMaxAttacksPerBar = 4;
+        void ISerializationCallbackReceiver.OnBeforeSerialize() { }
 
-        [Tooltip("Velocity added to bass notes that fall on a strong accent " +
-                 "(and to the new attacks). Clamped to 127. Default 16 with the " +
-                 "-8 cut below: ~5 dB of contrast on a standard SF2, clearly " +
-                 "audible (Music Lab, 2026-11-12).")]
-        [Range(0, 64)]
-        public int accentVelocityBoost = 16;
+        void ISerializationCallbackReceiver.OnAfterDeserialize() => MigrateLegacyAccentFields();
 
-        [Tooltip("Velocity removed from bass notes that do NOT fall on a " +
-                 "strong accent, for contrast; never pushes a note below 50. " +
-                 "Default 8. 0 = untouched.")]
-        [Range(0, 64)]
-        public int accentOffVelocityCut = 8;
+        /// <summary>Copies the pre-V4 root fields into the shared block when the
+        /// asset still carries them. Idempotent; public as a test seam (§5.6 convention).</summary>
+        public void MigrateLegacyAccentFields()
+        {
+            if ((int)legacyAccentFollow == LegacyAbsent) return;
+            if (accentFollowSettings == null) accentFollowSettings = new AccentFollowSettings();
+            accentFollowSettings.mode = legacyAccentFollow;
+            accentFollowSettings.threshold = legacyAccentThreshold;
+            accentFollowSettings.maxAttacksPerBar = legacyAccentMaxAttacksPerBar;
+            accentFollowSettings.velocityBoost = legacyAccentVelocityBoost;
+            accentFollowSettings.offVelocityCut = legacyAccentOffVelocityCut;
+            accentFollowSettings.fillMode = legacyAccentFillMode;
+            legacyAccentFollow = (AccentFollowMode)LegacyAbsent;
+        }
 
-        [Tooltip("Accents of a drum FILL. Gap (default) = no new attacks " +
-                 "inside a fill, the bass leaves room (reinforce still " +
-                 "applies). Follow = attack fills like any accent.")]
-        public AccentFillMode accentFillMode = AccentFillMode.Gap;
+        /// <summary>Test seam: puts the asset in the state an old YAML leaves it.</summary>
+        public void SetLegacyAccentFieldsForTest(AccentFollowMode mode, float threshold,
+            int maxAttacks, int boost, int cut, AccentFillMode fill)
+        {
+            legacyAccentFollow = mode; legacyAccentThreshold = threshold;
+            legacyAccentMaxAttacksPerBar = maxAttacks; legacyAccentVelocityBoost = boost;
+            legacyAccentOffVelocityCut = cut; legacyAccentFillMode = fill;
+        }
+
+        // Pre-V4 names, kept as properties over the block so callers (the Bass
+        // Workshop importer, ALWTTT's SongConfigBuilder, tests) keep compiling.
+        public AccentFollowMode accentFollow
+        { get => accentFollowSettings.mode; set => accentFollowSettings.mode = value; }
+        public float accentThreshold
+        { get => accentFollowSettings.threshold; set => accentFollowSettings.threshold = value; }
+        public int accentMaxAttacksPerBar
+        { get => accentFollowSettings.maxAttacksPerBar; set => accentFollowSettings.maxAttacksPerBar = value; }
+        public int accentVelocityBoost
+        { get => accentFollowSettings.velocityBoost; set => accentFollowSettings.velocityBoost = value; }
+        public int accentOffVelocityCut
+        { get => accentFollowSettings.offVelocityCut; set => accentFollowSettings.offVelocityCut = value; }
+        public AccentFillMode accentFillMode
+        { get => accentFollowSettings.fillMode; set => accentFollowSettings.fillMode = value; }
 
         /// <summary>MGP-BASS-PHRASE-1 (D5): the phrase style. Append-only.</summary>
         public enum PhraseStyle { Rock = 0, Pop = 1, Funk = 2, Ballad = 3 }

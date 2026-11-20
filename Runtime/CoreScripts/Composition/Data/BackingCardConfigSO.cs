@@ -81,6 +81,17 @@ namespace MidiGenPlay.Composition
                  "span Dorian / Phrygian / Lydian / Mixolydian).")]
         public bool adoptProgressionTonality = false;
 
+        [Header("Accent Follow (MGP-COMP-ACCENT-1)")]
+        [Tooltip("The chords follow the drummer's published accents: the " +
+                 "same block as the Bassline card (V4, D3=B). Off (default) = " +
+                 "byte-identical to previous output. Attacks splits any figure " +
+                 "on a strong accent inside a sounding hit; Attacks + Gaps also " +
+                 "adds a short hit where an accent falls in silence (Staccato, " +
+                 "Offbeat). Phrases is bass-only and renders as Off here. " +
+                 "Default budget: 2 new hits per bar.")]
+        public AccentFollowSettings accentFollowSettings =
+            new AccentFollowSettings { maxAttacksPerBar = 2 };
+
         /// <summary>
         /// Legacy picker (unchanged behavior):
         /// Priority:

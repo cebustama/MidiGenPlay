@@ -112,6 +112,24 @@ namespace MidiGenPlay.Composition
             int noteCount = playable != null ? playable.Count : 0;
             var hits = PlanHits(expression, arpeggioRate, startBeats, durBeats,
                                 beatsPerBar, noteCount, baseVelocity, jitter);
+            EmitHits(pb, playable, beatSpan, expression, hits);
+        }
+
+        /// <summary>
+        /// MGP-COMP-ACCENT-1 (V4): the emission half of <see cref="Emit"/>,
+        /// unchanged: strikes already-planned hits over the voicing. Emit is
+        /// PlanHits + EmitHits; the accent-follow path plans, re-plans with
+        /// <see cref="AccentFollowPlanner"/>, and emits through here, so both
+        /// paths resolve note subsets identically.
+        /// </summary>
+        public static void EmitHits(
+            PatternBuilder pb,
+            IReadOnlyList<Note> playable,
+            MusicalTimeSpan beatSpan,
+            ChordExpressionType expression,
+            IReadOnlyList<Hit> hits)
+        {
+            int noteCount = playable != null ? playable.Count : 0;
 
             // Arpeggio and register-selective (BassUpperSplit/Bossa) hits
             // index into a pitch-sorted copy; chord hits (including Block and

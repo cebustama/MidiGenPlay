@@ -33,6 +33,10 @@ namespace MidiGenPlay.Composition
     /// <item>A piece followed by a new attack is shortened to
     /// <see cref="RearticulateFraction"/> of its span so the re-strike is heard.</item>
     /// </list>
+    /// MGP-COMP-ACCENT-1 (V4): the planning moved to the shared
+    /// <see cref="AccentFollowPlanner"/>; this class keeps the ACCENT-1 API.
+    /// The bass composer calls the shared planner directly so it gets the V4
+    /// options (lanes, gaps, stab, fill hits, claims).
     /// </summary>
     public static class BassAccentFollow
     {
@@ -57,14 +61,15 @@ namespace MidiGenPlay.Composition
                     mode = AccentFollowMode.Off, threshold = AccentDeriver.StrongThreshold,
                     maxAttacksPerBar = 4, boost = 16, offCut = 8, fillMode = AccentFillMode.Gap,
                 };
+                var b = card.accentFollowSettings ?? new AccentFollowSettings();
                 return new Settings
                 {
-                    mode = card.accentFollow,
-                    threshold = card.accentThreshold,
-                    maxAttacksPerBar = Mathf.Max(0, card.accentMaxAttacksPerBar),
-                    boost = Mathf.Max(0, card.accentVelocityBoost),
-                    offCut = Mathf.Max(0, card.accentOffVelocityCut),
-                    fillMode = card.accentFillMode,
+                    mode = b.mode,
+                    threshold = b.threshold,
+                    maxAttacksPerBar = Mathf.Max(0, b.maxAttacksPerBar),
+                    boost = Mathf.Max(0, b.velocityBoost),
+                    offCut = Mathf.Max(0, b.offVelocityCut),
+                    fillMode = b.fillMode,
                 };
             }
         }
@@ -86,15 +91,29 @@ namespace MidiGenPlay.Composition
         }
 
         public static bool IsStrong(MidiGenerator.AccentPoint a, float threshold) =>
-            a.weight >= threshold - 1e-6f;
+            AccentFollowPlanner.IsStrong(a, threshold);
 
         public static int BarOf(double beat, int beatsPerBar) =>
-            (int)Math.Floor(beat / Math.Max(1, beatsPerBar) + 1e-9);
+            AccentFollowPlanner.BarOf(beat, beatsPerBar);
+
+        /// <summary>The ACCENT-1 settings as a V4 shared block (every V4 option
+        /// at its default, i.e. off).</summary>
+        public static AccentFollowSettings ToBlock(Settings s) => new AccentFollowSettings
+        {
+            mode = s.mode,
+            threshold = s.threshold,
+            maxAttacksPerBar = s.maxAttacksPerBar,
+            velocityBoost = s.boost,
+            offVelocityCut = s.offCut,
+            fillMode = s.fillMode,
+        };
 
         /// <summary>
         /// Plans one chord event. <paramref name="atoms"/> must be sorted by
         /// start. <paramref name="attacksPerBar"/> carries the per-bar budget
         /// across events (caller-owned; one dictionary per render).
+        /// MGP-COMP-ACCENT-1: delegates to <see cref="AccentFollowPlanner"/>
+        /// with the V4 options off — the ACCENT-1 plan exactly.
         /// </summary>
         public static List<Atom> PlanEvent(
             IReadOnlyList<Atom> atoms,
@@ -105,108 +124,35 @@ namespace MidiGenPlay.Composition
         {
             var result = new List<Atom>();
             if (atoms == null || atoms.Count == 0) return result;
+            // ACCENT-1 semantics: any non-Off mode reinforces (Phrases never
+            // reaches here from the composer).
             if (s.mode == AccentFollowMode.Off || accents == null || accents.Count == 0)
             {
                 result.AddRange(atoms);
                 return result;
             }
+            var block = ToBlock(s);
+            if (block.mode == AccentFollowMode.Phrases) block.mode = AccentFollowMode.Reinforce;
 
-            // Strong accents, beat-sorted (published lists are; don't rely on it).
-            var strong = new List<MidiGenerator.AccentPoint>();
-            foreach (var a in accents)
-                if (IsStrong(a, s.threshold)) strong.Add(a);
-            strong.Sort((x, y) => x.beat.CompareTo(y.beat));
-
-            bool OnStrong(double beat)
-            {
-                foreach (var a in strong)
-                    if (Math.Abs(a.beat - beat) <= MatchEps) return true;
-                return false;
-            }
-
-            // --- attacks: choose (atom index, beat) pairs ---
-            var chosen = new List<(int atom, double beat)>();
-            if (s.mode == AccentFollowMode.Attacks && s.maxAttacksPerBar > 0)
-            {
-                var cands = new List<(int atom, double beat, float w, int bar)>();
-                for (int i = 0; i < atoms.Count; i++)
+            var input = new List<AccentFollowPlanner.Atom>(atoms.Count);
+            foreach (var a in atoms)
+                input.Add(new AccentFollowPlanner.Atom
                 {
-                    var at = atoms[i];
-                    if (!at.canAttack) continue;
-                    double end = at.start + at.dur;
-                    foreach (var a in strong)
-                    {
-                        if (a.isFill && s.fillMode == AccentFillMode.Gap) continue;
-                        if (a.beat < at.start + MinGapBeats - MatchEps) continue;
-                        if (a.beat > end - MinGapBeats + MatchEps) continue;
-                        cands.Add((i, a.beat, a.weight, BarOf(a.beat, beatsPerBar)));
-                    }
-                }
-
-                cands.Sort((x, y) =>
-                {
-                    int c = y.w.CompareTo(x.w);
-                    return c != 0 ? c : x.beat.CompareTo(y.beat);
+                    start = a.start, dur = a.dur, velocity = a.velocity, source = a.source,
+                    noteIndex = AccentFollowPlanner.FullChord, canAttack = a.canAttack,
                 });
-
-                foreach (var c in cands)
+            var planned = AccentFollowPlanner.PlanEvent(input, accents, block,
+                new AccentFollowPlanner.EventInfo { keepAtomOrder = true },
+                beatsPerBar, attacksPerBar);
+            foreach (var p in planned)
+                result.Add(new Atom
                 {
-                    attacksPerBar.TryGetValue(c.bar, out int used);
-                    if (used >= s.maxAttacksPerBar) continue;
-                    bool tooClose = false;
-                    foreach (var ch in chosen)
-                        if (Math.Abs(ch.beat - c.beat) < MinGapBeats - MatchEps) { tooClose = true; break; }
-                    if (tooClose) continue;
-                    chosen.Add((c.atom, c.beat));
-                    attacksPerBar[c.bar] = used + 1;
-                }
-            }
-
-            // --- emit ---
-            for (int i = 0; i < atoms.Count; i++)
-            {
-                var at = atoms[i];
-                bool on = OnStrong(at.start);
-                int v0 = on ? Math.Min(127, at.velocity + s.boost) : CutVelocity(at.velocity, s.offCut);
-
-                var cuts = new List<double>();
-                foreach (var ch in chosen) if (ch.atom == i) cuts.Add(ch.beat);
-                cuts.Sort();
-
-                if (cuts.Count == 0)
-                {
-                    at.velocity = v0; at.onAccent = on; at.isAttack = false;
-                    result.Add(at);
-                    continue;
-                }
-
-                double end = at.start + at.dur;
-                var starts = new List<double> { at.start };
-                starts.AddRange(cuts);
-                for (int k = 0; k < starts.Count; k++)
-                {
-                    double ps = starts[k];
-                    double pe = k + 1 < starts.Count ? starts[k + 1] : end;
-                    double dur = k + 1 < starts.Count ? (pe - ps) * RearticulateFraction : pe - ps;
-                    result.Add(new Atom
-                    {
-                        start = ps,
-                        dur = dur,
-                        velocity = k == 0 ? v0 : Math.Min(127, at.velocity + s.boost),
-                        source = at.source,
-                        canAttack = at.canAttack,
-                        isAttack = k > 0,
-                        onAccent = k > 0 || on,
-                    });
-                }
-            }
+                    start = p.start, dur = p.dur, velocity = p.velocity, source = p.source,
+                    canAttack = p.canAttack, isAttack = p.isAttack, onAccent = p.onAccent,
+                });
             return result;
         }
 
-        public static int CutVelocity(int v, int cut)
-        {
-            if (cut <= 0) return v;
-            return Math.Max(v - cut, Math.Min(v, OffCutFloor));
-        }
+        public static int CutVelocity(int v, int cut) => AccentFollowPlanner.CutVelocity(v, cut);
     }
 }

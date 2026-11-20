@@ -242,6 +242,157 @@ namespace MidiGenPlay.Composition
             int channel,
             MidiGenerator.GenContext ctx)
         {
+            // MGP-COMP-ACCENT-1 (V4): resolve the accent-follow state ONCE per
+            // render (both emission sites read it), then publish the chords'
+            // claims (D10) for the tracks that compose later. Off, or nothing
+            // published, leaves _accentRun null and every emission is the
+            // pre-V4 Emit call verbatim (byte-identity). Reads no rng.
+            _accentRun = BuildAccentRun(part, cfg, ctx);
+            try
+            {
+                return ComposeCore(part, cfg, bpm, channel, ctx);
+            }
+            finally
+            {
+                var run = _accentRun;
+                _accentRun = null;
+                if (run != null)
+                {
+                    if (run.claims.Count > 0)
+                        ctx?.SetAccentsForPartMusician?.Invoke(part, TrackRole.Backing,
+                            cfg.MusicianId, AccentFollowPlanner.ClaimsOf(run.claims, run.accents));
+                    if (_settings?.logGenerator == true)
+                        Debug.Log($"<color=#c9f>[ChordTrackComposer]</color> COMP-ACCENT-1 " +
+                                  $"part='{part.Name}' follow={run.settings.mode} " +
+                                  $"thr={run.settings.threshold:0.##} lanes={run.settings.lanes} " +
+                                  $"accents={run.accents.Count} reinforced={run.reinforced} " +
+                                  $"attacks={run.attacks} gapHits={run.gapHits} " +
+                                  $"stab={run.settings.stabBeats:0.##} forced={run.forced.Count} " +
+                                  $"fill={run.settings.fillMode}");
+                }
+            }
+        }
+
+        /// <summary>MGP-COMP-ACCENT-1: per-render accent-follow state.</summary>
+        private sealed class AccentRun
+        {
+            public AccentFollowSettings settings;
+            public List<MidiGenerator.AccentPoint> accents;
+            public List<double> forced;
+            public List<double> claimed;
+            public readonly Dictionary<int, int> budget = new Dictionary<int, int>();
+            public readonly List<AccentFollowPlanner.Atom> claims = new List<AccentFollowPlanner.Atom>();
+            public int attacks, reinforced, gapHits;
+        }
+
+        private AccentRun _accentRun;
+
+        private AccentRun BuildAccentRun(SongConfig.PartConfig part,
+            SongConfig.PartConfig.TrackConfig cfg, MidiGenerator.GenContext ctx)
+        {
+            var card = cfg?.Parameters?.Style as BackingCardConfigSO;
+            var block = card?.accentFollowSettings;
+            if (block == null) return null;
+            var m = block.mode;
+            if (m != BasslineCardConfigSO.AccentFollowMode.Reinforce &&
+                m != BasslineCardConfigSO.AccentFollowMode.Attacks &&
+                m != BasslineCardConfigSO.AccentFollowMode.AttacksAndGaps)
+            {
+                if (m == BasslineCardConfigSO.AccentFollowMode.Phrases)
+                    Debug.LogWarning($"[ChordTrackComposer] accentFollow=Phrases on card " +
+                                     $"'{card.name}' is bass-only; the chords render as Off.");
+                return null;
+            }
+            var published = ctx?.GetAccentsForPart?.Invoke(part, TrackRole.Rhythm);
+            if (published == null || published.Count == 0)
+            {
+                Debug.LogWarning(
+                    $"[ChordTrackComposer] accentFollow={m} but no accents are " +
+                    $"published for part '{part?.Name}'. Causes: no Rhythm track in " +
+                    $"the part, or the rhythm resolved to a procedural/legacy path " +
+                    $"(grid patterns only publish). Rendering as accentFollow=Off.");
+                return null;
+            }
+            var settings = BassTrackComposer.ClampedBlock(block);
+            var heard = (settings.lanes & AccentLanes.All) == AccentLanes.All
+                ? published
+                : AccentFollowPlanner.FilterByLanes(published,
+                    ctx?.GetRhythmOnsetsForPart?.Invoke(part), settings.lanes);
+            var forced = AccentFollowPlanner.ForcedBeats(published, settings);
+            return new AccentRun
+            {
+                settings = settings,
+                accents = AccentFollowPlanner.WithForced(heard ?? published, published, forced),
+                forced = forced,
+                // Rhythm and Backing compose first (D1=D): no follower has
+                // claimed anything yet, but read anyway so the rule holds for
+                // any future order.
+                claimed = AccentFollowPlanner.ClaimedBeats(ctx?.GetAccentsForPart,
+                    part, TrackRole.Bassline),
+            };
+        }
+
+        /// <summary>
+        /// MGP-COMP-ACCENT-1: the single articulation call of both emission
+        /// sites. Without an accent run it IS the pre-V4 Emit call; with one,
+        /// the figure's hits are re-planned by <see cref="AccentFollowPlanner"/>
+        /// (every figure can split, D2=A) and emitted through the same
+        /// note-subset resolution (<see cref="ChordArticulator.EmitHits"/>).
+        /// </summary>
+        private void EmitWithAccents(
+            PatternBuilder pb, IReadOnlyList<DryWetMidiNote> voicing,
+            double startBeats, double durBeats, MusicalTimeSpan beatSpan,
+            int beatsPerBar, int velocity, int stepsPerBeat,
+            ChordExpressionType expression, ArpeggioRate rate, VelocityJitter jitter)
+        {
+            var run = _accentRun;
+            if (run == null)
+            {
+                _articulator.Emit(pb, voicing, startBeats, durBeats, beatSpan,
+                                  beatsPerBar, velocity, stepsPerBeat,
+                                  expression, rate, jitter);
+                return;
+            }
+
+            int noteCount = voicing != null ? voicing.Count : 0;
+            var hits = ChordArticulator.PlanHits(expression, rate, startBeats, durBeats,
+                beatsPerBar, noteCount, velocity, jitter);
+            var atoms = new List<AccentFollowPlanner.Atom>(hits.Count);
+            for (int i = 0; i < hits.Count; i++)
+                atoms.Add(new AccentFollowPlanner.Atom
+                {
+                    start = hits[i].StartBeats, dur = hits[i].DurBeats,
+                    velocity = hits[i].Velocity, source = i,
+                    noteIndex = hits[i].NoteIndex, canAttack = true,
+                });
+            atoms = atoms.OrderBy(a => a.start).ToList(); // stable
+
+            var planned = AccentFollowPlanner.PlanEvent(atoms, run.accents, run.settings,
+                new AccentFollowPlanner.EventInfo
+                {
+                    from = startBeats, end = startBeats + durBeats,
+                    baseVelocity = velocity, forced = run.forced, claimed = run.claimed,
+                },
+                beatsPerBar, run.budget);
+
+            var outHits = new List<ChordArticulator.Hit>(planned.Count);
+            foreach (var a in planned)
+            {
+                if (a.isAttack) { run.attacks++; run.claims.Add(a); if (a.isGapHit) run.gapHits++; }
+                else if (a.onAccent) run.reinforced++;
+                outHits.Add(new ChordArticulator.Hit(a.start, a.dur,
+                    Mathf.Clamp(a.velocity, 1, 127), a.noteIndex));
+            }
+            ChordArticulator.EmitHits(pb, voicing, beatSpan, expression, outHits);
+        }
+
+        private MidiFile ComposeCore(
+            SongConfig.PartConfig part,
+            SongConfig.PartConfig.TrackConfig cfg,
+            int bpm,
+            int channel,
+            MidiGenerator.GenContext ctx)
+        {
             var instrument = (MIDIInstrumentSO)cfg.Instrument;
 
             // Transient composer hints: snapshot and immediately clear from PartConfig
@@ -754,7 +905,7 @@ namespace MidiGenPlay.Composition
                             "backing-grid", effectiveExpression.ToString(),
                             _settings == null || _settings.tonalityAuditShowInfo);
 
-                    _articulator.Emit(pb, emitVoicing, startBeats, durBeats, beatSpan,
+                    EmitWithAccents(pb, emitVoicing, startBeats, durBeats, beatSpan,
                                       beatsPerBar, e.velocity, stepsPerBeat,
                                       effectiveExpression, effectiveRate,
                                       velocityJitter.ForEvent(eventIndex));
@@ -1665,7 +1816,7 @@ namespace MidiGenPlay.Composition
                             "backing-progression", effectiveExpression.ToString(),
                             _settings == null || _settings.tonalityAuditShowInfo);
 
-                    _articulator.Emit(pb, emitVoicing, startBeats, durBeats, beatSpan,
+                    EmitWithAccents(pb, emitVoicing, startBeats, durBeats, beatSpan,
                                       beatsPerBar, e.velocity, stepsPerBeat,
                                       effectiveExpression, effectiveRate,
                                       velocityJitter.ForEvent(eventIndex));

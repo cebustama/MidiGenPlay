@@ -331,14 +331,16 @@ namespace MidiGenPlay.Composition
                         }
                     }
 
-                    // PASS 0: Backing — the shared-harmony publisher.
-                    RunPass(role => role == TrackRole.Backing);
-                    // MGP-BASS-ACCENT-1 (D0=A): PASS 1a — Rhythm, the onset
-                    // and accent publisher, before any track that listens
-                    // to it (bass SlapPocket / accentFollow). Same argument
-                    // as ORDER-1: list order, channels and per-track seeds
-                    // never depended on compose order.
+                    // MGP-COMP-ACCENT-1 (V4, D1=D): PASS 0 — Rhythm, the
+                    // onset and accent publisher, before EVERY listener,
+                    // the Backing included (chords follow the accents).
+                    // Rhythm reads no harmony, so moving it ahead of the
+                    // Backing changes no byte; list order, channels and
+                    // per-track seeds never depended on compose order
+                    // (ORDER-1).
                     RunPass(role => role == TrackRole.Rhythm);
+                    // PASS 0b: Backing — the shared-harmony publisher.
+                    RunPass(role => role == TrackRole.Backing);
                     // PASS 1b: everything except Backing, Rhythm and Harmony.
                     RunPass(role => role != TrackRole.Backing
                                  && role != TrackRole.Rhythm
@@ -645,13 +647,16 @@ namespace MidiGenPlay.Composition
             // byte layout is preserved by the deferred index-ordered merge
             // below. This closes F-BASS-ORDER-1 (bass-before-backing play
             // order rendered permanent silence) by construction.
-            GeneratePass(role => role == TrackRole.Backing);
-
-            // MGP-BASS-ACCENT-1 (D0=A): PASS 1a — Rhythm first (the onset
-            // and accent publisher), so a listener played BEFORE the drums
-            // in the same part still hears them. Interim rule: queue session
-            // 3 ("the entry order leads") may replace it.
+            // MGP-COMP-ACCENT-1 (V4, D1=D): PASS 0 — Rhythm first (the onset
+            // and accent publisher), so every listener — the Backing
+            // included — hears it whatever the track-list order. Rhythm
+            // reads no harmony, so running it before the Backing changes no
+            // byte. Interim rule: queue session 3 ("the entry order leads")
+            // may replace it.
             GeneratePass(role => role == TrackRole.Rhythm);
+
+            // PASS 0b: Backing — the shared-harmony publisher (ORDER-1).
+            GeneratePass(role => role == TrackRole.Backing);
 
             // PASS 1b: everything except Backing, Rhythm and Harmony
             GeneratePass(role => role != TrackRole.Backing

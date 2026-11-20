@@ -1,0 +1,536 @@
+<title>V4 · La banda cierra junta</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: una "carta de banda" — columna de lectura de ~70ch, el laboratorio y los diagramas a ancho completo; marcador amarillo = acento. */
+:root{
+  --paper:#eef1f4; --sheet:#f8fafb; --ink:#17202b; --muted:#5b6675; --line:#c9d1da;
+  --marker:#f0c419; --marker-ink:#5a4500; --chord:#2f4fa8; --drum:#a8323f; --bass:#2c7a6b; --bad:#b4442c; --good:#2c7a4b;
+  --f-display:"Big Shoulders Display", "Arial Narrow", Impact, sans-serif;
+  --f-body:"IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-mono:"IBM Plex Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --paper:#12161c; --sheet:#1a2028; --ink:#e6eaf0; --muted:#98a3b3; --line:#323b47;
+  --marker:#f2c94c; --marker-ink:#1a1400; --chord:#8fa8ff; --drum:#ff7a86; --bass:#5fd0b8; --bad:#ff8a6b; --good:#6fd39a; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --paper:#12161c; --sheet:#1a2028; --ink:#e6eaf0; --muted:#98a3b3; --line:#323b47;
+  --marker:#f2c94c; --marker-ink:#1a1400; --chord:#8fa8ff; --drum:#ff7a86; --bass:#5fd0b8; --bad:#ff8a6b; --good:#6fd39a; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);font:15px/1.6 var(--f-body);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 64px}
+main{max-width:1040px;margin:0 auto;display:grid;gap:56px}
+.read{max-width:70ch}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;line-height:1.02;margin:0;letter-spacing:.01em}
+h1{font-size:clamp(44px,8vw,88px);font-weight:800;text-transform:uppercase}
+h2{font-size:clamp(30px,4.6vw,44px);font-weight:800;text-transform:uppercase}
+h3{font-size:24px;font-weight:600}
+p{margin:0}
+.eyebrow{font:500 12px/1.4 var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.mk{background:linear-gradient(transparent 55%, color-mix(in srgb,var(--marker) 70%,transparent) 55%);padding:0 .1em}
+code,.mono{font-family:var(--f-mono);font-size:.9em}
+a{color:var(--chord)}
+section{display:grid;gap:20px}
+.stack{display:grid;gap:12px}
+header.hero{padding-block:48px 8px;display:grid;gap:20px;border-bottom:3px solid var(--ink)}
+.hero .thesis{font-size:clamp(18px,2.4vw,22px);max-width:56ch}
+.facts{display:flex;flex-wrap:wrap;gap:8px 28px;font:13px/1.5 var(--f-mono);color:var(--muted)}
+.facts b{color:var(--ink);font-weight:500}
+/* timeline */
+.line{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch}
+.step{flex:1 1 150px;min-width:0;border:1px solid var(--line);background:var(--sheet);padding:10px 12px;border-radius:4px;display:grid;gap:2px}
+.step .k{font:500 11px var(--f-mono);color:var(--muted);letter-spacing:.06em}
+.step b{font-weight:600}
+.step.done{opacity:.72}
+.step.now{border:2px solid var(--ink);background:color-mix(in srgb,var(--marker) 22%,var(--sheet));opacity:1}
+.step small{color:var(--muted)}
+/* lab */
+.lab{background:var(--sheet);border:1px solid var(--line);border-radius:6px;padding:18px;display:grid;gap:16px}
+.controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px 18px}
+.ctl{display:grid;gap:6px;min-width:0}
+.ctl label,.ctl .lbl{font:500 12px var(--f-mono);color:var(--muted);letter-spacing:.04em}
+.seg{display:flex;flex-wrap:wrap;gap:4px}
+.seg button,.btn,.chip{font:500 13px var(--f-body);border:1px solid var(--line);background:var(--paper);color:var(--ink);padding:5px 10px;border-radius:3px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.btn.primary{background:var(--ink);color:var(--paper);border-color:var(--ink);font-weight:600;padding:8px 16px}
+button:focus-visible,input:focus-visible{outline:3px solid var(--marker);outline-offset:2px}
+input[type=range]{width:100%;accent-color:var(--chord)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.chip{font-family:var(--f-mono);font-size:12px}
+.chip b{color:var(--chord)}
+.scroll{overflow-x:auto;border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin-inline:-18px;padding-inline:18px}
+svg text{font-family:var(--f-mono)}
+.stats{display:flex;flex-wrap:wrap;gap:6px 22px;font:13px var(--f-mono);color:var(--muted)}
+.stats b{color:var(--ink);font-weight:500}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--muted)}
+.legend span{display:inline-flex;gap:6px;align-items:center}
+.sw{width:14px;height:10px;display:inline-block;border-radius:2px}
+.playrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.note{font-size:13px;color:var(--muted)}
+/* decisions */
+.dec{border-top:3px solid var(--ink);padding-top:16px;display:grid;gap:14px}
+.dec-head{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:baseline}
+.dec-head .id{font:800 34px var(--f-display);line-height:1}
+.dec .q{max-width:70ch}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}
+.opt{text-align:left;font:inherit;color:inherit;background:var(--sheet);border:1px solid var(--line);border-radius:4px;padding:12px 14px;cursor:pointer;display:grid;gap:6px;min-width:0;position:relative}
+.opt[aria-pressed="true"]{border:2px solid var(--ink);padding:11px 13px;box-shadow:inset 0 -4px 0 var(--marker)}
+.opt .t{font-weight:600}
+.opt .pro,.opt .con{font-size:13px}
+.opt .pro::before{content:"+ ";color:var(--good);font-weight:600}
+.opt .con::before{content:"− ";color:var(--bad);font-weight:600}
+.rec{position:absolute;top:-9px;right:10px;font:600 10px var(--f-mono);letter-spacing:.08em;background:var(--marker);color:var(--marker-ink);padding:1px 6px;border-radius:2px}
+.why{font-size:14px;border-left:3px solid var(--marker);padding-left:12px;max-width:70ch}
+.new{font:600 10px var(--f-mono);letter-spacing:.08em;background:var(--chord);color:var(--sheet);padding:2px 6px;border-radius:2px;vertical-align:middle}
+/* pass diagram */
+.passes{display:grid;gap:8px}
+.prow{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.prow .lab2{font:500 12px var(--f-mono);color:var(--muted);width:100%}
+.pass{border:1px solid var(--line);background:var(--paper);border-radius:3px;padding:6px 10px;display:grid;gap:0;min-width:0}
+.pass .n{font:500 11px var(--f-mono);color:var(--muted)}
+.pass b{font-weight:600;font-size:14px}
+.pass small{font-size:12px;color:var(--muted)}
+.pass.r{border-color:var(--drum)} .pass.r b{color:var(--drum)}
+.pass.c{border-color:var(--chord)} .pass.c b{color:var(--chord)}
+.pass.x{border-style:dashed}
+.arrow{font:500 13px var(--f-mono);color:var(--muted)}
+.arrow.bad{color:var(--bad)} .arrow.ok{color:var(--good)}
+/* refs */
+.refs{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.ref{background:var(--sheet);border:1px solid var(--line);border-radius:4px;padding:14px 16px;display:grid;gap:8px;align-content:start;min-width:0}
+.ref .src{font:500 11px var(--f-mono);letter-spacing:.06em;color:var(--muted);text-transform:uppercase}
+.ref h3{font-size:22px}
+.ref p{font-size:14px}
+.ref .take{border-left:3px solid var(--marker);padding-left:10px}
+.ref .link{font:13px var(--f-mono);word-break:break-word}
+.tag{font:600 10px var(--f-mono);letter-spacing:.06em;padding:1px 6px;border-radius:2px;border:1px solid currentColor}
+.tag.mine{color:var(--bass)} .tag.web{color:var(--chord)}
+ul.clean{margin:0;padding-left:1.1em;display:grid;gap:6px}
+.summary{background:var(--ink);color:var(--paper);border-radius:6px;padding:20px;display:grid;gap:12px}
+.summary .mono{font-size:14px;word-break:break-word}
+.summary .btn{background:var(--marker);color:var(--marker-ink);border-color:var(--marker);font-weight:600}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px}
+table{border-collapse:collapse;font-size:14px;width:100%}
+td,th{border-bottom:1px solid var(--line);padding:7px 8px;text-align:left;vertical-align:top}
+th{font:500 12px var(--f-mono);color:var(--muted)}
+@media (prefers-reduced-motion: reduce){*{transition:none!important}}
+</style>
+
+<main>
+<header class="hero">
+  <span class="eyebrow">MidiGenPlay · sesión V4 (2b) · 17-nov-2026</span>
+  <h1>La banda<br>cierra junta</h1>
+  <p class="thesis">Cuando la batería marca un golpe fuerte, el acorde lo marca con ella: <span class="mk">más fuerte, o volviendo a atacar</span>. El bajo ya lo hace desde la 2a; ahora le toca al comping.</p>
+  <div class="facts">
+    <span>Modo <b>IMPLEMENTATION</b></span>
+    <span>Pista <b>Backing · ChordTrackComposer</b></span>
+    <span>Un batch, <b>solo el comping</b></span>
+    <span>Congelación de la demo <b>vie 27-nov</b></span>
+  </div>
+</header>
+
+<section>
+  <span class="eyebrow">01 · Dónde estamos</span>
+  <h2>La línea de «los demás escuchan»</h2>
+  <div class="line" aria-label="Cola de sesiones">
+    <div class="step done"><span class="k">S1 · 12-nov</span><b>Acentos y fills</b><small>la batería publica acentos</small></div>
+    <div class="step done"><span class="k">2a · 12-nov</span><b>El bajo escucha</b><small>Reinforce y Attacks</small></div>
+    <div class="step done"><span class="k">2a bis · 13-nov</span><b>Frases de bajo</b><small>Phrases, en el juego</small></div>
+    <div class="step done"><span class="k">17-nov</span><b>PATRON-BPM-1</b><small>el patrón cambia con el BPM</small></div>
+    <div class="step now"><span class="k">V4 · ahora</span><b>El comping escucha</b><small>esta sesión</small></div>
+    <div class="step"><span class="k">2c</span><b>La melodía escucha</b><small>siguiente</small></div>
+    <div class="step"><span class="k">S3</span><b>El orden de entrada manda</b><small>quién oye a quién</small></div>
+  </div>
+  <div class="two">
+    <div class="stack read">
+      <h3>Qué cambia para el juego</h3>
+      <p>Lo que salga de aquí entra en ALWTTT solo por <b>MUSICA-1</b>, carta a carta y con oído. Si no suena bien, se queda apagado. Opt-in y byte-idéntico apagado, como los fills y el bajo.</p>
+    </div>
+    <div class="stack read">
+      <h3>El problema de fondo</h3>
+      <p>El comping se compone <b>antes</b> que la batería (pasada 0, porque publica la armonía que leen bajo y melodía). Hoy no puede oír unos acentos que todavía no existen. Es la decisión central, D1.</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <span class="eyebrow">02 · Objetivo y hecho</span>
+  <h2>Qué tiene que quedar</h2>
+  <div class="two">
+    <ul class="clean read">
+      <li>Una carta de acordes con la escucha encendida <b>refuerza</b> los golpes que caen en un acento fuerte y <b>reataca</b> donde un acento cae dentro de un acorde largo, con tope por compás.</li>
+      <li><b>Apagado = byte-idéntico</b> (test), y el nuevo orden de pasadas no cambia nada con todo apagado.</li>
+      <li>El hash de escucha de ALWTTT (<code>ListenSegment</code>) incluye la batería cuando el comping escucha.</li>
+    </ul>
+    <ul class="clean read">
+      <li>Tests del planificador para el comping: figuras que atacan, tope, fills.</li>
+      <li>Lo oyes en el <b>Banco de cartas</b>: patrón forzado de acentos claros, A/B contra apagado.</li>
+      <li>SSoT del Backing y de orquestación, <code>changelog-ssot.md</code>, cola y arranque de la 2c.</li>
+    </ul>
+  </div>
+</section>
+
+<section>
+  <span class="eyebrow">03 · Laboratorio</span>
+  <h2>Mírala y óyela antes de decidir</h2>
+  <p class="read note">Simulación en el navegador con el mismo algoritmo que el paquete: acentos de <code>AccentDeriver</code> (peso del instrumento × (velocity/127)²), golpes de <code>ChordArticulator.PlanHits</code> y refuerzo/ataques de <code>BassAccentFollow.PlanEvent</code>. Dos compases en 4/4 (Cmaj7 → Am7). El sonido es un sinte simple: sirve para la forma, no para el timbre.</p>
+  <div class="lab">
+    <div class="controls">
+      <div class="ctl"><span class="lbl">GROOVE</span><div class="seg" id="g-groove"></div></div>
+      <div class="ctl"><span class="lbl">FIGURA DEL ACORDE</span><div class="seg" id="g-fig"></div></div>
+      <div class="ctl"><span class="lbl">ESCUCHA (accentFollow)</span><div class="seg" id="g-mode"></div></div>
+      <div class="ctl"><span class="lbl">EXTRAS</span><div class="seg" id="g-extra"></div></div>
+      <div class="ctl"><label for="r-thr">UMBRAL DE ACENTO FUERTE · <span id="v-thr"></span></label><input id="r-thr" type="range" min="0.3" max="0.9" step="0.05"></div>
+      <div class="ctl"><label for="r-max">ATAQUES NUEVOS POR COMPÁS · <span id="v-max"></span></label><input id="r-max" type="range" min="0" max="4" step="1"></div>
+    </div>
+    <div class="chips" id="chips" aria-label="Decisiones que afectan al laboratorio"></div>
+    <div class="scroll"><svg id="viz" role="img" aria-label="Dos compases: batería, acentos, acordes y bajo"></svg></div>
+    <div class="stats" id="stats"></div>
+    <div class="legend">
+      <span><i class="sw" style="background:var(--drum)"></i>golpe de batería (tamaño = velocity)</span>
+      <span><i class="sw" style="background:var(--marker)"></i>acento fuerte</span>
+      <span><i class="sw" style="background:var(--chord)"></i>golpe de acorde (opacidad = velocity)</span>
+      <span>▲ ataque nuevo · ▬ amarillo = reforzado</span>
+    </div>
+    <div class="playrow">
+      <button class="btn primary" id="play">▶ Escuchar</button>
+      <div class="seg" id="g-ab" aria-label="Comparar"></div>
+      <span class="note" id="ab-note"></span>
+    </div>
+  </div>
+</section>
+
+<section>
+  <span class="eyebrow">04 · Decisiones</span>
+  <h2>Ocho preguntas, en orden de peso</h2>
+  <p class="read">D1–D6 vienen del arranque. <span class="new">NUEVA</span> marca las que salieron de las referencias de la web. Elige en cada tarjeta; el resumen del final se copia y se pega en la sesión. Lo recomendado está marcado y elegido por defecto.</p>
+  <div id="decisions" class="stack" style="gap:44px"></div>
+</section>
+
+<section>
+  <span class="eyebrow">05 · Referencias</span>
+  <h2>Lo que ya sabe la música</h2>
+  <p class="read">Tus colecciones tienen poco sobre comping que cierre con la batería (nada en imágenes, Letterboxd, Frisson ni el Drive). Lo útil está en Music Lab y en la investigación del paquete. La búsqueda en la web trajo cuatro ideas que no estábamos mirando.</p>
+  <div class="refs" id="refs"></div>
+</section>
+
+<section>
+  <span class="eyebrow">06 · Riesgos y lo que no entra</span>
+  <h2>Antes de escribir código</h2>
+  <table>
+    <thead><tr><th>Riesgo</th><th>Cómo se cubre</th></tr></thead>
+    <tbody>
+      <tr><td>Mover la batería a la pasada 0 cambia algo sin que nadie lo note.</td><td>Hoy es seguro: <code>RhythmTrackComposer</code> no lee progresión, tonalidad ni otras pistas; cada pista tiene su <code>trackRng</code> por (rol, músico). Los goldens de SEED-1 lo vigilan, y el invariante «la batería no lee la armonía» queda escrito en el SSoT de orquestación.</td></tr>
+      <tr><td>El día que la batería quiera oír la armonía (set-ups de la S3), el orden choca.</td><td>Es justo la pregunta de la sesión 3. D1 = D no la impide: el orden pasa a ser «el que publica, primero», y la S3 decide quién publica.</td></tr>
+      <tr><td>El comping se trocea y suena nervioso.</td><td>Tope de 2 ataques por compás (D3), solo figuras de acorde lleno (D2), Gap en los fills (D4). Lo decide tu oído en el Banco.</td></tr>
+      <tr><td>Caché vieja en el juego.</td><td><code>ListenSegment</code> se extiende al Backing. En el loop del solo de C2, el comping sale de caché (como el bajo): no sigue al solo.</td></tr>
+      <tr><td>Bajo y acordes atacan a la vez y se amontonan.</td><td>D5. Recomendado: cada uno su tope, y que suene el hit de banda. Lo oyes en el laboratorio con «+ bajo».</td></tr>
+    </tbody>
+  </table>
+  <p class="read note">No entra: la melodía (2c), el taller de banda, el reparto del acorde entre bajo y acordes, las anticipaciones de cambio (idea en las referencias) y cualquier cambio en ALWTTT que no sea el hash.</p>
+</section>
+
+<section class="summary" aria-live="polite">
+  <span class="eyebrow" style="color:inherit;opacity:.7">07 · Para pegar en la sesión</span>
+  <h2 style="color:inherit">Tus decisiones</h2>
+  <p class="mono" id="sum"></p>
+  <div class="playrow"><button class="btn" id="copy">Copiar decisiones</button><span id="copied" class="note" style="color:inherit;opacity:.8"></span></div>
+</section>
+</main>
+
+<script>
+(()=>{
+// ---------- data ----------
+const W={kick:1,snare:1,crash:1,clap:1,ftom:.85,tom:.75,ride:.5,ohat:.5,hat:.3,side:.6};
+const KIT_ROWS=[["crash","Plato"],["hat","Charles"],["snare","Caja"],["tom","Toms"],["kick","Bombo"]];
+const rowOf=i=>({crash:"crash",ride:"hat",ohat:"hat",hat:"hat",snare:"snare",side:"snare",clap:"snare",tom:"tom",ftom:"tom",kick:"kick"})[i];
+function bars(fn){const out=[];for(let b=0;b<2;b++)fn(b*4,out,b);return out}
+const GROOVES={
+  rock:{name:"Rock",make:()=>bars((o,a,b)=>{for(let i=0;i<8;i++)a.push([o+i*.5,"hat",i%2?70:85]);
+    a.push([o,"kick",112],[o+2,"kick",104],[o+2.5,"kick",92],[o+1,"snare",106],[o+3,"snare",106]);if(b==0)a.push([o,"crash",112]);})},
+  funk:{name:"Funk",make:()=>bars((o,a)=>{for(let i=0;i<16;i++)a.push([o+i*.25,"hat",i%4==0?84:62]);
+    a.push([o,"kick",116],[o+.75,"kick",100],[o+2.5,"kick",106],[o+3.25,"kick",88],[o+1,"snare",110],[o+3,"snare",110],[o+1.75,"snare",42],[o+2.25,"snare",40],[o+3.75,"snare",46]);})},
+  push:{name:"Anticipación",make:()=>{const a=[];for(let i=0;i<16;i++)a.push([i*.5,"hat",i%2?66:80]);
+    a.push([0,"kick",112],[0,"crash",110],[1,"snare",104],[1.5,"kick",96],[3,"snare",104],[3.5,"kick",112],[3.5,"crash",114],
+           [5,"snare",104],[5.5,"kick",96],[6,"kick",104],[7,"snare",104]);return a}},
+  bossa:{name:"Bossa",make:()=>bars((o,a)=>{for(let i=0;i<8;i++)a.push([o+i*.5,"hat",58]);
+    [0,.75,1.5,2.5,3.25].forEach(t=>a.push([o+t,"side",100]));a.push([o,"kick",94],[o+1.5,"kick",80],[o+2,"kick",94],[o+3.5,"kick",80]);})}
+};
+const FILL=()=>{const a=[];[6,6.25,6.5,6.75].forEach((t,i)=>a.push([t,i<2?"snare":"tom",i<2?96:100]));[7,7.25,7.5,7.75].forEach((t,i)=>a.push([t,"ftom",i==0?112:100]));return a};
+const FIGS={Block:"Block",PerBeat:"PerBeat",Staccato:"Staccato",Offbeat:"Offbeat",Arp:"Arpegio ♪",Chug:"Chugging ♪"};
+const FULL_CHORD=new Set(["Block","PerBeat","Staccato"]);
+const CHORDS=[{start:0,dur:4,name:"Cmaj7",notes:[60,64,67,71],root:36},{start:4,dur:4,name:"Am7",notes:[57,60,64,67],root:33}];
+const BASE_VEL=90;
+
+// ---------- decisions ----------
+const DEC=[
+ {id:"D1",title:"El orden con el Backing",q:"La armonía (Backing) se compone en la pasada 0 porque bajo y melodía la leen. La batería va en la 1a. El comping no puede oír acentos que todavía no existen. ¿Cómo se rompe el círculo?",
+  diagram:true,
+  opts:[
+   {k:"A",t:"Partir el Backing en dos",d:"La armonía se publica en la pasada 0; el ritmo del comping se compone después de la batería.",pro:"Limpio por dentro: cada cosa en su pasada.",con:"Reestructura un compositor de 2.100 líneas con pistas transitorias que se consumen una vez (hints de modulación, inversiones)."},
+   {k:"B",t:"El comping resuelve el patrón por su cuenta",d:"Lee el patrón de batería ya resuelto sin esperar a que se componga.",pro:"No toca el orden.",con:"Duplica el sorteo, el filtro de BPM de PATRON-BPM-1, los fills y el solo. Dos verdades que pueden separarse."},
+   {k:"C",t:"Retoque después, en el orquestador",d:"Se compone como hoy y se retocan las notas MIDI del comping tras la batería.",pro:"El compositor no se toca.",con:"En el MIDI ya no se sabe qué figura tocaba; la lógica musical queda repartida en dos sitios."},
+   {k:"D",t:"La batería, a la pasada 0",nw:true,d:"Rhythm pasa antes que Backing. Comprobado: la batería no lee armonía, tonalidad ni otras pistas.",pro:"Dos líneas por orquestador; byte-idéntico por construcción (las semillas van por rol, no por orden). Mantiene «el que publica, primero».",con:"Depende de un invariante (la batería no lee la armonía). Se escribe en el SSoT y lo vigilan los goldens."}],
+  rec:"D",why:"Es la única opción que no duplica ni reestructura nada, y deja la sesión 3 libre: el orden queda como «el que publica, primero»."},
+ {id:"D2",title:"Qué figuras pueden reatacar",q:"Todas las figuras reciben refuerzo (+velocity en el acento, − fuera). La pregunta es cuáles pueden partir un golpe para meter un ataque nuevo. Pruébalo en el laboratorio con Arpegio + Attacks + Funk.",
+  opts:[
+   {k:"A",t:"Todas",d:"Cualquier golpe largo puede partirse en un acento.",pro:"Máximo efecto.",con:"Un arpegio troceado suena a error, y Bossa o BassUpperSplit pierden su plantilla."},
+   {k:"B",t:"Solo las de acorde lleno",d:"Block, PowerChord, PerBeat y Staccato reatacan; arpegios, Chugging, Offbeat, Bossa y BassUpperSplit solo se refuerzan.",pro:"Un acorde sostenido que se corta en el acento suena a stab; el ritmo propio de las demás figuras se respeta.",con:"Las figuras rítmicas ya densas casi no cambian."},
+   {k:"C",t:"Solo Block",d:"El único caso es el acorde que suena el compás entero.",pro:"Lo más prudente.",con:"PerBeat sobre un groove funk (el caso más vistoso) queda fuera."}],
+  rec:"B",why:"Coincide con la regla del bajo (solo la figura desacoplada de nota larga puede atacar) y con lo que hacen los músicos: el stab sale de un acorde, no de un arpegio."},
+ {id:"D3",title:"Dónde viven los ajustes",q:"El bajo tiene seis campos en su carta (modo, umbral, tope, refuerzo, recorte, fills). El comping necesita los mismos.",
+  opts:[
+   {k:"A",t:"Los mismos campos en BackingCardConfigSO",d:"Copiados, con los enums del bajo. BassAccentFollow gana Settings.FromBacking.",pro:"El bajo no se toca: cero riesgo de identidad.",con:"Seis campos duplicados; el nombre «Bass» del planificador queda raro."},
+   {k:"B",t:"Un bloque común AccentFollowSettings",d:"Struct serializable compartido por las dos cartas.",pro:"Una sola definición.",con:"Migrar los campos serializados del bajo (FormerlySerializedAs) y arriesgar los assets de cartas ya hechos."}],
+  rec:"A",why:"Lo barato y seguro. Valores por defecto propuestos para el comping: tope de 2 ataques por compás (el bajo usa 4), +16 / −8 como el bajo, y se afina de oído. Music Lab puede confirmar."},
+ {id:"D4",title:"Los fills y el solo",q:"Los acentos de un fill vienen marcados (isFill). En el solo de C2 todo es fill. Pon «+ fill» en el laboratorio.",
+  opts:[
+   {k:"Gap",t:"Gap: dejar hueco",d:"Dentro del fill no hay ataques nuevos; el refuerzo sigue.",pro:"El fill es del baterista; la banda lo deja respirar.",con:"No hay «cierre» de banda en el fill."},
+   {k:"Follow",t:"Follow: tocar el fill con él",d:"Los acentos del fill atacan como cualquier otro.",pro:"Es el bloque de la timba o el cierre de la salsa: la banda entera toca la figura.",con:"Usado por defecto, satura: el fill deja de ser un respiro."}],
+  rec:"Gap",why:"Gap por defecto y Follow como interruptor de estilo (la nota de Music Lab: «como interruptor, no por defecto»). En el juego el comping del loop del solo sale de caché, así que no hace falta nada especial para el solo."},
+ {id:"D5",title:"Bajo y acordes a la vez",q:"Si los dos escuchan, pueden atacar en el mismo acento. Activa «+ bajo» en el laboratorio y cambia esta opción.",
+  opts:[
+   {k:"A",t:"Cada uno su tope",d:"Planifican por separado; si coinciden, suenan juntos.",pro:"Es el hit de banda que buscamos. No hay dependencia entre pistas.",con:"Con mucho acento puede amontonarse."},
+   {k:"B",t:"Un tope común",d:"El bajo planifica primero y gasta del mismo presupuesto por compás.",pro:"Nunca más de N ataques de la sección rítmica.",con:"El comping depende del bajo: una pista nueva de escucha entre ellos."},
+   {k:"C",t:"El comping cede",d:"Donde ataca el bajo, el acorde no ataca.",pro:"Es el «call and response» del funk: «the funk is in the gap».",con:"Pierde el unísono, que es el objetivo de la sesión."}],
+  rec:"A",why:"Lo simple y lo que pide el objetivo. C es un buen estilo para después (una perilla «ceder»), y no cierra la puerta al reparto del acorde entre bajo y acordes."},
+ {id:"D6",title:"Taller",q:"Para oírlo: ¿taller web con acordes o solo el Banco de cartas?",
+  opts:[
+   {k:"A",t:"Taller de banda",d:"El Taller de bajo pasa a tener batería, bajo y acordes en A/B.",pro:"Iteración rápida en el navegador.",con:"Hay que portar los voicings de ChordVoicer (o usar triadas y decirlo): es un batch aparte."},
+   {k:"B",t:"Solo el Banco de cartas",d:"Patrón forzado, misma semilla, A/B contra apagado.",pro:"Suena con el motor real, voicings incluidos.",con:"Más lento que un taller."}],
+  rec:"B",why:"Este wrapped ya hace de taller para la forma; el timbre y los voicings se oyen en el Banco."},
+ {id:"D7",nw:true,title:"Cuánto dura el reataque",q:"Band-in-a-Box distingue «shot» (golpe corto y silencio), «hold» (sostener) y «push» (anticipar). Nuestro planificador hoy sostiene el ataque hasta el siguiente golpe. Cámbialo y mira el laboratorio.",
+  opts:[
+   {k:"A",t:"Sostener (como el bajo)",d:"El ataque dura hasta el siguiente golpe (90 % si viene otro).",pro:"Mismo planificador, sin código nuevo.",con:"Suena a «re-pulsar» el acorde, menos a stab."},
+   {k:"B",t:"Stab corto",d:"El ataque dura medio pulso y deja silencio.",pro:"Suena a horn hit o a stab de funk.",con:"Deja huecos en un pad: puede sonar entrecortado en baladas."},
+   {k:"C",t:"Perilla en la carta",d:"Campo «largo del stab» (0 = sostener). Por defecto 0.",pro:"Las dos cosas, y se elige por carta.",con:"Un campo más y un test más."}],
+  rec:"C",why:"Casi sin coste (una línea en la emisión), por defecto igual que el bajo, y abre el stab de funk que pedían las referencias."},
+ {id:"D8",nw:true,title:"A quién escucha el comping",q:"Los acentos publicados no dicen quién golpeó: es el máximo de todos los instrumentos. Logic Drummer «Follow» solo mira bombo y caja; DARC (2026) dice que el «onset» sin instrumento es demasiado grueso. Prueba «Escucha: caja y platos».",
+  opts:[
+   {k:"A",t:"Todos los acentos",d:"Los mismos que oye el bajo.",pro:"Sin datos nuevos. Cierra con todo.",con:"El acorde también marca el bombo, que suele ser cosa del bajo."},
+   {k:"B",t:"Filtro por instrumento",d:"El comping deriva sus acentos de los onsets publicados (que sí traen instrumento) con una lista de carriles: p. ej. caja y platos.",pro:"Reparto natural: el bajo con el bombo, los acordes con la caja (el skank del reggae, el backbeat del funk).",con:"Superficie nueva (lista de carriles en la carta y en el planificador)."}],
+  rec:"A",why:"A en este batch; B queda anotado como siguiente paso (los onsets con instrumento ya se publican, así que no requiere tocar la batería)."}
+];
+const choice={};DEC.forEach(d=>choice[d.id]=d.rec);
+try{const s=JSON.parse(localStorage.getItem("v4-choices")||"null");if(s)Object.assign(choice,s)}catch(e){}
+
+// ---------- lab state ----------
+const st={groove:"funk",fig:"Block",mode:"Attacks",fill:false,bass:false,thr:.6,max:2,listen:"all",ab:"on"};
+
+// ---------- engine (ports) ----------
+const EPS=1e-6;
+function curved(p,bpb,v){const n=Math.round(p);const on=Math.abs(p-n)<EPS;const f=on?((n%bpb)===0?1:.85):.8;return Math.max(1,Math.min(127,Math.round(v*f)))}
+function planHits(fig,start,dur,bpb,vel){
+  const end=start+dur,h=[];
+  if(fig==="Block")return[{s:start,d:dur,v:vel}];
+  if(fig==="PerBeat"||fig==="Staccato"){for(let p=Math.ceil(start-EPS);p<end-EPS;p++){h.push({s:p,d:fig==="Staccato"?Math.min(.5,1):1,v:curved(p,bpb,vel)})}return h}
+  if(fig==="Offbeat"){for(let p=Math.floor(start+EPS)+.5;p<end-EPS;p++)h.push({s:p,d:Math.min(.5,end-p),v:curved(p,bpb,vel)});return h}
+  const iv=.5;for(let k=0;;k++){const t=start+k*iv;if(t>=end-EPS)break;h.push({s:t,d:Math.min(iv,end-t),v:curved(t,bpb,vel),ni:fig==="Arp"?k%4:-1})}return h;
+}
+function derive(on,listen){
+  const keep=listen==="all"?null:listen==="kick"?new Set(["kick"]):new Set(["snare","side","clap","crash"]);
+  const g=new Map();
+  for(const [b,i,v] of on){if(keep&&!keep.has(i))continue;const w=Math.min(1,W[i]*(v/127)**2);const k=b.toFixed(4);g.set(k,Math.max(g.get(k)||0,w))}
+  return[...g.entries()].map(([k,w])=>({b:+k,w})).sort((a,b)=>a.b-b.b);
+}
+const barOf=(b,bpb)=>Math.floor(b/bpb+1e-9);
+function planEvent(atoms,acc,s,bpb,budget,blocked){
+  if(!atoms.length)return[];
+  if(s.mode==="Off"||!acc.length)return atoms.map(a=>({...a}));
+  const strong=acc.filter(a=>a.w>=s.thr-1e-6);
+  const onStrong=b=>strong.some(a=>Math.abs(a.b-b)<=1e-4);
+  const chosen=[];
+  if(s.mode==="Attacks"&&s.max>0){
+    const c=[];
+    atoms.forEach((at,i)=>{if(!at.can)return;const end=at.s+at.d;
+      for(const a of strong){if(a.fill&&s.fillMode==="Gap")continue;if(blocked&&blocked.has(a.b.toFixed(3)))continue;
+        if(a.b<at.s+.25-1e-4)continue;if(a.b>end-.25+1e-4)continue;c.push({i,b:a.b,w:a.w,bar:barOf(a.b,bpb)})}});
+    c.sort((x,y)=>y.w-x.w||x.b-y.b);
+    for(const x of c){const u=budget[x.bar]||0;if(u>=s.max)continue;if(chosen.some(ch=>Math.abs(ch.b-x.b)<.25-1e-4))continue;chosen.push(x);budget[x.bar]=u+1}
+  }
+  const out=[];
+  atoms.forEach((at,i)=>{const on=onStrong(at.s);
+    const v0=on?Math.min(127,at.v+s.boost):cut(at.v,s.cut);
+    const cuts=chosen.filter(c=>c.i===i).map(c=>c.b).sort((a,b)=>a-b);
+    if(!cuts.length){out.push({...at,v:v0,on,att:false});return}
+    const end=at.s+at.d,starts=[at.s,...cuts];
+    starts.forEach((ps,k)=>{const pe=k+1<starts.length?starts[k+1]:end;let d=k+1<starts.length?(pe-ps)*.9:pe-ps;
+      if(k>0&&s.stab>0)d=Math.min(d,s.stab);
+      out.push({...at,s:ps,d,v:k===0?v0:Math.min(127,at.v+s.boost),att:k>0,on:k>0||on})});
+  });
+  return out;
+}
+function cut(v,c){return c<=0?v:Math.max(v-c,Math.min(v,50))}
+
+function compute(forceOff){
+  let on=GROOVES[st.groove].make();
+  if(st.fill){on=on.filter(([b,i])=>!(b>=6&&(i==="snare"||i==="side"||i==="hat"||i==="kick")&&b<8&&!(b===6&&i==="kick")));on=on.concat(FILL())}
+  on.sort((a,b)=>a[0]-b[0]);
+  const listen=choice.D8==="B"?st.listen:"all";
+  const accAll=derive(on,"all");
+  const acc=derive(on,listen).map(a=>({...a,fill:st.fill&&a.b>=6-1e-6&&a.b<8}));
+  accAll.forEach(a=>a.fill=st.fill&&a.b>=6-1e-6&&a.b<8);
+  const mode=forceOff?"Off":st.mode;
+  const s={mode,thr:st.thr,max:st.max,boost:16,cut:8,fillMode:choice.D4,stab:choice.D7==="B"?.5:(choice.D7==="C"?.5:0)};
+  // bass first (so D5 B/C can depend on it)
+  const bassBudget={};let bass=[];
+  if(st.bass){const sb={mode:forceOff?"Off":"Attacks",thr:st.thr,max:4,boost:16,cut:8,fillMode:"Gap",stab:0};
+    CHORDS.forEach(c=>{const atoms=[{s:c.start,d:2,v:96,can:true,src:c.root},{s:c.start+2,d:2,v:88,can:true,src:c.root}];bass=bass.concat(planEvent(atoms,accAll,sb,4,bassBudget,null))})}
+  const chordBudget=(st.bass&&choice.D5==="B")?bassBudget:{};
+  const blocked=(st.bass&&choice.D5==="C")?new Set(bass.filter(b=>b.att).map(b=>b.s.toFixed(3))):null;
+  let chords=[];
+  CHORDS.forEach((c,ci)=>{const hits=planHits(st.fig,c.start,c.dur,4,BASE_VEL);
+    const canFig=choice.D2==="A"?true:choice.D2==="B"?FULL_CHORD.has(st.fig):st.fig==="Block";
+    const atoms=hits.map(h=>({s:h.s,d:h.d,v:h.v,can:canFig,src:ci,ni:h.ni}));
+    chords=chords.concat(planEvent(atoms,acc,s,4,chordBudget,blocked))});
+  return{on,acc,accAll,chords,bass};
+}
+
+// ---------- render ----------
+const svg=document.getElementById("viz");
+const X0=96,BW=104,BEATS=8,Wd=X0+BW*BEATS+16;
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+function el(t,a,txt){const e=document.createElementNS("http://www.w3.org/2000/svg",t);for(const k in a)e.setAttribute(k,a[k]);if(txt!=null)e.textContent=txt;return e}
+function render(){
+  const R=compute(st.ab==="off");const ink=css("--ink"),mut=css("--muted"),line=css("--line"),mk=css("--marker"),ch=css("--chord"),dr=css("--drum"),bs=css("--bass");
+  const rows=[...KIT_ROWS.map(r=>({k:r[0],l:r[1],h:24})),{k:"acc",l:"Acentos",h:70},{k:"chord",l:"Acordes",h:56}];if(st.bass)rows.push({k:"bass",l:"Bajo",h:44});
+  let y=34;const Y={};rows.forEach(r=>{Y[r.k]={y,h:r.h};y+=r.h+8});const H=y+4;
+  svg.setAttribute("viewBox",`0 0 ${Wd} ${H}`);svg.setAttribute("width",Wd);svg.setAttribute("height",H);svg.innerHTML="";
+  const xb=b=>X0+b*BW;
+  for(let b=0;b<=BEATS*4;b++){const bt=b/4;const major=b%16===0,beat=b%4===0;
+    svg.appendChild(el("line",{x1:xb(bt),x2:xb(bt),y1:22,y2:H-4,stroke:major?ink:line,"stroke-width":major?2:beat?1:.5,"stroke-opacity":beat||major?1:.6}))}
+  for(let b=0;b<BEATS;b++)svg.appendChild(el("text",{x:xb(b)+4,y:16,"font-size":11,fill:b%4?mut:ink,"font-weight":b%4?400:600},b%4===0?`${b/4+1}`:`${b%4+1}`));
+  if(st.fill)svg.appendChild(el("rect",{x:xb(6),y:22,width:BW*2,height:H-26,fill:mk,"fill-opacity":.10}));
+  if(st.fill)svg.appendChild(el("text",{x:xb(6)+6,y:H-8,"font-size":10,fill:mut},"FILL"));
+  rows.forEach(r=>svg.appendChild(el("text",{x:8,y:Y[r.k].y+Y[r.k].h/2+4,"font-size":11,fill:mut},r.l)));
+  CHORDS.forEach(c=>svg.appendChild(el("text",{x:xb(c.start)+6,y:Y.chord.y-2,"font-size":11,fill:ch,"font-weight":600},c.name)));
+  const strongSet=new Set(R.acc.filter(a=>a.w>=st.thr-1e-6).map(a=>a.b.toFixed(4)));
+  for(const [b,i,v] of R.on){const r=Y[rowOf(i)];const rad=2+5*(v/127)**2;
+    svg.appendChild(el("circle",{cx:xb(b),cy:r.y+r.h/2,r:rad.toFixed(2),fill:dr,"fill-opacity":i==="side"||i==="clap"?.6:.9}))}
+  const A=Y.acc;svg.appendChild(el("line",{x1:X0,x2:xb(BEATS),y1:A.y+A.h*(1-st.thr),y2:A.y+A.h*(1-st.thr),stroke:ink,"stroke-dasharray":"4 3","stroke-width":1}));
+  svg.appendChild(el("text",{x:xb(BEATS)-4,y:A.y+A.h*(1-st.thr)-3,"font-size":10,fill:ink,"text-anchor":"end"},`umbral ${st.thr.toFixed(2)}`));
+  for(const a of R.acc){const strong=a.w>=st.thr-1e-6;const h=A.h*a.w;
+    const r=el("rect",{x:xb(a.b)-4,y:A.y+A.h-h,width:8,height:Math.max(1,h),fill:strong?mk:line,stroke:strong&&a.fill?ink:"none","stroke-dasharray":"2 2"});svg.appendChild(r)}
+  const C=Y.chord;
+  for(const c of R.chords){const x=xb(c.s),w=Math.max(3,c.d*BW-2),op=.15+.85*((c.v-40)/87);
+    const isArp=c.ni!=null&&c.ni>=0;const hh=isArp?C.h*.4:C.h-16;const yy=isArp?C.y+6+(3-c.ni)*(C.h-16-hh)/3:C.y+8;
+    svg.appendChild(el("rect",{x,y:yy,width:w,height:hh,fill:ch,"fill-opacity":Math.max(.12,Math.min(1,op)).toFixed(2),rx:2}));
+    if(c.on)svg.appendChild(el("rect",{x,y:C.y+C.h-6,width:Math.min(w,BW*.5),height:4,fill:mk}));
+    if(c.att)svg.appendChild(el("text",{x:x+2,y:C.y+6,"font-size":11,fill:ink},"▲"));
+    if(w>26&&!isArp)svg.appendChild(el("text",{x:x+4,y:yy+hh-4,"font-size":10,fill:css("--sheet")},c.v))}
+  if(st.bass){const B=Y.bass;for(const c of R.bass){const x=xb(c.s),w=Math.max(3,c.d*BW-2),op=.15+.85*((c.v-40)/87);
+    svg.appendChild(el("rect",{x,y:B.y+8,width:w,height:B.h-16,fill:bs,"fill-opacity":Math.max(.12,Math.min(1,op)).toFixed(2),rx:2}));
+    if(c.on)svg.appendChild(el("rect",{x,y:B.y+B.h-6,width:Math.min(w,BW*.5),height:4,fill:mk}));
+    if(c.att)svg.appendChild(el("text",{x:x+2,y:B.y+6,"font-size":11,fill:ink},"▲"))}}
+  const nA=R.chords.filter(c=>c.att).length,nR=R.chords.filter(c=>c.on&&!c.att).length,nS=R.acc.filter(a=>a.w>=st.thr-1e-6).length;
+  const both=st.bass?R.chords.filter(c=>c.att&&R.bass.some(b=>b.att&&Math.abs(b.s-c.s)<1e-4)).length:0;
+  document.getElementById("stats").innerHTML=`<span>acentos fuertes <b>${nS}</b></span><span>golpes de acorde <b>${R.chords.length}</b></span><span>reforzados <b>${nR}</b></span><span>ataques nuevos <b>${nA}</b></span>`+(st.bass?`<span>hits de banda (bajo + acorde) <b>${both}</b></span>`:"")+(st.ab==="off"?`<span><b>escucha apagada (A)</b></span>`:"");
+  lastR=R;
+}
+let lastR=null;
+
+// ---------- controls ----------
+function seg(id,items,get,set){const box=document.getElementById(id);box.innerHTML="";
+  items.forEach(([v,l])=>{const b=document.createElement("button");b.type="button";b.textContent=l;b.setAttribute("aria-pressed",String(get(v)));
+    b.onclick=()=>{set(v);refresh()};box.appendChild(b)})}
+function refresh(){
+  seg("g-groove",Object.entries(GROOVES).map(([k,g])=>[k,g.name]),v=>st.groove===v,v=>st.groove=v);
+  seg("g-fig",Object.entries(FIGS),v=>st.fig===v,v=>st.fig=v);
+  seg("g-mode",[["Off","Off"],["Reinforce","Reinforce"],["Attacks","Attacks"]],v=>st.mode===v,v=>st.mode=v);
+  const ex=[["fill","+ fill"],["bass","+ bajo"]];if(choice.D8==="B")ex.push(["listen","Escucha: "+({all:"todo",snare:"caja y platos",kick:"bombo"})[st.listen]]);
+  seg("g-extra",ex,v=>v==="listen"?st.listen!=="all":st[v],v=>{if(v==="listen")st.listen=({all:"snare",snare:"kick",kick:"all"})[st.listen];else st[v]=!st[v]});
+  seg("g-ab",[["off","A · apagado"],["on","B · escuchando"]],v=>st.ab===v,v=>st.ab=v);
+  document.getElementById("ab-note").textContent=st.ab==="off"?"Así suena hoy.":"Con la escucha y las decisiones elegidas.";
+  const thr=document.getElementById("r-thr"),mx=document.getElementById("r-max");thr.value=st.thr;mx.value=st.max;
+  document.getElementById("v-thr").textContent=st.thr.toFixed(2);document.getElementById("v-max").textContent=st.max;
+  const chips=document.getElementById("chips");chips.innerHTML='<span class="note">Decisiones que cambian el laboratorio (toca para alternar):</span>';
+  ["D2","D4","D5","D7","D8"].forEach(id=>{const d=DEC.find(x=>x.id===id);const b=document.createElement("button");b.className="chip";b.type="button";
+    const o=d.opts.find(o=>o.k===choice[id]);b.innerHTML=`${id} <b>${choice[id]}</b> · ${o.t}`;
+    b.onclick=()=>{const i=d.opts.findIndex(o=>o.k===choice[id]);setChoice(id,d.opts[(i+1)%d.opts.length].k)};chips.appendChild(b)});
+  render();renderDecisions();summary();
+}
+document.getElementById("r-thr").oninput=e=>{st.thr=+e.target.value;refresh()};
+document.getElementById("r-max").oninput=e=>{st.max=+e.target.value;refresh()};
+function setChoice(id,k){choice[id]=k;try{localStorage.setItem("v4-choices",JSON.stringify(choice))}catch(e){}refresh()}
+
+// ---------- decisions UI ----------
+const PASS_VIEWS={
+  now:[["0","Backing","publica armonía","c"],["1a","Rhythm","publica acentos","r"],["1b","Bajo · Melodía","leen las dos",""],["2","Harmony","lee la melodía",""]],
+  A:[["0","Backing · armonía","publica armonía","c"],["1a","Rhythm","publica acentos","r"],["1b","Backing · ritmo","lee acentos","c x"],["1b","Bajo · Melodía","",""]],
+  B:[["0","Backing","resuelve el patrón otra vez","c"],["1a","Rhythm","publica acentos","r"],["1b","Bajo · Melodía","",""]],
+  C:[["0","Backing","como hoy","c"],["1a","Rhythm","publica acentos","r"],["post","Retoque MIDI","del Backing","c x"],["1b","Bajo · Melodía","",""]],
+  D:[["0","Rhythm","publica acentos","r"],["0b","Backing","lee acentos · publica armonía","c"],["1b","Bajo · Melodía","leen las dos",""],["2","Harmony","",""]]
+};
+function passRow(label,items,note,cls){const r=document.createElement("div");r.className="prow";r.innerHTML=`<span class="lab2">${label}</span>`;
+  items.forEach((p,i)=>{if(i)r.insertAdjacentHTML("beforeend",'<span class="arrow">→</span>');
+    r.insertAdjacentHTML("beforeend",`<div class="pass ${p[3]}"><span class="n">pasada ${p[0]}</span><b>${p[1]}</b>${p[2]?`<small>${p[2]}</small>`:""}</div>`)});
+  if(note)r.insertAdjacentHTML("beforeend",`<span class="arrow ${cls}">${note}</span>`);return r}
+function renderDecisions(){
+  const box=document.getElementById("decisions");box.innerHTML="";
+  DEC.forEach(d=>{const s=document.createElement("article");s.className="dec";
+    s.innerHTML=`<div class="dec-head"><span class="id">${d.id}</span><h3>${d.title} ${d.nw?'<span class="new">NUEVA</span>':""}</h3></div><p class="q">${d.q}</p>`;
+    if(d.diagram){const pd=document.createElement("div");pd.className="passes";
+      pd.appendChild(passRow("Hoy",PASS_VIEWS.now,"✗ el Backing necesitaría acentos de una pasada posterior","bad"));
+      const k=choice.D1;pd.appendChild(passRow(`Con la opción ${k}`,PASS_VIEWS[k],k==="D"?"✓ nada se mueve salvo el orden":k==="B"?"⚠ dos resoluciones del patrón":k==="C"?"⚠ lógica en dos sitios":"⚠ compositor partido",k==="D"?"ok":"bad"));
+      s.appendChild(pd)}
+    const og=document.createElement("div");og.className="opts";
+    d.opts.forEach(o=>{const b=document.createElement("button");b.type="button";b.className="opt";b.setAttribute("aria-pressed",String(choice[d.id]===o.k));
+      b.innerHTML=`${o.k===d.rec?'<span class="rec">RECOMENDADA</span>':""}<span class="t">${o.k} · ${o.t} ${o.nw?'<span class="new">NUEVA</span>':""}</span><span>${o.d}</span><span class="pro">${o.pro}</span><span class="con">${o.con}</span>`;
+      b.onclick=()=>setChoice(d.id,o.k);og.appendChild(b)});
+    s.appendChild(og);s.insertAdjacentHTML("beforeend",`<p class="why"><b>Por qué ${d.rec}:</b> ${d.why}</p>`);box.appendChild(s)});
+}
+function summary(){
+  const parts=DEC.map(d=>`${d.id}=${choice[d.id]}${choice[d.id]!==d.rec?" (≠ rec. "+d.rec+")":""}`);
+  document.getElementById("sum").textContent="V4 · "+parts.join(", ");
+}
+document.getElementById("copy").onclick=async()=>{const t=document.getElementById("sum").textContent;const m=document.getElementById("copied");
+  try{await navigator.clipboard.writeText(t);m.textContent="Copiado."}catch(e){const r=document.createRange();r.selectNodeContents(document.getElementById("sum"));const s=getSelection();s.removeAllRanges();s.addRange(r);m.textContent="Seleccionado: copia con Ctrl+C."}};
+
+// ---------- refs ----------
+const REFS=[
+ {mine:1,src:"Music Lab · frases de bajo",t:"«Como interruptor de estilo, no por defecto»",d:"Seguir la caja con nota real es el backbeat unísono del punk, los stabs del funk o el one drop del reggae.",take:"La escucha es opt-in por carta, y Follow en los fills (D4) es un estilo, no la norma.",link:"Documentation~/research/2026-11-12_bajo_frases_music_lab.md · l. 11"},
+ {mine:1,src:"Informe CARDEXPR-1 · Q3",t:"El comping sincopado no existe",d:"Las figuras de carta son rejillas regulares; el funk de semicorcheas no se puede pedir.",take:"Con reataques en los acentos, Block o PerBeat se vuelven sincopados cuando la batería lo es: la primera vía al hueco sin figura nueva.",link:"Documentation~/research/MGP-ALWTTT-CARDEXPR-1_report.md · l. 48"},
+ {mine:1,src:"Music Lab · análisis de Departamento",t:"«El groove es ~80 % mano derecha»",d:"Semicorcheas apagadas y ghost notes: el contraste importa tanto como el golpe.",take:"Mantener el recorte fuera del acento (−8). Las ghost notes del comping no entran en este batch.",link:"Music Lab/Análisis/analysis-departamento.md · l. 102"},
+ {src:"Big band · kicks y set-ups",t:"La banda marca, el batería prepara",d:"En big band, un «kick» es un acento que el batería toca al unísono con la banda; el «set-up» es el fill que lo prepara. Las figuras clave son corcheas a contratiempo ligadas y notas con puntillo.",take:"Es nuestro problema al revés: allí la batería sigue a la banda. Es la pregunta de la sesión 3 (el orden de entrada). Para V4 confirma que el unísono es la meta (D5 = A).",links:[["cruiseshipdrummer.com · Kicks and setups","https://cruiseshipdrummer.com/2023/06/09/kicks-and-setups-with-reed-01/"],["Yamaha Hub · Setting up jazz figures","https://hub.yamaha.com/hub.yamaha.com/music-educators/instruments/perc/jazz-figures-drum-set"],["Hudson Music · Chart interpretation","https://hudsonmusic.com/?p=2952"]]},
+ {src:"Band-in-a-Box · shots, holds, pushes",t:"Tres formas de cerrar",d:"Un acorde marcado como «shot» suena corto y deja silencio; «hold» lo sostiene; «push» (^) adelanta el cambio una corchea (^^, una semicorchea). Hay una opción para ignorar los pushes en los coros de solo.",take:"De aquí salen D7 (largo del reataque) y la idea del push: si un acento fuerte cae justo antes de un cambio de acorde, tocar ya el acorde siguiente (Music Lab dice lo mismo para el bajo). El push queda para después.",links:[["PG Music · manual, cap. 6","https://www.pgmusic.com/manuals/bbw2025full/chapter6.htm"]]},
+ {src:"Logic Pro · Drummer «Follow»",t:"Solo bombo y caja siguen",d:"El Drummer de Logic puede seguir el ritmo de otra pista, pero solo con el bombo y la caja; platos y charles siguen su patrón.",take:"Bombo y caja son lo que «cierra». Apoya los pesos de AccentDeriver y la idea de D8 (filtrar por instrumento).",links:[["Apple · Follow the rhythm of another track","https://help.apple.com/logicpro/mac/10.4/en.lproj/lgcp45310225.html"]]},
+ {src:"Funk · James Brown y los horns",t:"«The funk is in the gap»",d:"Las partes del funk son de uno o dos compases y encajan entre sí: guitarra y bajo no golpean donde golpean los horns, el bombo y el charles. Los horns tocan hits y stabs cortos, no líneas.",take:"El stab corto (D7 B/C) y la opción de ceder (D5 C) como estilo futuro: a veces cerrar junto es no tocar.",links:[["Premier Guitar · Call and response funk guitar","https://www.premierguitar.com/rhythm-rules-call-and-response-funk-guitar"],["Ethan Hein · There Was a Time","https://www.ethanhein.com/wp/tag/earl-palmer"]]},
+ {src:"Salsa y timba · cierres y bloques",t:"Toda la banda, la misma figura, en clave",d:"El cierre es un break de banda, de dos notas de bongó a una figura para toda la orquesta; en la timba, el «bloque». Los breaks también van en clave.",take:"Es Follow en los fills (D4) llevado al extremo: la banda toca el fill del batería. Y una referencia latinoamericana para el estilo «bloque» de una carta futura.",links:[["timba.com · The art of the bloque","https://www.timba.com/encyclopedia_pages/the-art-of-the-bloque"],["salsaforums · Cierres","https://www.salsaforums.com/threads/cierres.41377/"]]},
+ {src:"Investigación · DARC (arXiv, 2026)",t:"El «onset» sin instrumento es demasiado grueso",d:"Un modelo de acompañamiento de batería condicionado por ritmo que argumenta que saber solo cuándo hay golpe no basta: importa si es bombo o caja, y ordena los timbres por energía.",take:"Coincide con D8: los acentos publicados pierden el instrumento. No encontré ningún algoritmo publicado que alinee el comping con bombo y caja; V4 está en terreno poco pisado.",links:[["arXiv 2601.02357","https://arxiv.org/html/2601.02357v1"]]}
+];
+const rb=document.getElementById("refs");
+REFS.forEach(r=>{const a=document.createElement("article");a.className="ref";
+  const links=r.links?r.links.map(([t,u])=>`<a class="link" href="${u}" target="_blank" rel="noopener">${t}</a>`).join("<br>"):`<span class="link">${r.link}</span>`;
+  a.innerHTML=`<span class="src"><span class="tag ${r.mine?"mine":"web"}">${r.mine?"TUYA":"WEB"}</span> ${r.src}</span><h3>${r.t}</h3><p>${r.d}</p><p class="take"><b>Qué tomar:</b> ${r.take}</p><div>${links}</div>`;rb.appendChild(a)});
+
+// ---------- audio ----------
+let ctx=null,playing=false,timer=null,nextT=0;const BPM=100,SPB=60/BPM,LOOP=8*SPB;
+function noise(){const b=ctx.createBuffer(1,ctx.sampleRate*1.2,ctx.sampleRate);const d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;return b}
+let NB=null;
+function env(g,t,peak,a,dec){g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(peak,t+a);g.gain.exponentialRampToValueAtTime(.0001,t+a+dec)}
+function drum(i,t,v){const amp=(v/127)**2,g=ctx.createGain();g.connect(ctx.destination);
+  if(i==="kick"||i==="tom"||i==="ftom"){const o=ctx.createOscillator();const f0=i==="kick"?130:i==="tom"?220:150,f1=i==="kick"?45:i==="tom"?140:90;
+    o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+.15);o.connect(g);env(g,t,.9*amp,.003,i==="kick"?.3:.25);o.start(t);o.stop(t+.4);return}
+  const s=ctx.createBufferSource();s.buffer=NB;const f=ctx.createBiquadFilter();
+  const P={snare:["bandpass",1800,.5,.18],side:["bandpass",3200,.35,.05],clap:["bandpass",1500,.5,.15],hat:["highpass",7500,.25,.04],ohat:["highpass",7000,.25,.25],ride:["highpass",5000,.18,.4],crash:["highpass",4500,.35,1.1]}[i];
+  f.type=P[0];f.frequency.value=P[1];s.connect(f);f.connect(g);env(g,t,P[2]*amp,.002,P[3]);s.start(t);s.stop(t+P[3]+.05)}
+function tone(m,t,d,v,type,cut,lvl){const o=ctx.createOscillator(),f=ctx.createBiquadFilter(),g=ctx.createGain();o.type=type;o.frequency.value=440*2**((m-69)/12);
+  f.type="lowpass";f.frequency.value=cut;o.connect(f);f.connect(g);g.connect(ctx.destination);const a=(v/127)**2*lvl;
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(a,t+.008);g.gain.setValueAtTime(a*.8,t+Math.max(.01,d-.03));g.gain.linearRampToValueAtTime(0,t+d+.04);o.start(t);o.stop(t+d+.08)}
+function schedule(t0){const R=lastR;if(!R)return;
+  for(const [b,i,v] of R.on)drum(i,t0+b*SPB,v);
+  for(const c of R.chords){const notes=CHORDS[c.src].notes;const sel=c.ni!=null&&c.ni>=0?[[...notes].sort((a,b)=>a-b)[c.ni]]:notes;
+    sel.forEach(n=>tone(n,t0+c.s*SPB,c.d*SPB,c.v,"triangle",2400,.09))}
+  for(const c of R.bass)tone(c.src,t0+c.s*SPB,c.d*SPB*.95,c.v,"sawtooth",500,.22)}
+function tick(){while(nextT<ctx.currentTime+.25){schedule(nextT);nextT+=LOOP}}
+document.getElementById("play").onclick=()=>{const b=document.getElementById("play");
+  if(!ctx){ctx=new (window.AudioContext||window.webkitAudioContext)();NB=noise()}
+  if(playing){playing=false;clearInterval(timer);b.textContent="▶ Escuchar";return}
+  ctx.resume();playing=true;nextT=ctx.currentTime+.1;tick();timer=setInterval(tick,60);b.textContent="■ Parar"};
+
+refresh();
+const mq=matchMedia("(prefers-color-scheme: dark)");mq.addEventListener&&mq.addEventListener("change",render);
+new MutationObserver(render).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});
+})();
+</script>

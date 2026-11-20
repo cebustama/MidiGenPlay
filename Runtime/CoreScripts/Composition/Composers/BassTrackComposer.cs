@@ -448,6 +448,28 @@ namespace MidiGenPlay.Composition
                         $"Rendering as accentFollow=Off.");
                 }
             }
+            // MGP-COMP-ACCENT-1 (V4): the shared block drives the planner. Lanes
+            // (D8=B) re-derive the accents from the kept drum lanes (All =
+            // the published list itself). Forced fill entry / close beats come
+            // from the unfiltered list. Claims (D10): the beats the Backing
+            // already struck with new hits (it composes earlier), skipped when
+            // avoidClaimedAccents. All of it reads no rng; with the V4 options
+            // at their defaults and no Backing claims the plan is ACCENT-1's.
+            AccentFollowSettings accentBlock = null;
+            List<double> accentForced = null, accentClaimed = null;
+            var accentClaims = new List<AccentFollowPlanner.Atom>();
+            if (followAccents != null)
+            {
+                accentBlock = ClampedBlock(bassStyle.accentFollowSettings);
+                var published = followAccents;
+                if ((accentBlock.lanes & AccentLanes.All) != AccentLanes.All)
+                    followAccents = AccentFollowPlanner.FilterByLanes(published,
+                        ctx?.GetRhythmOnsetsForPart?.Invoke(part), accentBlock.lanes);
+                accentForced = AccentFollowPlanner.ForcedBeats(published, accentBlock);
+                followAccents = AccentFollowPlanner.WithForced(followAccents, published, accentForced);
+                accentClaimed = AccentFollowPlanner.ClaimedBeats(ctx?.GetAccentsForPart,
+                    part, TrackRole.Backing);
+            }
             var accentBarBudget = new Dictionary<int, int>();
             int accentAttacks = 0, accentReinforced = 0;
 
@@ -879,7 +901,14 @@ namespace MidiGenPlay.Composition
                 if (followAccents != null)
                 {
                     var planned = ExpandForAccents(_segments, followAccents,
-                        accentSettings, beatsPerBar, accentBarBudget,
+                        accentBlock, new AccentFollowPlanner.EventInfo
+                        {
+                            from = startBeats, end = startBeats + lenBeats,
+                            baseVelocity = ce.velocity,
+                            forced = accentForced, claimed = accentClaimed,
+                            keepAtomOrder = true,
+                        },
+                        beatsPerBar, accentBarBudget, accentClaims,
                         ref accentAttacks, ref accentReinforced);
                     _segments.Clear();
                     _segments.AddRange(planned);
@@ -971,6 +1000,13 @@ namespace MidiGenPlay.Composition
                 }
             }
 
+            // MGP-COMP-ACCENT-1 (D10): publish the bass's new hits as its claims
+            // (role Bassline) for the tracks that compose later (melody, 2c).
+            // Publication only; nothing composed so far reads it.
+            if (accentClaims.Count > 0)
+                ctx?.SetAccentsForPartMusician?.Invoke(part, TrackRole.Bassline,
+                    cfg.MusicianId, AccentFollowPlanner.ClaimsOf(accentClaims, followAccents));
+
             var file = pb.Build().ToFile(tempoMap);
 
             // BEND-1 (D-BEND-EMIT=B): apply the planned legato gestures as
@@ -1007,7 +1043,11 @@ namespace MidiGenPlay.Composition
                                 (followAccents != null
                                     ? $"published({followAccents.Count})" : "NONE(off)") +
                                 $" thr={accentSettings.threshold:0.##} reinforced={accentReinforced}" +
-                                $" attacks={accentAttacks} fill={accentSettings.fillMode}"
+                                $" attacks={accentAttacks} fill={accentSettings.fillMode}" +
+                                (accentBlock != null
+                                    ? $" | V4 lanes={accentBlock.lanes} stab={accentBlock.stabBeats:0.##}" +
+                                      $" forced={accentForced?.Count ?? 0} claimed={accentClaimed?.Count ?? 0}"
+                                    : "")
                               : "") +
                           (phrasesMode
                               ? $" | PHRASE-2a-bis style={bassStyle.phraseStyle} anchors={phraseAnchors}" +
@@ -1061,43 +1101,65 @@ namespace MidiGenPlay.Composition
         private static List<EmitSegment> ExpandForAccents(
             List<EmitSegment> segments,
             IReadOnlyList<MidiGenerator.AccentPoint> accents,
-            BassAccentFollow.Settings settings,
+            AccentFollowSettings settings,
+            AccentFollowPlanner.EventInfo ev,
             int beatsPerBar,
             Dictionary<int, int> barBudget,
+            List<AccentFollowPlanner.Atom> claims,
             ref int attacks, ref int reinforced)
         {
-            var atoms = new List<BassAccentFollow.Atom>();
+            var atoms = new List<AccentFollowPlanner.Atom>();
             var notesBySource = new List<NoteTheory[]>();
+            NoteTheory[] gapNotes = null;
             foreach (var seg in segments)
             {
+                if (gapNotes == null && seg.playable != null && seg.playable.Length > 0)
+                    gapNotes = seg.playable; // gap hits strike the event's first sounding notes
                 var hits = ChordArticulator.PlanHits(seg.expression, seg.rate,
                     seg.startBeats, seg.lenBeats, beatsPerBar,
                     seg.playable.Length, seg.velocity, seg.jitter);
                 foreach (var h in hits)
                 {
-                    atoms.Add(new BassAccentFollow.Atom
+                    atoms.Add(new AccentFollowPlanner.Atom
                     {
                         start = h.StartBeats, dur = h.DurBeats, velocity = h.Velocity,
                         source = notesBySource.Count, canAttack = seg.canAttack,
+                        noteIndex = AccentFollowPlanner.FullChord,
                     });
                     notesBySource.Add(ResolveHitNotes(seg.playable, seg.expression, h.NoteIndex));
                 }
             }
             // Stable sort by onset (OrderBy is stable; List.Sort is not).
             atoms = atoms.OrderBy(a => a.start).ToList();
-            var planned = BassAccentFollow.PlanEvent(atoms, accents, settings, beatsPerBar, barBudget);
+            var planned = AccentFollowPlanner.PlanEvent(atoms, accents, settings, ev,
+                beatsPerBar, barBudget);
 
             var result = new List<EmitSegment>(planned.Count);
             foreach (var a in planned)
             {
-                if (a.isAttack) attacks++;
+                if (a.isAttack) { attacks++; claims.Add(a); }
                 else if (a.onAccent) reinforced++;
+                var notes = a.source >= 0 ? notesBySource[a.source] : gapNotes;
+                if (a.source < 0 && (notes == null || notes.Length == 0)) continue;
                 result.Add(new EmitSegment(
-                    (NoteTheory[])notesBySource[a.source].Clone(),
+                    (NoteTheory[])notes.Clone(),
                     a.start, a.dur, ChordExpressionType.Block, ArpeggioRate.Eighth,
                     a.velocity, default));
             }
             return result;
+        }
+
+        /// <summary>MGP-COMP-ACCENT-1: a copy of the card block with the
+        /// numeric fields clamped the way ACCENT-1's Settings.FromCard did.</summary>
+        internal static AccentFollowSettings ClampedBlock(AccentFollowSettings b)
+        {
+            var c = (b ?? new AccentFollowSettings()).Clone();
+            c.maxAttacksPerBar = Mathf.Max(0, c.maxAttacksPerBar);
+            c.velocityBoost = Mathf.Max(0, c.velocityBoost);
+            c.offVelocityCut = Mathf.Max(0, c.offVelocityCut);
+            c.fullChordBoost = Mathf.Max(0, c.fullChordBoost);
+            c.stabBeats = Mathf.Max(0f, c.stabBeats);
+            return c;
         }
 
         /// <summary>MGP-BASS-ACCENT-1: the notes one planned hit strikes -
