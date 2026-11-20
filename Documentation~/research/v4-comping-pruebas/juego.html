@@ -1,0 +1,207 @@
+<title>V4 · Pruebas en el juego</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: lista de comprobación del Banco de cartas — una ficha por prueba con su receta (ritmo, BPM, TEST Chords, TEST Bass), pasos que se marcan, ✓ ~ ✗ y nota; barra fija con el progreso y «Copiar resultados». Amarillo = lo que cambia respecto de la prueba anterior. */
+:root{
+  --paper:#eef1f4; --sheet:#f8fafb; --ink:#17202b; --muted:#5b6675; --line:#c9d1da;
+  --marker:#f0c419; --chord:#2f4fa8; --drum:#a8323f; --bass:#2c7a6b; --bad:#b4442c; --good:#2c7a4b; --mid:#a8741a;
+  --f-display:"Big Shoulders Display","Arial Narrow",Impact,sans-serif;
+  --f-body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --paper:#12161c; --sheet:#1a2028; --ink:#e6eaf0; --muted:#98a3b3; --line:#323b47;
+  --marker:#f2c94c; --chord:#8fa8ff; --drum:#ff7a86; --bass:#5fd0b8; --bad:#ff8a6b; --good:#6fd39a; --mid:#e8b960; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --paper:#12161c; --sheet:#1a2028; --ink:#e6eaf0; --muted:#98a3b3; --line:#323b47;
+  --marker:#f2c94c; --chord:#8fa8ff; --drum:#ff7a86; --bass:#5fd0b8; --bad:#ff8a6b; --good:#6fd39a; --mid:#e8b960; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);font:15px/1.55 var(--f-body);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 64px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--paper)}
+main{max-width:960px;margin:0 auto;display:grid;gap:32px}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;line-height:1.02;margin:0;letter-spacing:.01em}
+h1{font-size:clamp(40px,7vw,72px);font-weight:800;text-transform:uppercase}
+h2{font-size:clamp(26px,4vw,36px);font-weight:800;text-transform:uppercase}
+p{margin:0}
+.read{max-width:70ch}
+.eyebrow{font:500 12px/1.4 var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+code,.mono{font-family:var(--f-mono);font-size:.88em}
+a{color:var(--chord)}
+header.hero{padding-block:40px 8px;display:grid;gap:14px;border-bottom:3px solid var(--ink)}
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--paper);border-bottom:1px solid var(--line);
+  padding-block:10px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.meter{flex:1 1 200px;height:8px;background:var(--line);border-radius:4px;overflow:hidden;min-width:120px}
+.meter i{display:block;height:100%;width:0;background:var(--good);transition:width .2s}
+.count{font:500 13px var(--f-mono);color:var(--muted)}
+.btn{font:500 13px var(--f-body);border:1px solid var(--line);background:var(--sheet);color:var(--ink);padding:6px 12px;border-radius:3px;cursor:pointer}
+.btn:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--chord);outline-offset:2px}
+.btn.primary{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+section{display:grid;gap:14px}
+.prep{background:var(--sheet);border:1px solid var(--line);border-radius:6px;padding:14px 16px;display:grid;gap:10px}
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.steps label{display:flex;gap:10px;align-items:flex-start;cursor:pointer}
+.steps input{margin-top:4px;accent-color:var(--good);width:16px;height:16px;flex:none}
+.steps input:checked + span{color:var(--muted);text-decoration:line-through;text-decoration-color:var(--line)}
+.test{background:var(--sheet);border:1px solid var(--line);border-radius:6px;padding:14px 16px;display:grid;gap:12px;min-width:0}
+.test.done{border-left:6px solid var(--good);padding-left:11px}
+.test.done.meh{border-left-color:var(--mid)} .test.done.bad{border-left-color:var(--bad)}
+.thead{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline}
+.tid{font:800 34px/1 var(--f-display);min-width:1.4em}
+.ttitle{font-weight:600;font-size:17px}
+.page{font:600 11px var(--f-mono);letter-spacing:.05em;padding:1px 7px;border-radius:2px;border:1px solid var(--chord);color:var(--chord);text-decoration:none}
+.page.new{border-color:var(--drum);color:var(--drum)}
+.recipe{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.card{border:1px solid var(--line);border-radius:4px;padding:8px 10px;display:grid;gap:4px;min-width:0}
+.card h4{margin:0;font:600 11px var(--f-mono);letter-spacing:.08em;text-transform:uppercase}
+.card.drum h4{color:var(--drum)} .card.chord h4{color:var(--chord)} .card.bass h4{color:var(--bass)}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;font:12.5px/1.45 var(--f-mono)}
+.kv dt{color:var(--muted)} .kv dd{margin:0;min-width:0;overflow-wrap:anywhere}
+.chg{background:linear-gradient(transparent 50%,color-mix(in srgb,var(--marker) 65%,transparent) 50%);padding:0 .15em}
+.listen{font-size:14.5px;max-width:75ch}
+.listen b{font-weight:600}
+.trow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.rate{display:inline-flex;gap:4px}
+.rate .btn{font-family:var(--f-mono);min-width:40px}
+.rate .btn[aria-pressed="true"][data-r="ok"]{background:var(--good);border-color:var(--good);color:var(--sheet)}
+.rate .btn[aria-pressed="true"][data-r="meh"]{background:var(--mid);border-color:var(--mid);color:var(--sheet)}
+.rate .btn[aria-pressed="true"][data-r="bad"]{background:var(--bad);border-color:var(--bad);color:var(--sheet)}
+textarea{width:100%;min-height:52px;font:14px/1.45 var(--f-body);color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:3px;padding:7px 9px;resize:vertical}
+.out{display:grid;gap:8px}
+.out pre{background:var(--sheet);border:1px solid var(--line);border-radius:4px;padding:12px;font:12.5px/1.5 var(--f-mono);white-space:pre-wrap;overflow-x:auto;margin:0;min-height:60px}
+.toast{font:500 13px var(--f-mono);color:var(--good)}
+@media (prefers-reduced-motion: reduce){.meter i{transition:none}}
+</style>
+
+<main>
+<header class="hero">
+  <span class="eyebrow">MidiGenPlay · V4 · el comping escucha los acentos</span>
+  <h1>Pruebas en el juego</h1>
+  <p class="read">Diez pruebas en el Banco de cartas de ALWTTT, con los ritmos y los acordes de la página de pruebas de oído copiados como assets. Marca los pasos, escucha apagado y encendido, y pon ✓ ~ ✗ con una nota. Al final, «Copiar resultados» da el bloque para pegar en el chat. Lo marcado se guarda en este navegador.</p>
+  <p class="read mono" style="color:var(--muted)">Assets en <code>ALWTTT25/Assets/Dev/TestCards/V4/</code> · página de oído: <a href="https://claude.ai/artifact/Uw3R7cfAzvkYQyWLxzFTxv" target="_blank" rel="noopener">casos A–Z</a></p>
+</header>
+
+<div class="bar" role="region" aria-label="Progreso">
+  <div class="meter" aria-hidden="true"><i id="meter"></i></div>
+  <span class="count" id="count">0 de 10 con nota</span>
+  <button class="btn primary" id="copy">Copiar resultados</button>
+  <button class="btn" id="reset">Borrar lo marcado</button>
+</div>
+
+<section>
+  <h2>Antes de empezar</h2>
+  <div class="prep">
+    <ul class="steps" id="prep"></ul>
+  </div>
+</section>
+
+<section>
+  <h2>Las pruebas</h2>
+  <p class="read">Lo resaltado en amarillo es lo que cambia respecto de la prueba anterior. Todo lo demás se queda como estaba.</p>
+  <div id="tests" style="display:grid;gap:14px"></div>
+</section>
+
+<section>
+  <h2>Al terminar</h2>
+  <div class="prep"><ul class="steps" id="end"></ul></div>
+  <div class="out">
+    <pre id="block" aria-live="polite"></pre>
+    <span class="toast" id="toast" hidden>Copiado.</span>
+  </div>
+</section>
+</main>
+
+<script>
+(()=>{
+const KEY="v4-juego";
+const PREP=[
+  "Unity con foco, para que relea las cartas TEST (TEST_Chords en Block, no Random).",
+  "Banco de cartas, columna A: Robot C2 → TEST Rhythm y Sibi → TEST Chords.",
+  "Semilla fija (cualquiera, la misma en todas las pruebas).",
+  "Para comparar: renderiza con Mode = Off, escucha, cambia al modo de la prueba y renderiza otra vez.",
+];
+const END=[
+  "En ALWTTT: git checkout Assets/Dev/TestCards/ (vuelve TEST Chords a Random, TEST Bass a Phrases y TEST Rhythm a DiscoPulse).",
+  "Copia los resultados y pégalos en el chat.",
+];
+// Receta base de TEST Chords (Accent Follow Settings); cada prueba dice solo lo que cambia.
+const CH0={Figura:"Block","Arpeggio Rate":"Eighth",Mode:"Attacks",Threshold:"0,6","Max Attacks":"2",Boost:"16",Cut:"8","Fill Mode":"Gap",Stab:"0","Full Chord":"—","Fill Entry / Close":"— / —",Lanes:"Everything","Avoid Claimed":"✓"};
+const BASS={Figura:"Block","Tone Mode":"Repeated Note",Mode:"Attacks",Lanes:"Kick","Avoid Claimed":"✓","Fill Entry / Close":"— / —"};
+const T=[
+  {id:"1",page:"A",t:"Block",groove:"V4_Funk",bpm:96,ch:{},listen:"El acorde se vuelve a atacar en la <b>caja de los tiempos 2 y 4</b>, más fuerte. Con Off, un acorde largo por compás.",pre:{r:"ok",n:"Suena muy bien, genial! Se nota claramente la diferencia con Off."}},
+  {id:"2",page:"M",t:"Stab de ½ tiempo",groove:"V4_Push",bpm:100,ch:{Stab:"0,5"},listen:"Golpes <b>cortos</b> de medio tiempo sobre la caja y el «4 y» del crash. Compáralo con Stab 0 (caso L): el mismo ataque, pero sostenido."},
+  {id:"3",page:"F",t:"Offbeat + golpes en el silencio",groove:"V4_Funk",bpm:96,ch:{Figura:"Offbeat",Mode:"Attacks And Gaps",Stab:"0"},listen:"Además de los contratiempos, un <b>golpe corto en la caja</b> (2 y 4), que cae en silencio. Con Attacks solo (caso E) solo se parte el contratiempo del 1, en el bombo de semicorchea."},
+  {id:"4",page:"H",t:"Arpegio: acorde entero en el acento",groove:"V4_Funk",bpm:96,ch:{Figura:"Arpeggio Up",Mode:"Attacks","Full Chord":"✓"},listen:"En los acentos suena <b>el acorde entero</b> en lugar de una nota del arpegio. Fíjate en el volumen respecto de las notas sueltas (tu nota de la H): Full Chord Boost está en 0."},
+  {id:"5",page:"I",t:"Chugging",groove:"V4_Funk",bpm:96,ch:{Figura:"Chugging","Full Chord":"—"},listen:"Dinámica dentro del pulso: crece en la caja y <b>se parte en el bombo de semicorchea</b>."},
+  {id:"6",page:"J",t:"Bossa",groove:"V4_Bossa",bpm:126,ch:{Figura:"Bossa",Threshold:"0,35"},listen:"Las voces se parten en el <b>aro</b>. Con 0,6 no pasa nada, porque esta batería es suave."},
+  {id:"7",page:"S",t:"Bajo en el bombo, acordes en la caja",groove:"V4_Funk",bpm:96,ch:{Figura:"Block",Threshold:"0,6",Lanes:"Snare"},bass:{},listen:"Añade al bajista con <b>TEST Bass</b>. El bajo marca los <b>bombos</b> y los acordes la <b>caja</b>: se complementan."},
+  {id:"7b",page:"nuevo",t:"Los dos escuchan todo y no se pisan",groove:"V4_Funk",bpm:96,ch:{Lanes:"Everything"},bass:{Lanes:"Everything"},listen:"La regla nueva (D10): los acordes componen primero y toman sus acentos; el bajo <b>salta los que ya tienen golpe</b> y cubre los que quedan libres. Ésta no estaba en la página."},
+  {id:"7c",page:"P",t:"Unísono a propósito",groove:"V4_Funk",bpm:96,ch:{},bass:{"Avoid Claimed":"—"},listen:"Sin la regla: bajo y acordes golpean <b>juntos en los mismos acentos</b>. Es lo que podría activar una carta o un combo."},
+  {id:"8",page:"Z",t:"La banda marca la entrada y el cierre del fill",groove:"V4_Rock",bpm:108,ch:{"Fill Entry / Close":"✓ / ✓"},bass:{"Avoid Claimed":"✓","Fill Entry / Close":"✓ / ✓"},listen:"En el compás con fill (cada 4 compases): acordes y bajo marcan <b>dónde empieza</b>, dejan hueco y <b>cierran con el último golpe</b>. El fill es el que sortee TEST Rhythm, no el de la página."},
+];
+// Recetas acumuladas: cada prueba hereda de la anterior.
+let ch={...CH0},bs=null,prevCh={...CH0},prevBs=null,prevGroove=null,prevBpm=null;
+const rec=T.map(t=>{ch={...ch,...t.ch};if(t.bass){bs={...(bs||BASS),...t.bass}}
+  const r={ch:{...ch},bs:bs?{...bs}:null,chChg:new Set(Object.keys(ch).filter(k=>ch[k]!==prevCh[k])),
+    bsChg:new Set(bs?Object.keys(bs).filter(k=>!prevBs||bs[k]!==prevBs[k]):[]),
+    gChg:t.groove!==prevGroove,bChg:t.bpm!==prevBpm};
+  prevCh={...ch};prevBs=bs?{...bs}:null;prevGroove=t.groove;prevBpm=t.bpm;return r});
+
+let st={};try{st=JSON.parse(localStorage.getItem(KEY)||"{}")||{}}catch(e){st={}}
+if(!st.tests){st.tests={};T.forEach(t=>{if(t.pre)st.tests[t.id]={r:t.pre.r,n:t.pre.n,steps:[true,true,true]}})}
+st.prep=st.prep||[];st.end=st.end||[];
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+
+function stepsList(el,items,arr,pfx){el.innerHTML="";items.forEach((s,i)=>{const li=document.createElement("li");
+  li.innerHTML=`<label><input type="checkbox" id="${pfx}${i}"><span></span></label>`;li.querySelector("span").textContent=s;
+  const cb=li.querySelector("input");cb.checked=!!arr[i];cb.onchange=()=>{arr[i]=cb.checked;save()};el.appendChild(li)})}
+stepsList(document.getElementById("prep"),PREP,st.prep,"p");
+stepsList(document.getElementById("end"),END,st.end,"e");
+
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function kv(obj,chg){return`<dl class="kv">${Object.entries(obj).map(([k,v])=>`<dt>${esc(k)}</dt><dd>${chg.has(k)?`<span class="chg">${esc(v)}</span>`:esc(v)}</dd>`).join("")}</dl>`}
+const box=document.getElementById("tests");
+T.forEach((t,i)=>{const r=rec[i];const s=st.tests[t.id]=st.tests[t.id]||{r:"",n:"",steps:[]};
+  const el=document.createElement("article");el.className="test";el.id="t"+t.id;
+  const stepsT=[`Ritmo ${t.groove} en Pattern Override de TEST_Rhythm, BPM ${t.bpm} en el Banco`,"TEST Chords ajustado"+(r.bs?" y TEST Bass ajustado (el bajista → TEST Bass)":""),"Escuchado con Off y encendido"];
+  el.innerHTML=`<div class="thead"><span class="tid">${t.id}</span><span class="ttitle">${esc(t.t)}</span>
+    ${t.page==="nuevo"?`<span class="page new">NUEVO · D10</span>`:`<a class="page" href="https://claude.ai/artifact/Uw3R7cfAzvkYQyWLxzFTxv" target="_blank" rel="noopener">CASO ${t.page}</a>`}</div>
+    <div class="recipe">
+      <div class="card drum"><h4>Batería · TEST Rhythm</h4><dl class="kv"><dt>Pattern</dt><dd>${r.gChg?`<span class="chg">${t.groove}</span>`:t.groove}</dd><dt>BPM</dt><dd>${r.bChg?`<span class="chg">${t.bpm}</span>`:t.bpm}</dd></dl></div>
+      <div class="card chord"><h4>Sibi · TEST Chords</h4>${kv(r.ch,r.chChg)}</div>
+      ${r.bs?`<div class="card bass"><h4>Bajo · TEST Bass</h4>${kv(r.bs,r.bsChg)}</div>`:""}
+    </div>
+    <p class="listen">${t.listen}</p>
+    <ul class="steps"></ul>
+    <div class="trow"><span class="rate" role="group" aria-label="Valoración de la prueba ${t.id}">
+      <button class="btn" data-r="ok" aria-pressed="false">✓</button><button class="btn" data-r="meh" aria-pressed="false">~</button><button class="btn" data-r="bad" aria-pressed="false">✗</button></span></div>
+    <textarea id="n${t.id}" placeholder="Nota: cómo suena, qué cambiarías…" aria-label="Nota de la prueba ${t.id}"></textarea>`;
+  stepsList(el.querySelector(".steps"),stepsT,s.steps,"s"+t.id+"_");
+  const ta=el.querySelector("textarea");ta.value=s.n||"";ta.oninput=()=>{s.n=ta.value;save();update()};
+  el.querySelectorAll(".rate .btn").forEach(b=>b.onclick=()=>{s.r=s.r===b.dataset.r?"":b.dataset.r;save();update()});
+  box.appendChild(el)});
+
+const SYM={ok:"✓",meh:"~",bad:"✗"};
+function block(){return"V4-JUEGO\n"+T.map(t=>{const s=st.tests[t.id];return`${t.id} ${SYM[s.r]||"·"} ${t.t}${s.n?" — "+s.n.replace(/\s+/g," ").trim():""}`}).join("\n")}
+function update(){let n=0;T.forEach(t=>{const s=st.tests[t.id],el=document.getElementById("t"+t.id);const done=!!(s.r||s.n);if(done)n++;
+  el.classList.toggle("done",!!s.r);el.classList.toggle("meh",s.r==="meh");el.classList.toggle("bad",s.r==="bad");
+  el.querySelectorAll(".rate .btn").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.r===s.r)))});
+  document.getElementById("count").textContent=`${n} de ${T.length} con nota`;
+  document.getElementById("meter").style.width=(100*n/T.length)+"%";
+  document.getElementById("block").textContent=block()}
+update();save();
+
+const toast=document.getElementById("toast");
+document.getElementById("copy").onclick=()=>{const txt=block();const done=()=>{toast.hidden=false;setTimeout(()=>toast.hidden=true,1800)};
+  const pre=document.getElementById("block");
+  const fallback=()=>{const rg=document.createRange();rg.selectNodeContents(pre);const sl=getSelection();sl.removeAllRanges();sl.addRange(rg);
+    toast.textContent="Seleccionado: cópialo con Ctrl+C.";done()};
+  try{navigator.clipboard.writeText(txt).then(()=>{toast.textContent="Copiado.";done()},fallback)}catch(e){fallback()}
+  pre.scrollIntoView({block:"nearest"})};
+let armed=false;const rs=document.getElementById("reset");
+rs.onclick=()=>{if(!armed){armed=true;rs.textContent="¿Seguro? Pulsa otra vez";setTimeout(()=>{armed=false;rs.textContent="Borrar lo marcado"},3000);return}
+  try{localStorage.removeItem(KEY)}catch(e){}location.reload()};
+})();
+</script>
