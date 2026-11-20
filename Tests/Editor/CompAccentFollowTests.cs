@@ -279,20 +279,9 @@ public class CompAccentFollowTests
         Assert.That(c.accentFollow, Is.EqualTo(Mode.Off));
     }
 
-    [Test]
-    public void BassCard_JsonRoundTrip_OfAPreV4Asset_Migrates()
-    {
-        // JsonUtility goes through the same ISerializationCallbackReceiver as
-        // an asset load; the old root keys stand in for a pre-V4 YAML.
-        var c = ScriptableObject.CreateInstance<BasslineCardConfigSO>();
-        JsonUtility.FromJsonOverwrite(
-            "{\"accentFollow\":2,\"accentThreshold\":0.75,\"accentMaxAttacksPerBar\":3," +
-            "\"accentVelocityBoost\":16,\"accentOffVelocityCut\":8,\"accentFillMode\":1}", c);
-        Assert.That(c.accentFollowSettings.mode, Is.EqualTo(Mode.Attacks));
-        Assert.That(c.accentFollowSettings.threshold, Is.EqualTo(0.75f));
-        Assert.That(c.accentFollowSettings.maxAttacksPerBar, Is.EqualTo(3));
-        Assert.That(c.accentFollowSettings.fillMode, Is.EqualTo(Fill.Follow));
-    }
+    // No JsonUtility round-trip here: JsonUtility ignores [FormerlySerializedAs]
+    // (seen in the V4 suite, 2026-11-20), so it cannot stand in for an asset
+    // load. The real YAML path is checked on ALWTTT's TEST_Bass_StyleBundle.
 
     // ------------------------------------------------------------------
     // orchestrator gates (Dbg1Fixtures + FNV idiom)
