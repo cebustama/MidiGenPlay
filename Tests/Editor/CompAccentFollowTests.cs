@@ -426,5 +426,102 @@ public class CompAccentFollowTests
 
         Assert.That(Render(legacy), Is.EqualTo(Render(fresh)));
     }
+
+    // ------------------------------------------------------------------
+    // MGP-COMP-ACCENT-2 (D11=A / D12): Random mode and the readback
+    // ------------------------------------------------------------------
+
+    [Test]
+    public void ResolveRandom_NotRandom_ReturnsTheCardBlockItself()
+    {
+        var card = S(Mode.Attacks);
+        Assert.That(AccentFollowPlanner.ResolveRandom(card, 123, out bool r), Is.SameAs(card));
+        Assert.That(r, Is.False);
+        Assert.That(AccentFollowPlanner.ResolveRandom(null, 123, out r), Is.Null);
+        Assert.That(r, Is.False);
+    }
+
+    [Test]
+    public void ResolveRandom_IsDeterministic_PicksFromTheLists_KeepsTheCardNumbers()
+    {
+        var card = S(Mode.Random, cap: 2);
+        card.threshold = 0.35f;
+        var seen = new HashSet<string>();
+        for (int seed = 0; seed < 200; seed++)
+        {
+            var a = AccentFollowPlanner.ResolveRandom(card, seed, out bool r);
+            var b = AccentFollowPlanner.ResolveRandom(card, seed, out _);
+            Assert.That(r, Is.True);
+            Assert.That(a, Is.Not.SameAs(card), "the card block is never written");
+            Assert.That(card.mode, Is.EqualTo(Mode.Random));
+            Assert.That(AccentFollowPlanner.RandomModes, Does.Contain(a.mode));
+            Assert.That(AccentFollowPlanner.RandomStabs, Does.Contain(a.stabBeats));
+            Assert.That(AccentFollowPlanner.RandomLanes, Does.Contain(a.lanes));
+            Assert.That(a.maxAttacksPerBar, Is.EqualTo(2));
+            Assert.That(a.threshold, Is.EqualTo(0.35f));
+            Assert.That((b.mode, b.stabBeats, b.lanes, b.fullChordOnAccent, b.fillEntryHit, b.fillCloseHit),
+                Is.EqualTo((a.mode, a.stabBeats, a.lanes, a.fullChordOnAccent, a.fillEntryHit, a.fillCloseHit)));
+            seen.Add($"{a.mode}|{a.stabBeats}|{a.lanes}|{a.fullChordOnAccent}|{a.fillEntryHit}|{a.fillCloseHit}");
+        }
+        Assert.That(seen.Count, Is.GreaterThan(20), "the seed explores many combinations");
+    }
+
+    [Test]
+    public void BackingRandom_RendersTheResolvedCombination_AndReportsIt()
+    {
+        var orch = Dbg1Fixtures.OrchestratorWithRhythm(Dbg1Fixtures.Settings());
+        var inst = Dbg1Fixtures.Instrument();
+        var kit = Dbg1Fixtures.Kit();
+        var prog = Prog();
+        var drums = Dbg1Fixtures.DrumPattern("CompAccDrums");
+        var key = new MusicianTrackKey(Dbg1Fixtures.Musician, TrackRole.Backing);
+
+        PartRender Render(BackingCardConfigSO style) => Dbg1Fixtures.Render(orch, Dbg1Fixtures.Part(
+            RhythmTrack(kit, drums),
+            Dbg1Fixtures.Track(TrackRole.Backing, inst, pattern: prog, style: style)),
+            null, seed: 7);
+
+        var rnd = Render(Backing(Mode.Random));
+        var rb = rnd.resolvedByTrack[key].accentFollow;
+        Assert.That(rb, Is.Not.Null);
+        Assert.That(rb.fromRandom, Is.True);
+        Assert.That(rb.heard, Is.True);
+        Assert.That(rb.settings.mode, Is.Not.EqualTo(Mode.Random));
+
+        // The same combination set by hand renders the same bytes.
+        var fixedStyle = Backing(rb.settings.mode, b =>
+        {
+            b.stabBeats = rb.settings.stabBeats; b.lanes = rb.settings.lanes;
+            b.fullChordOnAccent = rb.settings.fullChordOnAccent;
+            b.fillEntryHit = rb.settings.fillEntryHit; b.fillCloseHit = rb.settings.fillCloseHit;
+        });
+        var by = Render(fixedStyle);
+        Assert.That(Dbg1Fixtures.Fnv(by.merged), Is.EqualTo(Dbg1Fixtures.Fnv(rnd.merged)));
+        Assert.That(by.resolvedByTrack[key].accentFollow.fromRandom, Is.False);
+        Assert.That(Dbg1Fixtures.Fnv(Render(Backing(Mode.Random)).merged),
+            Is.EqualTo(Dbg1Fixtures.Fnv(rnd.merged)), "determinism");
+
+        Assert.That(Render(Backing(Mode.Off)).resolvedByTrack[key].accentFollow, Is.Null,
+            "Off reports nothing");
+    }
+
+    [Test]
+    public void BassAttacks_ReportsWhatItDid()
+    {
+        var orch = Dbg1Fixtures.OrchestratorWithRhythm(Dbg1Fixtures.Settings());
+        var inst = Dbg1Fixtures.Instrument();
+        var kit = Dbg1Fixtures.Kit();
+        var prog = Prog();
+        var drums = Dbg1Fixtures.DrumPattern("CompAccDrums");
+        var r = Dbg1Fixtures.Render(orch, Dbg1Fixtures.Part(
+            RhythmTrack(kit, drums),
+            Dbg1Fixtures.Track(TrackRole.Bassline, inst, pattern: prog, style: Bass(Mode.Attacks))),
+            null, seed: 7);
+        var rb = r.resolvedByTrack[new MusicianTrackKey(Dbg1Fixtures.Musician, TrackRole.Bassline)].accentFollow;
+        Assert.That(rb, Is.Not.Null);
+        Assert.That(rb.heard, Is.True);
+        Assert.That(rb.settings.mode, Is.EqualTo(Mode.Attacks));
+        Assert.That(rb.attacks, Is.EqualTo(1), "re-struck on the beat-3 kick");
+    }
 }
 }

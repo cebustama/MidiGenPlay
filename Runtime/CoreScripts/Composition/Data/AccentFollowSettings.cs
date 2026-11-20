@@ -40,6 +40,8 @@ namespace MidiGenPlay.Composition
                  "Reinforce, and sustained notes are re-struck on strong " +
                  "accents that fall inside them. Attacks + Gaps = Attacks, and " +
                  "a short new hit where a strong accent falls in silence. " +
+                 "Random = the track seed picks mode, stab, lanes, full chord " +
+                 "and fill hits (the rest of this block stays). " +
                  "Phrases = bass only (Music Lab phrases). Needs a Rhythm track " +
                  "on a GRID pattern in the same part.")]
         public AccentFollowMode mode = AccentFollowMode.Off;

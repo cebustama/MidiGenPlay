@@ -519,5 +519,48 @@ namespace MidiGenPlay.Composition
             beats.Sort();
             return beats;
         }
+
+        // ── MGP-COMP-ACCENT-2 (D11=A): Random mode ─────────────────────────
+        // The track seed picks one combination from curated lists, so a card
+        // explores without knobs. Threshold, bar budget, boost, cut, fill mode,
+        // full-chord boost and avoidClaimed stay the card's. Pure: a hash of
+        // the track seed, no rng draw, so every other stream is untouched.
+
+        public static readonly AccentFollowMode[] RandomModes =
+            { AccentFollowMode.Reinforce, AccentFollowMode.Attacks, AccentFollowMode.AttacksAndGaps };
+        public static readonly float[] RandomStabs = { 0f, 0.5f, 0.25f };
+        public static readonly AccentLanes[] RandomLanes =
+        {
+            AccentLanes.All, AccentLanes.Snare | AccentLanes.Cymbals,
+            AccentLanes.Kick, AccentLanes.Kick | AccentLanes.Snare,
+        };
+
+        /// <summary>The seed the Random mode draws from (stable across platforms).</summary>
+        public static int RandomSeed(int trackSeed) =>
+            SongOrchestrator.StableHash32($"{trackSeed}|accentRandom");
+
+        /// <summary>
+        /// The block a follower renders with. Not Random: <paramref name="card"/>
+        /// itself (same reference, so nothing changes). Random: a copy with
+        /// mode, stab, lanes, fullChordOnAccent and the fill hits picked by
+        /// <paramref name="trackSeed"/>. Null-safe.
+        /// </summary>
+        public static AccentFollowSettings ResolveRandom(AccentFollowSettings card, int trackSeed,
+            out bool fromRandom)
+        {
+            fromRandom = card != null && card.mode == AccentFollowMode.Random;
+            if (!fromRandom) return card;
+            uint h = unchecked((uint)RandomSeed(trackSeed));
+            int Next(int n) { int v = (int)(h % (uint)n); h /= (uint)n; return v; }
+            var c = card.Clone();
+            c.mode = RandomModes[Next(RandomModes.Length)];
+            c.stabBeats = RandomStabs[Next(RandomStabs.Length)];
+            c.lanes = RandomLanes[Next(RandomLanes.Length)];
+            c.fullChordOnAccent = Next(2) == 1;
+            int fill = Next(4);   // 0 none, 1 entry, 2 close, 3 both
+            c.fillEntryHit = (fill & 1) != 0;
+            c.fillCloseHit = (fill & 2) != 0;
+            return c;
+        }
     }
 }

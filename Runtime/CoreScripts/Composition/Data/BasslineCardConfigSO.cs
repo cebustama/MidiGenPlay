@@ -450,6 +450,7 @@ namespace MidiGenPlay.Composition
             Attacks = 2,   // Reinforce + re-strike long notes / pulse on strong accents
             Phrases = 3,   // MGP-BASS-PHRASE-1: phrases anchored on kick / crash (replaces the figure)
             AttacksAndGaps = 4, // MGP-COMP-ACCENT-1 (V4, D9=A): Attacks + a short new hit on strong accents that fall in silence
+            Random = 5,    // MGP-COMP-ACCENT-2 (V4, D11=A): the track seed picks mode, stab, lanes, full chord and fill hits from curated lists
         }
 
         /// <summary>MGP-BASS-ACCENT-1 (D4=B): what the bass does with accents

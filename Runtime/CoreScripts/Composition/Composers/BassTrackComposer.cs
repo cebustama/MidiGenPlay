@@ -203,7 +203,7 @@ namespace MidiGenPlay.Composition
 
             // Ask A: the corrected bass payload — flag + shared progression
             // identity (roman formatted exactly like the backing readback).
-            ctx?.ReportResolved?.Invoke(new ResolvedTrackChoice
+            var resolvedChoice = new ResolvedTrackChoice
             {
                 source = sharedProg != null
                     ? ResolvedSource.SharedProgression
@@ -211,7 +211,8 @@ namespace MidiGenPlay.Composition
                 usesSharedProgression = sharedProg != null,
                 sourceAssetName = prog.name,
                 progressionRoman = ChordTrackComposer.RomanSequence(prog),
-            });
+            };
+            ctx?.ReportResolved?.Invoke(resolvedChoice);
 
             // CA-F2 (SD-F2-4=A / SD-F2-5=A / D-EXP1=A): persistent card-level
             // articulation selection, resolved once at entry from the track's
@@ -404,6 +405,11 @@ namespace MidiGenPlay.Composition
             // published accents, keep it null and the per-event body is the
             // pre-batch body verbatim (byte-identity). Reads no rng.
             var accentSettings = BassAccentFollow.Settings.FromCard(bassStyle);
+            // MGP-COMP-ACCENT-2 (D11=A): Random resolves from the track seed
+            // (hash, no rng draw); any other mode keeps the card block itself.
+            var accentCardBlock = AccentFollowPlanner.ResolveRandom(
+                bassStyle?.accentFollowSettings, trackSeed, out bool accentFromRandom);
+            if (accentFromRandom) accentSettings.mode = accentCardBlock.mode;
             List<MidiGenerator.AccentPoint> followAccents = null;
 
             // MGP-BASS-PHRASE-1 (D13=A): Phrases replaces the per-event
@@ -460,7 +466,7 @@ namespace MidiGenPlay.Composition
             var accentClaims = new List<AccentFollowPlanner.Atom>();
             if (followAccents != null)
             {
-                accentBlock = ClampedBlock(bassStyle.accentFollowSettings);
+                accentBlock = ClampedBlock(accentCardBlock);
                 var published = followAccents;
                 if ((accentBlock.lanes & AccentLanes.All) != AccentLanes.All)
                     followAccents = AccentFollowPlanner.FilterByLanes(published,
@@ -1029,6 +1035,20 @@ namespace MidiGenPlay.Composition
             // channel + program (match other composers)
             ForceAllChannel(file, channel);
             StampBankAndPatch(file, inst, channel);
+
+            // MGP-COMP-ACCENT-2 (D12): what the follow did (Phrases has its own log).
+            if (accentSettings.mode != AccentFollowMode.Off && !phrasesMode)
+                resolvedChoice.accentFollow = new AccentFollowReadback
+                {
+                    settings = accentBlock ?? ClampedBlock(accentCardBlock),
+                    fromRandom = accentFromRandom,
+                    heard = followAccents != null,
+                    accents = followAccents?.Count ?? 0,
+                    reinforced = accentReinforced,
+                    attacks = accentAttacks,
+                    forced = accentForced?.Count ?? 0,
+                    claimed = accentClaimed?.Count ?? 0,
+                };
 
             if (_settings?.logGenerator == true)
             {

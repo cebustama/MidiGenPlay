@@ -247,7 +247,8 @@ namespace MidiGenPlay.Composition
             // claims (D10) for the tracks that compose later. Off, or nothing
             // published, leaves _accentRun null and every emission is the
             // pre-V4 Emit call verbatim (byte-identity). Reads no rng.
-            _accentRun = BuildAccentRun(part, cfg, ctx);
+            _accentRun = BuildAccentRun(part, cfg, ctx, out var accentReadback);
+            _currentChoice = null;
             try
             {
                 return ComposeCore(part, cfg, bpm, channel, ctx);
@@ -256,6 +257,22 @@ namespace MidiGenPlay.Composition
             {
                 var run = _accentRun;
                 _accentRun = null;
+                // MGP-COMP-ACCENT-2 (D12): what the follow did, on the choice
+                // ComposeCore already reported (the sink keeps the reference).
+                if (accentReadback != null && _currentChoice != null)
+                {
+                    if (run != null)
+                    {
+                        accentReadback.accents = run.accents.Count;
+                        accentReadback.reinforced = run.reinforced;
+                        accentReadback.attacks = run.attacks;
+                        accentReadback.gapHits = run.gapHits;
+                        accentReadback.forced = run.forced.Count;
+                        accentReadback.claimed = run.claimed.Count;
+                    }
+                    _currentChoice.accentFollow = accentReadback;
+                }
+                _currentChoice = null;
                 if (run != null)
                 {
                     if (run.claims.Count > 0)
@@ -286,12 +303,18 @@ namespace MidiGenPlay.Composition
         }
 
         private AccentRun _accentRun;
+        private ResolvedTrackChoice _currentChoice;   // MGP-COMP-ACCENT-2: set by ComposeCore
 
         private AccentRun BuildAccentRun(SongConfig.PartConfig part,
-            SongConfig.PartConfig.TrackConfig cfg, MidiGenerator.GenContext ctx)
+            SongConfig.PartConfig.TrackConfig cfg, MidiGenerator.GenContext ctx,
+            out AccentFollowReadback readback)
         {
+            readback = null;
             var card = cfg?.Parameters?.Style as BackingCardConfigSO;
-            var block = card?.accentFollowSettings;
+            // MGP-COMP-ACCENT-2 (D11=A): Random resolves here from the track
+            // seed (hash, no rng draw); any other mode is the card block itself.
+            var block = AccentFollowPlanner.ResolveRandom(card?.accentFollowSettings,
+                ctx != null ? ctx.trackSeed : 0, out bool fromRandom);
             if (block == null) return null;
             var m = block.mode;
             if (m != BasslineCardConfigSO.AccentFollowMode.Reinforce &&
@@ -303,6 +326,10 @@ namespace MidiGenPlay.Composition
                                      $"'{card.name}' is bass-only; the chords render as Off.");
                 return null;
             }
+            readback = new AccentFollowReadback
+            {
+                settings = BassTrackComposer.ClampedBlock(block), fromRandom = fromRandom,
+            };
             var published = ctx?.GetAccentsForPart?.Invoke(part, TrackRole.Rhythm);
             if (published == null || published.Count == 0)
             {
@@ -319,6 +346,7 @@ namespace MidiGenPlay.Composition
                 : AccentFollowPlanner.FilterByLanes(published,
                     ctx?.GetRhythmOnsetsForPart?.Invoke(part), settings.lanes);
             var forced = AccentFollowPlanner.ForcedBeats(published, settings);
+            readback.heard = true;
             return new AccentRun
             {
                 settings = settings,
@@ -473,6 +501,7 @@ namespace MidiGenPlay.Composition
             // stamped by the orchestrator's sink. Reported at most once, at
             // each return path.
             var resolvedChoice = new ResolvedTrackChoice();
+            _currentChoice = resolvedChoice;
 
             // 0) MGP-ALWTTT-DBG-3 (Ask C, D-DBG4=A) — precedence STEP 0: a
             // per-render override installed on the context wins over the card

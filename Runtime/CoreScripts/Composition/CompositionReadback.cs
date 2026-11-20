@@ -168,6 +168,28 @@ namespace MidiGenPlay.Composition
         /// range and the part BPM is outside it. Overrides are never filtered,
         /// only flagged; a FellBack palette pick can also be out of range.</summary>
         public bool patternOutOfRange;
+
+        /// <summary>Backing/Bassline, MGP-COMP-ACCENT-2 (D12): what the accent
+        /// follow did this render. Null when the card's mode is Off.</summary>
+        public AccentFollowReadback accentFollow;
+    }
+
+    /// <summary>
+    /// MGP-COMP-ACCENT-2 (D12): readback of one follower's accent follow, so a
+    /// host (the ALWTTT card bench) can show the combination that sounded —
+    /// above all when the card is on <c>AccentFollowMode.Random</c>.
+    /// </summary>
+    public sealed class AccentFollowReadback
+    {
+        /// <summary>The block the planner used (Random already resolved, numbers clamped).</summary>
+        public AccentFollowSettings settings;
+        /// <summary>True when the card was on Random and the track seed picked <see cref="settings"/>.</summary>
+        public bool fromRandom;
+        /// <summary>False when the drums published no accents (rendered as Off).</summary>
+        public bool heard;
+        /// <summary>Accents heard after the lane filter (forced included).</summary>
+        public int accents;
+        public int reinforced, attacks, gapHits, forced, claimed;
     }
 
     /// <summary>
