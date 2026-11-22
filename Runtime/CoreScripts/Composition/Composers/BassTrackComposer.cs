@@ -219,7 +219,28 @@ namespace MidiGenPlay.Composition
             // Style slot. No card (or a non-bass bundle) => Block, independent
             // of the backing card. No snapshot-and-clear: the §6/§7 transient
             // lifecycle does not apply.
-            var (chordExpression, arpeggioRate) = ResolveArticulation(cfg);
+            // MGP-BASS-PALETTE-1 (D-BASS-PALETTE=A): a card with a palette
+            // plays ONE variant, resolved here before anything reads the card.
+            // Level -1 = every level = one draw per song (D-BASS-DRAW). No
+            // palette => the card itself, byte-identical.
+            var bassStyle = cfg?.Parameters?.Style as BasslineCardConfigSO;
+            int trackSeed = ctx != null ? ctx.trackSeed : 0;
+            if (bassStyle?.variants != null && bassStyle.variants.Count > 0)
+            {
+                bassStyle = ResolveBassVariant(bassStyle, -1,
+                    ctx != null ? ctx.songSeed : 0, trackSeed,
+                    out var paletteVariant, out bool palettePerSong);
+                if (paletteVariant != null)
+                {
+                    resolvedChoice.paletteVariant = string.IsNullOrEmpty(paletteVariant.label)
+                        ? paletteVariant.config.name : paletteVariant.label;
+                    resolvedChoice.paletteLevel = (int)paletteVariant.level;
+                    resolvedChoice.palettePerSong = palettePerSong;
+                }
+            }
+            var (chordExpression, arpeggioRate) = bassStyle != null
+                ? (bassStyle.chordExpression, bassStyle.arpeggioRate)
+                : (ChordExpressionType.Block, ArpeggioRate.Eighth);   // = ResolveArticulation(cfg)
 
             // CA-V1 (D-V1-BASS=B): the ARTIC-1 D6 limitation is LIFTED — the bass
             // now rolls its own figures/rates instead of degrading Random to
@@ -231,12 +252,16 @@ namespace MidiGenPlay.Composition
             // below keeps its exact per-event draw count and order (1 draw root
             // mode, 2 chord-tone mode) — the determinism surface of section 2 of
             // the Bass SSoT.
-            var bassStyle = cfg?.Parameters?.Style as BasslineCardConfigSO;
-            int trackSeed = ctx != null ? ctx.trackSeed : 0;
             var toneMode = bassStyle != null
                 ? bassStyle.arpeggioToneMode : BassArpeggioToneMode.RepeatedNote;
 
             RandomArticulationRoller articRoller = null;
+            // MGP-ARTIC-SCHED-3 (D-SCHED-BASS=B): the bass reads the same
+            // bar-plan schedule as the backing (PerEvent default = the CA-V1
+            // roller, byte-identical); the Random sentinel resolves here.
+            var bassCardSchedule = bassStyle != null ? bassStyle.articulationSchedule
+                                                     : ArticulationSchedule.PerEvent;
+            var bassSchedule = ChordTrackComposer.ResolveSchedule(bassCardSchedule, trackSeed);
             if (chordExpression == ChordExpressionType.Random ||
                 arpeggioRate == ArpeggioRate.Random)
             {
@@ -244,7 +269,10 @@ namespace MidiGenPlay.Composition
                     new System.Random(SongOrchestrator.ResolveArticulationSeed(trackSeed)),
                     bassStyle != null ? bassStyle.randomRerollChance : 1f,
                     bassStyle != null ? bassStyle.randomFigureWeights : null,
-                    new System.Random(SongOrchestrator.ResolveArticulationRateSeed(trackSeed)));
+                    new System.Random(SongOrchestrator.ResolveArticulationRateSeed(trackSeed)),
+                    bassSchedule,
+                    bassStyle != null ? bassStyle.articulationPhraseBars : 4,
+                    bassStyle != null ? bassStyle.articulationAlternateEvery : 1);
             }
 
             var velocityJitter = new VelocityJitter(
@@ -673,10 +701,12 @@ namespace MidiGenPlay.Composition
                 // D-PKT-EXPR=A): keeping the roller's per-event consumption
                 // unconditional means toggling pocket / source availability can
                 // never shift the roll stream of later events.
-                var effectiveExpression =
-                    articRoller != null &&
-                    chordExpression == ChordExpressionType.Random
-                        ? articRoller.NextFigure() : chordExpression;
+                // MGP-ARTIC-SCHED-3: same segment resolution as the backing.
+                // PerEvent / fixed figure => one segment and exactly the CA-V1
+                // NextFigure() call (NextFigure(bar) ignores the bar there).
+                var figureSegments = ChordTrackComposer.ResolveFigureSegments(
+                    articRoller, chordExpression, startBeats, lenBeats, beatsPerBar);
+                var effectiveExpression = figureSegments[0].figure;
                 var effectiveRate =
                     articRoller != null &&
                     arpeggioRate == ArpeggioRate.Random
@@ -845,88 +875,141 @@ namespace MidiGenPlay.Composition
                             h.velocity, evJitter.ForEvent(k)));
                     }
                 }
-                else if (toneMode == BassArpeggioToneMode.ImprovisedWalk &&
-                         (effectiveExpression == ChordExpressionType.ArpeggioUp ||
-                          effectiveExpression == ChordExpressionType.ArpeggioDown) &&
-                         chordPcs.Length >= 2 &&
-                         ChordArticulator.ArpeggioFits(lenBeats, effectiveRate))
-                {
-                    // B3 WALK-2 (D-W2-HOME=A): the engine still owns rhythm and
-                    // dynamics — PlanHits (public, pure) plans the arpeggio
-                    // grid with the event velocity, accent curve and the SAME
-                    // event jitter an arpeggio would get (noteCount: 1; the
-                    // returned NoteIndex is ignored). The composer owns only
-                    // the PITCHES: BuildWalkLine plans one note per grid hit,
-                    // and each hit re-enters the single unconditional Emit as
-                    // a 1-note Block segment with jitter OFF — BlockPlan is
-                    // Clamp(base, 0..127) with no accent curve and
-                    // ApplyJitter(default) is a no-op, so the planned velocity
-                    // passes through verbatim (no double shaping).
-                    // D-W2-RNG=B: variation is a pure mix keyed on
-                    // (walkSeed, eventIndex, hitIndex); no stream exists, so
-                    // no draw-count discipline is needed and pocket toggling
-                    // cannot shift anything.
-                    // D-W2-LAST=A: the last event approaches the FIRST
-                    // event's root (loop-friendly wrap). The next-root lookup
-                    // mirrors the loop's own degree lookup exactly (including
-                    // its accidental-blindness, on record).
-                    // D-W2-POCKET=A: structurally unreachable for pocketed
-                    // events — this branch sits behind the pocket
-                    // substitution, §3.7 verbatim.
-                    var nextCe = orderedEvents[(eventIndex + 1) % orderedEvents.Count];
-                    // D-TON10: the approach target must be the REAL next
-                    // root (D-W2-LAST's recorded accidental-blindness is
-                    // hereby retired, together with the main lookup above).
-                    var nextRootPc = TransposeNoteName(
-                        scaleNames[(int)nextCe.degree], nextCe.degreeAccidental);
-
-                    var grid = ChordArticulator.PlanHits(
-                        effectiveExpression, effectiveRate, startBeats, lenBeats,
-                        beatsPerBar, 1, ce.velocity, evJitter);
-                    var line = BuildWalkLine(
-                        chordPcs, nextRootPc, oct, registerCeiling, grid.Count,
-                        effectiveExpression == ChordExpressionType.ArpeggioDown,
-                        walkSeed, eventIndex, registerFloor, bandLow, bandHigh);
-
-                    for (int k = 0; k < grid.Count; k++)
-                    {
-                        _segments.Add(new EmitSegment(
-                            new[] { line[k] },
-                            grid[k].StartBeats, grid[k].DurBeats,
-                            ChordExpressionType.Block, effectiveRate,
-                            grid[k].Velocity, default));
-                    }
-                }
                 else
                 {
-                    // BASS-WALK-1 (D-WALK-HOME=A / D-WALK-RNG=A): when the resolved figure is
-                    // an arpeggio and walk mode is on, hand the SAME Emit a root-anchored
-                    // triad and let the existing k % noteCount cycling do the walk. Zero new
-                    // ctx.rng draws: 3rd/5th are deterministic from chordPcs, stacked above
-                    // the already-drawn root octave. ArpeggioFits guards the degrade path so
-                    // a too-short event never emits a 3-note chord (mono invariant).
-                    NoteTheory[] playable;
-                    if (toneMode == BassArpeggioToneMode.ChordToneWalk &&
-                        (effectiveExpression == ChordExpressionType.ArpeggioUp ||
-                         effectiveExpression == ChordExpressionType.ArpeggioDown) &&
-                        chordPcs.Length >= 2 &&
-                        ChordArticulator.ArpeggioFits(lenBeats, effectiveRate))
+                    // MGP-ARTIC-SCHED-4 (D-SCHED-WALK=B): the ImprovisedWalk branch
+                    // now lives INSIDE the figure-segment loop, so a bar plan that
+                    // turns mid-chord re-articulates the walk too (F-SCHED-2). One
+                    // segment (PerEvent, fixed figure, no turn inside the event) =>
+                    // fsStart/fsLen/fs == startBeats/lenBeats/0: the exact pre-batch
+                    // call sequence, byte-identical.
+                    for (int fs = 0; fs < figureSegments.Count; fs++)
                     {
-                        // B3 (D-REG-3=B): ceiling-aware overload — folds the
-                        // WHOLE voicing down an octave when its top exceeds
-                        // the ceiling. Shape and strict ascent preserved.
-                        playable = BuildWalkVoicing(chordPcs, oct, registerCeiling);
-                    }
-                    else
-                    {
-                        playable = new[] { note };
-                    }
+                        var (fsStart, fsLen, fsFigure) = figureSegments[fs];
+                        var fsJitter = fs == 0 ? evJitter : evJitter.ForEvent(fs);
+                        if (toneMode == BassArpeggioToneMode.ImprovisedWalk &&
+                                 (fsFigure == ChordExpressionType.ArpeggioUp ||
+                                  fsFigure == ChordExpressionType.ArpeggioDown) &&
+                                 chordPcs.Length >= 2 &&
+                                 ChordArticulator.ArpeggioFits(fsLen, effectiveRate))
+                        {
+                            // B3 WALK-2 (D-W2-HOME=A): the engine still owns rhythm and
+                            // dynamics — PlanHits (public, pure) plans the arpeggio
+                            // grid with the event velocity, accent curve and the SAME
+                            // event jitter an arpeggio would get (noteCount: 1; the
+                            // returned NoteIndex is ignored). The composer owns only
+                            // the PITCHES: BuildWalkLine plans one note per grid hit,
+                            // and each hit re-enters the single unconditional Emit as
+                            // a 1-note Block segment with jitter OFF — BlockPlan is
+                            // Clamp(base, 0..127) with no accent curve and
+                            // ApplyJitter(default) is a no-op, so the planned velocity
+                            // passes through verbatim (no double shaping).
+                            // D-W2-RNG=B: variation is a pure mix keyed on
+                            // (walkSeed, eventIndex, hitIndex); no stream exists, so
+                            // no draw-count discipline is needed and pocket toggling
+                            // cannot shift anything.
+                            // D-W2-LAST=A: the last event approaches the FIRST
+                            // event's root (loop-friendly wrap). The next-root lookup
+                            // mirrors the loop's own degree lookup exactly (including
+                            // its accidental-blindness, on record).
+                            // D-W2-POCKET=A: structurally unreachable for pocketed
+                            // events — this branch sits behind the pocket
+                            // substitution, §3.7 verbatim.
+                            var nextCe = orderedEvents[(eventIndex + 1) % orderedEvents.Count];
+                            // D-TON10: the approach target must be the REAL next
+                            // root (D-W2-LAST's recorded accidental-blindness is
+                            // hereby retired, together with the main lookup above).
+                            var nextRootPc = TransposeNoteName(
+                                scaleNames[(int)nextCe.degree], nextCe.degreeAccidental);
 
-                    _segments.Add(new EmitSegment(
-                        playable, startBeats, lenBeats,
-                        effectiveExpression, effectiveRate,
-                        ce.velocity, evJitter,
-                        canAttack: playable.Length == 1));
+                            var grid = ChordArticulator.PlanHits(
+                                fsFigure, effectiveRate, fsStart, fsLen,
+                                beatsPerBar, 1, ce.velocity, fsJitter);
+                            // SCHED-4: later segments get their own variation key
+                            // (fs == 0 keeps eventIndex, so one segment is unchanged).
+                            var line = BuildWalkLine(
+                                chordPcs, nextRootPc, oct, registerCeiling, grid.Count,
+                                fsFigure == ChordExpressionType.ArpeggioDown,
+                                walkSeed, fs == 0 ? eventIndex : unchecked(eventIndex ^ (fs << 20)),
+                                registerFloor, bandLow, bandHigh);
+
+                            for (int k = 0; k < grid.Count; k++)
+                            {
+                                _segments.Add(new EmitSegment(
+                                    new[] { line[k] },
+                                    grid[k].StartBeats, grid[k].DurBeats,
+                                    ChordExpressionType.Block, effectiveRate,
+                                    grid[k].Velocity, default));
+                            }
+                        }
+                        else if (toneMode == BassArpeggioToneMode.DegreeCycle &&
+                                 (fsFigure == ChordExpressionType.ArpeggioUp ||
+                                  fsFigure == ChordExpressionType.ArpeggioDown) &&
+                                 ChordArticulator.ArpeggioFits(fsLen, effectiveRate))
+                        {
+                            // MGP-BASS-DEGREES-1 (D-BASS-CARDS=B): the WALK-2
+                            // emission shape — the engine plans the rhythm
+                            // (PlanHits), the card's degree list gives one
+                            // pitch per hit; 1-note Block segments, jitter off.
+                            // No rng: the line is a pure function of the chord.
+                            var nextCe = orderedEvents[(eventIndex + 1) % orderedEvents.Count];
+                            var nextRootPc = TransposeNoteName(
+                                scaleNames[(int)nextCe.degree], nextCe.degreeAccidental);
+                            bool sameNext = nextRootPc == chordPcs[0] && nextCe.quality == ce.quality;
+                            var grid = ChordArticulator.PlanHits(
+                                fsFigure, effectiveRate, fsStart, fsLen,
+                                beatsPerBar, 1, ce.velocity, fsJitter);
+                            var line = BuildDegreeCycleLine(
+                                chordPcs, nextRootPc, oct, registerCeiling, grid.Count,
+                                bassStyle?.degreeCycle,
+                                bassStyle != null && bassStyle.degreeCycleApproach && !sameNext &&
+                                fs == figureSegments.Count - 1);
+                            for (int k = 0; k < grid.Count; k++)
+                            {
+                                _segments.Add(new EmitSegment(
+                                    new[] { line[k] },
+                                    grid[k].StartBeats, grid[k].DurBeats,
+                                    ChordExpressionType.Block, effectiveRate,
+                                    grid[k].Velocity, default));
+                            }
+                        }
+                        else
+                        {
+                            // BASS-WALK-1 (D-WALK-HOME=A / D-WALK-RNG=A): when the resolved figure is
+                            // an arpeggio and walk mode is on, hand the SAME Emit a root-anchored
+                            // triad and let the existing k % noteCount cycling do the walk. Zero new
+                            // ctx.rng draws: 3rd/5th are deterministic from chordPcs, stacked above
+                            // the already-drawn root octave. ArpeggioFits guards the degrade path so
+                            // a too-short event never emits a 3-note chord (mono invariant).
+                            // MGP-ARTIC-SCHED-3: one EmitSegment per figure segment
+                            // (one, with the pre-batch arguments, unless a bar plan
+                            // turns inside the event — D-SCHED-SPLIT for the bass).
+                            {
+                                NoteTheory[] playable;
+                                if (toneMode == BassArpeggioToneMode.ChordToneWalk &&
+                                    (fsFigure == ChordExpressionType.ArpeggioUp ||
+                                     fsFigure == ChordExpressionType.ArpeggioDown) &&
+                                    chordPcs.Length >= 2 &&
+                                    ChordArticulator.ArpeggioFits(fsLen, effectiveRate))
+                                {
+                                    // B3 (D-REG-3=B): ceiling-aware overload — folds the
+                                    // WHOLE voicing down an octave when its top exceeds
+                                    // the ceiling. Shape and strict ascent preserved.
+                                    playable = BuildWalkVoicing(chordPcs, oct, registerCeiling);
+                                }
+                                else
+                                {
+                                    playable = new[] { note };
+                                }
+
+                                _segments.Add(new EmitSegment(
+                                    playable, fsStart, fsLen,
+                                    fsFigure, effectiveRate,
+                                    ce.velocity, fsJitter,
+                                    canAttack: playable.Length == 1));
+                            }
+                        }
+                    }
                 }
 
                 // MGP-BASS-ACCENT-1: expand the event's segments into atomic
@@ -997,7 +1080,18 @@ namespace MidiGenPlay.Composition
                 }
             }
 
+            // MGP-ARTIC-SCHED-3: bass figure readback (the backing has had it
+            // since DBG-1; the bass reported none). Logging-only surface.
+            if (articRoller != null && chordExpression == ChordExpressionType.Random)
+            {
+                resolvedChoice.resolvedFigures = ChordTrackComposer.SnapshotRolls(articRoller);
+                resolvedChoice.articulationSchedule = bassSchedule;
+                resolvedChoice.articulationScheduleFromRandom =
+                    bassCardSchedule == ArticulationSchedule.Random;
+            }
+
             int phraseNotes = 0, phraseDead = 0, phraseAnchors = 0;
+            int phrasePops = 0, phraseGhosts = 0;   // PHRASE-SLAP-1
             if (phrasesMode)
             {
                 legatoGestures.Clear();   // nothing of the skipped figure survives
@@ -1022,6 +1116,12 @@ namespace MidiGenPlay.Composition
                 var planned = BassPhrasePlanner.Render(onsetsIn, phraseAccents, phraseEvents,
                     ps, beatsPerBar, phraseEnd, out var phraseAnchorList);
                 phraseAnchors = phraseAnchorList.Count;
+                // MGP-BASS-PHRASE-SLAP-1 (D-SLAP-VAR=C): Fingered = untouched.
+                if (bassStyle.phraseTechnique == BasslineCardConfigSO.PhraseTechnique.Slap)
+                    planned = RealizeSlapPhrase(planned, ps.seed,
+                        SelfPocketTuning.FromCard(bassStyle),
+                        bassStyle.pocketSlapBoost, bassStyle.pocketPopBoost,
+                        out phrasePops, out phraseGhosts);
                 foreach (var n in planned)
                 {
                     int midi = n.midi;
@@ -1099,7 +1199,9 @@ namespace MidiGenPlay.Composition
                               : "") +
                           (phrasesMode
                               ? $" | PHRASE-2a-bis style={bassStyle.phraseStyle} anchors={phraseAnchors}" +
-                                $" notes={phraseNotes} dead={phraseDead} onsets={(phraseOnsets?.Count ?? 0)}"
+                                $" notes={phraseNotes} dead={phraseDead} onsets={(phraseOnsets?.Count ?? 0)}" +
+                                (bassStyle.phraseTechnique == BasslineCardConfigSO.PhraseTechnique.Slap
+                                    ? $" technique=Slap pops={phrasePops} ghosts={phraseGhosts}" : "")
                               : "") +
                           (articRoller != null
                               ? $" | CA-V1 roll {articRoller.DescribeRolls()}"
@@ -2354,6 +2456,197 @@ namespace MidiGenPlay.Composition
         /// </summary>
         public static int ResolveRegisterCeiling(int octaveMax)
             => Math.Min(127, octaveMax * 12 + 11);
+
+        /// <summary>
+        /// MGP-BASS-PALETTE-1: picks the variant a palette card plays, as a pure
+        /// seam. Candidates: entries with a config (not the card itself), weight
+        /// &gt; 0 and, when <paramref name="level"/> &gt;= 0, that level. level &lt; 0
+        /// (every level) draws on the SONG seed — one variant per song; a level
+        /// draws on the TRACK seed — one per loop (D-BASS-DRAW). One draw on the
+        /// dedicated "|bassvariant" stream; ctx.rng is never touched. No
+        /// candidate => the card itself (variant null).
+        /// </summary>
+        public static BasslineCardConfigSO ResolveBassVariant(
+            BasslineCardConfigSO card, int level, int songSeed, int trackSeed,
+            out BasslineCardConfigSO.BassVariant picked, out bool perSong)
+        {
+            picked = null;
+            perSong = level < 0;
+            if (card?.variants == null || card.variants.Count == 0) return card;
+            var pool = card.variants
+                .Where(v => v != null && v.config != null && v.config != card && v.weight > 0f &&
+                            (level < 0 || (int)v.level == level))
+                .ToList();
+            if (pool.Count == 0) return card;
+            double total = pool.Sum(v => (double)v.weight);
+            double r = new System.Random(SongOrchestrator.ResolveBassVariantSeed(
+                perSong ? songSeed : trackSeed)).NextDouble() * total;
+            foreach (var v in pool)
+            {
+                r -= v.weight;
+                if (r < 0) { picked = v; return v.config; }
+            }
+            picked = pool[pool.Count - 1];
+            return picked.config;
+        }
+
+        /// <summary>
+        /// MGP-BASS-DEGREES-1 (D-BASS-CARDS=B): the DegreeCycle line, as a
+        /// pure seam. Hit k plays cycle[k % n] above the root at rootOct
+        /// (Third / Fifth / Seventh from the chord's own tones; Fifth = +7 and
+        /// Seventh = +10 when the chord lacks them; Sixth = +9; Octave = +12;
+        /// FifthBelow = Fifth - 12). With approach and at least 2 hits, the
+        /// last hit is a half step below the next root placed nearest to this
+        /// root (above it near the MIDI floor). Every note above the ceiling
+        /// folds down an octave. No rng.
+        /// </summary>
+        public static NoteTheory[] BuildDegreeCycleLine(
+            NoteName[] chordPcs, NoteName nextRootPc, int rootOct, int ceiling,
+            int hitCount, IReadOnlyList<BassCycleDegree> cycle, bool approach)
+        {
+            var line = new NoteTheory[Math.Max(0, hitCount)];
+            if (hitCount <= 0 || chordPcs == null || chordPcs.Length == 0) return line;
+            int root = NoteTheory.Get(chordPcs[0], rootOct).NoteNumber;
+            int Iv(int i, int fallback) => i < chordPcs.Length
+                ? (((int)chordPcs[i] - (int)chordPcs[0]) % 12 + 12) % 12 : fallback;
+            int Off(BassCycleDegree d)
+            {
+                switch (d)
+                {
+                    case BassCycleDegree.Third: return Iv(1, 4);
+                    case BassCycleDegree.Fifth: return Iv(2, 7);
+                    case BassCycleDegree.Octave: return 12;
+                    case BassCycleDegree.Sixth: return 9;
+                    case BassCycleDegree.Seventh: return Iv(3, 10);
+                    case BassCycleDegree.FifthBelow: return Iv(2, 7) - 12;
+                    default: return 0;
+                }
+            }
+            int Fit(int m)
+            {
+                while (m > ceiling && m - 12 >= 0) m -= 12;
+                while (m < 0) m += 12;
+                return Math.Min(m, 127);
+            }
+            int count = cycle != null ? cycle.Count : 0;
+            for (int k = 0; k < hitCount; k++)
+                line[k] = NoteTheory.Get((SevenBitNumber)Fit(root + (count > 0 ? Off(cycle[k % count]) : 0)));
+            if (approach && hitCount >= 2)
+            {
+                int d = (((int)nextRootPc - (int)chordPcs[0]) % 12 + 12) % 12;
+                if (d > 6) d -= 12;
+                int target = root + d;
+                int a = target - 1 >= 12 ? target - 1 : target + 1;
+                line[hitCount - 1] = NoteTheory.Get((SevenBitNumber)Fit(a));
+            }
+            return line;
+        }
+
+        /// <summary>
+        /// MGP-BASS-PHRASE-SLAP-1 (D-SLAP-VAR=C): plays planned phrase notes
+        /// with the slap vocabulary, as a pure seam AFTER the planner (which
+        /// stays bit-identical to the Music Lab JS). Laws:
+        /// <list type="bullet">
+        /// <item>Class: Octave / Sixth / Flat7 = POP (velocity + popBoost);
+        /// Root / Fifth / Approach = SLAP (+ slapBoost). Both gated at
+        /// PocketMaxGateBeats. The planner's dead notes pass through.</item>
+        /// <item>Octave pop: an Approach within one beat of its phrase's first
+        /// note becomes the octave of that first note with p = 0.6 (the
+        /// four-on-the-floor case: every phrase is F3 = root + approach).
+        /// A first note followed by at least 3/4 beat of silence gets an
+        /// inserted octave pop on +0.5 (or +0.75 on 1 in 4) with p = 0.7.</item>
+        /// <item>Ghost: before any octave pop, a 16th earlier, with p = 0.35
+        /// (card ghost factor and gate). The slap is cut before the next hit.</item>
+        /// </list>
+        /// Decisions are pure hashes of (phrase seed, tick, salt): same seed,
+        /// same take; no stream is read. The composer's ceiling fold may fold
+        /// a pop back onto its root (the ResolvePopNote degrade).
+        /// </summary>
+        public static List<BassPhrasePlanner.Note> RealizeSlapPhrase(
+            IReadOnlyList<BassPhrasePlanner.Note> planned, uint seed,
+            SelfPocketTuning tuning, int slapBoost, int popBoost,
+            out int pops, out int ghosts)
+        {
+            int nPops = 0, nGhosts = 0;
+            var result = new List<BassPhrasePlanner.Note>();
+            if (planned == null) { pops = 0; ghosts = 0; return result; }
+            var ordered = planned.OrderBy(n => n.start).ToList();
+            int Tk(double t) => (int)Math.Floor(t * 96 + 0.5);
+            double U(double t, int salt) => BassPhrasePlanner.H3(seed, Tk(t), salt) / 4294967296.0;
+            const double eps = 1e-6;
+            int firstIdx = -1;          // index in result of the current phrase's first note
+            int firstPlannedVel = 0;
+
+            void AddOctavePop(double at, double dur, string tpl)
+            {
+                var first = result[firstIdx];
+                bool ghost = U(at, 12) < 0.35 && at - 0.25 > first.start + eps;
+                double cut = ghost ? at - 0.25 : at;
+                if (first.start + first.dur > cut - 0.02)
+                {
+                    first.dur = Math.Max(0.05, cut - first.start - 0.02);
+                    result[firstIdx] = first;
+                }
+                if (ghost)
+                {
+                    result.Add(new BassPhrasePlanner.Note
+                    {
+                        start = at - 0.25, dur = Math.Min(tuning.ghostGateBeats, 0.2),
+                        velocity = Mathf.Clamp(Mathf.RoundToInt(firstPlannedVel * tuning.ghost), 1, 127),
+                        midi = first.midi, degree = BassPhrasePlanner.Degree.Root,
+                        template = tpl + "+g", eventIndex = first.eventIndex, anchor = first.anchor,
+                    });
+                    nGhosts++;
+                }
+                result.Add(new BassPhrasePlanner.Note
+                {
+                    start = at, dur = dur,
+                    velocity = Mathf.Clamp(firstPlannedVel - 4 + popBoost, 1, 127),
+                    midi = first.midi + 12, degree = BassPhrasePlanner.Degree.Octave,
+                    template = tpl + "+p", eventIndex = first.eventIndex, anchor = first.anchor,
+                });
+                nPops++;
+            }
+
+            for (int i = 0; i < ordered.Count; i++)
+            {
+                var n = ordered[i];
+                if (n.dead) { result.Add(n); continue; }
+
+                if (!n.first && firstIdx >= 0 &&
+                    n.degree == BassPhrasePlanner.Degree.Approach &&
+                    n.start - result[firstIdx].start <= 1.0 + eps &&
+                    U(n.start, 14) < 0.6)
+                {
+                    AddOctavePop(n.start, Math.Min(n.dur, 0.25), n.template);
+                    continue;
+                }
+
+                bool pop = n.degree == BassPhrasePlanner.Degree.Octave ||
+                           n.degree == BassPhrasePlanner.Degree.Sixth ||
+                           n.degree == BassPhrasePlanner.Degree.Flat7;
+                int plannedVel = n.velocity;
+                n.velocity = Mathf.Clamp(n.velocity + (pop ? popBoost : slapBoost), 1, 127);
+                n.dur = Math.Min(n.dur, PocketMaxGateBeats);
+                if (pop) nPops++;
+                result.Add(n);
+                if (!n.first) continue;
+
+                firstIdx = result.Count - 1;
+                firstPlannedVel = plannedVel;
+                if (pop) continue;
+                double next = double.MaxValue;
+                for (int j = i + 1; j < ordered.Count; j++)
+                    if (!ordered[j].dead && ordered[j].start > n.start + eps) { next = ordered[j].start; break; }
+                if (next == double.MaxValue) continue;   // never past the part end
+                if (next - n.start < 0.75 - eps || U(n.start, 11) >= 0.7) continue;
+                double at = n.start + (U(n.start, 13) < 0.25 && next - n.start >= 1.0 - eps ? 0.75 : 0.5);
+                double popDur = Math.Min(0.25, next - at - 0.0625);
+                if (popDur >= 0.05) AddOctavePop(at, popDur, n.template);
+            }
+            pops = nPops; ghosts = nGhosts;
+            return result.OrderBy(x => x.start).ToList();
+        }
 
         /// <summary>
         /// B3 (D-REG-2=B): pop pitch resolution, as a pure seam. The pop is

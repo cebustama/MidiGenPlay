@@ -251,10 +251,19 @@ Selection is a PERSISTENT authored field pair on the new bassline card
   declared alongside the card; append-only (`RepeatedNote = 0`,
   `ChordToneWalk = 1`), never renumbered.
 
-No bar-plan schedule (MGP-ARTIC-SCHED-1, D-SCHED-BASS=B): the bass roller is
-built with the default `ArticulationSchedule.PerEvent`, so a Random bass card
-keeps the per-event `randomRerollChance` rule (Backing §8.5). Wiring the same
-three fields here is deferred until the backing A/B is heard in ALWTTT.
+Bar-plan schedule (MGP-ARTIC-SCHED-3, D-SCHED-BASS=B as re-decided by Claudio
+on 2026-11-22: wired now). `BasslineCardConfigSO` carries the same three fields
+as the backing card (`articulationSchedule`, `articulationPhraseBars`,
+`articulationAlternateEvery`), with the same semantics, the same bar-0 anchor
+and the same `Random` sentinel (Backing §8.5). Equal phrase bars on bass and
+backing = both turn on the same bar. Read only when `chordExpression = Random`
+(no demo bass card uses it yet). The decoupled path (block / repeated note /
+`ChordToneWalk`) and, since SCHED-4 (D-SCHED-WALK=B), `ImprovisedWalk` split
+at a turn like the backing (D-SCHED-SPLIT): each segment walks its own grid, the
+first keeps the event's variation key, later ones fold `fs << 20` into it. Pocketed
+and Phrases events take the figure of the bar they start in.
+PerEvent default: the CA-V1 roller, byte-identical. The bass now reports
+`resolvedFigures` and `articulationSchedule` (readback).
 
 Resolved once at `Compose` entry from the track's `Parameters.Style` slot via
 the internal test seam `BassTrackComposer.ResolveArticulation`. It applies to
@@ -1158,6 +1167,46 @@ part's Rhythm hashes into the bass hash (`SongConfigBuilder.ListenSegment`,
 Test surface: `Tests/Editor/BassAccentFollowTests.cs` (14). Web mirror with
 parity (608 cases, all equal): ALWTTT `Docs/reference/taller-bajo/`.
 
+### 3.8a Palette (MGP-BASS-PALETTE-1, 2026-11-22)
+
+From ALWTTT D-BASS-PALETTE=A / D-BASS-DRAW / D-BASS-FAMILIES: a bass card can be a
+palette. `BasslineCardConfigSO.variants` (`List<BassVariant>`: `label`, `config`,
+`weight`, `level` = `TrackLevel` Basic / Mid / Advanced). Empty = the card plays its
+own fields, byte-identical. Otherwise `BassTrackComposer.ResolveBassVariant` (pure
+seam) runs FIRST in `Compose`, before anything reads the card, and every card field is
+ignored. Candidates: a config, not the card itself (one level of palette), weight > 0,
+and the requested level when level ≥ 0. Level −1 (every level, the only caller today)
+draws on the SONG seed (`GenContext.songSeed` = the orchestrator's `baseSeed`, set on
+both render paths): one variant per song. A level ≥ 0 draws on the track seed: one per
+loop. One `NextDouble` on `ResolveBassVariantSeed(seed) = StableHash32("{seed}|bassvariant")`;
+`ctx.rng` is never touched. Readback `paletteVariant` / `paletteLevel` /
+`palettePerSong`. Hosts: `ListensToDrums()` is true if the card or any variant reads the
+drums (ALWTTT's stem-cache key uses it). Tests `Palette_*` (BassPhrasePlannerTests).
+
+### 3.8b DegreeCycle (MGP-BASS-DEGREES-1, 2026-11-22)
+
+`BassArpeggioToneMode.DegreeCycle = 3` (append-only), from ALWTTT D-BASS-CARDS=B
+(«raíz–quinta–octava» exact). Card fields `degreeCycle` (`List<BassCycleDegree>`:
+Root, Third, Fifth, Octave, Sixth, Seventh, FifthBelow; default R 5 8 5) and
+`degreeCycleApproach` (false). Under an arpeggio figure that fits the segment, the
+decoupled path plans the grid with `PlanHits` (rhythm, accents and jitter of the
+arpeggio) and `BuildDegreeCycleLine` (pure seam, no rng) gives hit k the degree
+`cycle[k % n]` above the drawn root: Third / Fifth / Seventh from the chord's own
+tones (fallbacks +4, +7, +10), Sixth +9, Octave +12, FifthBelow = Fifth − 12; every
+note above the ceiling folds an octave down. With `degreeCycleApproach`, the last hit
+of the event's LAST figure segment becomes a half step under the next root placed
+nearest (above near the MIDI floor); none when the next chord is the same. 1-note Block
+segments, jitter off (the WALK-2 emission shape). Pocket and Phrases still win; any
+other tone mode is byte-identical. Pinned by
+`DegreeCycle_RootFifthOctave_WithApproachIntoTheNextRoot` (BassPhrasePlannerTests).
+
+**Half notes (MGP-BASS-DEGREES-2).** `ArpeggioRate.Half = 4`, appended AFTER the
+`Random` sentinel so the Random rate pool (members below the sentinel) never draws it:
+every existing render is byte-identical. `ArpeggioIntervalBeats(Half) = 2`; an event
+shorter than two beats degrades like any arpeggio. Used by the Ballad palette's Mid
+variant (DegreeCycle R 5 in half notes). Pinned by
+`HalfRate_TwoBeatsPerHit_AndNeverInTheRandomPool`.
+
 ### 3.9 Phrases (MGP-BASS-PHRASE-1, 2026-11-13)
 
 Fourth accent-follow mode: `accentFollow = Phrases` (appended, value 3). The
@@ -1195,6 +1244,22 @@ Notes above the ceiling fold down an octave, then `LiftToPlayable`; each note is
 emitted as a one-note Block. Without onsets (no rhythm track, or a procedural
 one) phrases anchor on chord starts only, with one warning. Log segment
 `PHRASE-2a-bis style= anchors= notes= dead= onsets=`.
+
+**Slap technique (MGP-BASS-PHRASE-SLAP-1, D-SLAP-VAR=C, 2026-11-22).** Card field
+`phraseTechnique` (`PhraseTechnique`: Fingered = 0 default, byte-identical; Slap = 1).
+Slap runs `BassTrackComposer.RealizeSlapPhrase` (pure seam) on the planner's output,
+so the planner stays bit-identical to the Music Lab JS:
+- Class: Octave / Sixth / Flat7 = pop (velocity + `pocketPopBoost`); Root / Fifth /
+  Approach = slap (+ `pocketSlapBoost`); both gated at `PocketMaxGateBeats`; dead
+  notes pass through.
+- Octave pop: an Approach within one beat of its phrase's first note becomes that
+  first note's octave with p = 0.6 (the four-on-the-floor case, where every phrase
+  is F3 = root + approach); a first note followed by ≥ ¾ beat of silence gets an
+  inserted octave pop on +0.5 (+0.75 on 1 in 4) with p = 0.7.
+- Ghost a 16th before any octave pop, p = 0.35 (card ghost factor and gate); the
+  slap is cut before the next hit.
+- Pure hashes of (phrase seed, tick, salt 11–14); no stream. Log adds
+  `technique=Slap pops= ghosts=`.
 
 **Consumer duty.** As §3.8: ALWTTT's `ListenSegment` already covers Phrases
 (`accentFollow != Off`), so a bass played before its drums is recomposed when

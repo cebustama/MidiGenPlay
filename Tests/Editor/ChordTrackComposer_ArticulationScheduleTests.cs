@@ -394,6 +394,243 @@ namespace MidiGenPlay.Tests.Editor
             Assert.That(planned.readback.resolvedFigures, Is.Null,
                 "A fixed figure builds no roller: nothing to plan.");
         }
+
+        // ==================================================================
+        // MGP-ARTIC-SCHED-2 — chords longer than a bar (F-SCHED-1)
+        // ==================================================================
+
+        /// <summary><paramref name="chords"/> events of
+        /// <paramref name="barsPerChord"/> bars each, 4/4, 4 steps per beat
+        /// (the shape of ALWTTT's Prog_Maj_AxisRot_8c: IV(2) I(2) V(2) vi(2)).</summary>
+        private static ChordProgressionData LongChordsProg(int chords, int barsPerChord)
+        {
+            const int spb = 4;
+            var p = ScriptableObject.CreateInstance<ChordProgressionData>();
+            p.name = $"SchedLongProg_{chords}x{barsPerChord}";
+            p.DisplayName = p.name;
+            p.TimeSignature = TimeSignature.FourFour;
+            p.Measures = chords * barsPerChord;
+            p.subdivisions = spb;
+            p.events = new List<ChordProgressionData.ChordEvent>();
+            for (int k = 0; k < chords; k++)
+            {
+                var (deg, q) = Degrees[k % Degrees.Length];
+                p.events.Add(new ChordProgressionData.ChordEvent
+                {
+                    degree = deg,
+                    quality = q,
+                    degreeAccidental = 0,
+                    startStep = k * barsPerChord * 4 * spb,
+                    lengthSteps = barsPerChord * 4 * spb,
+                    velocity = 96,
+                });
+            }
+            return p;
+        }
+
+        [Test]
+        public void HoldThenTurn_TwoBarChords_SplitOnTheTurnBar()
+        {
+            // Chords start on bars 0, 2, 4, 6: the turn bars 3 and 7 have no
+            // onset. Before SCHED-2 the turn never sounded (F-SCHED-1); now the
+            // chord that crosses bar 3 / 7 is split there and plays B.
+            var figs = Render(Card(ChordExpressionType.Random, ArticulationSchedule.HoldThenTurn, 4),
+                              LongChordsProg(4, 2), TimeSignature.FourFour, 8)
+                       .readback.resolvedFigures;
+
+            Assert.That(figs, Has.Count.EqualTo(6), "4 events + 2 turn segments");
+            var a = figs[0];
+            var b = figs[2];
+            Assert.That(b, Is.Not.EqualTo(a));
+            Assert.That(figs, Is.EqualTo(new List<ChordExpressionType> { a, a, b, a, a, b }));
+        }
+
+        [Test]
+        public void AlternateBars_TwoBarChords_SplitEveryBar()
+        {
+            var figs = Render(Card(ChordExpressionType.Random, ArticulationSchedule.AlternateBars,
+                                   alternateEvery: 1),
+                              LongChordsProg(4, 2), TimeSignature.FourFour, 8)
+                       .readback.resolvedFigures;
+
+            Assert.That(figs, Has.Count.EqualTo(8));
+            var a = figs[0];
+            var b = figs[1];
+            Assert.That(b, Is.Not.EqualTo(a));
+            Assert.That(figs, Is.EqualTo(new List<ChordExpressionType> { a, b, a, b, a, b, a, b }));
+        }
+
+        [Test]
+        public void PerEvent_TwoBarChords_NeverSplits()
+        {
+            var figs = Render(Card(ChordExpressionType.Random, ArticulationSchedule.PerEvent),
+                              LongChordsProg(4, 2), TimeSignature.FourFour, 8)
+                       .readback.resolvedFigures;
+            Assert.That(figs, Has.Count.EqualTo(4), "one figure per event, as in ARTIC-1");
+        }
+
+        [Test]
+        public void SingleFigurePool_TwoBarChords_NoSplit_SameNotesAsPerEvent()
+        {
+            var weights = new List<ChordExpressionWeight>
+            {
+                new ChordExpressionWeight { figure = ChordExpressionType.Block, weight = 1f },
+            };
+            var held = Card(ChordExpressionType.Random, ArticulationSchedule.HoldThenTurn, 4);
+            held.randomFigureWeights = weights;
+            var plain = Card(ChordExpressionType.Random, ArticulationSchedule.PerEvent);
+            plain.randomFigureWeights = weights;
+
+            var prog = LongChordsProg(4, 2);
+            var x = Render(held, prog, TimeSignature.FourFour, 8);
+            var y = Render(plain, prog, TimeSignature.FourFour, 8);
+
+            Assert.That(x.readback.resolvedFigures, Has.Count.EqualTo(4), "A == B: nothing to split");
+            Assert.That(x.notes, Is.EqualTo(y.notes));
+        }
+
+        // ==================================================================
+        // MGP-ARTIC-SCHED-3 — Random schedule sentinel + the bass reads it
+        // ==================================================================
+
+        [Test]
+        public void ResolveSchedule_PassesThroughAndRandomDrawsBothValues()
+        {
+            foreach (var s in new[] { ArticulationSchedule.PerEvent,
+                                      ArticulationSchedule.HoldThenTurn,
+                                      ArticulationSchedule.AlternateBars })
+                Assert.That(ChordTrackComposer.ResolveSchedule(s, 123), Is.EqualTo(s));
+
+            var seen = new HashSet<ArticulationSchedule>();
+            for (int seed = 0; seed < 64; seed++)
+            {
+                var r = ChordTrackComposer.ResolveSchedule(ArticulationSchedule.Random, seed);
+                Assert.That(r, Is.EqualTo(ChordTrackComposer.ResolveSchedule(ArticulationSchedule.Random, seed)),
+                    "deterministic per seed");
+                Assert.That(r, Is.EqualTo(ArticulationSchedule.PerEvent).Or.EqualTo(ArticulationSchedule.HoldThenTurn));
+                seen.Add(r);
+            }
+            Assert.That(seen, Has.Count.EqualTo(2), "both PerEvent and HoldThenTurn reachable");
+        }
+
+        [Test]
+        public void RandomSchedule_RendersExactlyAsTheScheduleItResolvedTo()
+        {
+            var prog = LongChordsProg(4, 2);
+            var rnd = Render(Card(ChordExpressionType.Random, ArticulationSchedule.Random, 4),
+                             prog, TimeSignature.FourFour, 8);
+            var resolved = rnd.readback.articulationSchedule;
+            Assert.That(resolved, Is.Not.Null);
+            Assert.That(resolved.Value, Is.Not.EqualTo(ArticulationSchedule.Random));
+            Assert.That(rnd.readback.articulationScheduleFromRandom, Is.True);
+
+            var same = Render(Card(ChordExpressionType.Random, resolved.Value, 4),
+                              prog, TimeSignature.FourFour, 8);
+            Assert.That(rnd.notes, Is.EqualTo(same.notes));
+            Assert.That(rnd.readback.resolvedFigures, Is.EqualTo(same.readback.resolvedFigures));
+            Assert.That(same.readback.articulationScheduleFromRandom, Is.False);
+        }
+
+        private static List<ChordExpressionType> RenderBassFigures(
+            ArticulationSchedule schedule, ChordProgressionData prog, int partMeasures)
+        {
+            var bass = ScriptableObject.CreateInstance<BasslineCardConfigSO>();
+            bass.name = $"Bass_{schedule}";
+            bass.chordExpression = ChordExpressionType.Random;
+            bass.arpeggioRate = ArpeggioRate.Eighth;
+            bass.randomRerollChance = 0.25f;
+            bass.articulationSchedule = schedule;
+            bass.articulationPhraseBars = 4;
+
+            var settings = Dbg1Fixtures.Settings();
+            var composer = new BassTrackComposer(settings);
+            var part = Dbg1Fixtures.Part(
+                Dbg1Fixtures.Track(TrackRole.Bassline, Dbg1Fixtures.Instrument(), pattern: prog, style: bass));
+            part.TimeSignature = TimeSignature.FourFour;
+            part.Measures = partMeasures;
+
+            ResolvedTrackChoice readback = null;
+            var ctx = new MidiGenerator.GenContext
+            {
+                Settings = settings,
+                rng = new System.Random(Seed),
+                trackSeed = Seed,
+                ReportResolved = r => readback = r,
+            };
+            composer.Compose(part, part.Tracks[0], Bpm, Channel, ctx);
+            Assert.That(readback, Is.Not.Null);
+            return readback.resolvedFigures;
+        }
+
+        [Test]
+        public void Bass_HoldThenTurn_TwoBarChords_TurnsOnTheSameBarsAsTheBacking()
+        {
+            var figs = RenderBassFigures(ArticulationSchedule.HoldThenTurn, LongChordsProg(4, 2), 8);
+            Assert.That(figs, Has.Count.EqualTo(6), "4 events + 2 turn segments");
+            var a = figs[0];
+            var b = figs[2];
+            Assert.That(b, Is.Not.EqualTo(a));
+            Assert.That(figs, Is.EqualTo(new List<ChordExpressionType> { a, a, b, a, a, b }));
+        }
+
+        // MGP-ARTIC-SCHED-4 (D-SCHED-WALK=B, F-SCHED-2): an ImprovisedWalk
+        // bass turns inside a 2-bar chord too. Pool {ArpeggioUp, Block}: the
+        // Block bar has exactly one onset, the walked bar several.
+        [Test]
+        public void Bass_ImprovisedWalk_HoldThenTurn_TwoBarChords_WalkTurnsOnTheTurnBar()
+        {
+            var bass = ScriptableObject.CreateInstance<BasslineCardConfigSO>();
+            bass.name = "Bass_WalkTurn";
+            bass.chordExpression = ChordExpressionType.Random;
+            bass.arpeggioRate = ArpeggioRate.Eighth;
+            bass.arpeggioToneMode = BasslineCardConfigSO.BassArpeggioToneMode.ImprovisedWalk;
+            bass.articulationSchedule = ArticulationSchedule.HoldThenTurn;
+            bass.articulationPhraseBars = 4;
+            bass.randomFigureWeights = new List<ChordExpressionWeight>
+            {
+                new ChordExpressionWeight { figure = ChordExpressionType.ArpeggioUp, weight = 1f },
+                new ChordExpressionWeight { figure = ChordExpressionType.Block, weight = 1f },
+            };
+
+            var settings = Dbg1Fixtures.Settings();
+            var composer = new BassTrackComposer(settings);
+            var part = Dbg1Fixtures.Part(
+                Dbg1Fixtures.Track(TrackRole.Bassline, Dbg1Fixtures.Instrument(),
+                                   pattern: LongChordsProg(4, 2), style: bass));
+            part.TimeSignature = TimeSignature.FourFour;
+            part.Measures = 8;
+
+            ResolvedTrackChoice readback = null;
+            var ctx = new MidiGenerator.GenContext
+            {
+                Settings = settings,
+                rng = new System.Random(Seed),
+                trackSeed = Seed,
+                ReportResolved = r => readback = r,
+            };
+            var file = composer.Compose(part, part.Tracks[0], Bpm, Channel, ctx);
+            var figs = readback.resolvedFigures;
+            Assert.That(figs, Has.Count.EqualTo(6));
+            var a = figs[0];
+            var b = figs[2];
+            Assume.That(b, Is.Not.EqualTo(a), "plan drew two different figures");
+
+            long bar = 4L * ((TicksPerQuarterNoteTimeDivision)file.TimeDivision).TicksPerQuarterNote;
+            var onsets = file.GetNotes().Select(n => (long)n.Time).Distinct().ToList();
+            int InBar(int i) => onsets.Count(t => t >= i * bar && t < (i + 1) * bar);
+
+            foreach (int held in new[] { 2, 6 })   // A bar inside the 2nd / 4th chord
+                Assert.That(InBar(held), a == ChordExpressionType.Block ? Is.EqualTo(1) : Is.GreaterThan(1), $"bar {held} plays {a}");
+            foreach (int turn in new[] { 3, 7 })   // the turn bar, mid-chord
+                Assert.That(InBar(turn), b == ChordExpressionType.Block ? Is.EqualTo(1) : Is.GreaterThan(1), $"bar {turn} plays {b}");
+        }
+
+        [Test]
+        public void Bass_PerEvent_OneFigurePerEvent()
+        {
+            var figs = RenderBassFigures(ArticulationSchedule.PerEvent, LongChordsProg(4, 2), 8);
+            Assert.That(figs, Has.Count.EqualTo(4));
+        }
     }
 }
 #endif

@@ -622,6 +622,7 @@ namespace MidiGenPlay.Composition
             {
                 case ArpeggioRate.PerBeat: return 1.0;
                 case ArpeggioRate.Sixteenth: return 0.25;
+                case ArpeggioRate.Half: return 2.0;   // MGP-BASS-DEGREES-2
                 // CA-V1: a leaked Random sentinel is resolved composer-side and
                 // must never reach here; if it does, Eighth (never silent).
                 case ArpeggioRate.Random:

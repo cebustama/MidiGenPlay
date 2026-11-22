@@ -457,6 +457,11 @@ namespace MidiGenPlay.Composition
             int trackSeed = ctx != null ? ctx.trackSeed : 0;
 
             RandomArticulationRoller articRoller = null;
+            // MGP-ARTIC-SCHED-3: the schedule sentinel resolves here, once per
+            // render, on its own stream (no draw unless the card says Random).
+            var cardSchedule = backingStyle != null ? backingStyle.articulationSchedule
+                                                    : ArticulationSchedule.PerEvent;
+            var schedule = ResolveSchedule(cardSchedule, trackSeed);
             if (chordExpression == ChordExpressionType.Random ||
                 arpeggioRate == ArpeggioRate.Random)
             {
@@ -472,8 +477,7 @@ namespace MidiGenPlay.Composition
                     // MGP-ARTIC-SCHED-1: bar-plan schedule (PerEvent default =
                     // ARTIC-1 behavior, byte-identical). Only the figure axis
                     // reads it; the rate axis stays per event.
-                    backingStyle != null ? backingStyle.articulationSchedule
-                                         : ArticulationSchedule.PerEvent,
+                    schedule,
                     backingStyle != null ? backingStyle.articulationPhraseBars : 4,
                     backingStyle != null ? backingStyle.articulationAlternateEvery : 1);
             }
@@ -509,6 +513,12 @@ namespace MidiGenPlay.Composition
             // each return path.
             var resolvedChoice = new ResolvedTrackChoice();
             _currentChoice = resolvedChoice;
+            if (chordExpression == ChordExpressionType.Random)
+            {
+                resolvedChoice.articulationSchedule = schedule;
+                resolvedChoice.articulationScheduleFromRandom =
+                    cardSchedule == ArticulationSchedule.Random;
+            }
 
             // 0) MGP-ALWTTT-DBG-3 (Ask C, D-DBG4=A) — precedence STEP 0: a
             // per-render override installed on the context wins over the card
@@ -916,36 +926,41 @@ namespace MidiGenPlay.Composition
                     // resolved values reaching Emit, not just the call shape;
                     // this site drifted when CA-V1 widened the roller gate
                     // (F-ARTIC-RATE-GRID-1..3).
-                    var effectiveExpression =
-                        articRoller != null &&
-                        chordExpression == ChordExpressionType.Random
-                            ? articRoller.NextFigure(BarIndexOf(startBeats, beatsPerBar))
-                            : chordExpression;
+                    // MGP-ARTIC-SCHED-2: one segment unless a bar plan turns
+                    // inside this event (then split at the bar, D-SCHED-SPLIT).
+                    var figureSegments = ResolveFigureSegments(
+                        articRoller, chordExpression, startBeats, durBeats, beatsPerBar);
                     // CA-V1: independent axis on its own substream. A fixed
                     // figure with a Random rate rolls rates only, and vice versa
-                    // — and consumes ZERO figure draws (§8.5).
+                    // — and consumes ZERO figure draws (§8.5). One rate per
+                    // event, shared by its segments (same draw count as before).
                     var effectiveRate =
                         articRoller != null &&
                         arpeggioRate == ArpeggioRate.Random
                             ? articRoller.NextRate() : arpeggioRate;
 
-                    var emitVoicing = _reshaper.Reshape(playable, chordPcs, effectiveExpression);
+                    var eventJitter = velocityJitter.ForEvent(eventIndex);
+                    for (int si = 0; si < figureSegments.Count; si++)
+                    {
+                        var (segStart, segDur, effectiveExpression) = figureSegments[si];
+                        var emitVoicing = _reshaper.Reshape(playable, chordPcs, effectiveExpression);
 
-                    // MGP-TONALITY-1 Task 2 (log-only): audit the reshaped
-                    // voicing the articulator will strike. chordPcs here is
-                    // accidental-aware (F-TON-ACC-1: melody/bass are not).
-                    for (int ai = 0; ai < emitVoicing.Count; ai++)
-                        Diagnostics.TonalityAudit.Check(
-                            "Backing", emitVoicing[ai], scaleNames, chordPcs,
-                            startBeats, beatsPerBar,
-                            part.Tonality, part.RootNote,
-                            "backing-grid", effectiveExpression.ToString(),
-                            _settings == null || _settings.tonalityAuditShowInfo);
+                        // MGP-TONALITY-1 Task 2 (log-only): audit the reshaped
+                        // voicing the articulator will strike. chordPcs here is
+                        // accidental-aware (F-TON-ACC-1: melody/bass are not).
+                        for (int ai = 0; ai < emitVoicing.Count; ai++)
+                            Diagnostics.TonalityAudit.Check(
+                                "Backing", emitVoicing[ai], scaleNames, chordPcs,
+                                segStart, beatsPerBar,
+                                part.Tonality, part.RootNote,
+                                "backing-grid", effectiveExpression.ToString(),
+                                _settings == null || _settings.tonalityAuditShowInfo);
 
-                    EmitWithAccents(pb, emitVoicing, startBeats, durBeats, beatSpan,
-                                      beatsPerBar, e.velocity, stepsPerBeat,
-                                      effectiveExpression, effectiveRate,
-                                      velocityJitter.ForEvent(eventIndex));
+                        EmitWithAccents(pb, emitVoicing, segStart, segDur, beatSpan,
+                                          beatsPerBar, e.velocity, stepsPerBeat,
+                                          effectiveExpression, effectiveRate,
+                                          si == 0 ? eventJitter : eventJitter.ForEvent(si));
+                    }
 
                     chordMarkers.Add((startTime, rn, sym, degIdx, q));
                     eventIndex++;
@@ -1014,18 +1029,81 @@ namespace MidiGenPlay.Composition
         /// meter (§5 of SSoT_CONTRACTS.md: beatsPerBar is Part-derived, so 3/4
         /// and 5/4 bars are counted correctly). The same helper at both
         /// emission sites (§8.4 both-sites discipline). An event that spans
-        /// several bars takes the plan figure of the bar it starts in. Public
+        /// several bars starts with the plan figure of the bar it starts in and
+        /// is split where the plan turns (MGP-ARTIC-SCHED-2). Public
         /// as a test seam (the convention on record, Runtime/AssemblyInfo.cs).
         /// </summary>
         public static int BarIndexOf(double startBeats, int beatsPerBar)
             => (int)System.Math.Floor(startBeats / System.Math.Max(1, beatsPerBar) + 1e-9);
 
         /// <summary>
+        /// MGP-ARTIC-SCHED-3 (D-SCHED-1=B): resolves the ArticulationSchedule
+        /// Random sentinel for one render — PerEvent or HoldThenTurn, 50/50
+        /// (D-SCHED-RND-POOL) — on the dedicated "|articsched" stream (one
+        /// NextDouble). Any other value passes through with no draw, so cards
+        /// that do not use the sentinel are byte-identical. Shared with the
+        /// bass composer.
+        /// </summary>
+        public static ArticulationSchedule ResolveSchedule(ArticulationSchedule cardSchedule, int trackSeed)
+        {
+            if (cardSchedule != ArticulationSchedule.Random) return cardSchedule;
+            var rng = new System.Random(SongOrchestrator.ResolveArticulationScheduleSeed(trackSeed));
+            return rng.NextDouble() < 0.5 ? ArticulationSchedule.PerEvent
+                                          : ArticulationSchedule.HoldThenTurn;
+        }
+
+        /// <summary>
+        /// MGP-ARTIC-SCHED-2 (D-SCHED-SPLIT): resolves the figure(s) of one chord
+        /// event. Fixed figure, no roller or PerEvent: exactly one segment and
+        /// exactly the pre-SCHED-2 calls (one NextFigure per event under Random),
+        /// so those renders are byte-identical. Under a bar plan, an event that
+        /// spans a bar whose plan figure differs is split at that bar boundary and
+        /// the remainder is re-articulated with the new figure; without this, a
+        /// 2-bar chord starting on bar 2 never reached the bar-3 turn (F-SCHED-1,
+        /// found by ear in ALWTTT MUSICA-1b, 2026-11-22). Draws are unchanged (the
+        /// plan still costs exactly two); each segment adds one history entry.
+        /// Shared by both emission sites (§8.4).
+        /// </summary>
+        internal static List<(double start, double dur, ChordExpressionType figure)> ResolveFigureSegments(
+            RandomArticulationRoller roller, ChordExpressionType chordExpression,
+            double startBeats, double durBeats, int beatsPerBar)
+        {
+            var segs = new List<(double, double, ChordExpressionType)>(1);
+            if (roller == null || chordExpression != ChordExpressionType.Random)
+            {
+                segs.Add((startBeats, durBeats, chordExpression));
+                return segs;
+            }
+
+            int firstBar = BarIndexOf(startBeats, beatsPerBar);
+            var fig = roller.NextFigure(firstBar);
+            if (roller.Schedule == ArticulationSchedule.PerEvent)
+            {
+                segs.Add((startBeats, durBeats, fig));
+                return segs;
+            }
+
+            int bpb = System.Math.Max(1, beatsPerBar);
+            double end = startBeats + durBeats;
+            double segStart = startBeats;
+            for (int bar = firstBar + 1; (double)bar * bpb < end - 1e-9; bar++)
+            {
+                if (roller.PeekPlanFigure(bar) == fig) continue;
+                double boundary = (double)bar * bpb;
+                segs.Add((segStart, boundary - segStart, fig));
+                segStart = boundary;
+                fig = roller.NextFigure(bar);   // pure lookup + history entry
+            }
+            segs.Add((segStart, end - segStart, fig));
+            return segs;
+        }
+
+        /// <summary>
         /// MGP-ALWTTT-DBG-1 (Ask A / ID-3): snapshot of the roller's resolved
         /// figure history (emission order). Null roller (fixed articulation)
         /// => null. Copy, not the live list.
         /// </summary>
-        private static List<ChordExpressionType> SnapshotRolls(
+        internal static List<ChordExpressionType> SnapshotRolls(
             RandomArticulationRoller roller)
             // CA-V1: a rate-only Random render builds a roller whose FIGURE
             // history stays empty. The DBG-1 contract is "fixed articulation
@@ -1840,35 +1918,41 @@ namespace MidiGenPlay.Composition
                     // MGP-ALWTTT-ARTIC-1: per-event figure resolution (null
                     // roller => fixed CA-T1 figure). Emit remains the single
                     // unconditional call; only the figure VALUE varies.
-                    var effectiveExpression =
-                        articRoller != null &&
-                        chordExpression == ChordExpressionType.Random
-                            ? articRoller.NextFigure(BarIndexOf(startBeats, beatsPerBar))
-                            : chordExpression;
+                    // MGP-ARTIC-SCHED-2: same segment resolution as the grid
+                    // path (both-sites discipline, §8.4).
+                    var figureSegments = ResolveFigureSegments(
+                        articRoller, chordExpression, startBeats, durBeats, beatsPerBar);
                     // CA-V1: independent axis on its own substream. A fixed
                     // figure with a Random rate rolls rates only, and vice versa.
+                    // One rate per event, shared by its segments.
                     var effectiveRate =
                         articRoller != null &&
                         arpeggioRate == ArpeggioRate.Random
                             ? articRoller.NextRate() : arpeggioRate;
-                    // CA-T2: same reshape+emit as the grid path.
-                    var emitVoicing = _reshaper.Reshape(playable, chordPcs, effectiveExpression);
 
-                    // MGP-TONALITY-1 Task 2 (log-only): same audit as the
-                    // grid site (both-sites discipline, argument-granular
-                    // per the MGP-ARTIC-RATE-1 lesson).
-                    for (int ai = 0; ai < emitVoicing.Count; ai++)
-                        Diagnostics.TonalityAudit.Check(
-                            "Backing", emitVoicing[ai], scaleNames, chordPcs,
-                            startBeats, beatsPerBar,
-                            part.Tonality, part.RootNote,
-                            "backing-progression", effectiveExpression.ToString(),
-                            _settings == null || _settings.tonalityAuditShowInfo);
+                    var eventJitter = velocityJitter.ForEvent(eventIndex);
+                    for (int si = 0; si < figureSegments.Count; si++)
+                    {
+                        var (segStart, segDur, effectiveExpression) = figureSegments[si];
+                        // CA-T2: same reshape+emit as the grid path.
+                        var emitVoicing = _reshaper.Reshape(playable, chordPcs, effectiveExpression);
 
-                    EmitWithAccents(pb, emitVoicing, startBeats, durBeats, beatSpan,
-                                      beatsPerBar, e.velocity, stepsPerBeat,
-                                      effectiveExpression, effectiveRate,
-                                      velocityJitter.ForEvent(eventIndex));
+                        // MGP-TONALITY-1 Task 2 (log-only): same audit as the
+                        // grid site (both-sites discipline, argument-granular
+                        // per the MGP-ARTIC-RATE-1 lesson).
+                        for (int ai = 0; ai < emitVoicing.Count; ai++)
+                            Diagnostics.TonalityAudit.Check(
+                                "Backing", emitVoicing[ai], scaleNames, chordPcs,
+                                segStart, beatsPerBar,
+                                part.Tonality, part.RootNote,
+                                "backing-progression", effectiveExpression.ToString(),
+                                _settings == null || _settings.tonalityAuditShowInfo);
+
+                        EmitWithAccents(pb, emitVoicing, segStart, segDur, beatSpan,
+                                          beatsPerBar, e.velocity, stepsPerBeat,
+                                          effectiveExpression, effectiveRate,
+                                          si == 0 ? eventJitter : eventJitter.ForEvent(si));
+                    }
 
                     chordMarkers.Add((startTime, rn, sym, degIdx, q));
                     eventIndex++;

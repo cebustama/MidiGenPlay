@@ -1,5 +1,58 @@
 # changelog-ssot
 
+## 2026-11-22 — MGP-BASS-DEGREES-2: half-note arpeggio rate
+
+`ArpeggioRate.Half = 4` (after the Random sentinel: never drawn, byte-identical), `ArpeggioIntervalBeats` = 2. From ALWTTT's Ballad palette (R‑5 in half notes). SSoT Bass §3.8b; test `HalfRate_TwoBeatsPerHit_AndNeverInTheRandomPool`. Suite pending (Claudio).
+
+## 2026-11-22 — MGP-BASS-PALETTE-1: bass cards as palettes, by level
+
+From ALWTTT MUSICA-1b: four bass cards (Root, Slap, Walking, Ballad), each a palette of variants tagged by level for the future track levels.
+
+- `BasslineCardConfigSO.TrackLevel`, `BassVariant`, `variants`, `ListensToDrums()`. `GenContext.songSeed` (set to `baseSeed` on both orchestrator paths). `SongOrchestrator.ResolveBassVariantSeed`. Readback `paletteVariant` / `paletteLevel` / `palettePerSong`.
+- `BassTrackComposer.ResolveBassVariant` (public, pure): level −1 = one variant per song (song seed); a level = per loop (track seed). Resolved before any card read; an empty palette is byte-identical.
+- SSoT Bass §3.8a. Tests: `Palette_Empty_PlaysTheCardItself`, `Palette_AllLevels_OneVariantPerSong_EveryVariantReachable`, `Palette_OneLevel_DrawsPerLoop_OnlyThatLevel`, `Palette_Card_RendersExactlyAsItsVariant`, `Palette_ListensToDrums_SeesTheVariants`. Suite pending (Claudio).
+
+## 2026-11-22 — MGP-BASS-DEGREES-1: DegreeCycle tone mode (root–fifth–octave)
+
+From ALWTTT MUSICA-1b D-BASS-CARDS=B: the demo had only walking and slap; root–fifth–octave was only approximate (Phrases F6/F10).
+
+- `BassArpeggioToneMode.DegreeCycle = 3`, `BassCycleDegree` enum, card fields `degreeCycle` (default R 5 8 5) and `degreeCycleApproach`.
+- `BassTrackComposer`: DegreeCycle branch inside the figure-segment loop (WALK-2 emission shape) + `BuildDegreeCycleLine` (public, pure). Other tone modes byte-identical.
+- SSoT Bass §3.8b. Test `DegreeCycle_RootFifthOctave_WithApproachIntoTheNextRoot`. Suite pending (Claudio).
+
+## 2026-11-22 — MGP-BASS-PHRASE-SLAP-1: Phrases with the slap technique
+
+From ALWTTT MUSICA-1b: Slap Groove on Phrases Funk sounded «slap tras slap, sin pops» — Phrases has no slap vocabulary (it replaces the pocket), and under a four-on-the-floor kick every phrase is F3 (root + approach). D-SLAP-VAR=A+C (Claudio).
+
+- `BasslineCardConfigSO.PhraseTechnique { Fingered, Slap }` + `phraseTechnique` (Fingered default: byte-identical).
+- `BassTrackComposer.RealizeSlapPhrase` (public, pure): degree classes → slap / pop, approach → octave pop (p 0.6), off-beat octave pop in ≥ ¾-beat silences (p 0.7), ghost before a pop (p 0.35). Planner untouched (JS parity).
+- SSoT Bass §3.9 «Slap technique». Tests: `SlapTechnique_ClassifiesDegrees_AndCapsTheGate`, `SlapTechnique_FourOnTheFloor_AddsOffBeatOctavePops_Deterministically` (BassPhrasePlannerTests). Suite pending (Claudio).
+
+## 2026-11-22 — MGP-ARTIC-SCHED-4: the improvised walk turns too (F-SCHED-2)
+
+From ALWTTT MUSICA-1b: the A/B «ambos cambiando» with Walking Bass gave identical bytes — ImprovisedWalk took the start-bar figure, and with 2-bar chords every event starts on an A bar. D-SCHED-WALK=B (Claudio): fixed now.
+
+- `BassTrackComposer`: the ImprovisedWalk branch moved inside the figure-segment loop (decoupled path). Per segment: `PlanHits(fsFigure, rate, fsStart, fsLen, …, fsJitter)` and `BuildWalkLine(…, fs == 0 ? eventIndex : eventIndex ^ (fs << 20), …)`. One segment = the exact pre-batch calls (byte-identical for every PerEvent / fixed-figure card).
+- Tooltip of `articulationSchedule` and SSoT Bass §3.1 note updated. Test: `Bass_ImprovisedWalk_HoldThenTurn_TwoBarChords_WalkTurnsOnTheTurnBar`. Suite pending (Claudio).
+
+## 2026-11-22 — MGP-ARTIC-SCHED-3: Random schedule + the bass reads the plan
+
+From ALWTTT MUSICA-1b: Claudio wants both PerEvent and HoldThenTurn reachable in the game (D-SCHED-1=B) and the bass turning with the chords (D-SCHED-BASS=B), in the same session. Suite pending (Claudio).
+
+- `ArticulationSchedule.Random = 3` (append-only): per render, PerEvent or HoldThenTurn 50/50 (D-SCHED-RND-POOL) on the new `"|articsched"` stream (`SongOrchestrator.ResolveArticulationScheduleSeed`); `ChordTrackComposer.ResolveSchedule` (public, shared with the bass). Readback `articulationSchedule` / `articulationScheduleFromRandom`.
+- `BasslineCardConfigSO`: `articulationSchedule`, `articulationPhraseBars`, `articulationAlternateEvery`. `BassTrackComposer`: roller with the schedule; `ResolveFigureSegments` (now shared) splits the decoupled path at a turn; pocket / ImprovisedWalk / Phrases take the start-bar figure. The bass now reports `resolvedFigures`.
+- Byte-identical: every card not using the sentinel and every bass card on PerEvent (all serialized bass cards). `SnapshotRolls` internal.
+- SSoT Backing §8.5 «Random sentinel» / «Bass», Bass §3.1 note. Tests (same file): `ResolveSchedule_PassesThroughAndRandomDrawsBothValues`, `RandomSchedule_RendersExactlyAsTheScheduleItResolvedTo`, `Bass_HoldThenTurn_TwoBarChords_TurnsOnTheSameBarsAsTheBacking`, `Bass_PerEvent_OneFigurePerEvent`.
+
+## 2026-11-22 — MGP-ARTIC-SCHED-2: the plan turns inside long chords
+
+From ALWTTT MUSICA-1b (A/B by ear, Wormus Major over `Prog_Maj_AxisRot_8c`, IV(2) I(2) V(2) vi(2)): HoldThenTurn N = 4 never turned, because no chord starts on bars 3 and 7 (F-SCHED-1). Claudio asked to fix it in the same session. Suite pending (Claudio).
+
+- `ChordTrackComposer.ResolveFigureSegments` (both sites): under a plan, an event that crosses a bar whose plan figure differs is split there and re-articulated with the new figure (D-SCHED-SPLIT). One rate per event shared by its segments; segment k > 0 uses `ForEvent(eventIndex).ForEvent(k)` jitter.
+- `RandomArticulationRoller.PeekPlanFigure(bar)`: pure lookup, no draw, no history.
+- Byte-identical: PerEvent, fixed figures, and plans whose turns fall on chord onsets (all SCHED-1 tests). Not byte-identical: plans over chords longer than a bar (that is the fix). `resolvedFigures` lists segments under a plan.
+- SSoT Backing §8.5 «Split». Tests: `HoldThenTurn_TwoBarChords_SplitOnTheTurnBar`, `AlternateBars_TwoBarChords_SplitEveryBar`, `PerEvent_TwoBarChords_NeverSplits`, `SingleFigurePool_TwoBarChords_NoSplit_SameNotesAsPerEvent`.
+
 ## 2026-11-20 — MGP-ARTIC-SCHED-1: the chord articulation follows a bar plan
 
 From ALWTTT MUSICA-1: Random articulation sounded «muy random» even at reroll 0.25. Opt-in per card; byte-identical when off. Suite green (Claudio). Decisions D-SCHED-* taken as recommended defaults, pending Claudio's confirmation after the ALWTTT A/B.

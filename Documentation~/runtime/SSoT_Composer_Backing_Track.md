@@ -749,7 +749,16 @@ it.
   beatsPerBar)`: 0-based, absolute in the part (it keeps counting across
   progression repeats), from the Part meter (§5 of `SSoT_CONTRACTS.md`), so 3/4
   and 5/4 bars count correctly. Same helper at both emission sites (§8.4). An
-  event that spans bars takes the figure of the bar it STARTS in.
+  event that spans bars starts with the figure of the bar it STARTS in.
+- **Split (D-SCHED-SPLIT, MGP-ARTIC-SCHED-2, 2026-11-22).** Under a plan, an
+  event that crosses a bar whose plan figure differs is split at that bar
+  boundary and the remainder is re-articulated with the new figure (same
+  voicing, same rate, the segment's own jitter derivation). Found by ear in
+  ALWTTT (F-SCHED-1): with 2-bar chords on bars 0, 2, 4, 6, HoldThenTurn N = 4
+  never reached its turn. `ChordTrackComposer.ResolveFigureSegments`, shared by
+  both sites. PerEvent and fixed figures never split (byte-identical); a split
+  costs no draw (the plan is still two) and adds one history entry per segment,
+  so `resolvedFigures` lists segments, not events, under a plan.
 - **Anchor (D-SCHED-ANCHOR=A).** Phrases and blocks start at bar 0, the same
   anchor as the drum planner's `fillEveryNMeasures` (fills on bars N−1, 2N−1,
   …). With `articulationPhraseBars == fillEveryNMeasures` the turn lands on the
@@ -757,9 +766,19 @@ it.
   (D-SCHED-FILL=A). A phrase longer than the part never reaches its turn: the
   whole part plays A, as a fill period longer than the part plays no fill.
 - **Rate axis.** Unaffected: a Random rate stays per event under any schedule.
-- **Bass (D-SCHED-BASS=B).** Not wired in v1. `BassTrackComposer` builds its
-  roller without a schedule (`PerEvent`), so the bass is byte-identical; see
-  `SSoT_Composer_Bass_Track.md`.
+- **Random sentinel (D-SCHED-1=B, MGP-ARTIC-SCHED-3, 2026-11-22).**
+  `ArticulationSchedule.Random = 3` (append-only) is a selection sentinel: each
+  render draws `PerEvent` or `HoldThenTurn` 50/50 (D-SCHED-RND-POOL) with one
+  `NextDouble` on its own stream `SongOrchestrator.ResolveArticulationScheduleSeed`
+  (`"|articsched"`), so it never shifts the figure plan, the rolls or the rate
+  stream; per-loop variety follows the host's per-render seed.
+  `ChordTrackComposer.ResolveSchedule` resolves it before the roller is built
+  (the roller degrades an unresolved sentinel to PerEvent). A Random render is
+  byte-identical to a render of the schedule it resolved to (test-pinned).
+  Readback: `ResolvedTrackChoice.articulationSchedule` (never Random) and
+  `articulationScheduleFromRandom`.
+- **Bass (D-SCHED-BASS=B, wired in SCHED-3).** Same fields and rules on
+  `BasslineCardConfigSO`; see `SSoT_Composer_Bass_Track.md`.
 - **Observability.** `History` (and so `resolvedFigures`) records the planned
   figure per chord event; `DescribeRolls` prefixes `plan=<schedule>/<n> A=… B=…`.
 

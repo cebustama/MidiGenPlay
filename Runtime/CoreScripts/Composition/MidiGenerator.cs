@@ -90,6 +90,10 @@ namespace MidiGenPlay
             // shared rng stream. 0 when a composer runs outside GenerateOne
             // (direct test/tooling calls) — still deterministic.
             public int trackSeed;
+            // MGP-BASS-PALETTE-1 (D-BASS-DRAW): the render's base seed (the
+            // song seed ALWTTT passes as seedOverride), set by SongOrchestrator
+            // on both paths. 0 outside it (direct test / tooling calls).
+            public int songSeed;
             // MGP-ALWTTT-DBG-1 (Ask A, D-DBG2=A): per-track readback sink.
             // Installed/collected by SongOrchestrator.GenerateOne with the
             // SAME swap/restore discipline as rng and trackSeed. Composers

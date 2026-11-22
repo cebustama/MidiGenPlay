@@ -100,7 +100,10 @@ namespace MidiGenPlay.Composition
 
             // MGP-ARTIC-SCHED-1: an undefined value (only reachable by a cast)
             // degrades to PerEvent. Lengths are clamped, never rejected.
-            _schedule = Enum.IsDefined(typeof(ArticulationSchedule), schedule)
+            // MGP-ARTIC-SCHED-3: the Random sentinel is resolved by the composer
+            // (ResolveSchedule); reaching here unresolved degrades to PerEvent.
+            _schedule = Enum.IsDefined(typeof(ArticulationSchedule), schedule) &&
+                        schedule != ArticulationSchedule.Random
                 ? schedule : ArticulationSchedule.PerEvent;
             _phraseBars = Mathf.Max(2, phraseBars);
             _alternateEvery = Mathf.Max(1, alternateEvery);
@@ -191,6 +194,15 @@ namespace MidiGenPlay.Composition
                     return _planA;
             }
         }
+
+        /// <summary>
+        /// MGP-ARTIC-SCHED-2: pure plan lookup for a bar, with NO draw and NO
+        /// history entry. Valid only under a plan schedule after the first
+        /// <see cref="NextFigure(int)"/> drew A and B; used by the composer to
+        /// find where an event that spans bars must be split (D-SCHED-SPLIT).
+        /// </summary>
+        internal ChordExpressionType PeekPlanFigure(int barIndex)
+            => _hasPlan ? PlanFigure(barIndex) : _current;
 
         /// <summary>Plan schedule in effect (observability / tests).</summary>
         internal ArticulationSchedule Schedule => _schedule;

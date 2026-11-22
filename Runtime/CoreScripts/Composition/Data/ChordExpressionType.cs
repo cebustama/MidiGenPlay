@@ -190,6 +190,14 @@ namespace MidiGenPlay.Composition
         /// articulator it degrades to <see cref="Eighth"/> (never silent).
         /// </summary>
         Random = 3,
+
+        /// <summary>
+        /// MGP-BASS-DEGREES-2 (half notes): one note every two beats. Appended
+        /// AFTER the sentinel on purpose: the Random pool is "concrete members
+        /// with value &lt; Random", so Random never draws it and every existing
+        /// render is byte-identical.
+        /// </summary>
+        Half = 4,
     }
 
     /// <summary>
@@ -214,5 +222,12 @@ namespace MidiGenPlay.Composition
         /// articulationAlternateEvery bars (1 = ABAB, 2 = AABB), anchored at
         /// bar 0.</summary>
         AlternateBars = 2,
+
+        /// <summary>MGP-ARTIC-SCHED-3 (D-SCHED-1=B): selection SENTINEL, not
+        /// a schedule. Each render draws PerEvent or HoldThenTurn (50/50,
+        /// D-SCHED-RND-POOL) on its own "|articsched" stream, so per-loop
+        /// variety follows the host's per-render seed. Resolved by the
+        /// composer before the roller is built; the roller never sees it.</summary>
+        Random = 3,
     }
 }

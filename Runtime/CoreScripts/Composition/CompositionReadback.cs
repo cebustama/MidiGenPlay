@@ -124,6 +124,20 @@ namespace MidiGenPlay.Composition
         /// RandomArticulationRoller.History). Null when articulation is fixed.</summary>
         public List<ChordExpressionType> resolvedFigures;
 
+        /// <summary>Backing/Bassline under ChordExpressionType.Random,
+        /// MGP-ARTIC-SCHED-3: the bar-plan schedule this render used (never
+        /// the Random sentinel). Null when the figure is fixed.</summary>
+        public ArticulationSchedule? articulationSchedule;
+
+        /// <summary>True when <see cref="articulationSchedule"/> came from the
+        /// card's ArticulationSchedule.Random sentinel.</summary>
+        public bool articulationScheduleFromRandom;
+        // MGP-BASS-PALETTE-1: the palette variant this bass played (label or
+        // asset name), its level, and whether the draw was once per song.
+        public string paletteVariant;
+        public int paletteLevel = -1;
+        public bool palettePerSong;
+
         /// <summary>Melody procedural path: the phrase-archetype asset name
         /// chosen for each chord span, in span order (null entry = palette had
         /// entries but every archetype reference was null).</summary>

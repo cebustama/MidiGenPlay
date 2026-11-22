@@ -70,6 +70,17 @@
 
 ## Just completed
 
+- **ALWTTT MUSICA-1b requests (2026-11-22)** — articulation and bass, all asked by
+  Claudio in the same ALWTTT session, each byte-identical when unused. MGP-ARTIC-SCHED-2
+  (a plan turn splits a long chord), -3 (`ArticulationSchedule.Random`; the bass reads the
+  same plan), -4 (ImprovisedWalk splits too); MGP-BASS-PHRASE-SLAP-1 (`phraseTechnique`
+  Slap: octave pops and ghosts over the phrase planner, planner untouched);
+  MGP-BASS-DEGREES-1 (`BassArpeggioToneMode.DegreeCycle`, degree list such as R 5 8 5)
+  and -2 (`ArpeggioRate.Half`, never drawn by Random); **MGP-BASS-PALETTE-1** (bass card =
+  palette of variants tagged Basic / Mid / Advanced; all levels → one variant per song via
+  `GenContext.songSeed`, one level → per loop). Suite green (Claudio). Detail:
+  `changelog-ssot.md` and SSoT Bass §3.8a/§3.8b/§3.9. ALWTTT uses it: Conito's 4 bass cards.
+
 - **V4 — MGP-COMP-ACCENT-1 / -2 + MGP-BASS-TILE-1 (2026-11-20)** — the comping
   listens to the drum accents, as the bass does. Shared `AccentFollowSettings`
   block and `AccentFollowPlanner` (bass + chords), AttacksAndGaps, stab, full

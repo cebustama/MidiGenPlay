@@ -51,7 +51,8 @@ namespace MidiGenPlay.Composition
                  "phrase, figure B on the last (the turn). AlternateBars = A and B " +
                  "alternate every n bars. A and B come from the pool above (B != A " +
                  "when the pool has two or more figures), drawn once per render; " +
-                 "under a plan the reroll chance is ignored. Ignored unless " +
+                 "under a plan the reroll chance is ignored. Random (SCHED-3) = " +
+                 "each render draws PerEvent or HoldThenTurn, 50/50. Ignored unless " +
                  "chordExpression = Random.")]
         public ArticulationSchedule articulationSchedule = ArticulationSchedule.PerEvent;
 

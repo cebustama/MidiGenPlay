@@ -68,6 +68,24 @@ namespace MidiGenPlay.Composition
         public List<ChordExpressionWeight> randomFigureWeights =
             new List<ChordExpressionWeight>();
 
+        [Tooltip("MGP-ARTIC-SCHED-3 (D-SCHED-BASS=B). How the rolled figures are " +
+                 "laid over the bars, same semantics and same bar-0 anchor as the " +
+                 "backing card: PerEvent (default, byte-identical), HoldThenTurn, " +
+                 "AlternateBars, or Random (PerEvent / HoldThenTurn per render). " +
+                 "Equal phrase bars on bass and backing = both turn on the same bar. " +
+                 "Ignored unless chordExpression = Random; pocketed and Phrases " +
+                 "events take the figure of the bar they start in (walks split).")]
+        public ArticulationSchedule articulationSchedule = ArticulationSchedule.PerEvent;
+
+        [Tooltip("MGP-ARTIC-SCHED-3. Phrase length in bars for HoldThenTurn (minimum 2).")]
+        [Min(2)]
+        public int articulationPhraseBars = 4;
+
+        [Tooltip("MGP-ARTIC-SCHED-3. Block length in bars for AlternateBars " +
+                 "(1 = ABAB, 2 = AABB). Minimum 1.")]
+        [Min(1)]
+        public int articulationAlternateEvery = 1;
+
         [Tooltip("CA-V1 seeded per-hit velocity jitter, in MIDI velocity units " +
                  "(uniform in [-n, +n], clamped 1..127). 0 (default) = exact " +
                  "legacy velocities. Independent of the backing card's value.")]
@@ -83,6 +101,20 @@ namespace MidiGenPlay.Composition
             RepeatedNote = 0,   // SD-F2-2=A legacy: pulse on the selected note
             ChordToneWalk = 1,  // BASS-WALK-1: cycle root/3rd/5th
             ImprovisedWalk = 2, // B3 WALK-2: seeded walking line w/ approach notes
+            DegreeCycle = 3,    // MGP-BASS-DEGREES-1: the card's degree list, one per hit
+        }
+
+        /// <summary>MGP-BASS-DEGREES-1 (D-BASS-CARDS=B): one step of the
+        /// DegreeCycle list, relative to the chord root. Append-only.</summary>
+        public enum BassCycleDegree
+        {
+            Root = 0,
+            Third = 1,      // the chord's 3rd (major or minor, from its quality)
+            Fifth = 2,      // the chord's 5th (perfect 5th if the chord has none)
+            Octave = 3,     // root + 12
+            Sixth = 4,      // major 6th above the root
+            Seventh = 5,    // the chord's 7th, or a minor 7th if it has none
+            FifthBelow = 6, // the 5th an octave down (the country / polka bass)
         }
 
         [Tooltip("BASS-WALK-1 / B3 WALK-2. How ArpeggioUp/Down read a " +
@@ -98,6 +130,23 @@ namespace MidiGenPlay.Composition
          "line). Ignored by all non-arpeggio figures and bypassed on " +
          "pocketed events.")]
         public BassArpeggioToneMode arpeggioToneMode = BassArpeggioToneMode.RepeatedNote;
+
+        [Tooltip("MGP-BASS-DEGREES-1. DegreeCycle only: the degrees played, one " +
+                 "per arpeggio hit, cycled from each chord's start (Root Fifth " +
+                 "Octave Fifth = the classic root-fifth-octave). Rhythm, accents " +
+                 "and jitter are the arpeggio's (figure + Arpeggio Rate). Notes " +
+                 "above the register ceiling fold down an octave. Empty = Root.")]
+        public List<BassCycleDegree> degreeCycle = new List<BassCycleDegree>
+        {
+            BassCycleDegree.Root, BassCycleDegree.Fifth,
+            BassCycleDegree.Octave, BassCycleDegree.Fifth,
+        };
+
+        [Tooltip("MGP-BASS-DEGREES-1. DegreeCycle only: the LAST hit of each " +
+                 "chord becomes a half-step approach into the next chord's root " +
+                 "(from below; from above near the MIDI floor). Same chord " +
+                 "next = no approach.")]
+        public bool degreeCycleApproach = false;
 
         /// <summary>
         /// MGP-ALWTTT-BASS-POCKET-1 (D-PKT-WHAT=SlapPocket). Opt-in coupling of
@@ -563,6 +612,63 @@ namespace MidiGenPlay.Composition
                  "0 = the track seed alone. Change it to hear another take " +
                  "with the same settings (the 🎲 of the Taller de bajo).")]
         public int phraseSeed = 0;
+
+        /// <summary>MGP-BASS-PHRASE-SLAP-1 (D-SLAP-VAR=C): how the phrase
+        /// notes are played. Append-only.</summary>
+        public enum PhraseTechnique { Fingered = 0, Slap = 1 }
+
+        [Tooltip("Phrases mode: Fingered (default, the phrases as planned, " +
+                 "byte-identical) or Slap: roots / fifths / approaches become " +
+                 "slaps, octaves / sixths / sevenths pops (pocket velocity " +
+                 "boosts and gate), and a one-beat gap may get the disco " +
+                 "octave pop on its off-beat, sometimes with a ghost before. " +
+                 "Seeded by the phrase seed: same seed, same take.")]
+        public PhraseTechnique phraseTechnique = PhraseTechnique.Fingered;
+
+        /// <summary>MGP-BASS-PALETTE-1: a variant's track level. Inert today
+        /// (the draw spans every level); ALWTTT's track levels will filter by
+        /// it. Append-only.</summary>
+        public enum TrackLevel { Basic = 0, Mid = 1, Advanced = 2 }
+
+        /// <summary>MGP-BASS-PALETTE-1 (D-BASS-PALETTE=A): one entry of the
+        /// card's palette.</summary>
+        [Serializable]
+        public class BassVariant
+        {
+            [Tooltip("Name shown in readbacks. Empty = the config's asset name.")]
+            public string label;
+            [Tooltip("The bass configuration this variant plays. Its own " +
+                     "variants list is ignored (one level of palette).")]
+            public BasslineCardConfigSO config;
+            [Tooltip("Relative weight; <= 0 excludes the variant.")]
+            [Min(0f)] public float weight = 1f;
+            [Tooltip("Track level this variant belongs to.")]
+            public TrackLevel level = TrackLevel.Basic;
+        }
+
+        [Header("Palette (MGP-BASS-PALETTE-1)")]
+        [Tooltip("EMPTY = this card plays its own fields (byte-identical). " +
+                 "Otherwise the card plays ONE of these variants and every " +
+                 "field above is ignored. The draw spans all levels today, so " +
+                 "it happens once per song (song seed); restricted to one " +
+                 "level it would happen per loop (D-BASS-DRAW).")]
+        public List<BassVariant> variants = new List<BassVariant>();
+
+        /// <summary>True if this card, or any variant of its palette, reads
+        /// the drums (SlapPocket or any accent follow, Phrases included).
+        /// Hosts use it to key caches on the rhythm tracks.</summary>
+        public bool ListensToDrums()
+        {
+            if (ConfigListens(this)) return true;
+            if (variants != null)
+                foreach (var v in variants)
+                    if (v?.config != null && v.config != this && ConfigListens(v.config)) return true;
+            return false;
+        }
+
+        private static bool ConfigListens(BasslineCardConfigSO b) =>
+            b.pocketMode == PocketCouplingMode.SlapPocket ||
+            b.accentFollow != AccentFollowMode.Off;
 
         private void Reset()
         {

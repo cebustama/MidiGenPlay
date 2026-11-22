@@ -204,6 +204,7 @@ namespace MidiGenPlay.Composition
                     {
                         Settings = _settings,
                         rng = new System.Random(ResolveRepContextSeed(baseSeed, entry.PartIndex, rep)),
+                        songSeed = baseSeed,   // MGP-BASS-PALETTE-1
                         ChordVoicer = _voicer,
                         chordVoicingPreset = _settings.voiceLeading,
                         DefaultMelodicInstrument = part.Tracks.FirstOrDefault(t => t.Instrument != null)?.Instrument,
@@ -462,6 +463,7 @@ namespace MidiGenPlay.Composition
             {
                 Settings = _settings,
                 rng = new System.Random(partSeed),
+                songSeed = baseSeed,   // MGP-BASS-PALETTE-1
                 ChordVoicer = _voicer,
                 chordVoicingPreset = _settings.voiceLeading,
                 DefaultMelodicInstrument = part.Tracks.FirstOrDefault(t => t.Instrument != null)?.Instrument,
@@ -1100,6 +1102,19 @@ namespace MidiGenPlay.Composition
         // same part jitter independently by construction.
         public static int ResolveVelocityJitterSeed(int trackSeed)
             => StableHash32($"{trackSeed}|articvel");
+
+        // MGP-ARTIC-SCHED-3: dedicated substream for the ArticulationSchedule
+        // Random sentinel (one draw per render). Separate from "|artic" so the
+        // sentinel never shifts the figure plan or rolls.
+        /// <summary>MGP-BASS-PALETTE-1: the bass palette's variant draw. Fed the
+        /// song seed when the draw spans every level (one variant per song,
+        /// D-BASS-DRAW) or the track seed when it is restricted to one level
+        /// (a variant per loop).</summary>
+        public static int ResolveBassVariantSeed(int seed)
+            => StableHash32($"{seed}|bassvariant");
+
+        public static int ResolveArticulationScheduleSeed(int trackSeed)
+            => StableHash32($"{trackSeed}|articsched");
 
         // B3 WALK-2 (D-W2-RNG=B): dedicated walk substream seed. Consumed as
         // the KEY of a pure per-(event, hit) integer mix in BassTrackComposer
