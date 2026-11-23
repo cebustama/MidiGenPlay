@@ -775,6 +775,45 @@ namespace MidiGenPlay.Composition
                     // - structural byte-identity.
                     var carrierMap = BuildLegatoCarrierMap(pocketPlan);
 
+                    // MGP-BASS-JAZZ-1 J10 (jazz-funk): the jazz planner picks
+                    // the PITCHES of the pocket's note-emitting Slap hits; the
+                    // pocket keeps the rhythm, velocities and gates. null (the
+                    // default rhythmSource = Grid) = the lines below unchanged.
+                    int[] jazzPitch = null;
+                    var jazzFunk = bassStyle?.jazzWalk;
+                    if (jazzFunk != null && jazzFunk.enabled &&
+                        jazzFunk.rhythmSource == JazzWalkSettings.RhythmSource.Pocket &&
+                        chordPcs.Length >= 2)
+                    {
+                        var mainIdx = new List<int>();
+                        var jgrid = new List<ChordArticulator.Hit>();
+                        for (int k = 0; k < pocketPlan.Count; k++)
+                            if (carrierMap[k] < 0 && pocketPlan[k].articulation == SelfPocketStep.Slap)
+                            {
+                                mainIdx.Add(k);
+                                jgrid.Add(new ChordArticulator.Hit(pocketPlan[k].startBeats,
+                                    pocketPlan[k].lenBeats, pocketPlan[k].velocity, 0));
+                            }
+                        if (jgrid.Count > 0)
+                        {
+                            var js = jazzFunk.Clone();
+                            js.twoFeelBars = 0; js.skips = 0f; js.jazzDynamics = false;
+                            js.turnFill = JazzWalkSettings.TurnFill.Off;
+                            var nextCe = orderedEvents[(eventIndex + 1) % orderedEvents.Count];
+                            var nextRootPc = TransposeNoteName(
+                                scaleNames[(int)nextCe.degree], nextCe.degreeAccidental);
+                            var planned = JazzWalkPlanner.Plan(js, jgrid, chordPcs, nextRootPc,
+                                scaleNames, oct, registerCeiling, registerFloor, bandLow, bandHigh,
+                                beatsPerBar, bassStyle.articulationPhraseBars, walkSeed, eventIndex,
+                                approachesNext: true);
+                            jazzPitch = new int[pocketPlan.Count];
+                            for (int k = 0; k < jazzPitch.Length; k++) jazzPitch[k] = -1;
+                            for (int j = 0; j < mainIdx.Count && j < planned.Count; j++)
+                                jazzPitch[mainIdx[j]] = planned[j].Pitch;
+                        }
+                    }
+                    int jazzSounding = -1;   // the last jazz pitch struck (ghosts and pops follow it)
+
                     // Legato chain state (D-BEND-ANCHOR=A): reset at every
                     // note-emitting hit. carrierMap[0] is always -1, so the
                     // state is always seeded before any tail reads it.
@@ -853,6 +892,34 @@ namespace MidiGenPlay.Composition
                                 break;
                         }
 
+                        // J10: jazz pitches on the slaps; ghosts are dead notes
+                        // on the sounding jazz pitch, pops its octave (folded).
+                        if (jazzPitch != null)
+                        {
+                            if (jazzPitch[k] >= 0) jazzSounding = jazzPitch[k];
+                            else if (jazzSounding < 0)
+                            {   // before the first slap: the line's first note
+                                for (int q = k + 1; q < jazzPitch.Length; q++)
+                                    if (jazzPitch[q] >= 0) { jazzSounding = jazzPitch[q]; break; }
+                            }
+                            if (jazzSounding >= 0)
+                            {
+                                switch (h.articulation)
+                                {
+                                    case SelfPocketStep.Slap:
+                                    case SelfPocketStep.Ghost:
+                                        hitNote = NoteTheory.Get((SevenBitNumber)jazzSounding);
+                                        break;
+                                    case SelfPocketStep.Pop:
+                                    case SelfPocketStep.GhostPop:
+                                        int up = jazzSounding + 12;
+                                        hitNote = NoteTheory.Get((SevenBitNumber)(
+                                            up > registerCeiling || up > 127 ? jazzSounding : up));
+                                        break;
+                                }
+                            }
+                        }
+
                         // Note-emitting hit => new chain anchor.
                         chainPitch = hitNote.NoteNumber;
                         chainDetune = 0;
@@ -925,6 +992,26 @@ namespace MidiGenPlay.Composition
                             var grid = ChordArticulator.PlanHits(
                                 fsFigure, effectiveRate, fsStart, fsLen,
                                 beatsPerBar, 1, ce.velocity, fsJitter);
+                            // MGP-BASS-JAZZ-1: the jazz vocabulary replaces the
+                            // PITCH and NOTE plan of this segment (same grid, same
+                            // single Emit). Off (default) = the WALK-2 call below.
+                            var jazz = bassStyle?.jazzWalk;
+                            if (jazz != null && jazz.enabled)
+                            {
+                                var notes = JazzWalkPlanner.Plan(
+                                    jazz, grid, chordPcs, nextRootPc, scaleNames,
+                                    oct, registerCeiling, registerFloor, bandLow, bandHigh,
+                                    beatsPerBar, bassStyle.articulationPhraseBars,
+                                    walkSeed, fs == 0 ? eventIndex : unchecked(eventIndex ^ (fs << 20)),
+                                    approachesNext: fs == figureSegments.Count - 1);
+                                foreach (var jn in notes)
+                                    _segments.Add(new EmitSegment(
+                                        new[] { NoteTheory.Get((SevenBitNumber)jn.Pitch) },
+                                        jn.Start, jn.Dur,
+                                        ChordExpressionType.Block, effectiveRate,
+                                        jn.Velocity, default));
+                                continue;
+                            }
                             // SCHED-4: later segments get their own variation key
                             // (fs == 0 keeps eventIndex, so one segment is unchanged).
                             var line = BuildWalkLine(

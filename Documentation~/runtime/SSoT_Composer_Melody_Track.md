@@ -215,9 +215,39 @@ Taller de melodías composer (ALWTTT `Docs/reference/taller-melodia/motor-canto.
 - **Guarantees** (tests): every note is a scale degree of the part tonality (never chromatic);
   with a 7-note scale and chord-on-strong, every non-cadence note on beats 1 and 3 is a tone of
   that diatonic triad (`SevenNoteScales_StrongBeats_AreChordTones`, 8.736 notes swept). Phrase
-  ends aim at the key (cadence), not at the chord. **Known gap:** a chromatic chord (blues I7,
-  secondary dominants, borrowed chords) is heard as its diatonic triad, so the melody can clash
-  with its altered tone.
+  ends aim at the key (cadence), not at the chord. ~~Known gap: a chromatic chord is heard as
+  its diatonic triad~~ — closed by MGP-MEL-CHORDFIT-1 (below). With the MUSICA-1c passes on,
+  notes can carry `alter` (chromatic: chord fit, blue notes, riff colours); with them off the
+  scale-degree guarantee above still holds.
+- **Passes (ALWTTT MUSICA-1c, 2026-11-23; all opt-in, append-only, own salts so the JS parity
+  of Free form holds).** Order inside `Plan`: holds → slides → form → rise → signature → blues →
+  chord fit → resolve ends.
+  - `form` Free / QuestionAnswer / AAB + `motifBars`, `climax`, `randomFigure` (salt "fig";
+    never draws Riff) — MGP-MEL-FORM-1. The motif repeats with the rhythm intact; the question
+    steps up into the 5th, the answer down into the tonic; downbeats snap to the new chord;
+    the climax runs the last block up to its peak.
+  - `holds`, `slides` (salts "hold", "slide") — MGP-MEL-HOLD-1. `Note.slur`; the composer wraps
+    slurred groups in CC68 127/0 (`MarkSlurs`), and a voice may sing them on one syllable.
+  - `blueNotes` (salts "blue3/7/5") — MGP-MEL-BLUES-1: ♭3 grace slurred into the 3rd, ♭7 except
+    over chord root V, ♭5 passing on weak beats; 7-note major-type scales only. `Note.blue`.
+  - Chord fit — MGP-MEL-CHORDFIT-1: `Plan(..., chordPcsAt)` receives the sounding chord's pitch
+    classes relative to the tonic (`MelodyTrackComposer.ChordPcsLookup`: degree +
+    `degreeAccidental` + quality, as the Chord and Bass composers build it). Only chords with an
+    out-of-scale tone are touched: a downbeat within a major third of the colour tone takes it,
+    other strong beats take a chord tone, any semitone clash moves to the nearest chord tone.
+    Blue notes are skipped. Output MIDI = `DegreeToMidi + alter`.
+  - `rise` (degrees) — MGP-MEL-RISE-1: phrase k lifts by round(k·rise/(n−1)) with a chord
+    re-snap; the last note is the peak (lowest tonic above every other note), two notes run into it.
+  - Resolve ends — MGP-MEL-RESOLVE-1 (needs `chordPcsAt`): every phrase end is a chord tone; the
+    final note is the tonic if the final chord holds it, else a tone shared with the home triad,
+    else the nearest chord tone; with climax or rise it never drops more than 2 semitones.
+  - `Figure.Riff` (appended = 7, salt "riff") — MGP-MEL-RIFF-1: its own generator (`PlanRiff`),
+    then chord fit and resolve ends. The chord root as a low pedal in one-bar cells on the 8th grid
+    with holes (sung 16ths fell behind the beat), notes at 70 % of their slot, accents on strong
+    beats, ♭2/♭3/♭5 colour (`blue`, kept) on weak beats at the bar's end; AA′ ends on the 5th /
+    root, the last on the tonic, held. No holds, slides, signature, rise or climax.
+  - Tests: `MelodyFigurePlannerTests` (FORM, CHORDFIT, RESOLVE, RISE, HOLD, BLUES, RIFF; rules
+    for singing figures iterate `Melodic`, every figure but Riff).
 - **Signature** (D-MELFIG-12 = A, fixed in JS and C#): the note before each signature is trimmed
   exactly to it, so they never overlap (`Signature_IsNeverOverlappedByThePreviousNote`).
 - **Register.** One root octave, `ChooseFigureRootOctave`, the one that keeps the whole planned

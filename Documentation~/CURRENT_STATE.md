@@ -70,6 +70,13 @@
 
 ## Just completed
 
+- **ALWTTT MUSICA-1c requests (2026-11-23)** — MGP-BASS-JAZZ-1 (`JazzWalkPlanner`) and J10
+  (`rhythmSource = Pocket`, jazz-funk); the figure melody gains form (AA′, AAB, climax, random
+  figure), the real chord (CHORDFIT-1, `Note.alter`), holds and slurred slides (CC68), blue notes,
+  rise, resolving ends and the `Riff` figure. All opt-in, byte-identical when off; suite green
+  (Claudio). Detail: `changelog-ssot.md`, SSoT Melody §7.3, SSoT Bass §3.6ter. ALWTTT uses it:
+  Conito's Jazz Funk card, Ziggy's Showtime, Rise Up, Blues, Balada and Grito.
+
 - **ALWTTT MUSICA-1b requests (2026-11-22)** — articulation and bass, all asked by
   Claudio in the same ALWTTT session, each byte-identical when unused. MGP-ARTIC-SCHED-2
   (a plan turn splits a long chord), -3 (`ArticulationSchedule.Random`; the bass reads the

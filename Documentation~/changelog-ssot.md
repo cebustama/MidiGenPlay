@@ -1,5 +1,20 @@
 # changelog-ssot
 
+## 2026-11-23 — ALWTTT MUSICA-1c: jazz walk, jazz-funk and the figure melody's form, chords, ends and riff
+
+All asked by Claudio in the ALWTTT MUSICA-1c session (authorized edits here). Every new field is append-only and off by default: byte-identical when unused, and the Taller de melodías JS parity holds for Free form with the new passes off. Suite green (Claudio, Unity Test Runner, after the last change).
+
+- **MGP-BASS-JAZZ-1.** `JazzWalkSettings` (`BasslineCardConfigSO.jazzWalk`, `enabled` false by default) + pure `JazzWalkPlanner` over the Improvised Walk: passing tones on 2 and 3, enclosures, approach by the next chord's fifth, ghosted triplet skips, jazz dynamics (lift on 2 and 4, legato), bar-long contour, fill-bar turn (8ths or triplets into the next root), two-feel bars. SSoT Bass §3.6ter. Tests `JazzWalkPlannerTests` (12).
+- **J10 (jazz-funk).** `jazzWalk.rhythmSource = Pocket`: the jazz note choice rides the SelfPocket rhythm (ghosts stay ghosts, pops octaves); `Grid` (default) unchanged. Test `RhythmSource_DefaultsToGrid`.
+- **MGP-MEL-FORM-1.** `Settings.form` Free / QuestionAnswer (AA′) / AAB, `motifBars`, `climax`, `randomFigure` (own salt "fig"). The motif repeats; the question steps up into the 5th, the answer down into the tonic; downbeats snap to the new chord; climax runs the last block up to the peak.
+- **MGP-MEL-CHORDFIT-1.** `Plan(..., chordPcsAt)`: the real chord (degree accidental + quality, as Chord/Bass build it; `MelodyTrackComposer.ChordPcsLookup`). Only chords with out-of-scale tones are touched: downbeat → the colour tone, other strong beats → a chord tone, semitone clash → nearest chord tone. Note fields `alter` (semitones on top of the degree). Closes the known gap of §7.3.
+- **MGP-MEL-HOLD-1.** `holds` (sustained notes) and `slides` (a sustain then two slurred steps up). `Note.slur`; the composer marks slurred groups with CC68 (legato footswitch) 127/0, which a voice can read.
+- **MGP-MEL-BLUES-1.** `blueNotes` (7-note major-type scales): ♭3 grace slurred into the 3rd, ♭7 except over V, ♭5 passing on weak beats; keyed by beat in the motif so repeats repeat. `Note.blue` skips the chord fit.
+- **MGP-MEL-RISE-1.** `rise` (degrees): each phrase starts higher; the last note is the peak (the lowest tonic above every other note), with a short run into it.
+- **MGP-MEL-RESOLVE-1.** Phrase ends are chord tones; the final note goes to the tonic if its chord holds it, else a tone shared with the home triad, else the nearest chord tone; with a climax/rise it never drops more than 2 semitones.
+- **MGP-MEL-RIFF-1.** `Figure.Riff` (appended, value 7; never drawn by `randomFigure`; own salt "riff"): the chord root as a low pedal hammered in 8ths with holes (all on the 8th grid: a sung 16th at 130 BPM fell behind the beat), short notes, accents on strong beats, ♭2/♭3/♭5 colour on weak beats at the bar's end (`blue`, kept), AA′ ends on the 5th / root, last on the tonic and held.
+- SSoT Melody §7.3 rewritten for the passes. Tests in `MelodyFigurePlannerTests` (MGP-MEL-FORM-1 … RIFF-1, 17 new; the melodic-only rules iterate `Melodic`, every figure but Riff).
+
 ## 2026-11-22 — MGP-BASS-DEGREES-2: half-note arpeggio rate
 
 `ArpeggioRate.Half = 4` (after the Random sentinel: never drawn, byte-identical), `ArpeggioIntervalBeats` = 2. From ALWTTT's Ballad palette (R‑5 in half notes). SSoT Bass §3.8b; test `HalfRate_TwoBeatsPerHit_AndNeverInTheRandomPool`. Suite pending (Claudio).

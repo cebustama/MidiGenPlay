@@ -625,6 +625,14 @@ namespace MidiGenPlay.Composition
                  "Seeded by the phrase seed: same seed, same take.")]
         public PhraseTechnique phraseTechnique = PhraseTechnique.Fingered;
 
+        [Header("Jazz walk (MGP-BASS-JAZZ-1, Improvised Walk only)")]
+        [Tooltip("Off (default) = the plain Improvised Walk, byte-identical. On = " +
+                 "passing tones, more approaches, skips, jazz dynamics, contour, a " +
+                 "run on the fill bar and an optional two-feel. Only acts with " +
+                 "Arpeggio Tone Mode = Improvised Walk on ArpeggioUp/Down events. " +
+                 "The fill bar is the last of each Articulation Phrase Bars phrase.")]
+        public JazzWalkSettings jazzWalk = new JazzWalkSettings();
+
         /// <summary>MGP-BASS-PALETTE-1: a variant's track level. Inert today
         /// (the draw spans every level); ALWTTT's track levels will filter by
         /// it. Append-only.</summary>

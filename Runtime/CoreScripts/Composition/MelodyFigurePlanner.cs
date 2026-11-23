@@ -25,11 +25,21 @@ namespace MidiGenPlay.Composition
     {
         public const int BeatsPerBar = 4;
 
-        public enum Figure { Staircase, ZigZag, Leaps, Wave, Pedal, Sequence, Walk }
+        // Riff (MGP-MEL-RIFF-1, D16) appended: not in the workshop page; never drawn by randomFigure.
+        public enum Figure { Staircase, ZigZag, Leaps, Wave, Pedal, Sequence, Walk, Riff }
         public enum Direction { Up, Down, Arch, Valley }
         public enum AtTop { Bounce, Octave }
         public enum RhythmMode { Cells, RiseUp }
         public enum PedalAnchor { Tonic, Fifth }
+        /// <summary>
+        /// MGP-MEL-FORM-1: the phrase form over the figure. Free = the workshop's melody
+        /// (byte-identical). QuestionAnswer = AA′: the first <c>motifBars</c> bars are the
+        /// motif; it repeats exactly, and only its last two notes change — the question
+        /// steps up into the 5th (open), the answer steps down into the tonic (closed).
+        /// AAB = the blues line: the motif twice (both questions), then a free answer that
+        /// closes on the tonic. Append-only.
+        /// </summary>
+        public enum Form { Free = 0, QuestionAnswer = 1, AAB = 2 }
 
         /// <summary>The workshop's «Melodía nueva» controls (MEL_DEF defaults).</summary>
         [Serializable]
@@ -56,6 +66,26 @@ namespace MidiGenPlay.Composition
             public int phraseBars = 4;         // frase
             public int period = 8;             // periodo (Ola)
             public PedalAnchor pedal = PedalAnchor.Tonic;
+            // MGP-MEL-FORM-1 (append-only, not in the workshop page: Free keeps the JS parity).
+            public Form form = Form.Free;
+            public int motifBars = 2;          // the motif's length in bars
+            public bool climax = true;         // with a form: the last phrase climbs to the melody's peak
+            // MGP-MEL-FORM-1: the figure and direction drawn from the seed (salt "fig"), so
+            // each song has another motif shape. Off = the card's figure.
+            public bool randomFigure = false;
+            // MGP-MEL-HOLD-1 (D15): chance that a note on beat 1 or 3 is held over the notes
+            // after it (up to the next strong beat), so the voice sustains (and its vibrato shows).
+            public double holds = 0;
+            // MGP-MEL-HOLD-1 (D15): chance that a held note ends in a slurred climb (2 notes up,
+            // no new syllable: the voice slides up without cutting). Note.slur marks them.
+            public double slides = 0;
+            // MGP-MEL-BLUES-1 (D13): chance of each blues inflection (major-type scales only):
+            // the blue third (a slurred b3 bending into the 3rd), the b7 instead of the leading
+            // tone (except over V), and the b5 as a passing note between the 4th and the 5th.
+            public double blueNotes = 0;
+            // MGP-MEL-RISE-1 (MUSICA-1c, Rise Up must rise): degrees the line climbs across the
+            // part, phrase by phrase (0 = off), and the last note is the melody's peak.
+            public int rise = 0;
 
             public Settings Clone() => (Settings)MemberwiseClone();
         }
@@ -65,6 +95,10 @@ namespace MidiGenPlay.Composition
             public double beat, dur;
             public int degree, velocity, bar;
             public bool phraseEnd, signature;
+            // appended (MGP-MEL-CHORDFIT-1 / HOLD-1 / BLUES-1): semitones added to the degree's
+            // pitch; a slurred continuation of the previous note; a deliberate blue note.
+            public int alter;
+            public bool slur, blue;
         }
 
         // ------------------------------------------------------------- azar
@@ -200,8 +234,13 @@ namespace MidiGenPlay.Composition
         /// scale degree of the chord root sounding at a bar/beat (the page: one chord
         /// per bar from its progression; the game: the shared Backing progression).
         /// </summary>
+        /// <param name="chordPcsAt">MGP-MEL-CHORDFIT-1 (optional): the pitch classes (0..11 from
+        /// the tonic) of the chord that really sounds at a bar/beat, accidentals and quality
+        /// included. When given, no note ends a semitone from a tone of a chromatic chord, and
+        /// strong beats over it lean on its colour tone (the one outside the scale).</param>
         public static List<Note> Plan(Settings p, int seed, int bars, IReadOnlyList<int> scale,
-                                      Func<int, double, int> chordRootDegreeAt)
+                                      Func<int, double, int> chordRootDegreeAt,
+                                      Func<int, double, int[]> chordPcsAt = null)
         {
             if (p == null) throw new ArgumentNullException(nameof(p));
             int L = scale.Count;
@@ -209,6 +248,26 @@ namespace MidiGenPlay.Composition
             var rr = RngOf(seed, "rit");
             int phraseBars = Math.Max(1, p.phraseBars);
             if (phraseBars != p.phraseBars) { p = p.Clone(); p.phraseBars = phraseBars; }
+            if (p.randomFigure)
+            {
+                // own salt: the "mel" and "rit" draws (and the JS parity) stay as they were
+                var fr = RngOf(seed, "fig");
+                p = p.Clone();
+                p.figure = RandomFigures[(int)Math.Floor(fr.Next() * RandomFigures.Length)];
+                p.direction = RandomDirections[(int)Math.Floor(fr.Next() * RandomDirections.Length)];
+            }
+
+            // MGP-MEL-RIFF-1 (D16): its own generator and salt; the other figures never reach it.
+            if (p.figure == Figure.Riff)
+            {
+                var riff = PlanRiff(p, seed, bars, scale, chordRootDegreeAt);
+                if (chordPcsAt != null)
+                {
+                    riff = FitToChords(riff, scale, chordPcsAt);
+                    riff = ResolveEnds(riff, scale, chordPcsAt, false);
+                }
+                return riff;
+            }
 
             var rhythm = Rhythm(p, bars, rr);
             int N = rhythm.Count;
@@ -319,6 +378,12 @@ namespace MidiGenPlay.Composition
                 notes.Add(new Note { beat = rt.beat, dur = rt.dur, degree = g, velocity = vel, bar = rt.bar, phraseEnd = rt.phraseEnd });
             }
 
+            // own salts: the "mel"/"rit" draws (and the JS parity) are untouched when these are 0
+            if (p.holds > 0) notes = ApplyHolds(p, notes, seed);
+            if (p.slides > 0) notes = ApplySlides(p, notes, seed, L);
+            if (p.form != Form.Free) notes = ApplyForm(p, notes, bars, scale, chordRootDegreeAt);
+            if (p.rise > 0) notes = ApplyRise(p, notes, bars, scale, chordRootDegreeAt);
+
             // firma de Ziggy: vecina superior rápida antes del cierre de cada frase
             // (la «caída» es de la voz y no se porta).
             if (p.signature)
@@ -341,7 +406,407 @@ namespace MidiGenPlay.Composition
                 }
                 notes = notes.OrderBy(n => n.beat).ToList(); // stable, like Array.prototype.sort
             }
+            if (p.blueNotes > 0) notes = ApplyBlues(p, notes, seed, scale, chordRootDegreeAt);
+            if (chordPcsAt != null) notes = FitToChords(notes, scale, chordPcsAt);
+            if (chordPcsAt != null) notes = ResolveEnds(notes, scale, chordPcsAt, p.climax || p.rise > 0);
             return notes;
+        }
+
+        // ------------------------------------------------------------- holds and slides (D15)
+        static bool Strong(double beat) => Math.Abs(((beat % 2) + 2) % 2) < 1e-6;
+
+        static bool Roll(int seed, string salt, double key, double chance) =>
+            chance > 0 && RngOf(seed ^ Fnv1a(key.ToString("0.###", System.Globalization.CultureInfo.InvariantCulture)), salt).Next() < chance;
+
+        static List<Note> ApplyHolds(Settings p, List<Note> notes, int seed)
+        {
+            var output = new List<Note>(notes.Count);
+            for (int i = 0; i < notes.Count; i++)
+            {
+                var n = notes[i];
+                if (!n.phraseEnd && Strong(n.beat) && Roll(seed, "hold", n.beat, p.holds))
+                {
+                    double until = Math.Floor(n.beat / 2 + 1e-9) * 2 + 2;     // the next strong beat
+                    int j = i + 1;
+                    while (j < notes.Count && notes[j].beat < until - 1e-9 && !notes[j].phraseEnd) j++;
+                    if (j > i + 1)
+                    {
+                        n.dur = (j < notes.Count ? Math.Min(until, notes[j].beat) : until) - n.beat;
+                        output.Add(n); i = j - 1; continue;
+                    }
+                }
+                output.Add(n);
+            }
+            return output;
+        }
+
+        static List<Note> ApplySlides(Settings p, List<Note> notes, int seed, int L)
+        {
+            var output = new List<Note>(notes.Count + 8);
+            foreach (var n in notes)
+            {
+                if (n.dur >= 1.5 - 1e-9 && !n.phraseEnd && Roll(seed, "slide", n.beat, p.slides))
+                {
+                    // sustain, then climb two steps in the last beat, slurred (one syllable)
+                    var head = n; head.dur = n.dur - 1; output.Add(head);
+                    for (int k = 1; k <= 2; k++)
+                        output.Add(new Note { beat = n.beat + n.dur - 1 + (k - 1) * 0.5, dur = 0.5, degree = n.degree + k,
+                                              velocity = n.velocity, bar = n.bar, slur = true });
+                    continue;
+                }
+                output.Add(n);
+            }
+            return output;
+        }
+
+        // ------------------------------------------------------------- blues (D13)
+        /// <summary>Music Lab (progression-blues-menor §3a; Goodbye Pork Pie Hat §2; Thrill §2, §7;
+        /// SIBLY §7): the b3 against the chord's 3rd «es el sonido del blues», bent toward it;
+        /// the b7 (mixolydian / blues scale) except over V7, where the line aims for the leading
+        /// tone; the b5 as an expressive passing note. Decisions are keyed by the beat inside the
+        /// motif, so a repeated motif repeats its blue notes too.</summary>
+        static List<Note> ApplyBlues(Settings p, List<Note> notes, int seed, IReadOnlyList<int> scale,
+                                     Func<int, double, int> chordRootDegreeAt)
+        {
+            if (scale.Count != 7 || scale[2] != 4) return notes;       // a major-type third: where blues bites
+            const int L = 7;
+            double span = Math.Max(1, p.motifBars) * BeatsPerBar;
+            double Key(double beat) => p.form == Form.Free ? beat : beat % span;
+            var output = new List<Note>(notes.Count + 8);
+            for (int i = 0; i < notes.Count; i++)
+            {
+                var n = notes[i];
+                int k = ((n.degree % L) + L) % L;
+                int chordRoot = ((chordRootDegreeAt(n.bar, n.beat) % L) + L) % L;
+                // blue third: a short b3 slurred into the 3rd (the bend from below)
+                if (k == 2 && n.alter == 0 && n.dur >= 0.5 && !n.signature && !n.slur && Roll(seed, "blue3", Key(n.beat), p.blueNotes))
+                {
+                    double g = Math.Min(0.25, n.dur / 3);
+                    output.Add(new Note { beat = n.beat, dur = g, degree = n.degree, alter = -1, blue = true,
+                                          velocity = n.velocity, bar = n.bar });
+                    n.beat += g; n.dur -= g; n.slur = true;
+                    output.Add(n); continue;
+                }
+                // b7 instead of the leading tone, unless the chord is V (aim for the leading tone there)
+                if (k == 6 && n.alter == 0 && chordRoot != 4 && Roll(seed, "blue7", Key(n.beat), p.blueNotes))
+                { n.alter = -1; n.blue = true; output.Add(n); continue; }
+                // b5 between the 4th and the 5th, off the strong beats
+                if (k == 3 && n.alter == 0 && !Strong(n.beat) && i + 1 < notes.Count
+                    && ((notes[i + 1].degree % L) + L) % L == 4 && Roll(seed, "blue5", Key(n.beat), p.blueNotes))
+                { n.alter = +1; n.blue = true; output.Add(n); continue; }
+                output.Add(n);
+            }
+            return output;
+        }
+
+        // ------------------------------------------------------------- chord fit (D14)
+        static int Semis(IReadOnlyList<int> scale, Note n) => DegreeToMidi(scale, 0, n.degree) + n.alter;
+
+        /// <summary>Writes the semitone <paramref name="t"/> (from the tonic) as degree + alter,
+        /// the degree whose pitch is closest (the lower one on a tie).</summary>
+        static void SetSemis(IReadOnlyList<int> scale, ref Note n, int t)
+        {
+            int best = n.degree, bd = int.MaxValue;
+            for (int d = n.degree - 3; d <= n.degree + 3; d++)
+            {
+                int diff = Math.Abs(t - DegreeToMidi(scale, 0, d));
+                if (diff < bd) { bd = diff; best = d; }
+            }
+            n.degree = best; n.alter = t - DegreeToMidi(scale, 0, best);
+        }
+
+        static int PcDist(int a, int b) { int d = ((a - b) % 12 + 12) % 12; return Math.Min(d, 12 - d); }
+
+        /// <summary>MGP-MEL-CHORDFIT-1. Only chords with a tone outside the scale are touched
+        /// (diatonic chords keep the workshop's rules and parity). Over such a chord: a note a
+        /// semitone from one of its tones moves to its nearest tone; a strong-beat note goes to
+        /// the colour tone (the borrowed one) when it is within a major third, else to the
+        /// nearest chord tone. Deliberate blue notes keep their bite.</summary>
+        static List<Note> FitToChords(List<Note> notes, IReadOnlyList<int> scale, Func<int, double, int[]> chordPcsAt)
+        {
+            var inScale = new HashSet<int>(scale.Select(x => ((x % 12) + 12) % 12));
+            for (int i = 0; i < notes.Count; i++)
+            {
+                var n = notes[i];
+                if (n.blue) continue;
+                var pcs = chordPcsAt(n.bar, n.beat);
+                if (pcs == null || pcs.Length == 0) continue;
+                var colour = pcs.Where(c => !inScale.Contains(((c % 12) + 12) % 12)).ToArray();
+                if (colour.Length == 0) continue;
+                int s = Semis(scale, n), pc = ((s % 12) + 12) % 12;
+                bool clash = pcs.Any(c => PcDist(c, pc) == 1);
+                bool strong = Strong(n.beat) && !n.signature && !n.slur && !n.phraseEnd;
+                bool downbeat = strong && Math.Abs(((n.beat % BeatsPerBar) + BeatsPerBar) % BeatsPerBar) < 1e-6;
+                int[] pool = null;
+                if (downbeat && colour.Min(c => PcDist(c, pc)) <= 4) pool = colour;   // show the borrowed colour
+                else if (strong && !pcs.Contains(pc)) pool = pcs;
+                else if (clash) pool = pcs;
+                if (pool == null || pool.Contains(pc)) continue;
+                int t = s, bd = int.MaxValue;
+                foreach (int c in pool)
+                    for (int o = -1; o <= 1; o++)
+                    {
+                        int cand = s - pc + c + 12 * o, d = Math.Abs(cand - s);
+                        if (d < bd || (d == bd && cand > t)) { bd = d; t = cand; }
+                    }
+                SetSemis(scale, ref n, t);
+                notes[i] = n;
+            }
+            return notes;
+        }
+
+        // ------------------------------------------------------------- rise (Rise Up)
+        /// <summary>MGP-MEL-RISE-1: phrase k (of <c>phraseBars</c>, or the form's motif) is lifted
+        /// round(k·rise/(n−1)) degrees, strong beats re-take the nearest chord tone, and the last
+        /// note becomes the peak (the lowest tonic at or above everything), reached by a run up.</summary>
+        static List<Note> ApplyRise(Settings p, List<Note> notes, int bars, IReadOnlyList<int> scale,
+                                    Func<int, double, int> chordRootDegreeAt)
+        {
+            if (notes.Count < 3) return notes;
+            int L = scale.Count;
+            int unit = p.form != Form.Free ? Math.Max(1, p.motifBars) : Math.Max(1, p.phraseBars);
+            int phrases = Math.Max(1, (bars + unit - 1) / unit);
+            for (int i = 0; i < notes.Count; i++)
+            {
+                var n = notes[i];
+                int k = Math.Min(phrases - 1, n.bar / unit);
+                int lift = phrases > 1 ? JsRound((double)k * p.rise / (phrases - 1)) : 0;
+                n.degree += lift;
+                if (lift != 0 && p.chordOnStrong && Strong(n.beat) && !n.slur)
+                {
+                    int best = n.degree, bd = 99;
+                    foreach (int a in ChordInDegrees(scale, chordRootDegreeAt(n.bar, n.beat)))
+                    { int cand = Nearest(a, n.degree, L), d = Math.Abs(cand - n.degree); if (d < bd) { bd = d; best = cand; } }
+                    if (bd <= 1) n.degree = best;
+                }
+                notes[i] = n;
+            }
+            int last = notes.Count - 1;
+            int hi = notes.Take(last).Max(x => x.degree);
+            int peak = -FloorDiv(-(hi + 1), L) * L;                    // the lowest tonic above everything
+            var f = notes[last]; f.degree = peak; f.velocity = Math.Min(127, f.velocity + 10); f.phraseEnd = true; notes[last] = f;
+            var a1 = notes[last - 1]; a1.degree = peak - 1; notes[last - 1] = a1;
+            var a2 = notes[last - 2]; a2.degree = Math.Min(a2.degree, peak - 2); if (a2.degree < peak - 4) a2.degree = peak - 3; notes[last - 2] = a2;
+            return notes;
+        }
+
+        // ------------------------------------------------------------- ends that resolve
+        /// <summary>
+        /// MGP-MEL-RESOLVE-1 (Claudio: «que cierre en una nota que resuelva… que no se aleje al
+        /// final»). A phrase end is a tone of the chord that really sounds under it (stable over
+        /// the bass, which plays that chord's root). The part's last note, if that chord holds
+        /// the tonic, IS the tonic (the home note); otherwise the chord tone that the home triad
+        /// shares, else the nearest chord tone. With <paramref name="keepPeak"/> the last note
+        /// only moves up (or at most a tone down), so a climax stays the climax.
+        /// </summary>
+        static List<Note> ResolveEnds(List<Note> notes, IReadOnlyList<int> scale, Func<int, double, int[]> chordPcsAt, bool keepPeak)
+        {
+            var home = new[] { 0, scale.Count > 2 ? scale[2] % 12 : 4, scale.Count > 4 ? scale[4] % 12 : 7 };
+            int lastIdx = -1;
+            for (int i = notes.Count - 1; i >= 0; i--) if (!notes[i].signature) { lastIdx = i; break; }
+            for (int i = 0; i < notes.Count; i++)
+            {
+                var n = notes[i];
+                bool final = i == lastIdx;
+                if (!(n.phraseEnd || final) || n.signature || n.blue) continue;
+                var pcs = chordPcsAt(n.bar, n.beat);
+                if (pcs == null || pcs.Length == 0) continue;
+                int s = Semis(scale, n), pc = ((s % 12) + 12) % 12;
+                int[] pool;
+                if (final)
+                {
+                    if (pcs.Contains(0)) pool = new[] { 0 };
+                    else { var shared = pcs.Where(c => home.Contains(((c % 12) + 12) % 12)).ToArray(); pool = shared.Length > 0 ? shared : pcs; }
+                }
+                else pool = pcs;
+                if (pool.Contains(pc)) continue;
+                int t = s, bd = int.MaxValue;
+                foreach (int c in pool)
+                    for (int o = -1; o <= 1; o++)
+                    {
+                        int cand = s - pc + c + 12 * o, d = Math.Abs(cand - s);
+                        if (final && keepPeak && cand < s - 2) continue;
+                        if (d < bd || (d == bd && cand > t)) { bd = d; t = cand; }
+                    }
+                if (bd == int.MaxValue) continue;
+                SetSemis(scale, ref n, t);
+                notes[i] = n;
+            }
+            return notes;
+        }
+
+        // ------------------------------------------------------------- riff (D16)
+        /// <summary>One-bar «chug» cells as (onset, slot) pairs in beats: straight palm-mute 8ths and 8ths
+        /// with holes, all on the 8th grid. The gaps are the riff's rests.</summary>
+        static readonly double[][] RiffCells =
+        {
+            // [MUSICA-1c, Claudio: «B no sigue el tempo»] every hit on the 8th grid: a sung
+            // 16th at 130 BPM (115 ms, 63 ms of vowel) smears behind its consonant and the riff
+            // stops sounding on the beat. The groove comes from the holes, not from 16ths.
+            new[] { 0, 0.5, 0.5, 0.5, 1, 0.5, 1.5, 0.5, 2, 0.5, 2.5, 0.5, 3, 0.5, 3.5, 0.5 },
+            new[] { 0, 0.5, 0.5, 0.5, 1, 0.5, 2, 0.5, 2.5, 0.5, 3, 0.5, 3.5, 0.5 },
+            new[] { 0, 0.5, 0.5, 0.5, 1.5, 0.5, 2, 0.5, 2.5, 0.5, 3.5, 0.5 },
+            new[] { 0, 0.5, 1, 0.5, 1.5, 0.5, 2, 0.5, 3, 0.5, 3.5, 0.5 },
+            new[] { 0, 0.5, 0.5, 0.5, 1, 0.5, 1.5, 0.5, 2.5, 0.5, 3, 0.5, 3.5, 0.5 },
+            new[] { 0, 0.5, 0.5, 0.5, 1, 0.5, 2, 0.5, 3, 0.5, 3.5, 0.5 },
+        };
+
+        /// <summary>Colour endings, as semitones above the pedal: the b2 (the metal bite), the b3,
+        /// the b5 (the tritone), and the two-note turns 4th→b5, 5th→b5, b3→b2.</summary>
+        static readonly int[][] RiffColours = { new[] { 1 }, new[] { 3 }, new[] { 6 }, new[] { 5, 6 }, new[] { 7, 6 }, new[] { 3, 1 } };
+
+        /// <summary>
+        /// MGP-MEL-RIFF-1 (D16, Claudio: «más como el chug de la guitarra… varias notas seguidas,
+        /// más cavernícola»; Anselmo, Tool, Patton). The voice doubles a riff: the chord's root as a
+        /// low pedal hammered in 8ths with holes, short (staccato), accents on the strong
+        /// beats, and a colour note (b2, b3 or b5) on the weak beats at the end of each bar. One
+        /// cell per bar of the motif, drawn from the seed (salt "riff") and repeated in every block,
+        /// so it is a riff and not a line. Each block ends on a chord tone: the 5th (question) or
+        /// the root (answer, and always the last, held to the part's end). No holds, slides,
+        /// signature, rise or climax: a riff does not sing.
+        /// </summary>
+        static List<Note> PlanRiff(Settings p, int seed, int bars, IReadOnlyList<int> scale,
+                                   Func<int, double, int> chordRootDegreeAt)
+        {
+            int L = scale.Count, fifth = Math.Min(4, L - 1);
+            var rng = RngOf(seed, "riff");
+            int unit = p.form != Form.Free ? Math.Max(1, p.motifBars) : Math.Max(1, p.phraseBars);
+            var cells = new double[unit][];
+            var colours = new int[unit][];
+            for (int j = 0; j < unit; j++)
+            {
+                cells[j] = RiffCells[(int)Math.Floor(rng.Next() * RiffCells.Length)];
+                colours[j] = RiffColours[(int)Math.Floor(rng.Next() * RiffColours.Length)];
+            }
+            int group = p.form == Form.AAB ? 3 : 2;
+            int pb = Math.Max(1, p.phraseBars);
+            var notes = new List<Note>();
+            for (int b = 0; b < bars; b++)
+            {
+                int j = b % unit, blk = b / unit;
+                bool lastBar = b == bars - 1;
+                bool blockEnd = j == unit - 1 || lastBar;
+                int root = ((chordRootDegreeAt(b, 0) % L) + L) % L;
+                int pedal = root <= 3 ? root : root - L;                 // low, close to the tonic
+                int pedalSemis = DegreeToMidi(scale, 0, pedal);
+                var cell = cells[j];
+                int hits = cell.Length / 2;
+                var bar = new List<Note>(hits);
+                for (int h = 0; h < hits; h++)
+                {
+                    double on = cell[2 * h], slot = cell[2 * h + 1], beat = b * BeatsPerBar + on;
+                    double accent = Strong(beat) ? 1 : 0.4;
+                    int vel = Math.Min(127, Math.Max(40, JsRound(88 + 26 * accent
+                              + p.crescendo * 10 * ((b % pb) / (double)Math.Max(1, pb - 1)))));
+                    bar.Add(new Note { beat = beat, dur = Math.Max(0.125, slot * 0.7), degree = pedal, velocity = vel, bar = b });
+                }
+                // the colour ending: the last weak hits before the bar's end (or before the phrase end)
+                int end = blockEnd ? hits - 2 : hits - 1;
+                var col = colours[j];
+                for (int c = 0; c < col.Length; c++)
+                {
+                    int h = end - (col.Length - 1 - c);
+                    if (h < 1 || Strong(bar[h].beat)) continue;
+                    var n = bar[h];
+                    SetSemis(scale, ref n, pedalSemis + col[c]);
+                    n.blue = true; n.velocity = Math.Min(127, n.velocity + 6);
+                    bar[h] = n;
+                }
+                if (blockEnd)
+                {
+                    bool question = !lastBar && p.form != Form.Free && (blk % group) < group - 1;
+                    var n = bar[hits - 1];
+                    n.degree = question ? pedal + fifth : pedal;
+                    // the last one goes home when its chord holds the tonic (ResolveEnds' rule)
+                    if (lastBar && ChordInDegrees(scale, root).Any(a => ((a % L) + L) % L == 0)) n.degree = Nearest(0, pedal, L);
+                    n.alter = 0; n.blue = false;
+                    n.phraseEnd = true; n.velocity = Math.Min(127, n.velocity + 8);
+                    if (lastBar) n.dur = bars * (double)BeatsPerBar - n.beat;   // the last shout is held
+                    bar[hits - 1] = n;
+                }
+                notes.AddRange(bar);
+            }
+            return notes;
+        }
+
+        // ------------------------------------------------------------- forma
+        static readonly Figure[] RandomFigures =
+            { Figure.Staircase, Figure.ZigZag, Figure.Leaps, Figure.Wave, Figure.Pedal, Figure.Sequence, Figure.Walk };
+        static readonly Direction[] RandomDirections = { Direction.Up, Direction.Arch, Direction.Valley };
+
+        static int Nearest(int goal, int near, int L)
+        {
+            int best = goal, bd = int.MaxValue;
+            for (int o = -3; o <= 3; o++) { int c = goal + o * L; int d = Math.Abs(c - near); if (d < bd) { bd = d; best = c; } }
+            return best;
+        }
+
+        /// <summary>MGP-MEL-FORM-1 (see <see cref="Form"/>). Deterministic: no random draws,
+        /// so the figure's own draws (and the JS parity of Free) are untouched.</summary>
+        static List<Note> ApplyForm(Settings p, List<Note> notes, int bars, IReadOnlyList<int> scale,
+                                    Func<int, double, int> chordRootDegreeAt)
+        {
+            int L = scale.Count, mb = Math.Max(1, p.motifBars);
+            int blocks = (bars + mb - 1) / mb;
+            double span = mb * BeatsPerBar, end = bars * (double)BeatsPerBar;
+            var motif = notes.Where(n => n.beat < span).ToList();
+            if (blocks < 2 || motif.Count < 2) return notes;
+            int group = p.form == Form.AAB ? 3 : 2;
+
+            var output = new List<Note>(notes.Count + 8);
+            for (int blk = 0; blk < blocks; blk++)
+            {
+                double off = blk * span;
+                int pos = blk % group;
+                bool free = p.form == Form.AAB && pos == 2;
+                List<Note> src = free
+                    ? notes.Where(n => n.beat >= off && n.beat < off + span).ToList()
+                    : motif.Select(n => { var c = n; c.beat += off; c.bar += blk * mb; return c; }).ToList();
+                src = src.Where(n => n.beat < end).ToList();
+                if (src.Count == 0) continue;
+                for (int i = 0; i < src.Count; i++) { var c = src[i]; c.phraseEnd = false; src[i] = c; }
+
+                // the motif over a new chord: a downbeat that is a step off the chord takes it
+                // («la melodía no cambia; cambia el suelo», Georgia), the rhythm never moves.
+                if (!free && blk > 0 && p.chordOnStrong)
+                    for (int i = 0; i < src.Count; i++)
+                    {
+                        var c = src[i];
+                        if (Math.Abs(c.beat % BeatsPerBar) > 1e-6) continue;
+                        int best = c.degree, bd = 99;
+                        foreach (int a in ChordInDegrees(scale, chordRootDegreeAt(c.bar, c.beat)))
+                        { int cand = Nearest(a, c.degree, L), d = Math.Abs(cand - c.degree); if (d < bd) { bd = d; best = cand; } }
+                        if (bd <= 1) { c.degree = best; src[i] = c; }
+                    }
+
+                bool closes = blk == blocks - 1 || pos == group - 1;
+                int k = src.Count - 1;
+                var last = src[k];
+                last.degree = Nearest(closes ? 0 : Math.Min(4, L - 1), last.degree, L);
+                last.alter = 0; last.blue = false;
+                if (k > 0)
+                {
+                    var pen = src[k - 1];
+                    pen.degree = last.degree + (closes ? 1 : -1);   // answer falls 2→1, question climbs 4→5
+                    pen.alter = 0; pen.blue = false;
+                    src[k - 1] = pen;
+                }
+                last.dur = Math.Max(last.dur, Math.Min(off + span, end) - last.beat);   // hold the phrase's last note
+                last.phraseEnd = true;
+                if (p.climax && blk == blocks - 1 && k >= 2)
+                {
+                    // the line culminates: a run up to the tonic at (or above) the melody's peak,
+                    // louder, instead of the answer's fall (Claudio: «que la línea culmine en algo»)
+                    int hi = output.Concat(src).Max(n => n.degree);
+                    int peak = -FloorDiv(-hi, L) * L;                     // the lowest tonic >= hi
+                    var a2 = src[k - 2]; a2.degree = peak - 3; a2.velocity = Math.Min(127, a2.velocity + 6); src[k - 2] = a2;
+                    var a1 = src[k - 1]; a1.degree = peak - 1; a1.velocity = Math.Min(127, a1.velocity + 8); src[k - 1] = a1;
+                    last.degree = peak; last.velocity = Math.Min(127, last.velocity + 12);
+                }
+                src[k] = last;
+                output.AddRange(src);
+            }
+            return output.OrderBy(n => n.beat).ToList();
         }
     }
 }

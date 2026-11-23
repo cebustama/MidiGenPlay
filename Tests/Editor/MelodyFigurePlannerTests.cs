@@ -101,6 +101,296 @@ namespace MidiGenPlay.Tests.Editor
             CollectionAssert.AreNotEqual(a.Select(n => (n.beat, n.degree)).ToList(), c.Select(n => (n.beat, n.degree)).ToList());
         }
 
+        // ---- MGP-MEL-FORM-1 (MUSICA-1c: «repetir la melodía cambiando las 2 notas finales») ----
+        static List<P.Note> Block(List<P.Note> n, int blk, int mb = 2) =>
+            n.Where(x => x.beat >= blk * mb * 4 && x.beat < (blk + 1) * mb * 4).ToList();
+
+        static int Pc7(int degree) => ((degree % 7) + 7) % 7;
+
+        // the singing figures: the form, climax, chord-fit and rise rules are theirs; the Riff
+        // (MGP-MEL-RIFF-1) follows the chord root and keeps its colour notes by design.
+        static IEnumerable<P.Figure> Melodic =>
+            System.Enum.GetValues(typeof(P.Figure)).Cast<P.Figure>().Where(f => f != P.Figure.Riff);
+
+        [Test]
+        public void Form_DefaultsToFree()
+        {
+            Assert.AreEqual(P.Form.Free, new P.Settings().form, "Free keeps the workshop parity");
+        }
+
+        [Test]
+        public void QuestionAnswer_SameRhythmAndNotes_OnlyTheLastTwoChange()
+        {
+            foreach (P.Figure f in Melodic)
+                for (int seed = 1; seed <= 12; seed++)
+                {
+                    var s = new P.Settings { figure = f, form = P.Form.QuestionAnswer, signature = false, chordOnStrong = false };
+                    var n = Plan(s, seed, 8, Major, new[] { 0, 3, 0, 4 });
+                    var q = Block(n, 0); var a = Block(n, 1);
+                    Assert.AreEqual(q.Count, a.Count, $"{f}/{seed}: same rhythm");
+                    for (int i = 0; i < q.Count; i++)
+                    {
+                        Assert.AreEqual(q[i].beat + 8, a[i].beat, 1e-9, $"{f}/{seed}: beat #{i}");
+                        if (i < q.Count - 2) Assert.AreEqual(q[i].degree, a[i].degree, $"{f}/{seed}: the motif repeats, #{i}");
+                    }
+                    Assert.AreEqual(4, Pc7(q.Last().degree), $"{f}/{seed}: the question opens on the 5th");
+                    Assert.AreEqual(0, Pc7(a.Last().degree), $"{f}/{seed}: the answer closes on the tonic");
+                    Assert.AreEqual(a.Last().degree + 1, a[a.Count - 2].degree, $"{f}/{seed}: the answer steps down into it");
+                    Assert.IsTrue(q.Last().phraseEnd && a.Last().phraseEnd);
+                    Assert.AreEqual(16.0, a.Last().beat + a.Last().dur, 1e-9, $"{f}/{seed}: held to the block end");
+                    Assert.AreEqual(0, Pc7(n.Last().degree), $"{f}/{seed}: the part ends on the tonic");
+                }
+        }
+
+        [Test]
+        public void Climax_TheLastPhraseRunsUpToThePeak()
+        {
+            foreach (P.Figure f in Melodic)
+                for (int seed = 1; seed <= 12; seed++)
+                {
+                    var s = new P.Settings { figure = f, form = P.Form.QuestionAnswer, signature = false };
+                    var n = Plan(s, seed, 8, Major, new[] { 0, 3, 0, 4 });
+                    var last = n[n.Count - 1];
+                    Assert.AreEqual(0, Pc7(last.degree), $"{f}/{seed}: on the tonic");
+                    Assert.That(n.All(x => x.degree <= last.degree), $"{f}/{seed}: the highest note of the melody");
+                    Assert.That(n[n.Count - 3].degree < n[n.Count - 2].degree && n[n.Count - 2].degree < last.degree,
+                        $"{f}/{seed}: a run up into it");
+                    s.climax = false;
+                    var plain = Plan(s, seed, 8, Major, new[] { 0, 3, 0, 4 });
+                    Assert.AreEqual(plain[plain.Count - 1].degree + 1, plain[plain.Count - 2].degree, "without climax: the answer falls");
+                }
+        }
+
+        [Test]
+        public void RandomFigure_SameSeedSameMelody_SeedsChangeTheShape()
+        {
+            var s = new P.Settings { randomFigure = true, form = P.Form.QuestionAnswer };
+            var a = Plan(s, 21, 8, Major, new[] { 0, 3, 0, 4 });
+            var b = Plan(s, 21, 8, Major, new[] { 0, 3, 0, 4 });
+            CollectionAssert.AreEqual(a.Select(x => (x.beat, x.degree)).ToList(), b.Select(x => (x.beat, x.degree)).ToList());
+            var shapes = new HashSet<string>();
+            for (int seed = 1; seed <= 30; seed++)
+                shapes.Add(string.Join(",", Plan(s, seed, 8, Major, new[] { 0, 3, 0, 4 }).Take(6).Select(x => x.degree)));
+            Assert.Greater(shapes.Count, 10, "the motif shape varies per seed");
+            var off = new P.Settings { form = P.Form.QuestionAnswer };
+            Assert.IsFalse(off.randomFigure, "off by default: the card's figure");
+        }
+
+        // ---- MGP-MEL-CHORDFIT-1 / HOLD-1 / BLUES-1 (MUSICA-1c D13–D15) ----
+        static int Semi(int[] scale, P.Note n) => P.DegreeToMidi(scale, 0, n.degree) + n.alter;
+        static int PcOf(int s) => ((s % 12) + 12) % 12;
+
+        [Test]
+        public void ChordFit_BorrowedChord_NoSemitoneClash_DownbeatsShowItsColour()
+        {
+            // C major, I bIII IV I (bIII = Eb G Bb: Eb and Bb are outside the scale)
+            int[][] chords = { new[] { 0, 4, 7 }, new[] { 3, 7, 10 }, new[] { 5, 9, 0 }, new[] { 0, 4, 7 } };
+            int[] roots = { 0, 2, 3, 0 };
+            foreach (P.Figure f in Melodic)
+                for (int seed = 1; seed <= 10; seed++)
+                {
+                    var s = new P.Settings { figure = f, form = P.Form.QuestionAnswer };
+                    var n = P.Plan(s, seed, 8, Major, (bar, beat) => roots[bar % 4], (bar, beat) => chords[bar % 4]);
+                    foreach (var x in n.Where(x => x.bar % 4 == 1))
+                    {
+                        int pc = PcOf(Semi(Major, x));
+                        Assert.IsFalse(chords[1].Any(c => Math.Min(PcOf(c - pc), PcOf(pc - c)) == 1),
+                            $"{f}/{seed}: beat {x.beat} pc {pc} clashes with bIII");
+                        if (Math.Abs(x.beat % 4) < 1e-6 && !x.signature && !x.slur && !x.phraseEnd)
+                            Assert.That(chords[1], Does.Contain(pc), $"{f}/{seed}: downbeat on a chord tone of bIII");
+                    }
+                    // diatonic bars: only phrase ends may move (they resolve onto the chord)
+                    var plain = P.Plan(s, seed, 8, Major, (bar, beat) => roots[bar % 4]);
+                    bool Keep(P.Note x) => x.bar % 4 != 1 && !x.phraseEnd;
+                    CollectionAssert.AreEqual(plain.Where(Keep).Select(x => (x.beat, x.degree, x.alter)),
+                        n.Where(Keep).Select(x => (x.beat, x.degree, x.alter)), $"{f}/{seed}: diatonic chords are left alone");
+                }
+        }
+
+        [Test]
+        public void Ends_ResolveOnTheChord_TheLastOnTheTonicWhenTheChordHasIt()
+        {
+            int[][] chords = { new[] { 0, 4, 7 }, new[] { 5, 9, 0 }, new[] { 7, 11, 2 }, new[] { 0, 4, 7 } };
+            int[][] endsOnV = { new[] { 0, 4, 7 }, new[] { 5, 9, 0 }, new[] { 0, 4, 7 }, new[] { 7, 11, 2 } };
+            int[] roots = { 0, 3, 4, 0 }, rootsV = { 0, 3, 0, 4 };
+            foreach (P.Figure f in System.Enum.GetValues(typeof(P.Figure)))
+                for (int seed = 1; seed <= 10; seed++)
+                {
+                    var s = new P.Settings { figure = f, randomFigure = seed % 2 == 0, form = seed % 3 == 0 ? P.Form.Free : P.Form.QuestionAnswer };
+                    var n = P.Plan(s, seed, 8, Major, (bar, beat) => roots[bar % 4], (bar, beat) => chords[bar % 4]);
+                    foreach (var x in n.Where(x => x.phraseEnd && !x.signature))
+                        Assert.That(chords[x.bar % 4], Does.Contain(PcOf(Semi(Major, x))), $"{f}/{seed}: phrase end at {x.beat} on the chord");
+                    Assert.AreEqual(0, PcOf(Semi(Major, n.Last(x => !x.signature))), $"{f}/{seed}: home");
+                    var v = P.Plan(s, seed, 8, Major, (bar, beat) => rootsV[bar % 4], (bar, beat) => endsOnV[bar % 4]);
+                    int last = PcOf(Semi(Major, v.Last(x => !x.signature)));
+                    Assert.That(endsOnV[3], Does.Contain(last), $"{f}/{seed}: over V the last note is a tone of V");
+                }
+        }
+
+        [Test]
+        public void Rise_ClimbsPhraseByPhrase_AndEndsOnThePeak()
+        {
+            foreach (P.Figure f in Melodic)
+                for (int seed = 1; seed <= 10; seed++)
+                {
+                    var s = new P.Settings { figure = f, rise = 7, signature = false };
+                    var n = Plan(s, seed, 8, Major, new[] { 0, 3, 4, 0 });
+                    double first = n.Where(x => x.bar < 4).Average(x => x.degree);
+                    double second = n.Where(x => x.bar >= 4).Average(x => x.degree);
+                    Assert.Greater(second, first + 3, $"{f}/{seed}: the second phrase sits higher");
+                    Assert.That(n.Take(n.Count - 1).All(x => x.degree < n.Last().degree), $"{f}/{seed}: the last note is the peak");
+                    Assert.AreEqual(0, Pc7(n.Last().degree));
+                }
+        }
+
+        [Test]
+        public void Holds_LongerNotes_NoOverlaps()
+        {
+            var s = new P.Settings { figure = P.Figure.ZigZag, density = 0.7, holds = 1, signature = false };
+            var a = Plan(s, 3, 8, Major, new[] { 0, 3, 4, 0 });
+            s.holds = 0;
+            var b = Plan(s, 3, 8, Major, new[] { 0, 3, 4, 0 });
+            Assert.Less(a.Count, b.Count, "held notes swallow the ones after them");
+            Assert.Greater(a.Max(x => x.dur), 1.0 - 1e-9);
+            for (int i = 1; i < a.Count; i++) Assert.LessOrEqual(a[i - 1].beat + a[i - 1].dur, a[i].beat + 1e-9);
+        }
+
+        [Test]
+        public void Slides_ASustainThenTwoSlurredStepsUp()
+        {
+            var s = new P.Settings { figure = P.Figure.Wave, density = 0.2, holds = 1, slides = 1, signature = false };
+            var n = Plan(s, 5, 8, Major, new[] { 0, 3, 4, 0 });
+            var slurs = n.Select((x, i) => (x, i)).Where(t => t.x.slur).ToList();
+            Assert.IsNotEmpty(slurs, "some held note slides");
+            foreach (var (x, i) in slurs)
+            {
+                var prev = n[i - 1];
+                Assert.AreEqual(prev.beat + prev.dur, x.beat, 1e-9, "no gap: the voice does not cut");
+                Assert.Greater(Semi(Major, x), Semi(Major, prev), "it climbs");
+            }
+        }
+
+        [Test]
+        public void Blues_BlueThirdBendsIntoTheThird_B7_NotOverV()
+        {
+            var s = new P.Settings { figure = P.Figure.ZigZag, blueNotes = 1, signature = false };
+            int[] prog = { 0, 3, 4, 0 };
+            int blue3 = 0;
+            for (int seed = 1; seed <= 20; seed++)
+            {
+                var n = Plan(s, seed, 8, Major, prog);
+                for (int i = 0; i + 1 < n.Count; i++)
+                    if (n[i].blue && PcOf(Semi(Major, n[i])) == 3)
+                    {
+                        blue3++;
+                        Assert.IsTrue(n[i + 1].slur, "the b3 slides on");
+                        Assert.AreEqual(4, PcOf(Semi(Major, n[i + 1])), "into the major 3rd");
+                    }
+                foreach (var x in n.Where(x => x.blue && PcOf(Semi(Major, x)) == 10))
+                    Assert.AreNotEqual(4, prog[x.bar % 4], "no b7 over V");
+            }
+            Assert.Greater(blue3, 0);
+            var minor = Plan(s, 1, 8, Dorian, prog);
+            Assert.IsTrue(minor.All(x => !x.blue), "minor scales already have their blue third");
+        }
+
+        [Test]
+        public void NewOptions_Off_ByDefault()
+        {
+            var d = new P.Settings();
+            Assert.AreEqual(0, d.holds); Assert.AreEqual(0, d.slides); Assert.AreEqual(0, d.blueNotes);
+        }
+
+        [Test]
+        public void AAB_TwoEqualQuestions_ThenAnAnswerOnTheTonic()
+        {
+            var s = new P.Settings { figure = P.Figure.ZigZag, form = P.Form.AAB, signature = false, chordOnStrong = false };
+            var n = Plan(s, 5, 12, Major, new[] { 0, 3, 0, 4 });
+            var a1 = Block(n, 0); var a2 = Block(n, 1); var b = Block(n, 2);
+            CollectionAssert.AreEqual(a1.Select(x => (x.beat + 8, x.dur, x.degree)).ToList(),
+                                      a2.Select(x => (x.beat, x.dur, x.degree)).ToList(), "A twice, identical");
+            Assert.AreEqual(0, Pc7(b.Last().degree), "B closes on the tonic");
+            Assert.AreEqual(0, Pc7(n.Last().degree), "the part ends on the tonic");
+        }
+
+        // ---- MGP-MEL-RIFF-1 (D16, Grito: «más como el chug de la guitarra») ----
+        static P.Settings Riff(P.Form form = P.Form.QuestionAnswer) =>
+            new P.Settings { figure = P.Figure.Riff, form = form };
+
+        [Test]
+        public void Riff_MostlyThePedal_RepeatedAndShort()
+        {
+            for (int seed = 1; seed <= 20; seed++)
+            {
+                var n = Plan(Riff(), seed, 8, Major, new[] { 0 });
+                int pedal = n.Count(x => Pc7(x.degree) == 0 && x.alter == 0);
+                Assert.GreaterOrEqual(pedal, 0.6 * n.Count, $"seed {seed}: the pedal dominates ({pedal}/{n.Count})");
+                Assert.GreaterOrEqual(n.Count, 8 * 5, $"seed {seed}: many notes, a chug");
+                foreach (var x in n.Take(n.Count - 1))
+                    Assert.LessOrEqual(x.dur, 0.45, $"seed {seed}: short notes at {x.beat}");
+                Assert.That(n.All(x => !x.slur && !x.signature), "no slides, no signature");
+                Assert.That(n.All(x => Math.Abs(x.beat * 2 - Math.Round(x.beat * 2)) < 1e-9), $"seed {seed}: every hit on the 8th grid (a sung 16th falls behind)");
+                Assert.That(n.All(x => x.degree >= -4 && x.degree <= 5), "a narrow, low range");
+            }
+        }
+
+        [Test]
+        public void Riff_ColourNotes_OnlyOnWeakBeats_AndTheyAreTheDarkOnes()
+        {
+            int colours = 0;
+            for (int seed = 1; seed <= 30; seed++)
+                foreach (var x in Plan(Riff(), seed, 8, Major, new[] { 0, 3, 0, 4 }).Where(x => x.blue))
+                {
+                    colours++;
+                    Assert.AreNotEqual(0.0, x.beat % 2, $"seed {seed}: colour at {x.beat} is on a weak beat");
+                }
+            Assert.Greater(colours, 30, "the riff has colour notes");
+            var tonic = Enumerable.Range(1, 30).SelectMany(sd => Plan(Riff(), sd, 4, Major, new[] { 0 })).Where(x => x.blue);
+            Assert.That(tonic.All(x => new[] { 1, 3, 5, 6, 7 }.Contains(PcOf(Semi(Major, x)))), "b2, b3, 4, b5 or 5 above the pedal");
+        }
+
+        [Test]
+        public void Riff_SameSeedSameRiff_TheCellRepeatsEveryBlock_SeedsChangeIt()
+        {
+            var a = Plan(Riff(), 41, 8, Major, new[] { 0 });
+            var b = Plan(Riff(), 41, 8, Major, new[] { 0 });
+            CollectionAssert.AreEqual(a.Select(x => (x.beat, x.dur, x.degree, x.alter)), b.Select(x => (x.beat, x.dur, x.degree, x.alter)));
+            // block 0 and block 2 (both questions, same chord) are the same riff
+            CollectionAssert.AreEqual(Block(a, 0).Select(x => (x.beat + 16, x.degree, x.alter)), Block(a, 2).Select(x => (x.beat, x.degree, x.alter)));
+            var shapes = new HashSet<string>();
+            for (int seed = 1; seed <= 20; seed++)
+                shapes.Add(string.Join(",", Plan(Riff(), seed, 2, Major, new[] { 0 }).Select(x => $"{x.beat}:{x.alter}")));
+            Assert.Greater(shapes.Count, 6, "the riff varies per seed");
+        }
+
+        [Test]
+        public void Riff_FollowsTheChordRoot_EndsResolveOnTheChord()
+        {
+            int[][] chords = { new[] { 0, 4, 7 }, new[] { 5, 9, 0 }, new[] { 7, 11, 2 }, new[] { 0, 4, 7 } };
+            int[] roots = { 0, 3, 4, 0 };
+            for (int seed = 1; seed <= 20; seed++)
+                foreach (var form in new[] { P.Form.Free, P.Form.QuestionAnswer, P.Form.AAB })
+                {
+                    var n = P.Plan(Riff(form), seed, 8, Major, (bar, beat) => roots[bar % 4], (bar, beat) => chords[bar % 4]);
+                    foreach (var x in n.Where(x => Math.Abs(x.beat % 4) < 1e-9))
+                        Assert.AreEqual(PcOf(chords[x.bar % 4][0]), PcOf(Semi(Major, x)), $"{form}/{seed}: bar {x.bar} starts on the chord root");
+                    foreach (var x in n.Where(x => x.phraseEnd))
+                        Assert.That(chords[x.bar % 4], Does.Contain(PcOf(Semi(Major, x))), $"{form}/{seed}: phrase end at {x.beat}");
+                    Assert.AreEqual(0, PcOf(Semi(Major, n.Last())), $"{form}/{seed}: home");
+                    Assert.AreEqual(32.0, n.Last().beat + n.Last().dur, 1e-9, "the last shout is held");
+                }
+        }
+
+        [Test]
+        public void Riff_LeavesTheOtherFiguresAlone()
+        {
+            // the Riff never comes out of randomFigure, and the singing figures do not change
+            var s = new P.Settings { randomFigure = true, form = P.Form.QuestionAnswer };
+            for (int seed = 1; seed <= 60; seed++)
+                Assert.That(Plan(s, seed, 8, Major, new[] { 0, 3, 0, 4 }).Count(x => x.blue) == 0, $"seed {seed}: no riff colours");
+            Assert.AreEqual(7, (int)P.Figure.Riff, "appended: the serialized figures keep their numbers");
+        }
+
         [Test]
         public void LastPhrase_EndsOnTheTonic_WithCadence()
         {

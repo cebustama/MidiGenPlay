@@ -253,7 +253,8 @@ namespace MidiGenPlay.Composition
             var chordAt = ChordRootLookup(prog, beatsPerBar);
             var planned = MelodyFigurePlanner.Plan(
                 (card.figureSettings ?? new MelodyFigurePlanner.Settings()).Clone(),
-                seed, Mathf.Max(1, part.Measures), intervals, (bar, beat) => chordAt(beat));
+                seed, Mathf.Max(1, part.Measures), intervals, (bar, beat) => chordAt(beat),
+                ChordPcsLookup(prog, scaleNotes.Select(n => n.NoteName).ToArray(), beatsPerBar));   // MGP-MEL-CHORDFIT-1
 
             int rootOct = ChooseFigureRootOctave(planned, intervals, (int)part.RootNote,
                 instrument.octaveMin, instrument.octaveMax, out bool fits);
@@ -263,7 +264,7 @@ namespace MidiGenPlay.Composition
             var capturedMelody = new List<MidiGenerator.GuideNote>(planned.Count);
             foreach (var n in planned)
             {
-                int midi = Mathf.Clamp(MelodyFigurePlanner.DegreeToMidi(intervals, rootMidi, n.degree), 0, 127);
+                int midi = Mathf.Clamp(MelodyFigurePlanner.DegreeToMidi(intervals, rootMidi, n.degree) + n.alter, 0, 127);
                 var note = DryWetMidiNote.Get((SevenBitNumber)midi);
                 double dur = Math.Max(MinNoteBeats, n.dur);
 
@@ -281,6 +282,7 @@ namespace MidiGenPlay.Composition
 
             var file = pb.Build().ToFile(tempoMap);
             StampBankAndPatch(file, instrument, channel);
+            MarkSlurs(file, planned, beatSpan, tempoMap);   // MGP-MEL-HOLD-1: CC68 around slurred notes
             ForceAllChannel(file, channel);
 
             if (!fits)
@@ -322,6 +324,60 @@ namespace MidiGenPlay.Composition
         /// <summary>Chord ROOT degree (0..6) sounding at a beat, the progression tiled
         /// over the part. The degree accidental is ignored: the planner builds the
         /// triad in the scale, as the workshop does. No progression → the tonic.</summary>
+        /// <summary>
+        /// MGP-MEL-CHORDFIT-1: the pitch classes (0..11 from the tonic) of the chord that really
+        /// sounds at a beat, built exactly as ChordTrackComposer and the bass build it (the
+        /// degree's note, its accidental, the quality). Null when there is no progression.
+        /// </summary>
+        public static Func<int, double, int[]> ChordPcsLookup(ChordProgressionData prog, NoteName[] scaleNames, int beatsPerBar)
+        {
+            var evts = (prog?.events ?? new List<ChordProgressionData.ChordEvent>())
+                .OrderBy(e => e.startStep).ToList();
+            if (evts.Count == 0 || scaleNames == null || scaleNames.Length == 0) return null;
+            int sub = Math.Max(1, prog.subdivisions);
+            int total = prog.TotalSteps(beatsPerBar);
+            if (total <= 0) total = evts.Max(e => e.startStep + Math.Max(1, e.lengthSteps));
+            int tonic = (int)scaleNames[0];
+            var pcsOf = evts.Select(e =>
+            {
+                var root = TransposeNoteName(scaleNames[(int)e.degree % scaleNames.Length], e.degreeAccidental);
+                return GetChordNoteNames(root, e.quality).Select(nn => (((int)nn - tonic) % 12 + 12) % 12).ToArray();
+            }).ToArray();
+            return (bar, beat) =>
+            {
+                int step = (int)Math.Floor(beat * sub + 1e-9);
+                step = ((step % total) + total) % total;
+                int pick = 0;
+                for (int i = 0; i < evts.Count; i++) if (evts[i].startStep <= step) pick = i;
+                return pcsOf[pick];
+            };
+        }
+
+        /// <summary>
+        /// MGP-MEL-HOLD-1: a slurred group (an anchor note and the slur notes after it) gets
+        /// CC68 (legato footswitch) = 127 just after the anchor starts and = 0 when the group
+        /// ends. The singer (ALWTTT V8) sings notes that start under CC68 on the same syllable,
+        /// gliding; a GM synth ignores or ties them.
+        /// </summary>
+        static void MarkSlurs(MidiFile file, IReadOnlyList<MelodyFigurePlanner.Note> planned, MusicalTimeSpan beatSpan, TempoMap tempoMap)
+        {
+            var chunk = file.GetTrackChunks().FirstOrDefault();
+            if (chunk == null || planned.All(n => !n.slur)) return;
+            using var mgr = chunk.ManageTimedEvents();
+            for (int i = 1; i < planned.Count; i++)
+            {
+                if (!planned[i].slur || planned[i - 1].slur) continue;
+                int j = i; while (j + 1 < planned.Count && planned[j + 1].slur) j++;
+                double on = planned[i - 1].beat + Math.Min(0.05, planned[i - 1].dur / 4);
+                double off = planned[j].beat + planned[j].dur;
+                long tOn = TimeConverter.ConvertFrom(BeatsToSpan(on, beatSpan), tempoMap);
+                long tOff = TimeConverter.ConvertFrom(BeatsToSpan(off, beatSpan), tempoMap);
+                mgr.Objects.Add(new TimedEvent(new ControlChangeEvent((SevenBitNumber)68, (SevenBitNumber)127), tOn));
+                mgr.Objects.Add(new TimedEvent(new ControlChangeEvent((SevenBitNumber)68, (SevenBitNumber)0), tOff));
+                i = j;
+            }
+        }
+
         public static Func<double, int> ChordRootLookup(ChordProgressionData prog, int beatsPerBar)
         {
             var evts = (prog?.events ?? new List<ChordProgressionData.ChordEvent>())

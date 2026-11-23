@@ -622,6 +622,19 @@ is structurally unreachable from every pre-existing call site), and
 older property set under an active pull. No previously pinned assertion was
 changed or re-pinned.
 
+### 3.6ter Jazz walk (MGP-BASS-JAZZ-1, 2026-11-23)
+
+From ALWTTT MUSICA-1c (Claudio, bassist: «quiero que suene increíble»). `BasslineCardConfigSO.jazzWalk`
+(`JazzWalkSettings`, `enabled` false = the Improvised Walk byte-identical). The pure `JazzWalkPlanner`
+chooses the notes: chord tones on strong beats, passing tones (scale or chromatic) on 2 and 3
+(`passingTones`), enclosures above-then-below the target (`enclosures`), approach by the next chord's
+fifth (`fifthApproach`), ghosted triplet pickups (`skips`), jazz dynamics (lift on 2 and 4, legato,
+`jazzDynamics`), bar-long contour (`contour`), the fill bar's turn in 8ths or triplets into the next
+root (`turnFill`) and two-feel half notes for the first `twoFeelBars`. **J10 jazz-funk:**
+`rhythmSource = Pocket` makes it ride the SelfPocket rhythm (§3.7.2: ghosts stay ghosts, pops are
+octaves); `Grid` (default) reads the arpeggio grid. Tests: `JazzWalkPlannerTests` (12).
+ALWTTT: Walking palette (Jazz Walk, Jazz Walk doble), Slap palette (Jazz Funk Slap), Jazz Funk card.
+
 ### 3.7 SlapPocket coupling (MGP-ALWTTT-BASS-POCKET-1)
 
 An OPT-IN, per-event SUBSTITUTION of the bass figure by the Rhythm track's
