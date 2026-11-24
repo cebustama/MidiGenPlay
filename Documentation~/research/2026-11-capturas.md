@@ -2,6 +2,13 @@
 
 Entradas sueltas que llegan con `/capturar`. Cada una es una semilla, no un plan.
 
+## 2026-11-24 · La evolución del solo de guitarra (Paul Davids): bends, forma de arco y caracteres de solista
+
+- **Tipo y origen:** video, https://www.youtube.com/watch?v=ZBQr7STNnCE (27:54). Por su extensión, nota propia: [`2026-11-24_solo_de_guitarra_caracteres.md`](2026-11-24_solo_de_guitarra_caracteres.md).
+- **Lo que dijo Claudio:** «Asegúrate de agregarlo en MidiGenPlay para mejorar la generación de melodías de guitarra (o no)».
+- **Veredicto:** sí, acotado: bends y vibrato con `PitchBendWriter`, forma Arc y caracteres de solista. El timbre (tapping, armónicos) no.
+- **Estado:** semilla, después de la demo.
+
 ## 2026-11-19 · 60 osciladores de sierra encadenados (Max/MSP): un secuenciador por grafo
 
 - **Tipo y origen:** imagen (captura de Instagram), post de iftah.is.my.name: «mmWmm 18 aka music for 60 consequential saw oscillators» (#maxmsp, #soundscape, #computermusic). Solo la captura: no se oyó el audio ni se vio el interior de los subpatches.
