@@ -271,3 +271,54 @@ Los dos episodios dan una receta casi completa de batería house: bombo a negras
 - `planning/active/Sesiones_MidiGenPlay.md`: fila WH-1, y V7 (la melodía escucha a la banda), que comparte datos.
 - ALWTTT: `ALWTTT25/Docs/reference/ideas/2026-11-02_niveles_armonicos_y_estilos.md` (nivel 3 «Spicy»: mediantes cromáticas y P/L/R).
 - `_comun/conexiones.md`: «Lo que comparten dos sistemas sin relación» (emergencia).
+
+---
+
+## 11. Tercer video · «Make Chords That Vibe Using the 6 Places a Chord Can Go»
+
+Jaron Lopez, 25:05, https://www.youtube.com/watch?v=qFJW0T3T16I (hace ~1 año; 337 k vistas). Transcripción leída entera (2026-11-26). Es la **base teórica** del método: el propio video dice al final que encadenar estos movimientos «es lo que llamo el método wormhole». Progresión: **Cm11 ↔ D♭m11** (fundamental un semitono arriba).
+
+**Lo que dijo Claudio:** mandó el enlace a continuación de los dos episodios («sigamos con otro video del mismo creador»), sin más comentario.
+
+### En sencillo
+
+- **0:00–2:31 · Solo hay seis sitios adonde puede ir un acorde.** Si se piensa la octava como un espejo con la nota de partida en el centro, subir 1 semitono y bajar 1 semitono son «gemelos no idénticos» (uno es la inversión del otro). Lo mismo para 2, 3, 4 y 5 semitonos. El 6 (tritono) es el único simétrico: arriba y abajo se llega a la misma nota.
+- **20:19–23:21 · Lo que pasa del tritono repite.** Moverse 7 es moverse 5 al revés; 8 es 4; 9 es 3; 10 es 2; 11 es 1. Son las «seis direcciones cardinales de la brújula musical».
+- **2:40–3:35 · La fundamental es la identidad; el tipo de acorde, el disfraz.** El movimiento entre fundamentales es la identidad profunda de una progresión; mayor, menor o dominante es «el disfraz, esmoquin o chándal».
+- **5:14 · El movimiento de un semitono es el más evidente**, casi un copiar y pegar. «Ni bueno ni malo: el picante perfecto para muchos platos». Aquí lo quiere **disimular** con tres herramientas que «sueldan cualquier par de acordes»:
+  1. **Notas comunes (5:36–8:42).** Cm11 y D♭m11 comparten solo **mi♭** (3.ª de una, 9.ª de la otra). En la disposición básica es casi invisible; subido una octava se vuelve «un láser inamovible» que el oído sigue. Lo repite a contratiempo en corcheas. Debajo queda re (9.ª de Cm11) a un semitono; en D♭m11 sube la tercera (fa♭ = mi) para que quede **un semitono encima**: tensión «igual y opuesta» alrededor del ancla. Sola suena disonante, «de película oscura»; escondida dentro del acorde da energía.
+  2. **Movimiento contrario (8:48–12:19).** El oído toma la nota de arriba como melodía. Si arriba y abajo suben a la vez, se oye «un banco de peces», una masa sin individualidad. Si van en direcciones opuestas, se oyen como «personajes con motivaciones enfrentadas». Sube el sol de Cm11 para que la nota de arriba **baje** (sol → sol♭, 11.ª de D♭m11) mientras las fundamentales suben (do → re♭). Impresión: algo que se queda quieto (el mi♭) y una sensación general de caída. Para que el sol de arriba respire, baja el fa una octava; de paso Cm11 queda **en cuartas** (cuatro notas separadas por cuartas justas): más etéreo.
+  3. **Contramelodía (13:55–15:24).** Quita las fundamentales del piano (salvo la primera) y se las da al bajo: «ningún instrumento hace mejor las fundamentales». El hueco grave del piano se llena con una segunda melodía que camina por notas del acorde: fa → sol (5.ª de Cm11) → la♭ (5.ª de D♭m11) → sol♭ (11.ª de D♭m11) → fa, más un do que entra al primer fa y un re♭ en el hueco final que baja a do. La contramelodía es «la asesora principal de la melodía»: a veces están de acuerdo, a veces discuten, a veces escucha y a veces habla.
+- **12:37–13:23 · Síncopa y silencio.** Todos los acordes menos el primero entran en el & del 4. Al final de cada Cm11, **un hueco de corchea** («el silencio como herramienta creativa»). Una nota melódica de vuelta (*turnaround*) al final del loop de 8 compases.
+- **15:52 · Cierre.** Cada movimiento de fundamental tiene «su superpoder y su punto débil».
+- **4:39 · La pregunta abierta del video:** por qué D♭ dórico para construir D♭m11. 💡 Inferencia del agente: las notas del m11 (1, ♭3, 5, ♭7, 9, 11) son iguales en dórico y en eólico, que solo difieren en la 6.ª; el acorde no cambia. Lo que cambia es la escala para melodía y bajo: D♭ dórico comparte con do menor tres notas (mi♭, la♭, si♭) y D♭ eólico dos (mi♭, la♭). Sin comprobar con el autor.
+
+### Lo comprobado y lo que hay que matizar
+
+- **Las «seis direcciones» son las *clases de intervalo* de la teoría de conjuntos de alturas** (Allen Forte, *The Structure of Atonal Music*, 1973). Teoría estándar con otro nombre, igual que el «wormhole».
+- **«La fundamental es la nota más grave del acorde» es impreciso:** vale en estado fundamental, no en las inversiones (do/mi tiene la fundamental en do aunque el grave sea mi). El propio video lo muestra: al quitar las fundamentales del piano, el acorde sigue siendo Cm11.
+- **«La fundamental es la identidad» es una postura, no un hecho.** Clasificar progresiones por movimiento de la fundamental tiene tradición (Schoenberg, *Structural Functions of Harmony*, 1954: progresiones fuertes, descendentes y «superfuertes»). La neorriemanniana (§5) pone el acento en el movimiento de cada voz. Las dos lentes son complementarias.
+- **Los gemelos no son idénticos** (lo admite el video): con conducción de voces, subir un semitono y bajarlo suenan distinto, y en el registro real no es lo mismo subir 5 que bajar 7.
+- **Cm11 y D♭m11 comparten solo mi♭**, como predice la tabla de §3 (desplazamiento 1 → 1 nota común). **La tabla de §3 ya estaba ordenada por clase de intervalo:** 1 y 11 dan lo mismo, 2 y 10 también, etc.
+
+### La brújula: lo que ya sabemos de cada dirección
+
+| Dirección (clase de intervalo) | Ejemplo desde do | Notas comunes entre dos m11 (§3) | Según 12tone (`2026-11-02_Loop_Shape_12tone_Pointer.md`) | Lo que dicen los videos |
+| --- | --- | --- | --- | --- |
+| 1 | re♭ / si | 1 | fuerte (paso) | El más evidente; se disimula con ancla + movimiento contrario + contramelodía (este video). |
+| 2 | re / si♭ | 4 | fuerte (paso) | — |
+| 3 | mi♭ / la | 3 | débil (tercera) | Ep. 2: la nota común arriba basta. |
+| 4 | mi / la♭ | 2 | débil (tercera) | Ep. 1: hace falta cluster zone y melodía superior. |
+| 5 | fa / sol | 5 | fuerte (quinta) | Casi todo compartido: el movimiento «normal». |
+| 6 (tritono) | fa♯ | 0 | débil (tritono) | El comodín simétrico; sin ancla posible con m11. |
+
+💡 **Uso posible:** esta tabla puede ser el dato con el que el plan de §6 decide **cuánto trabajo le toca al voicing**. A menos notas comunes, más reglas activas (ancla con tensión de semitono, movimiento contrario arriba, franja estrecha, contramelodía). A más notas comunes, menos intervención. Es calculable para cualquier progresión y cualquier tipo de acorde (con tríadas, la columna cambia: hay que calcularla por calidad).
+
+### Lo que añade al diseño (§6–§7)
+
+- **Regla 2, movimiento contrario explícito:** al planificar la línea superior, preferir que la nota de arriba vaya en sentido contrario a las fundamentales cuando el salto es evidente (clases 1 y 6). «Banco de peces» frente a «personajes»: es la máxima de Claudio dicha con otra imagen.
+- **Regla 1, tensión simétrica alrededor del ancla:** un semitono debajo del ancla en un acorde y un semitono encima en el siguiente («igual y opuesta»).
+- **Voicing en cuartas** como variante de la regla 2 (más aire arriba, color etéreo).
+- **Bajo y acordes se reparten el acorde** (fundamentales al bajo; el hueco grave del piano, para una contramelodía). Ya era idea de Claudio: `ALWTTT25/Docs/reference/ideas/2026-11-12_bajo_y_piano_reparten_el_acorde.md` (Sibi y Conito completan el acorde entre los dos). El video añade **qué hacer con el hueco**: una contramelodía por pasos con notas del acorde. En la tabla de §7 entra como prioridad cuando ninguna melodía ocupa el registro medio-grave.
+- **El silencio como herramienta:** un hueco de corchea antes del cambio, el negativo de la anticipación del plan de §6.1 (respirar justo antes del empuje).
+- **Turnaround:** una nota de vuelta al final del loop; encaja con el compás de giro de la regla 4.
