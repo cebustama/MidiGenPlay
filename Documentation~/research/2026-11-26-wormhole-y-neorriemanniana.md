@@ -322,3 +322,58 @@ Jaron Lopez, 25:05, https://www.youtube.com/watch?v=qFJW0T3T16I (hace ~1 año; 3
 - **Bajo y acordes se reparten el acorde** (fundamentales al bajo; el hueco grave del piano, para una contramelodía). Ya era idea de Claudio: `ALWTTT25/Docs/reference/ideas/2026-11-12_bajo_y_piano_reparten_el_acorde.md` (Sibi y Conito completan el acorde entre los dos). El video añade **qué hacer con el hueco**: una contramelodía por pasos con notas del acorde. En la tabla de §7 entra como prioridad cuando ninguna melodía ocupa el registro medio-grave.
 - **El silencio como herramienta:** un hueco de corchea antes del cambio, el negativo de la anticipación del plan de §6.1 (respirar justo antes del empuje).
 - **Turnaround:** una nota de vuelta al final del loop; encaja con el compás de giro de la regla 4.
+
+---
+
+## 12. Movimiento contrario y contramelodía: qué tiene el motor (2026-11-26)
+
+### Lo que dijo Claudio (tal cual)
+
+> «Me interesa sobretodo el concepto de Contrary Motion y Counter Melodies, creo que es valioso. Ya lo tenemos considerado en el motor? Y las otras 4?
+>
+> Creo que MGP ganará mucho con progresiones de acordes más ricas, más melódicas, con voicings variados y melodías internas.»
+
+Con dos capturas del tercer video (`_bandeja/capturas/2026-11-26-wormhole/`):
+
+| Archivo | Qué muestra |
+| --- | --- |
+| `6p-01-ancla-mib-tension-re-mi.png` | Un ciclo Cm11 → D♭m11. Cm11: do2 · fa2 si♭2 re3 mi♭3 sol3. D♭m11: re♭2 · la♭2 si2 mi3 mi♭3 sol♭3. El mi♭3 se repite en corcheas a contratiempo sobre los dos (el «láser»). |
+| `6p-02-contramelodia-8-compases.png` | 8 compases con la contramelodía en rosa y flechas: do2 → fa2 → sol2 → la♭2 → sol♭2 → fa2 → sol2 → la♭2… Las fundamentales salieron del piano (salvo el do2 inicial); arriba alternan sol3 / sol♭3, con re3 / mi3 junto al mi♭3. |
+
+### Observación: todo el voicing es un espejo alrededor del ancla
+
+Leyendo la captura 2 nota a nota (comprobado en la imagen):
+
+| Cambio | Voz de arriba | Vecina del ancla | Contramelodía (grave) |
+| --- | --- | --- | --- |
+| Cm11 → D♭m11 | sol3 → sol♭3 (baja) | re3 → mi3 (sube, cruza el mi♭) | sol2 → la♭2 (sube) |
+| D♭m11 → Cm11 | sol♭3 → sol3 (sube) | mi3 → re3 (baja) | sol♭2 → fa2 (baja) |
+
+Mientras el mi♭3 no se mueve, **cada par de voces va en sentido contrario**: la de arriba contra la contramelodía, y la vecina del ancla contra la de arriba. Ninguna voz se mueve más de un tono. Es la razón de que el salto de semitono, el más evidente, se oiga como «algo quieto y algo que cae» y no como copiar y pegar. Regla generalizable: **un eje (el ancla) y voces que se reflejan alrededor de él**.
+
+### Estado en el motor (comprobado en el código el 2026-11-26)
+
+| Concepto | ¿Está? | Qué hay hoy | Qué falta |
+| --- | --- | --- | --- |
+| **Movimiento contrario** | **No** | El voicer (`Strategies/VoiceLeading.cs`, `Score`) solo suma el movimiento total de las voces, premia notas que no se mueven y penaliza el espaciado. No mira la **dirección** de cada voz, así que el movimiento paralelo (el «banco de peces») le cuesta lo mismo que el contrario. Ninguna búsqueda de `contrary`, `top voice`, `soprano` u `outer voice` en `Runtime/`. | Un término de puntuación por la dirección de la voz de arriba frente al grave (y entre pares de voces), más fuerte en las direcciones evidentes de la brújula (clases 1 y 6). |
+| **Contramelodía** | **No** | La pista de armonía (`HarmonyTrackComposer` + `NearestChordToneHarmonyStrategy`) es **lo contrario**: una segunda línea **con el mismo ritmo** que la melodía y la nota del acorde más cercana (armonía paralela). El bajo de jazz camina (walking, MUSICA-1c), pero es el bajo, no una voz interior. | Una voz interior propia, con ritmo complementario (se mueve cuando la de arriba se queda, y al revés: «a veces escucha, a veces habla») y por pasos entre notas del acorde. Necesita que el piano suelte las fundamentales al bajo (`ALWTTT25/.../2026-11-12_bajo_y_piano_reparten_el_acorde.md`). |
+| **Regla 1 · Voz ancla** | Parcial | `weightCommonTone = 0.25` premia notas que se quedan, pero se puede perder entre otros términos; no fija la nota de arriba ni duplica. | Fijar el ancla (arriba o en una voz elegida), duplicarla, re-atacarla con su propio ritmo. |
+| **Regla 2 · Cluster zones y línea superior** | **No, y hoy se penaliza** | `minTopInterval = 3` penaliza **cualquier intervalo menor de 3 semitonos** entre voces vecinas: las segundas de los clusters (re–mi♭, mi♭–mi) están castigadas por defecto. Candidatos: inversiones y drop 2 (`GeneratePcCandidates`); sin duplicar ni omitir notas, sin franja fija, sin plan de línea superior. | Permitir segundas interiores (con el ancla como excepción), franja de registro fija, candidatos con duplicación y omisión, y la línea superior planificada antes del voicing. |
+| **Regla 3 · Articulación y síncopa** | Parcial (la que más tiene) | Figuras (Offbeat, Staccato, BassUpperSplit, Bossa…), HoldThenTurn y AlternateBars, acordes que siguen los acentos de la batería (V4), bajo que anticipa el acorde siguiente. | La anticipación con la armonía siguiente en los acordes (`carries_next_harmony`, aplazada), el plan de ritmo armónico compartido (D-WH-1) y el silencio antes del cambio. |
+| **Regla 4 · Variación por posición en la frase** | Parcial | HoldThenTurn marca el compás de giro; los fills de batería y las frases del bajo conocen la posición. | Adorno melódico en el compás de giro y operación de segunda vuelta en los acordes. |
+
+### Lo que pide Claudio, dicho como diseño: acordes como voces
+
+«Progresiones más ricas, más melódicas, con voicings variados y melodías internas» equivale a dejar de pensar el acorde como **bloque** y pensarlo como **voces que cantan**:
+
+1. **Grave:** las fundamentales, en manos del bajo (Conito).
+2. **Contramelodía:** una voz interior por pasos, en movimiento contrario a la de arriba y con ritmo complementario.
+3. **Ancla:** la nota común, quieta, con sus vecinas a un semitono (tensión).
+4. **Voz de arriba:** la línea superior planificada (la «melodía de hecho» que el oído oye).
+5. **Relleno:** el resto de notas del acorde, dentro de la franja.
+
+El voicer actual elige un bloque entero por acorde minimizando el movimiento. Lo nuevo sería elegir **primero las líneas** (arriba, contramelodía, ancla) para toda la progresión y **después** rellenar cada acorde. Es el orden en que trabaja Jaron Lopez en los tres videos, y el orden de un arreglista. Encaja con la máxima de Claudio: cada voz es un músico con su propia línea, no una masa.
+
+**Cuándo (§7):** la contramelodía y el movimiento contrario pesan más cuando no hay melodía principal sonando (los acordes llevan el discurso). Con Zig cantando, la contramelodía baja de densidad o calla en sus frases y responde en sus silencios (la misma lógica que V7, al revés).
+
+**Lo que no se toca:** todo opt-in y byte-idéntico apagado, como el resto de la cola. El voicer actual sigue siendo el de por defecto.
