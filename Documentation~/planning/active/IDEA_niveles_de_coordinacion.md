@@ -31,3 +31,4 @@ Cada nivel es una combinación de lo que ya existe en `AccentFollowSettings`, sa
 ## Ronda 2 de pruebas (candidatos)
 
 Los ya apuntados (J/L compases alternos, N último stab a contratiempo, U «ceder», Y ritmos no tradicionales), el golpe en silencio con figura Offbeat (prueba 3: tapa el contratiempo), y la escalera de arriba, nivel por nivel, en la página y en el juego.
+- **Batería ↔ acordes (2026-11-26):** el plan de ritmo armónico compartido (D-WH-1 = A) es el nivel «cierran juntos» entre C2 y Sibi: los dos leen dónde cambia el acorde. Diseño y prioridades según quién suena en [`../../research/2026-11-26-wormhole-y-neorriemanniana.md`](../../research/2026-11-26-wormhole-y-neorriemanniana.md).
