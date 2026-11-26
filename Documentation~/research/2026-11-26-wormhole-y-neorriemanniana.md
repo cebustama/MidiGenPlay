@@ -377,3 +377,20 @@ El voicer actual elige un bloque entero por acorde minimizando el movimiento. Lo
 **Cuándo (§7):** la contramelodía y el movimiento contrario pesan más cuando no hay melodía principal sonando (los acordes llevan el discurso). Con Zig cantando, la contramelodía baja de densidad o calla en sus frases y responde en sus silencios (la misma lógica que V7, al revés).
 
 **Lo que no se toca:** todo opt-in y byte-idéntico apagado, como el resto de la cola. El voicer actual sigue siendo el de por defecto.
+
+---
+
+## 13. Las fases (registradas el 2026-11-26, al cerrar la sesión)
+
+Claudio, al cerrar: «pásame el arranque de la sesión para iniciar con la implementación del planificador». **WH-1a va antes que V7** (decisión de Claudio). Cada fase es opt-in, byte-idéntica apagada y con página de oído A–Z antes del código.
+
+| Fase | Qué | Reglas que cubre | Depende de | Arranque |
+| --- | --- | --- | --- | --- |
+| **WH-1a** | **Planificador de líneas (alturas):** voz de arriba en movimiento contrario, ancla, contramelodía interior como voz sostenida, relleno en una franja que admite segundas; intensidad desde la brújula (§11). | Movimiento contrario, regla 1, regla 2, base de la contramelodía | — | `planning/active/ARRANQUE_planificador_de_lineas.md` |
+| **WH-1b** | **Plan de ritmo armónico compartido (D-WH-1 = A):** función pura que publica dónde suena cada cambio (anticipación de corchea salvo el primero, re-ataque en el & del 3, «1 + 3»), anticipación con la armonía siguiente en los acordes (`carries_next_harmony`), silencio antes del cambio. El bajo lo lee. | Regla 3 | — (encaja mejor tras WH-1a) | Por escribir |
+| **WH-1c** | **Contramelodía con ritmo propio** y fundamentales al bajo (Sibi y Conito se reparten el acorde): notas de paso antes del cambio, ritmo complementario a la voz de arriba, re-ataques del ancla. | Contramelodía completa, regla 3 | WH-1a, WH-1b | Por escribir |
+| **WH-1d** | **La batería lee el plan (C2 ↔ Sibi)** y el género **house** en ritmos y en la skill de patrones: bombo en el cambio, el tiempo de antes rebajado, fantasmas hacia el cambio, rampa en el último compás de la frase. | Sincronía ritmo–acordes | WH-1b | Por escribir |
+| **WH-1e** | **Variación por posición en la frase:** adorno de notas comunes en el compás de giro y operación de segunda vuelta (invertir el último intervalo, otra disposición, quitar la tercera, mover la línea un semitono). | Regla 4 | WH-1a | Por escribir |
+| **WH-1f** | **Prioridad según quién suena (§7)** y un solo dato de intensidad, más una ronda de oído con toda la banda (junto a V8, niveles de coordinación). | Las cuatro, juntas | WH-1a–e, V7 | Por escribir |
+
+**Aparte, sin fase asignada:** `Minor11` en el alfabeto (D5 del arranque de WH-1a), generador de progresiones con P/L/R para el nivel 3 «Spicy» de ALWTTT (§9) y la anticipación en ALWTTT (Banco de cartas, recetas).
