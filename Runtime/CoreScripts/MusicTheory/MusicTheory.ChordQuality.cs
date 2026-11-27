@@ -35,6 +35,9 @@ namespace MidiGenPlay.MusicTheory
             Dominant9,
             Major9,
             Minor9,
+
+            // Eleventh (WH-1a — append-only; ordinal 17)
+            Minor11,
         }
 
         #region Major Modes
@@ -146,6 +149,7 @@ namespace MidiGenPlay.MusicTheory
                     ChordQuality.Minor7 or
                     ChordQuality.Minor6 or
                     ChordQuality.Minor9 or
+                    ChordQuality.Minor11 or
                     ChordQuality.Diminished or
                     ChordQuality.HalfDiminished7;
 
@@ -166,6 +170,7 @@ namespace MidiGenPlay.MusicTheory
                 ChordQuality.Dominant9 => $"{rn}<sup>9</sup>",
                 ChordQuality.Major9 => $"{rn}<sup>Δ9</sup>",
                 ChordQuality.Minor9 => $"{rn}<sup>9</sup>",
+                ChordQuality.Minor11 => $"{rn}<sup>11</sup>",
                 _ => rn
             };
         }
@@ -204,6 +209,9 @@ namespace MidiGenPlay.MusicTheory
                 case ChordQuality.Major9: return new[] { 0, 4, 7, 11, 14 }; // R  M3  P5  M7  M9
                 case ChordQuality.Minor9: return new[] { 0, 3, 7, 10, 14 }; // R  m3  P5  m7  M9
 
+                // Eleventh (WH-1a — 6 voices)
+                case ChordQuality.Minor11: return new[] { 0, 3, 7, 10, 14, 17 }; // R  m3  P5  m7  M9  P11
+
                 default: return new[] { 0, 4, 7 };    // sensible fallback
             }
         }
@@ -235,6 +243,7 @@ namespace MidiGenPlay.MusicTheory
                 ChordQuality.Dominant9 => r + "9",
                 ChordQuality.Major9 => r + "maj9",
                 ChordQuality.Minor9 => r + "m9",
+                ChordQuality.Minor11 => r + "m11",
                 _ => r
             };
         }
@@ -272,6 +281,7 @@ namespace MidiGenPlay.MusicTheory
                 ChordQuality.Dominant9 => r + "9",
                 ChordQuality.Major9 => r + "maj9",
                 ChordQuality.Minor9 => r + "m9",
+                ChordQuality.Minor11 => r + "m11",
                 _ => r
             };
         }

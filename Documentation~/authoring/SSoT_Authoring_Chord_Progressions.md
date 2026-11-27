@@ -221,6 +221,11 @@ v2 added the qualities in two tiers, both append-only:
 - **Tier A** — `Major6`, `Minor6`, `Dominant7sus4` (≤4 voices).
 - **Tier B** — `Dominant9`, `Major9`, `Minor9` (five voices; top interval a
   major ninth, beyond the octave).
+- **WH-1a (2026-11-27)** — `Minor11` (ordinal 17, suffix `m11` / `min11`;
+  six voices: R m3 P5 m7 M9 P11). Explicit-only like the ninths. It was added
+  for the line planner's quartal minor colour (runtime SSoT §7.6). It is
+  mirrored in the Roman parser, the runtime importer alphabet, the editor
+  suffix mapping, the quality resolver and the MIDI importer.
 
 Grid authoring renders chord-tone rows via `IsSeventhQuality`. The
 seventh-bearing qualities (`Dominant7sus4` and the three ninths) report as

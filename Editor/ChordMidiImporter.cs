@@ -1211,7 +1211,7 @@ namespace MidiGenPlay.Authoring
             string numeral = RomanNumerals[Math.Min((int)degree, RomanNumerals.Length - 1)];
 
             bool minorish = quality is ChordQuality.Minor or ChordQuality.Minor7
-                or ChordQuality.Minor6 or ChordQuality.Minor9
+                or ChordQuality.Minor6 or ChordQuality.Minor9 or ChordQuality.Minor11
                 or ChordQuality.Diminished or ChordQuality.Diminished7
                 or ChordQuality.HalfDiminished7;
             if (minorish) numeral = numeral.ToLowerInvariant();
@@ -1235,6 +1235,7 @@ namespace MidiGenPlay.Authoring
                 ChordQuality.Dominant9 => "9",
                 ChordQuality.Major9 => "maj9",
                 ChordQuality.Minor9 => "9",
+                ChordQuality.Minor11 => "11",
                 _ => quality.ToString(),
             };
 

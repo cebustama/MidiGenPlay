@@ -1,0 +1,237 @@
+<title>WH-1a · Pruebas en el juego</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: lista de comprobación del Banco de cartas (misma familia visual que la de V4) — una ficha por prueba con la receta de la columna A y la de la B lado a lado, cada una con su botón de copiar; qué escuchar; ✓ ~ ✗ y nota; barra fija con el progreso y «Copiar resultados». */
+:root{
+  --paper:#eef1f4; --sheet:#f8fafb; --ink:#17202b; --muted:#5b6675; --line:#c9d1da;
+  --marker:#f0c419; --a:#5b6675; --b:#2f4fa8; --new:#a8323f; --bad:#b4442c; --good:#2c7a4b; --mid:#a8741a;
+  --f-display:"Big Shoulders Display","Arial Narrow",Impact,sans-serif;
+  --f-body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --paper:#12161c; --sheet:#1a2028; --ink:#e6eaf0; --muted:#98a3b3; --line:#323b47;
+  --marker:#f2c94c; --a:#98a3b3; --b:#8fa8ff; --new:#ff7a86; --bad:#ff8a6b; --good:#6fd39a; --mid:#e8b960; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --paper:#12161c; --sheet:#1a2028; --ink:#e6eaf0; --muted:#98a3b3; --line:#323b47;
+  --marker:#f2c94c; --a:#98a3b3; --b:#8fa8ff; --new:#ff7a86; --bad:#ff8a6b; --good:#6fd39a; --mid:#e8b960; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);font:15px/1.55 var(--f-body);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 64px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--paper)}
+main{max-width:980px;margin:0 auto;display:grid;gap:32px}
+h1,h2{font-family:var(--f-display);text-wrap:balance;line-height:1.02;margin:0;letter-spacing:.01em;text-transform:uppercase;font-weight:800}
+h1{font-size:clamp(40px,7vw,72px)}
+h2{font-size:clamp(26px,4vw,36px)}
+p{margin:0}
+.read{max-width:70ch}
+.eyebrow{font:500 12px/1.4 var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+code,.mono{font-family:var(--f-mono);font-size:.88em}
+a{color:var(--b)}
+header.hero{padding-block:40px 8px;display:grid;gap:14px;border-bottom:3px solid var(--ink)}
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--paper);border-bottom:1px solid var(--line);
+  padding-block:10px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.meter{flex:1 1 200px;height:8px;background:var(--line);border-radius:4px;overflow:hidden;min-width:120px}
+.meter i{display:block;height:100%;width:0;background:var(--good);transition:width .2s}
+.count{font:500 13px var(--f-mono);color:var(--muted);font-variant-numeric:tabular-nums}
+.btn{font:500 13px var(--f-body);border:1px solid var(--line);background:var(--sheet);color:var(--ink);padding:6px 12px;border-radius:3px;cursor:pointer}
+.btn:focus-visible,textarea:focus-visible,input:focus-visible{outline:2px solid var(--b);outline-offset:2px}
+.btn.primary{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+section{display:grid;gap:14px}
+.prep{background:var(--sheet);border:1px solid var(--line);border-radius:6px;padding:14px 16px;display:grid;gap:10px}
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.steps label{display:flex;gap:10px;align-items:flex-start;cursor:pointer}
+.steps input{margin-top:4px;accent-color:var(--good);width:16px;height:16px;flex:none}
+.steps input:checked + span{color:var(--muted);text-decoration:line-through;text-decoration-color:var(--line)}
+.group{font:600 12px var(--f-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);padding-top:8px;border-top:1px solid var(--line)}
+.test{background:var(--sheet);border:1px solid var(--line);border-radius:6px;padding:14px 16px;display:grid;gap:12px;min-width:0}
+.test.done{border-left:6px solid var(--good);padding-left:11px}
+.test.done.meh{border-left-color:var(--mid)} .test.done.bad{border-left-color:var(--bad)}
+.thead{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline}
+.tid{font:800 34px/1 var(--f-display);min-width:1.6em}
+.ttitle{font-weight:600;font-size:17px}
+.tag{font:600 11px var(--f-mono);letter-spacing:.05em;padding:1px 7px;border-radius:2px;border:1px solid var(--b);color:var(--b);text-decoration:none}
+.tag.new{border-color:var(--new);color:var(--new)}
+.prog{font:500 12.5px var(--f-mono);color:var(--muted)}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px}
+.col{border:1px solid var(--line);border-radius:4px;padding:8px 10px;display:grid;gap:6px;min-width:0}
+.col h4{margin:0;display:flex;justify-content:space-between;gap:8px;align-items:center;font:600 11px var(--f-mono);letter-spacing:.08em;text-transform:uppercase}
+.col.a h4{color:var(--a)} .col.b h4{color:var(--b)}
+.col.b{border-color:color-mix(in srgb,var(--b) 45%,var(--line))}
+.col pre{margin:0;background:var(--paper);border:1px solid var(--line);border-radius:3px;padding:7px 9px;font:12px/1.5 var(--f-mono);white-space:pre-wrap;overflow-wrap:anywhere}
+.chg{background:linear-gradient(transparent 50%,color-mix(in srgb,var(--marker) 65%,transparent) 50%);padding:0 .15em}
+.listen{font-size:14.5px;max-width:78ch}
+.listen b{font-weight:600}
+.trow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.rate{display:inline-flex;gap:4px}
+.rate .btn{font-family:var(--f-mono);min-width:40px}
+.rate .btn[aria-pressed="true"][data-r="ok"]{background:var(--good);border-color:var(--good);color:var(--sheet)}
+.rate .btn[aria-pressed="true"][data-r="meh"]{background:var(--mid);border-color:var(--mid);color:var(--sheet)}
+.rate .btn[aria-pressed="true"][data-r="bad"]{background:var(--bad);border-color:var(--bad);color:var(--sheet)}
+textarea{width:100%;min-height:52px;font:14px/1.45 var(--f-body);color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:3px;padding:7px 9px;resize:vertical}
+.out{display:grid;gap:8px}
+.out pre{background:var(--sheet);border:1px solid var(--line);border-radius:4px;padding:12px;font:12.5px/1.5 var(--f-mono);white-space:pre-wrap;overflow-x:auto;margin:0;min-height:60px}
+.toast{font:500 13px var(--f-mono);color:var(--good)}
+@media (prefers-reduced-motion: reduce){.meter i{transition:none}}
+</style>
+
+<main>
+<header class="hero">
+  <span class="eyebrow">MidiGenPlay · WH-1a · el planificador de líneas</span>
+  <h1>Pruebas en el juego</h1>
+  <p class="read">Quince pruebas en el Banco de cartas de ALWTTT. Cada una trae dos recetas: la de la columna A y la de la B. Pégalas, pulsa «Renderizar las dos» y alterna. Pon ✓ ~ ✗ con una nota, juzgando siempre <b>B</b>: <b>✓</b> B suena bien y lo quieres así; <b>~</b> B mejora algo pero con reservas (dilas en la nota); <b>✗</b> B no aporta o suena peor que A; al final, «Copiar resultados» da el bloque para el chat. Lo marcado se guarda en este navegador.</p>
+  <p class="read mono" style="color:var(--muted)">Progresiones en <code>ALWTTT25/Assets/Dev/TestCards/WH1a/</code> · página de oído: <a href="https://claude.ai/artifact/YaksrkRrgwBF2WzLh4mBQn" target="_blank" rel="noopener">casos A–T</a></p>
+</header>
+
+<div class="bar" role="region" aria-label="Progreso">
+  <div class="meter" aria-hidden="true"><i id="meter"></i></div>
+  <span class="count" id="count">0 de 15 con nota</span>
+  <button class="btn primary" id="copy">Copiar resultados</button>
+  <button class="btn" id="reset">Borrar lo marcado</button>
+</div>
+
+<section>
+  <h2>Antes de empezar</h2>
+  <div class="prep"><ul class="steps" id="prep"></ul></div>
+</section>
+
+<section>
+  <h2>Las pruebas</h2>
+  <p class="read">En cada receta, lo resaltado en amarillo es lo único que cambia entre A y B. Las recetas empiezan con <code>clear</code>: vacían la columna y la montan entera (Sibi con TEST Chords, Conito con TEST Bass), así que no hace falta añadir cartas a mano.</p>
+  <div id="tests" style="display:grid;gap:14px"></div>
+</section>
+
+<section>
+  <h2>Al terminar</h2>
+  <div class="prep"><ul class="steps" id="end"></ul></div>
+  <div class="out">
+    <pre id="block" aria-live="polite"></pre>
+    <span class="toast" id="toast" hidden>Copiado.</span>
+  </div>
+</section>
+</main>
+
+<script>
+(()=>{
+const KEY="wh1a-juego";
+const PAGE="https://claude.ai/artifact/YaksrkRrgwBF2WzLh4mBQn";
+const PREP=[
+  "Unity con foco y el script de ALWTTT compilado: el Banco de cartas muestra la fila «Line Planner» bajo Chord Expression.",
+  "Una vez: ALWTTT ▸ Sesiones ▸ WH-1a ▸ Preparar pruebas de líneas (7 progresiones y Adopt Progression Tonality en TEST Chords). Ya lo hiciste; repítelo solo si borraste la carpeta WH1a.",
+  "En el Banco: «B usa la semilla de A» marcado.",
+  "En cada prueba: «Copiar A» aquí → «📥 Pegar receta» en la columna A; «Copiar B» → «📥 Pegar receta» en la B; «Renderizar las dos»; «⇄ Alternar A/B».",
+];
+const END=[
+  "En ALWTTT: git checkout Assets/Dev/TestCards/TEST_Chords_StyleBundle.asset (la carta vuelve a su preset y sin Adopt Progression Tonality).",
+  "Borra Assets/Dev/TestCards/WH1a/ y Assets/Dev/TestCards/WH1a_Lines.asset (con sus .meta), o guárdalos si te sirven.",
+  "Copia los resultados y pégalos en el chat.",
+];
+// Cada prueba: progresión, figura, lo que va en A y en B (lines=), y qué escuchar.
+const T=[
+  {g:"El modo, apagado contra encendido"},
+  {id:"1",page:"F",t:"Semitono con once (ep. 3)",prog:"WH1a_01",roman:"im11 – ♭iim11 · Aeolian",a:"off",b:"on",
+   listen:"En B una nota (la 3.ª del i) <b>se queda quieta todo el loop</b>; la de arriba <b>baja</b> medio tono cuando el bajo <b>sube</b>, y debajo del ancla hay una segunda que roza. En A los acordes se mueven en bloque."},
+  {id:"2",page:"B",t:"Tercera menor (ep. 2)",prog:"WH1a_02",roman:"im11 – iiim11 · Aeolian",a:"off",b:"on",
+   listen:"La 7.ª del i <b>se sostiene arriba como un puente</b> y la 11.ª queda debajo. B debería sonar a un solo acorde que cambia de color."},
+  {id:"3",page:"D",t:"Tercera mayor (ep. 1)",prog:"WH1a_03",roman:"im11 – vim11 · Aeolian",a:"off",b:"on",
+   listen:"El bajo baja una tercera mayor y <b>el piano casi no se desplaza</b>: la voz de arriba se mueve poco, en una zona apretada."},
+  {id:"4",page:"E",t:"Semitono con novenas",prog:"WH1a_04",roman:"im9 – ♭iim9 · Aeolian",a:"off",b:"on",
+   listen:"Lo <b>oscuro</b> del semitono (las cartas Dark del fantasma). ¿Sigue igual de inquietante con el piano del juego?"},
+  {id:"5",page:"Q",t:"Tritono",prog:"WH1a_05",roman:"I – ♯IV · Ionian",a:"off",b:"on",
+   listen:"No hay nota común, así que <b>no hay ancla</b>: el peso cae en dos líneas que se mueven por pasos cortos."},
+  {id:"6",page:"L",t:"Pop diatónico",prog:"WH1a_06",roman:"I – V – vi – IV · Ionian",a:"off",b:"on",
+   listen:"Una nota común sostenida mientras dura y la de arriba en <b>pasos de 1–2 semitonos</b>. ¿Podrías tararear la voz de arriba de B?"},
+  {id:"7",page:"M",t:"ii–V–I con séptimas",prog:"WH1a_07",roman:"iim7 – V7 – Imaj7 (2) · Ionian",a:"off",b:"on",
+   listen:"Una voz interior <b>baja medio tono en cada cambio</b>, por la 3.ª y la 7.ª (las notas guía). El Imaj7 dura dos compases."},
+  {id:"8",page:"O",t:"Una progresión real de ALWTTT",prog:"Prog_Min_ivV_T2_8c",roman:"carta Core Minor",a:"off",b:"on",
+   listen:"El i como ancla sobre i–iv y el V cortándola. Es la pregunta de tu nota A: <b>¿así quieres que suene el nivel 2 en adelante?</b>"},
+  {g:"Variantes: A con el modo encendido, B con la variante"},
+  {id:"9",page:"J",t:"Ancla arriba",prog:"WH1a_02",roman:"im11 – iiim11 · Aeolian",a:"on",b:"top",
+   listen:"En B el ancla es <b>la nota más alta</b> y todo lo que cambia queda debajo. Es sutil (por eso la J no se entendía): solo cambia quién va arriba."},
+  {id:"10",page:"S",t:"Ancla doblada",prog:"WH1a_02",roman:"im11 – iiim11 · Aeolian",a:"on",b:"double",
+   listen:"En B el ancla suena <b>en dos octavas</b>: el puente se oye más grueso."},
+  {id:"11",page:"T",t:"Sin segundas",prog:"WH1a_01",roman:"im11 – ♭iim11 · Aeolian",a:"on",b:"noseconds",
+   listen:"En B <b>desaparece el roce</b> junto al ancla: menos tensión, más limpio. ¿Cuál prefieres?"},
+  {id:"12",page:"nuevo",t:"Con fundamental · Block",prog:"WH1a_01",roman:"im11 – ♭iim11 · Aeolian",a:"on",b:"root",
+   listen:"En B el piano <b>añade la fundamental abajo</b>. Con el bajo tocándola, ¿suma o embarra?"},
+  {id:"12b",page:"nuevo",t:"Con fundamental · Bass Upper Split",prog:"WH1a_01",roman:"im11 – ♭iim11 · Aeolian",a:"on",b:"root",expr:"BassUpperSplit",
+   listen:"Esta figura toca la <b>nota más grave</b> como bajo. En A esa nota no es la fundamental; en B sí. ¿A suena mal o raro?"},
+  {id:"12c",page:"nuevo",t:"Con fundamental · Bossa",prog:"WH1a_01",roman:"im11 – ♭iim11 · Aeolian",a:"on",b:"root",expr:"Bossa",
+   listen:"Lo mismo con Bossa. Si 12b y 12c necesitan B, habría que encender la fundamental <b>solo para esas figuras</b>."},
+  {g:"Opcional"},
+  {id:"13",page:"nuevo",t:"Arpegio",prog:"WH1a_06",roman:"I – V – vi – IV · Ionian",a:"off",b:"on",expr:"ArpeggioUp",
+   listen:"Con el arpegio, ¿se sigue oyendo <b>la voz de arriba como una línea</b>?"},
+];
+const TESTS=T.filter(t=>t.id);
+
+function recipe(t,col){const lines=col==="A"?t.a:t.b;const expr=t.expr||"Block";
+  const rate=expr.startsWith("Arpeggio")?" rate=Eighth":"";
+  return ["clear",
+    `bench seed=7 bpm=90 progression=${t.prog}`,
+    `chords expr=${expr}${rate} lines=${lines}`,
+    "bass expr=Block tone=RepeatedNote mode=Off",
+    `# WH-1a prueba ${t.id} · ${col}`].join("\n")}
+
+let st={};try{st=JSON.parse(localStorage.getItem(KEY)||"{}")||{}}catch(e){st={}}
+st.tests=st.tests||{};st.prep=st.prep||[];st.end=st.end||[];
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+
+function stepsList(el,items,arr,pfx){el.innerHTML="";items.forEach((s,i)=>{const li=document.createElement("li");
+  li.innerHTML=`<label><input type="checkbox" id="${pfx}${i}"><span></span></label>`;li.querySelector("span").textContent=s;
+  const cb=li.querySelector("input");cb.checked=!!arr[i];cb.onchange=()=>{arr[i]=cb.checked;save()};el.appendChild(li)})}
+stepsList(document.getElementById("prep"),PREP,st.prep,"p");
+stepsList(document.getElementById("end"),END,st.end,"e");
+
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const hl=txt=>esc(txt).replace(/lines=(\w+)/,'lines=<span class="chg">$1</span>');
+const box=document.getElementById("tests");
+T.forEach(t=>{
+  if(t.g){const h=document.createElement("p");h.className="group";h.textContent=t.g;box.appendChild(h);return}
+  const s=st.tests[t.id]=st.tests[t.id]||{r:"",n:""};
+  const el=document.createElement("article");el.className="test";el.id="t"+t.id;
+  const ra=recipe(t,"A"),rb=recipe(t,"B");
+  el.innerHTML=`<div class="thead"><span class="tid">${t.id}</span><span class="ttitle">${esc(t.t)}</span>
+    ${t.page==="nuevo"?`<span class="tag new">NUEVO</span>`:`<a class="tag" href="${PAGE}" target="_blank" rel="noopener">CASO ${t.page}</a>`}
+    <span class="prog">${esc(t.prog)} · ${esc(t.roman)}${t.expr?" · "+esc(t.expr):""}</span></div>
+    <div class="cols">
+      <div class="col a"><h4><span>A · ${t.a==="off"?"antes":"líneas"}</span><button class="btn" data-copy="A">Copiar A</button></h4><pre>${hl(ra)}</pre></div>
+      <div class="col b"><h4><span>B · ${t.b==="on"?"líneas":"variante"}</span><button class="btn" data-copy="B">Copiar B</button></h4><pre>${hl(rb)}</pre></div>
+    </div>
+    <p class="listen">${t.listen}</p>
+    <div class="trow"><span class="rate" role="group" aria-label="Valoración de la prueba ${t.id}">
+      <button class="btn" data-r="ok" aria-pressed="false">✓</button><button class="btn" data-r="meh" aria-pressed="false">~</button><button class="btn" data-r="bad" aria-pressed="false">✗</button></span></div>
+    <textarea id="n${t.id}" placeholder="Nota: cómo suena B frente a A, qué cambiarías…" aria-label="Nota de la prueba ${t.id}"></textarea>`;
+  const ta=el.querySelector("textarea");ta.value=s.n||"";ta.oninput=()=>{s.n=ta.value;save();update()};
+  el.querySelector('[data-copy="A"]').onclick=e=>copyText(ra,e.target,"Copiar A");
+  el.querySelector('[data-copy="B"]').onclick=e=>copyText(rb,e.target,"Copiar B");
+  el.querySelectorAll(".rate .btn").forEach(b=>b.onclick=()=>{s.r=s.r===b.dataset.r?"":b.dataset.r;save();update()});
+  box.appendChild(el)});
+
+function copyText(txt,btn,label){const ok=()=>{btn.textContent="Copiada";setTimeout(()=>btn.textContent=label,1500)};
+  const fail=()=>{const pre=btn.closest(".col").querySelector("pre");const rg=document.createRange();rg.selectNodeContents(pre);
+    const sl=getSelection();sl.removeAllRanges();sl.addRange(rg);btn.textContent="Ctrl+C"};
+  try{navigator.clipboard.writeText(txt).then(ok,fail)}catch(e){fail()}}
+const SYM={ok:"✓",meh:"~",bad:"✗"};
+function block(){return"WH1A-JUEGO\n"+TESTS.map(t=>{const s=st.tests[t.id];return`${t.id} ${SYM[s.r]||"·"} ${t.t}${s.n?" — "+s.n.replace(/\s+/g," ").trim():""}`}).join("\n")}
+function update(){let n=0;TESTS.forEach(t=>{const s=st.tests[t.id],el=document.getElementById("t"+t.id);if(s.r||s.n)n++;
+  el.classList.toggle("done",!!s.r);el.classList.toggle("meh",s.r==="meh");el.classList.toggle("bad",s.r==="bad");
+  el.querySelectorAll(".rate .btn").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.r===s.r)))});
+  document.getElementById("count").textContent=`${n} de ${TESTS.length} con nota`;
+  document.getElementById("meter").style.width=(100*n/TESTS.length)+"%";
+  document.getElementById("block").textContent=block()}
+update();save();
+
+const toast=document.getElementById("toast");
+document.getElementById("copy").onclick=()=>{const txt=block();const done=()=>{toast.hidden=false;setTimeout(()=>toast.hidden=true,1800)};
+  const pre=document.getElementById("block");
+  const fallback=()=>{const rg=document.createRange();rg.selectNodeContents(pre);const sl=getSelection();sl.removeAllRanges();sl.addRange(rg);
+    toast.textContent="Seleccionado: cópialo con Ctrl+C.";done()};
+  try{navigator.clipboard.writeText(txt).then(()=>{toast.textContent="Copiado.";done()},fallback)}catch(e){fallback()}
+  pre.scrollIntoView({block:"nearest"})};
+let armed=false;const rs=document.getElementById("reset");
+rs.onclick=()=>{if(!armed){armed=true;rs.textContent="¿Seguro? Pulsa otra vez";setTimeout(()=>{armed=false;rs.textContent="Borrar lo marcado"},3000);return}
+  try{localStorage.removeItem(KEY)}catch(e){}location.reload()};
+})();
+</script>

@@ -2229,6 +2229,7 @@ public partial class ChordProgressionEditorWindow : EditorWindow
             case ChordQuality.Dominant9:       // v2 Tier B  ← FALTABA
             case ChordQuality.Major9:          // v2 Tier B  ← FALTABA
             case ChordQuality.Minor9:          // v2 Tier B  ← FALTABA
+            case ChordQuality.Minor11:         // WH-1a
                 return true;
             default:
                 return false;
@@ -2266,6 +2267,7 @@ public partial class ChordProgressionEditorWindow : EditorWindow
             case ChordQuality.Dominant9: return "9";
             case ChordQuality.Major9: return "maj9";
             case ChordQuality.Minor9: return "m9";
+            case ChordQuality.Minor11: return "m11";
 
             default: return "";
         }

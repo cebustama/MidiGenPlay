@@ -162,6 +162,7 @@ namespace MidiGenPlay.Composition
                 case ChordQuality.Minor7:
                 case ChordQuality.Minor6:
                 case ChordQuality.Minor9:
+                case ChordQuality.Minor11:
                     //case ChordQuality.MinorAdd9:
                     //case ChordQuality.Minor6Add9:
                     return TriadFamily.Minor;

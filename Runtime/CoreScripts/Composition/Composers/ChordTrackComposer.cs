@@ -857,6 +857,11 @@ namespace MidiGenPlay.Composition
                 $"Enabled={(effectiveVL?.enableVoiceLeading)}, " +
                 $"Voicer={(voicer != null)}");
 
+            // WH-1a (D1=C): line mode plans the whole cycle once, before
+            // emission; the plan is reused on every repeat. null = off, and
+            // the loop below is exactly the previous code path.
+            var linePlan = PlanLinesIfEnabled(prog, scaleNames, instrument, effectiveVL, ctx);
+
             for (int repeat = 0; repeat < numRepeats; repeat++)
             {
                 int repeatStepOffset = repeat * patternTotalSteps;
@@ -876,7 +881,7 @@ namespace MidiGenPlay.Composition
                     // later repeats, position 0's pin applies normally (D2a=a).
                     IReadOnlyList<DryWetMidiNote> playable = null;
                     bool isFirstChord = repeatIsFirst && (eventIndex == 0);
-                    if (isFirstChord)
+                    if (isFirstChord && linePlan == null)
                     {
                         playable = TryDirectionalFirstChord(
                             chordPcs, degreeRoot, instrument,
@@ -890,7 +895,9 @@ namespace MidiGenPlay.Composition
                         // event position only, so it recurs on every repeat (§7).
                         int? inversionPin = ResolveInversionPin(inversionHints, eventIndex);
                         playable =
-                            (effectiveVL != null && effectiveVL.enableVoiceLeading && voicer != null)
+                            linePlan != null
+                            ? linePlan[eventIndex] // WH-1a: line mode owns the whole voicing (pins do not apply)
+                            : (effectiveVL != null && effectiveVL.enableVoiceLeading && voicer != null)
                             ? voicer.VoiceChord(chordPcs, instrument, lastVoicing, effectiveVL, inversionPin, ctx?.rng) // VL-DET-1
                             : RealizeChordSimple(chordPcs, instrument, ctx?.rng);
                     }
@@ -1192,6 +1199,48 @@ namespace MidiGenPlay.Composition
                 mgr.Objects.Add(new TimedEvent(new TextEvent(txt), tick));
                 //if (verbose) Debug.Log($"[ChordTrackComposer] tag @tick={tick} '{txt}'");
             }
+        }
+
+        /// <summary>
+        /// WH-1a line planner pre-pass (D1=C, D4=A). Returns one complete
+        /// voicing per <c>prog.events</c> entry, or null when line mode is off
+        /// (no VoiceLeadingConfig, voice leading disabled, lineMode false, no
+        /// instrument or no events) — in which case the caller keeps its
+        /// previous per-chord path untouched (byte-identical off).
+        /// Pure: no rng draws; the track seed is only a tie-break hash key.
+        /// See runtime/SSoT_Composer_Backing_Track.md and LinePlanner.
+        /// </summary>
+        public static IReadOnlyList<DryWetMidiNote>[] PlanLinesIfEnabled(
+            ChordProgressionData prog, NoteName[] scaleNames, MIDIInstrumentSO instrument,
+            VoiceLeadingConfig vl, MidiGenerator.GenContext ctx)
+        {
+            if (vl == null || !vl.enableVoiceLeading || !vl.lineMode) return null;
+            if (instrument == null || prog?.events == null || prog.events.Count == 0) return null;
+
+            var chords = new List<LinePlanner.Chord>(prog.events.Count);
+            foreach (var e in prog.events)
+            {
+                var root = scaleNames[(int)e.degree];
+                if (e.degreeAccidental != 0) root = TransposeNoteName(root, e.degreeAccidental);
+                chords.Add(new LinePlanner.Chord((int)root, GetIntervalsForQuality(e.quality)));
+            }
+
+            var opts = LinePlanner.Options.Default;
+            opts.dropRoot = !vl.lineKeepRoot;
+            opts.anchorTop = vl.lineAnchorOnTop;
+            opts.anchorDouble = vl.lineDoubleAnchor;
+            opts.cluster = vl.lineAllowSeconds;
+
+            int band = LinePlanner.BandFor(instrument.octaveMin, instrument.octaveMax);
+            if (vl.lineLowRegister) band -= 12;
+            var plan = LinePlanner.Plan(chords, band, ctx?.trackSeed ?? 0, opts);
+
+            var outV = new IReadOnlyList<DryWetMidiNote>[plan.voicings.Length];
+            for (int i = 0; i < outV.Length; i++)
+                outV[i] = plan.voicings[i]
+                    .Select(m => DryWetMidiNote.Get((SevenBitNumber)m))
+                    .ToList();
+            return outV;
         }
 
         /// <summary>
@@ -1851,6 +1900,9 @@ namespace MidiGenPlay.Composition
 
             var effectiveVL = vlOverride ?? _vl;
 
+            // WH-1a (D1=C): same pre-pass as the grid site.
+            var linePlan = PlanLinesIfEnabled(prog, scaleNames, instrument, effectiveVL, ctx);
+
             for (int repeat = 0; repeat < numRepeats; repeat++)
             {
                 int repeatStepOffset = repeat * patternTotalSteps;
@@ -1873,7 +1925,7 @@ namespace MidiGenPlay.Composition
                     // inherently skipped for that one chord only (§7).
                     IReadOnlyList<DryWetMidiNote> playable = null;
                     bool isFirstChord = repeatIsFirst && (eventIndex == 0);
-                    if (isFirstChord)
+                    if (isFirstChord && linePlan == null)
                     {
                         playable = TryDirectionalFirstChord(
                             chordPcs, degreeRoot, instrument,
@@ -1886,7 +1938,9 @@ namespace MidiGenPlay.Composition
                         // CQ-A1-OBJ2: sticky-per-position pin (§7).
                         int? inversionPin = ResolveInversionPin(inversionHints, eventIndex);
                         playable =
-                            (effectiveVL != null && effectiveVL.enableVoiceLeading && voicer != null)
+                            linePlan != null
+                            ? linePlan[eventIndex] // WH-1a: line mode owns the whole voicing (pins do not apply)
+                            : (effectiveVL != null && effectiveVL.enableVoiceLeading && voicer != null)
                             ? voicer.VoiceChord(chordPcs, instrument, lastVoicing, effectiveVL, inversionPin, ctx?.rng) // VL-DET-1
                             : RealizeChordSimple(chordPcs, instrument, ctx?.rng);
                     }

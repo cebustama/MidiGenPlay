@@ -73,6 +73,25 @@ public class VoiceLeadingConfig : ScriptableObject
     [Tooltip("If true, disqualify candidates whose avg octave shift exceeds the 'Max Octave Shift Per Chord'.")]
     public bool hardLimitOctaveShift = false;
 
+    [Header("Line Planner (WH-1a)")]
+    [Tooltip("Plan the whole progression as voices: a held common-tone anchor, a top voice in contrary motion to the roots and an inner counter-melody, filled in a band that allows seconds. Replaces the per-chord voicer above. Off = previous behavior, unchanged.")]
+    public bool lineMode = false;
+
+    [Tooltip("Line mode: the piano keeps the chord root below the voicing. Off (default) = the root is left to the bass on chords of 4+ notes; triads always keep it.")]
+    public bool lineKeepRoot = false;
+
+    [Tooltip("Line mode: the held anchor is the top note (nothing moves above it).")]
+    public bool lineAnchorOnTop = false;
+
+    [Tooltip("Line mode: double the anchor an octave below.")]
+    public bool lineDoubleAnchor = false;
+
+    [Tooltip("Line mode: allow seconds next to the anchor (cluster tension). Off (default since the in-game tests, 2026-11-27) = keep at least a minor 3rd between voices.")]
+    public bool lineAllowSeconds = false;
+
+    [Tooltip("Line mode: plan one octave lower (band bottom = centre-octave C − 14 instead of − 2), closer to the per-chord voicer's register.")]
+    public bool lineLowRegister = false;
+
     [Header("Debug")]
     [Tooltip("Print a detailed breakdown for every candidate voicing considered.")]
     public bool debugScoring = false;

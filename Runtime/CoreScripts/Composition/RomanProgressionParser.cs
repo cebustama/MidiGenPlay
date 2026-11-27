@@ -474,6 +474,12 @@ namespace MidiGenPlay.Composition
                     quality = ChordQuality.Minor9;
                     return true;
 
+                // --- Eleventh (WH-1a). Only the minor 11th: a bare "11" stays out. ---
+                case "m11":
+                case "min11":
+                    quality = ChordQuality.Minor11;
+                    return true;
+
                 default:
                     // Unknown: let caller fall back to diatonic inference.
                     Debug.LogWarning(

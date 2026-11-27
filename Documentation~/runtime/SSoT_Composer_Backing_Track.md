@@ -470,6 +470,61 @@ any reshape (D-BOSSA-BASSNOTE=A). A `Down` pin therefore makes them anchor on
 the INVERTED bass — that is the defined behaviour, not a conflict. Selection
 owns no pin semantics either.
 
+### 7.6 Line planner (WH-1a, 2026-11-27)
+
+Opt-in alternative to the per-chord voicer: the whole progression is planned
+as voices before any chord is realized. The planner is `LinePlanner`
+(`Runtime/CoreScripts/Composition/LinePlanner.cs`). It is pure and static,
+and it mirrors `planner.js` from the WH-1a listening page constant for
+constant.
+
+**Gate.** `ChordTrackComposer.PlanLinesIfEnabled` returns null, so the
+previous per-chord path runs untouched (byte-identical), unless all of these
+hold:
+- `VoiceLeadingConfig.enableVoiceLeading` is set;
+- `VoiceLeadingConfig.lineMode` is set;
+- there is an instrument;
+- the progression has events.
+
+The voicing source is resolved as anywhere else: the bundle's
+`voiceLeadingOverride`, else the global config. When the gate opens, both
+voicing sites use the planned voicing for each `prog.events` entry instead of
+calling the voicer. Pins (§7), Tier-2 reshaping (§8.6) and articulation (§8)
+then run on that voicing as usual.
+
+**What it plans:**
+- a held common-tone **anchor**;
+- a **top voice** in contrary motion to the roots;
+- an inner **counter-melody**;
+- fill voices.
+
+All of it sits in a band whose bottom `L` is the C of the instrument's centre
+octave minus 2 (`LinePlanner.BandFor`; piano 3..7 → B♭4).
+
+**Options**, all on `VoiceLeadingConfig`, appended and inert while
+`lineMode` is off:
+
+| Field | Default | Effect |
+| --- | --- | --- |
+| `lineKeepRoot` | false | the root stays below the voicing; off leaves it to the bass on chords of 4+ notes |
+| `lineAnchorOnTop` | false | the anchor is the top note |
+| `lineDoubleAnchor` | false | the anchor is doubled an octave below |
+| `lineAllowSeconds` | **false** | seconds next to the anchor; the default changed from true after the in-game tests on 2026-11-27 |
+| `lineLowRegister` | false | the band is one octave lower (`L − 12`) |
+
+**Determinism.** No `ctx.rng` draws. The track seed is only a tie-break hash
+key, so the planned voicings are a pure function of the progression, band,
+seed and options.
+
+**Chord roots.** `scaleNames[degree]` is transposed by `degreeAccidental`, so
+accidentals are relative to the mode (§2.2).
+
+**Tests:** `LinePlannerTests`.
+- **Listening verdicts:** `research/2026-11-26-wh1a-pruebas/`. The ear page
+  scored 20/20. In-game, the planner clearly won on semitone, minor-third,
+  tritone and ii–V–I moves, was neutral on consonant progressions, and drew
+  no ✗.
+
 ## 8. Chord expression / articulation (Tier 1)
 
 CA-T1 adds a post-voicing articulation layer so the same voiced progression

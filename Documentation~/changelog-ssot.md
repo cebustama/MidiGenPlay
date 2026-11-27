@@ -1,5 +1,18 @@
 # changelog-ssot
 
+## 2026-11-27 — WH-1a: the line planner
+
+From the 2026-11-26 wormhole design (`research/2026-11-26-wormhole-y-neorriemanniana.md`). Decisions D1=C, D2=A, D3=A, D4=A, D5=B and D6=ok, plus the in-game D1=A and D2=B. Suite green (Claudio).
+
+- **`LinePlanner`.** Pure and static, a port of the listening page's `planner.js`. `ChordTrackComposer.PlanLinesIfEnabled` is public (the test-seam convention) and gated on `enableVoiceLeading && lineMode`. When off, both sites keep the previous path, byte-identical. Runtime SSoT §7.6.
+- **`VoiceLeadingConfig` options**, appended and inert while off: `lineMode`, `lineKeepRoot`, `lineAnchorOnTop`, `lineDoubleAnchor`, `lineAllowSeconds` and `lineLowRegister`.
+  - `lineAllowSeconds` defaults to **false** after in-game test 11.
+  - `lineLowRegister` plans one octave lower (band − 12); it came from tests 4 and 13.
+- **`ChordQuality.Minor11`** (17, `m11`/`min11`, R m3 P5 m7 M9 P11). Explicit-only; mirrored in the parser, the importer, the editor, the resolver and the MIDI importer. Authoring SSoT §4.1.
+- **Listening.** The ear page scored 20/20. The in-game tests in the ALWTTT Banco de cartas (15 A/B recipes, results in `research/2026-11-26-wh1a-pruebas/resultados-juego-2026-11-27.md`) drew no ✗. The planner clearly wins on semitone, minor-third, tritone and ii–V–I moves.
+- **Format.** `reference/receta-pruebas-de-oido.md` gains its second phase: in-game tests with A/B recipes and material made by a script.
+- **Tests:** `LinePlannerTests`.
+
 ## 2026-11-23 — ALWTTT MUSICA-1c: jazz walk, jazz-funk and the figure melody's form, chords, ends and riff
 
 All asked by Claudio in the ALWTTT MUSICA-1c session (authorized edits here). Every new field is append-only and off by default: byte-identical when unused, and the Taller de melodías JS parity holds for Free form with the new passes off. Suite green (Claudio, Unity Test Runner, after the last change).

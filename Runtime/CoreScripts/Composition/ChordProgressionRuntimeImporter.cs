@@ -524,6 +524,8 @@ namespace MidiGenPlay.Composition
             "7sus4",
             // ninths (v2 Tier B)
             "9", "dom9", "maj9", "ma9", "m9", "min9",
+            // minor eleventh (WH-1a)
+            "m11", "min11",
         };
 
         // Token shape: optional accidental (b/#/♭/♯) + Roman core (IVXivx) + suffix.

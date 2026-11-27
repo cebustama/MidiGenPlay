@@ -1,0 +1,267 @@
+<title>WH-1a · Pruebas de oído</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Hoja de pruebas WH-1a (mismo formato que V4): un caso por fila, ▶ apagado / encendido / encendido con fundamental. */
+:root{
+  --paper:#eef1f4; --sheet:#f8fafb; --ink:#17202b; --muted:#5b6675; --line:#c9d1da;
+  --marker:#d9a400; --marker-ink:#4a3800; --chord:#2f4fa8; --drum:#b8325f; --bass:#2c7a6b; --fill:#8a95a5; --bad:#b4442c; --good:#2c7a4b; --mid:#a8741a;
+  --f-display:"Big Shoulders Display","Arial Narrow",Impact,sans-serif;
+  --f-body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --paper:#12161c; --sheet:#1a2028; --ink:#e6eaf0; --muted:#98a3b3; --line:#323b47;
+  --marker:#f2c94c; --marker-ink:#1a1400; --chord:#8fa8ff; --drum:#ff7aa6; --bass:#5fd0b8; --fill:#7c8696; --bad:#ff8a6b; --good:#6fd39a; --mid:#e8b960; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --paper:#12161c; --sheet:#1a2028; --ink:#e6eaf0; --muted:#98a3b3; --line:#323b47;
+  --marker:#f2c94c; --marker-ink:#1a1400; --chord:#8fa8ff; --drum:#ff7aa6; --bass:#5fd0b8; --fill:#7c8696; --bad:#ff8a6b; --good:#6fd39a; --mid:#e8b960; color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.55 var(--f-body);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 64px}
+main{max-width:1040px;margin:0 auto;display:grid;gap:40px}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;line-height:1.02;margin:0;letter-spacing:.01em}
+h1{font-size:clamp(40px,7vw,76px);font-weight:800;text-transform:uppercase}
+h2{font-size:clamp(28px,4vw,40px);font-weight:800;text-transform:uppercase}
+p{margin:0}
+.read{max-width:70ch}
+.eyebrow{font:500 12px/1.4 var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+code,.mono{font-family:var(--f-mono);font-size:.9em}
+header.hero{padding-block:44px 8px;display:grid;gap:16px;border-bottom:3px solid var(--ink)}
+.facts{display:flex;flex-wrap:wrap;gap:6px 22px;font:13px/1.5 var(--f-mono);color:var(--muted)}
+.facts b{color:var(--ink);font-weight:500}
+section{display:grid;gap:16px}
+.group-head{display:grid;gap:6px;border-top:3px solid var(--ink);padding-top:14px}
+.cases{display:grid;gap:12px}
+.case{background:var(--sheet);border:1px solid var(--line);border-radius:6px;padding:14px 16px;display:grid;gap:10px;min-width:0}
+.case.playing{border:2px solid var(--ink);padding:13px 15px}
+.chead{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline}
+.cid{font:800 34px/1 var(--f-display);min-width:1.1em}
+.ctitle{font-weight:600;font-size:16px}
+.tag{font:600 10px var(--f-mono);letter-spacing:.06em;padding:1px 6px;border-radius:2px;border:1px solid currentColor;text-transform:uppercase}
+.tag.motor{color:var(--good)} .tag.var{color:var(--chord)} .tag.ref{color:var(--muted)}
+.cwhat{font-size:14px;max-width:75ch}
+.cfacts{font:12px var(--f-mono);color:var(--muted);display:flex;flex-wrap:wrap;gap:4px 16px}
+.cfacts b{color:var(--ink);font-weight:500}
+.roll{overflow-x:auto}
+.roll svg{display:block;width:100%;min-width:560px;height:auto}
+svg text{font-family:var(--f-mono)}
+.vtext{font:12px/1.6 var(--f-mono);color:var(--muted);display:grid;gap:2px}
+.vtext b{color:var(--ink);font-weight:500}
+.vtext .t{color:var(--chord)} .vtext .a{color:var(--marker)} .vtext .k{color:var(--drum)}
+.crow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn{font:500 13px var(--f-body);border:1px solid var(--line);background:var(--paper);color:var(--ink);padding:6px 12px;border-radius:3px;cursor:pointer}
+.btn[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.btn.on[aria-pressed="true"]{background:var(--chord);border-color:var(--chord);color:var(--sheet)}
+.rate{display:inline-flex;gap:4px;margin-left:auto}
+.rate .btn{font-family:var(--f-mono);min-width:38px}
+.rate .btn[data-r="ok"][aria-pressed="true"]{background:var(--good);border-color:var(--good);color:var(--sheet)}
+.rate .btn[data-r="meh"][aria-pressed="true"]{background:var(--mid);border-color:var(--mid);color:var(--sheet)}
+.rate .btn[data-r="no"][aria-pressed="true"]{background:var(--bad);border-color:var(--bad);color:var(--sheet)}
+input.nota{flex:1 1 220px;min-width:0;font:14px var(--f-body);padding:6px 10px;border:1px solid var(--line);border-radius:3px;background:var(--paper);color:var(--ink)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--marker);outline-offset:2px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--muted)}
+.legend span{display:inline-flex;gap:6px;align-items:center}
+.sw{width:16px;height:10px;display:inline-block;border-radius:2px}
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--paper);border-bottom:1px solid var(--line);padding-block:10px;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--paper)}
+.bar .now{font:500 13px var(--f-mono);color:var(--muted)}
+.bar .now b{color:var(--ink)}
+.bar label{font:13px var(--f-body);color:var(--muted);display:inline-flex;gap:6px;align-items:center}
+.out{background:var(--ink);color:var(--paper);border-radius:6px;padding:18px;display:grid;gap:10px}
+.out pre{margin:0;white-space:pre-wrap;word-break:break-word;font:13px/1.5 var(--f-mono)}
+.out .btn{background:var(--marker);color:var(--marker-ink);border-color:var(--marker);font-weight:600}
+.dec{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:8px}
+.dec div{border:1px solid var(--line);background:var(--sheet);border-radius:4px;padding:8px 12px;font-size:14px;min-width:0}
+.dec b{font-family:var(--f-mono)}
+@media (prefers-reduced-motion: reduce){*{transition:none!important}}
+</style>
+<main>
+<header class="hero">
+  <span class="eyebrow">MidiGenPlay · WH-1a · el planificador de líneas · 2026-11-26</span>
+  <h1>Acordes como voces</h1>
+  <p class="read">Cada caso es una progresión en bucle. <b>▶ Apagado</b> es el voicer de hoy (un bloque por acorde, mirando solo el anterior). <b>▶ Encendido</b> es el planificador: primero traza la voz de arriba, el ancla y la contramelodía para toda la progresión, y después rellena cada acorde. <b>▶ + fundamental</b> es lo mismo con la fundamental también en el piano. Marca <b>✓ ~ ✗</b> sobre el encendido y, si quieres, escribe una nota. Al final, «Copiar resultados» te da el bloque para pegarme.</p>
+  <div class="facts">
+    <span><b>Solo alturas</b>: acordes en bloque, uno por compás (o lo que dure)</span>
+    <span>bajo en la fundamental, siempre</span>
+    <span>piano <b>Piano 1</b> (octavas 3–7), franja desde <b>si♭4</b></span>
+    <span><b>90 BPM</b> por defecto (cámbialo arriba), 4/4</span>
+  </div>
+</header>
+
+<section>
+  <h2>Qué se oye</h2>
+  <div class="legend">
+    <span><i class="sw" style="background:var(--chord)"></i>voz de arriba</span>
+    <span><i class="sw" style="background:var(--marker)"></i>ancla (nota común)</span>
+    <span><i class="sw" style="background:var(--drum)"></i>contramelodía</span>
+    <span><i class="sw" style="background:var(--fill)"></i>relleno</span>
+    <span><i class="sw" style="border:1.5px dashed var(--muted)"></i>apagado (lo de hoy)</span>
+  </div>
+  <p class="read">Los casos de <span class="tag motor">motor</span> usan calidades que ya existen (hasta m9). Los de <span class="tag var">variante</span> necesitan algo que hoy no hay: el m11 (D5) u otra opción del planificador. Los de <span class="tag ref">referencia</span> salen de tus fichas de Music Lab. La intensidad de cada cambio sale de la brújula: cuantas menos notas comparten dos acordes, más fuerte empuja el movimiento contrario.</p>
+  <div class="dec" id="dec"></div>
+</section>
+
+<div class="bar">
+  <button class="btn" id="stop" type="button">■ Parar</button>
+  <label><input type="checkbox" id="mBass" checked> bajo</label>
+  <label>BPM <select id="bpm"><option>60</option><option>75</option><option selected>90</option><option>110</option><option>130</option></select></label>
+  <span class="now" id="now">Nada sonando</span>
+  <span class="now" id="count"></span>
+</div>
+
+<div id="groups" style="display:grid;gap:40px"></div>
+
+<section>
+  <h2>Resultados</h2>
+  <div class="out">
+    <pre id="result">Aún sin notas.</pre>
+    <div class="crow"><button class="btn" id="copy" type="button">Copiar resultados</button><span id="copied" class="mono"></span></div>
+  </div>
+  <p class="read">El sonido es un sinte simple del navegador: sirve para oír las líneas y los choques, no el timbre. El ritmo es un bloque por acorde a propósito (WH-1a solo toca alturas); con las figuras de la carta se oye después en el Banco de cartas.</p>
+</section>
+</main>
+
+<script>
+/*PLANNER*/
+</script>
+<script>
+(function(){
+const L=70; // si♭4: do de la octava central del Piano 1 (C5 = 72) − 2
+let BPM=90; const BPB=4;
+const P=(r,q,b)=>[r,q,b||1];
+const ALT=(a,b)=>[a,b,a,b];
+const GROUPS=[
+ {id:"D5 · Los tres videos",title:"Los tres videos",intro:"Las progresiones de Jaron Lopez, ida y vuelta cada compás. Con m9 (lo que el motor escribe hoy) y con m11 (lo que usan los videos; necesita la calidad nueva). Debajo del dibujo van las notas de cada acorde: el ancla entre corchetes.",cases:[
+  {id:"A",t:"Cm9 ↔ E♭m9 (ep. 2, a una tercera)",k:"motor",w:"Comparten mi♭ y si♭. El ancla debería ser si♭ (la 7.ª del acorde casa), con la voz de arriba bajando cuando las fundamentales suben.",ch:ALT(P(0,"m9"),P(3,"m9"))},
+  {id:"B",t:"Cm11 ↔ E♭m11 (ep. 2 tal cual)",k:"var",w:"Comparten tres notas: mi♭, fa y si♭. En el video, si♭ arriba y fa sostenido debajo; re → re♭ abajo.",ch:ALT(P(0,"m11"),P(3,"m11"))},
+  {id:"C",t:"Cm9 ↔ A♭m9 (ep. 1, a una tercera mayor)",k:"motor",w:"Dos notas comunes (mi♭, si♭). El video lo resuelve con una zona apretada y una melodía arriba.",ch:ALT(P(0,"m9"),P(8,"m9"))},
+  {id:"D",t:"Cm11 ↔ A♭m11 (ep. 1 tal cual)",k:"var",w:"Mismo salto con m11. La voz de arriba está pegada al techo de la franja: aquí baja con las fundamentales (como en el video).",ch:ALT(P(0,"m11"),P(8,"m11"))},
+  {id:"E",t:"Cm9 ↔ D♭m9 (ep. 3, a un semitono)",k:"motor",w:"El salto más evidente: solo comparten mi♭. Ancla en mi♭, la voz de arriba y la contramelodía en espejo.",ch:ALT(P(0,"m9"),P(1,"m9"))},
+  {id:"F",t:"Cm11 ↔ D♭m11 (ep. 3 tal cual)",k:"var",w:"Debería salir el voicing de la captura: sol → sol♭ arriba, re debajo del mi♭ y mi encima (la tensión «igual y opuesta»), si♭ → si en la contramelodía.",ch:ALT(P(0,"m11"),P(1,"m11"))}]},
+ {id:"Las reglas una a una",title:"Las reglas una a una",intro:"El caso E (Cm9 ↔ D♭m9) con partes del planificador apagadas, para oír qué aporta cada una.",cases:[
+  {id:"G",t:"Solo el ancla",k:"motor",w:"Ancla fija en mi♭; sin movimiento contrario ni contramelodía. ¿El «láser» basta?",ch:ALT(P(0,"m9"),P(1,"m9")),o:{contrary:false,counter:false}},
+  {id:"H",t:"Ancla + voz de arriba en contrario",k:"motor",w:"Sin contramelodía: el interior se rellena sin plan.",ch:ALT(P(0,"m9"),P(1,"m9")),o:{counter:false}},
+  {id:"I",t:"Sin ancla",k:"motor",w:"Voz de arriba en contrario y contramelodía, pero sin nota común fija.",ch:ALT(P(0,"m9"),P(1,"m9")),o:{anchor:false}}]},
+ {id:"D2 · Quién va arriba",title:"¿Quién va arriba?",intro:"El ancla como nota más alta (el si♭ del ep. 2) frente a una voz de arriba que se mueve por encima del ancla (por defecto). Compáralos con A y E.",cases:[
+  {id:"J",t:"Ancla arriba · Cm9 ↔ E♭m9",k:"var",w:"El si♭ es la nota más alta y no se mueve; lo que cambia queda debajo.",ch:ALT(P(0,"m9"),P(3,"m9")),o:{anchorTop:true}},
+  {id:"K",t:"Ancla arriba · Cm9 ↔ D♭m9",k:"var",w:"El mi♭ arriba, quieto, sobre el salto de semitono.",ch:ALT(P(0,"m9"),P(1,"m9")),o:{anchorTop:true}}]},
+ {id:"Progresiones de siempre",title:"Progresiones de siempre",intro:"Que el planificador no solo sirva para el wormhole: progresiones diatónicas, una cadencia, una de ALWTTT y el tritono.",cases:[
+  {id:"L",t:"I–V–vi–IV en do",k:"motor",w:"C–G–Am–F en tríadas. Sol es el ancla sobre C–G y do sobre Am–F; V → vi no comparte nada.",ch:[P(0,"maj"),P(7,"maj"),P(9,"min"),P(5,"maj")]},
+  {id:"M",t:"ii–V–I con séptimas",k:"motor",w:"Dm7–G7–Cmaj7 (dos compases). La contramelodía debería caminar por las notas guía, como la escalera de Georgia.",ch:[P(2,"m7"),P(7,"dom7"),P(0,"maj7",2)]},
+  {id:"N",t:"I–vi–IV–V con séptimas",k:"motor",w:"Cmaj7–Am7–Fmaj7–G7: pop con color.",ch:[P(0,"maj7"),P(9,"m7"),P(5,"maj7"),P(7,"dom7")]},
+  {id:"O",t:"ALWTTT · Prog_Min_ivV (carta Core Minor)",k:"motor",w:"i–iv–i–iv–V en do menor, en tríadas y con sus duraciones (2, 2, 2, 1, 1 compases). Do es común a todo menos al V.",ch:[P(0,"min",2),P(5,"min",2),P(0,"min",2),P(5,"min"),P(7,"maj")]},
+  {id:"P",t:"Creep · G–B–C–Cm",k:"ref",w:"Ficha de Music Lab: la voz interior re → re♯ → mi → mi♭ «repta». ¿La encuentra el planificador?",ch:[P(7,"maj"),P(11,"maj"),P(0,"maj"),P(0,"min")]},
+  {id:"Q",t:"Tritono · C ↔ F♯",k:"motor",w:"No comparten ninguna nota: el ancla se corta. Intensidad al máximo.",ch:ALT(P(0,"maj"),P(6,"maj"))},
+  {id:"R",t:"Tritono con novenas · Cm9 ↔ F♯m9",k:"motor",w:"Lo mismo con acordes llenos: sin ancla, todo el peso en las líneas.",ch:ALT(P(0,"m9"),P(6,"m9"))}]},
+ {id:"El relleno",title:"El relleno",intro:"Dos variantes de cómo se rellena el acorde alrededor del ancla.",cases:[
+  {id:"S",t:"Ancla doblada una octava abajo",k:"var",w:"El puente reforzado del ep. 2 (si♭ en dos octavas). Cm9 ↔ E♭m9.",ch:ALT(P(0,"m9"),P(3,"m9")),o:{anchorDouble:true}},
+  {id:"T",t:"Sin segundas junto al ancla",k:"var",w:"El caso F (Cm11 ↔ D♭m11) castigando las segundas, como el voicer de hoy. ¿Se pierde la tensión?",ch:ALT(P(0,"m11"),P(1,"m11")),o:{cluster:false}}]}
+];
+const CASES=GROUPS.flatMap(g=>g.cases);
+CASES.forEach(cs=>{cs.chords=cs.ch.map(([r,q,b])=>mkChord(r,q,b))});
+function compute(cs,mode){
+  if(mode==="off")return voiceOff(cs.chords);
+  return planLines(cs.chords,Object.assign({L},cs.o||{},mode==="root"?{dropRoot:false}:{})).voicings;
+}
+function info(cs){return planLines(cs.chords,Object.assign({L},cs.o||{}))}
+
+// ---------------- audio ----------------
+let ctx=null,timer=null,cur=null,nextT=0,bus=null;
+function tone(m,t,d,v,type,cutoff,lvl){const o=ctx.createOscillator(),f=ctx.createBiquadFilter(),g=ctx.createGain();o.type=type;o.frequency.value=440*2**((m-69)/12);
+  f.type="lowpass";f.frequency.value=cutoff;o.connect(f);f.connect(g);g.connect(bus);const a=(v/127)**2*lvl;
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(a,t+.01);g.gain.exponentialRampToValueAtTime(a*.45,t+Math.min(1.2,d*.6));
+  g.gain.setValueAtTime(a*.45,t+Math.max(.02,d-.06));g.gain.linearRampToValueAtTime(0,t+d+.05);o.start(t);o.stop(t+d+.1)}
+function schedule(t0){const SPB=60/BPM;let beat=0;
+  cur.chords.forEach((c,i)=>{const dur=c.bars*BPB*SPB;
+    cur.V[i].forEach(x=>tone(x.m,t0+beat*SPB,dur*.98,x.role==="top"?84:x.role==="anchor"?80:74,"triangle",2600,.075));
+    if(document.getElementById("mBass").checked)for(let b=0;b<c.bars;b++)tone(36+c.root,t0+(beat+b*BPB)*SPB,BPB*SPB*.9,92,"sawtooth",420,.2);
+    beat+=c.bars*BPB})}
+function loopLen(){return cur.chords.reduce((s,c)=>s+c.bars,0)*BPB*60/BPM}
+function tick(){while(nextT<ctx.currentTime+.3){schedule(nextT);nextT+=loopLen()}}
+const MODE_TXT={off:"apagado",on:"encendido",root:"encendido + fundamental"};
+function stop(){if(timer)clearInterval(timer);timer=null;
+  if(bus){const b=bus;bus=null;b.gain.cancelScheduledValues(ctx.currentTime);b.gain.setTargetAtTime(0,ctx.currentTime,.01);setTimeout(()=>b.disconnect(),150)}
+  if(cur){const card=document.getElementById("case-"+cur.id);card.classList.remove("playing");card.querySelectorAll(".pl").forEach(b=>b.setAttribute("aria-pressed","false"))}
+  cur=null;document.getElementById("now").textContent="Nada sonando"}
+function play(cs,mode){
+  if(!ctx)ctx=new (window.AudioContext||window.webkitAudioContext)();
+  const same=cur&&cur.id===cs.id&&cur.mode===mode;stop();if(same)return;
+  ctx.resume();bus=ctx.createGain();bus.connect(ctx.destination);cur={id:cs.id,mode,chords:cs.chords,V:compute(cs,mode)};nextT=ctx.currentTime+.1;tick();timer=setInterval(tick,80);
+  const card=document.getElementById("case-"+cs.id);card.classList.add("playing");
+  card.querySelector(`.pl[data-m="${mode}"]`).setAttribute("aria-pressed","true");
+  document.getElementById("now").innerHTML=`Sonando <b>${cs.id} · ${cs.t}</b> · ${MODE_TXT[mode]}`}
+document.getElementById("stop").onclick=stop;
+document.getElementById("bpm").onchange=e=>{BPM=+e.target.value;if(cur){const c=CASES.find(x=>x.id===cur.id),m=cur.mode;stop();play(c,m)}};
+
+// ---------------- dibujo ----------------
+const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const ROLE_COL={top:"--chord",anchor:"--marker",anchor2:"--marker",counter:"--drum",fill:"--fill",root:"--ink"};
+function render(cs,svg){
+  const off=compute(cs,"off"),on=compute(cs,"on"),all=[...off.flat(),...on.flat()].map(x=>x.m);
+  const lo=Math.min(...all)-1,hi=Math.max(...all)+1,ROW=7,W=1000,TOP=22,H=TOP+(hi-lo+1)*ROW+6;
+  const bars=cs.chords.reduce((s,c)=>s+c.bars,0),bw=(W-40)/bars,y=m=>TOP+(hi-m)*ROW;
+  let s=`<rect x="0" y="0" width="${W}" height="${H}" fill="none"/>`;
+  for(let m=lo;m<=hi;m++)if(pcOf(m)===0)s+=`<line x1="40" x2="${W}" y1="${y(m)+ROW/2}" y2="${y(m)+ROW/2}" stroke="${css("--line")}" stroke-width="1"/><text x="2" y="${y(m)+ROW/2+4}" font-size="10" fill="${css("--muted")}">do${octOf(m)}</text>`;
+  let x0=40;const xs=[];
+  cs.chords.forEach((c,i)=>{const w=c.bars*bw;xs.push([x0,w]);
+    s+=`<line x1="${x0}" x2="${x0}" y1="14" y2="${H}" stroke="${css("--line")}"/><text x="${x0+4}" y="13" font-size="12" fill="${css("--ink")}">${c.name}</text>`;
+    off[i].forEach(n=>s+=`<rect x="${x0+3}" y="${y(n.m)+.5}" width="${w-6}" height="${ROW-1}" fill="none" stroke="${css("--muted")}" stroke-dasharray="3 2" stroke-width="1"/>`);
+    on[i].forEach(n=>s+=`<rect x="${x0+6}" y="${y(n.m)+1}" width="${w-12}" height="${ROW-2}" rx="1.5" fill="${css(ROLE_COL[n.role])}" opacity="${n.role==="fill"?.55:.95}"/>`);
+    x0+=w});
+  ["top","anchor","counter"].forEach(r=>{for(let i=0;i<on.length-1;i++){const a=on[i].find(n=>n.role===r),b=on[i+1].find(n=>n.role===r);if(!a||!b)continue;
+    s+=`<line x1="${xs[i][0]+xs[i][1]-6}" y1="${y(a.m)+ROW/2}" x2="${xs[i+1][0]+6}" y2="${y(b.m)+ROW/2}" stroke="${css(ROLE_COL[r])}" stroke-width="2"/>`}});
+  svg.setAttribute("viewBox",`0 0 ${W} ${H}`);svg.innerHTML=s;
+}
+function vtext(cs){const on=compute(cs,"on");
+  return cs.chords.map((c,i)=>`<span><b>${c.name}</b> · ${on[i].map(n=>{const t=noteEs(n.m);return n.role==="top"?`<span class="t">${t}↑</span>`:n.role==="anchor"?`<span class="a">[${t}]</span>`:n.role==="anchor2"?`<span class="a">(${t})</span>`:n.role==="counter"?`<span class="k">${t}~</span>`:t}).join(" ")}</span>`).join("")}
+function stat(cs){const I=info(cs),n=cs.chords.length;let ct=0,tot=0;
+  for(let i=0;i<n;i++){if(!I.dir[i])continue;tot++;if(Math.sign(I.top[(i+1)%n]-I.top[i])===-I.dir[i])ct++}
+  const anc=[...new Set(I.anchorM.map(m=>m==null?"—":noteEs(m)))].join(" / ");
+  return `<span>ancla <b>${anc}</b></span><span>arriba en contrario <b>${ct} de ${tot}</b> cambios</span><span>intensidad <b>${I.inten.map(v=>v.toFixed(2).replace(".",",")).join(" · ")}</b></span>`}
+
+// ---------------- notas ----------------
+const KEY="wh1a-pruebas";let notes={};try{notes=JSON.parse(localStorage.getItem(KEY)||"{}")||{}}catch(e){notes={}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(notes))}catch(e){}summary()}
+const SYM={ok:"✓",meh:"~",no:"✗"};
+function summary(){const lines=[];let done=0;
+  CASES.forEach(cs=>{const r=notes[cs.id];if(!r||(!r.r&&!r.t))return;done++;lines.push(`${cs.id} ${r.r?SYM[r.r]:"·"} ${cs.t}${r.t?" — "+r.t:""}`)});
+  document.getElementById("result").textContent=lines.length?"WH1A-PRUEBAS\n"+lines.join("\n"):"Aún sin notas.";
+  document.getElementById("count").textContent=`${done} de ${CASES.length} con nota`}
+document.getElementById("copy").onclick=()=>{const txt=document.getElementById("result").textContent;const m=document.getElementById("copied");
+  const sel=()=>{const r=document.createRange();r.selectNodeContents(document.getElementById("result"));const s=getSelection();s.removeAllRanges();s.addRange(r);m.textContent="Seleccionado: copia con Ctrl+C"};
+  try{navigator.clipboard.writeText(txt).then(()=>m.textContent="Copiado",sel)}catch(e){sel()}};
+
+// ---------------- página ----------------
+document.getElementById("dec").innerHTML=[
+ ["D2","¿ancla arriba o voz de arriba sobre el ancla?","J, K frente a A, E"],["D3","¿el piano suelta la fundamental?","botón «+ fundamental» en todos"],
+ ["D5","¿m11 nuevo o basta m9?","A/C/E frente a B/D/F"],["Relleno","¿ancla doblada? ¿segundas junto al ancla?","S frente a A · T frente a F"]
+].map(([id,t,c])=>`<div><b>${id}</b> · ${t}<br><span class="mono" style="color:var(--muted)">${c}</span></div>`).join("");
+const groups=document.getElementById("groups");const svgs=[];
+GROUPS.forEach(g=>{const s=document.createElement("section");
+  s.innerHTML=`<div class="group-head"><span class="eyebrow">${g.id}</span><h2>${g.title}</h2><p class="read">${g.intro}</p></div><div class="cases"></div>`;
+  const box=s.querySelector(".cases");
+  g.cases.forEach(cs=>{const a=document.createElement("article");a.className="case";a.id="case-"+cs.id;
+    const tag=cs.k==="motor"?'<span class="tag motor">motor</span>':cs.k==="var"?'<span class="tag var">variante</span>':'<span class="tag ref">referencia</span>';
+    a.innerHTML=`<div class="chead"><span class="cid">${cs.id}</span><span class="ctitle">${cs.t}</span>${tag}</div>
+      <p class="cwhat">${cs.w}</p><div class="cfacts">${stat(cs)}</div>
+      <div class="roll"><svg role="img" aria-label="Caso ${cs.id}: notas apagado y encendido"></svg></div>
+      <div class="vtext">${vtext(cs)}</div>
+      <div class="crow"><button class="btn pl" data-m="off" type="button" aria-pressed="false">▶ Apagado</button><button class="btn pl on" data-m="on" type="button" aria-pressed="false">▶ Encendido</button><button class="btn pl on" data-m="root" type="button" aria-pressed="false">▶ + fundamental</button>
+        <input class="nota" id="nota-${cs.id}" type="text" placeholder="Nota (opcional)" aria-label="Nota del caso ${cs.id}">
+        <span class="rate">${["ok","meh","no"].map(r=>`<button class="btn" type="button" data-r="${r}" aria-pressed="false" aria-label="${r}">${SYM[r]}</button>`).join("")}</span></div>`;
+    a.querySelectorAll(".pl").forEach(b=>b.onclick=()=>play(cs,b.dataset.m));
+    const inp=a.querySelector(".nota");inp.value=(notes[cs.id]&&notes[cs.id].t)||"";
+    inp.oninput=()=>{notes[cs.id]={...(notes[cs.id]||{}),t:inp.value};save()};
+    const rb=a.querySelectorAll(".rate .btn");const paint=()=>rb.forEach(b=>b.setAttribute("aria-pressed",String((notes[cs.id]||{}).r===b.dataset.r)));
+    rb.forEach(b=>b.onclick=()=>{const r=notes[cs.id]||{};r.r=r.r===b.dataset.r?null:b.dataset.r;notes[cs.id]=r;paint();save()});paint();
+    box.appendChild(a);svgs.push([cs,a.querySelector("svg")])});
+  groups.appendChild(s)});
+function drawAll(){svgs.forEach(([cs,svg])=>render(cs,svg))}
+drawAll();summary();
+const mq=matchMedia("(prefers-color-scheme: dark)");mq.addEventListener&&mq.addEventListener("change",drawAll);
+new MutationObserver(drawAll).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});
+window.__dump=()=>CASES.map(cs=>({id:cs.id,off:compute(cs,"off").map(v=>v.map(x=>x.m)),on:compute(cs,"on").map(v=>v.map(x=>x.m+":"+x.role)),root:compute(cs,"root").map(v=>v.map(x=>x.m))}));
+})();
+</script>

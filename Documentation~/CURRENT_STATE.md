@@ -70,6 +70,20 @@
 
 ## Just completed
 
+- **WH-1a — the line planner (2026-11-27).** `LinePlanner` is an opt-in alternative to the
+  per-chord voicer (`VoiceLeadingConfig.lineMode`). It plans the whole progression as voices:
+  a held anchor, a top voice in contrary motion and an inner counter-melody. It is wired at both
+  `ChordTrackComposer` voicing sites through `PlanLinesIfEnabled`.
+  - Options: `lineKeepRoot`, `lineAnchorOnTop`, `lineDoubleAnchor`, `lineAllowSeconds` and
+    `lineLowRegister`. `lineAllowSeconds` defaults to false since the in-game tests.
+  - New quality `Minor11` (`m11`).
+  - Byte-identical when off; deterministic. Suite green (Claudio).
+  - Heard in the ALWTTT Banco de cartas, where `lines=` is a recipe key.
+  - Not yet on in any game card: tick Line Mode in ALWTTT's `MGP_VoiceLeadingConfig`, used by
+    Core Major, Core Minor and Modal.
+  - Detail: runtime SSoT §7.6 and `research/2026-11-26-wh1a-pruebas/`. Next: WH-1b, a shared
+    harmonic-rhythm plan.
+
 - **ALWTTT MUSICA-1c requests (2026-11-23)** — MGP-BASS-JAZZ-1 (`JazzWalkPlanner`) and J10
   (`rhythmSource = Pocket`, jazz-funk); the figure melody gains form (AA′, AAB, climax, random
   figure), the real chord (CHORDFIT-1, `Note.alter`), holds and slurred slides (CC68), blue notes,
