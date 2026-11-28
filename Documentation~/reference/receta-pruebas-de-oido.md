@@ -43,7 +43,7 @@ Es distinta de la **hoja de oído a ciegas** de ALWTTT, que sirve para elegir en
 
 ## Segunda fase: pruebas en el juego con recetas (Banco de cartas)
 
-Cuando el código ya está y la suite pasa, lo aprobado se oye con los sonidos del juego en el **Banco de cartas de ALWTTT** (*ALWTTT ▸ Banco de cartas*). Formato fijado en WH-1a (Claudio, 2026-11-27), a partir del de V4. Ejemplo completo: `Documentation~/research/2026-11-26-wh1a-pruebas/juego.html` (https://claude.ai/artifact/B8DEzuvcBX5EwRQjya73xA).
+Cuando el código ya está y la suite pasa, lo aprobado se oye con los sonidos del juego en el **Banco de cartas de ALWTTT** (*ALWTTT ▸ Card Bench*; interfaz solo en inglés). Formato fijado en WH-1a (Claudio, 2026-11-27), a partir del de V4. Ejemplo completo: `Documentation~/research/2026-11-26-wh1a-pruebas/juego.html` (https://claude.ai/artifact/B8DEzuvcBX5EwRQjya73xA).
 
 **El material lo crea un script, nunca el inspector a mano.** Va en `ALWTTT25/Assets/Scripts/Editor/<Sesión>_<Tema>Tool.cs`, bajo el menú *ALWTTT ▸ Sesiones ▸ <sesión> ▸ …*. Es reejecutable: crea o sobrescribe las progresiones y patrones de prueba en `Assets/Dev/TestCards/<sesión>/`, con el mismo importador que el editor. Solo toca las cartas TEST en lo imprescindible, y la página dice cómo deshacerlo con `git checkout`.
 
@@ -60,9 +60,9 @@ Cuando el código ya está y la suite pasa, lo aprobado se oye con los sonidos d
   - las variantes, donde A lleva el modo encendido y B la variante, para comparar solo la variante;
   - las opcionales.
 - **✓ ~ ✗, nota y barra fija**: el progreso y «Copiar resultados», que da `<SESIÓN>-JUEGO` con una línea por prueba.
-- **Antes de empezar** y **Al terminar**: casillas para marcar, entre ellas el script de preparación, «B usa la semilla de A» y cómo deshacer.
+- **Antes de empezar** y **Al terminar**: casillas para marcar, entre ellas el script de preparación, «B uses A's seed» y cómo deshacer.
 
-**Las recetas** las lee «📥 Pegar receta» del Banco (`CardBenchWindow.PasteRecipe`). Son líneas en cualquier orden, y `#` empieza un comentario:
+**Las recetas** las lee «📥 Paste recipe» del Banco (`CardBenchWindow.PasteRecipe`). Son líneas en cualquier orden, y `#` empieza un comentario:
 
 ```
 clear                                              # vacía la columna (cartas, formación, BPM)
@@ -75,10 +75,12 @@ bass expr=Block tone=RepeatedNote mode=Off         # añade TEST_Bass a Conito s
   - `expr`, `rate`, `sched`, `phrase`, `every` y `inst`;
   - el bloque de escucha: `mode`, `thr`, `max`, `stab`, `lanes`, `boost`, `cut`, `fill`, `entry`, `close`, `fullChord`, `fullBoost` y `avoid`;
   - **`lines=off|on|top|double|seconds|root|low|card`**, el planificador de líneas de WH-1a. `noseconds` se lee como `on`.
-- **`bass`** acepta lo mismo que `chords` salvo `rate` y `lines`, y añade `tone`, `pstyle`, `ptech`, `psnare`, `pdead`, `pseed` y `variant`.
+  - **`push=off|8|16 restrike=on|off breath=off|16|8 pushdens=0..1`**, el ritmo armónico de WH-1b.
+- **`bass`** acepta lo mismo que `chords` salvo `rate`, `lines` y las de ritmo armónico, y añade `tone`, `pstyle`, `ptech`, `psnare`, `pdead`, `pseed`, `variant` y `hrfollow=on|off`.
+- **Lista completa y al día de claves y herramientas:** `D:\Projects\ALWTTT25\Docs\reference\Herramientas_de_prueba.md`.
 - **`melody card=… who=…`** añade una carta de melodía.
 
-Todo es solo para ese render: las cartas no se tocan. Con las dos columnas pegadas, «Renderizar las dos» y «⇄ Alternar A/B».
+Todo es solo para ese render: las cartas no se tocan. Con las dos columnas pegadas, «Render both» y «⇄ Toggle A/B».
 
 - **Empieza cada receta con `clear`** y monta la columna entera, para que la prueba no dependa de lo que quedó de la anterior.
 - **Bajo neutro** para que alguien toque la fundamental sin distraer: `bass expr=Block tone=RepeatedNote mode=Off`. Sin batería, salvo que la prueba sea de ritmo.

@@ -9,3 +9,4 @@
 - Claude Code cannot run Unity, the EditMode suite, the smoke window or the tonality matrix. Regression anchors and test results stay unverified until the user runs them.
 - Unity creates a `.meta` file for every new file outside `~` and dot folders. Never hand-write or delete `.meta` files; if a file is moved or deleted, its `.meta` goes with it.
 - The user writes in Spanish; answer in Spanish unless asked otherwise.
+- **Designing any test** (ear page, in-game A/B, suite, smoke): first read the testing-tools map `D:\Projects\ALWTTT25\Docs\reference\Herramientas_de_prueba.md` (Card Bench recipe keys, Dev Mode, dumps, suites, harnesses) together with `Documentation~/reference/receta-pruebas-de-oido.md`. When a tool gains a capability, update that map. Card Bench UI text is English only. (Claudio, 2026-11-28.)
