@@ -19,3 +19,28 @@ Entradas sueltas que llegan con `/capturar`. Cada una es una semilla, no un plan
 - **Para profundizar:** Steve Reich, «Music as a Gradual Process» (1968); Pure Data (Miller Puckette, libre, del mismo autor que Max) para abrir patches así; tutorial de subpatchers de Max (`p`, `bpatcher`).
 - **Conecta con:** ALWTTT, la nave suena por capas (`ALWTTT25/Docs/reference/ideas/2026-11-17_musica_ambiente_nave.md`): cada sala, un brazo con su tempo. Web Labs (posible lab en Web Audio, junto al metrónomo). Taller de circuitos (el diente de sierra como oscilador sencillo).
 - **Estado:** semilla. Después de la demo; no cambia el foco.
+
+## 2026-11-28 · 33 standards de jazz: aprender sus reglas para el motor
+
+- **Tipo y origen:** vídeo (Learn Jazz Standards, «I Ranked EVERY Jazz Standard You Need to Know», https://youtu.be/zu1dTdB2-Ic), con la transcripción entera leída. La lista y el estado de cada tema están en la nota principal de Music Lab: [`Repertorio/2026-11-28-standards-de-jazz-candidatos.md`](../../../../Music%20Lab/Repertorio/2026-11-28-standards-de-jazz-candidatos.md).
+- **Lo que dijo Claudio:** «registrar que queremos aprender de ellos para MidiGenPlay y ALWTTT».
+- **Qué es:** el vídeo clasifica 33 standards por las lecciones de armonía que sirven para otros temas.
+- 💡 **Uso posible aquí (después de la demo):**
+  - **Lecciones como reglas de generación.** El generador de progresiones podría tener un «estilo jazz» hecho de piezas combinables, cada una con su respaldo en la Biblioteca:
+    - ii–V hacia cualquier acorde de la tonalidad (IV, relativo menor, ii, iii);
+    - ii–V que no resuelve;
+    - backdoor (`iv7 – ♭VII7 → I`);
+    - disminuido de paso en lugar del VI7;
+    - ii–V menor que abre a mayor;
+    - IV → iv;
+    - sustituto de tritono;
+    - rhythm changes (`I–vi–ii–V`, `iii–vi–ii–V`);
+    - el ciclo de terceras mayores de *Giant Steps* como motor de cambio de centro tonal.
+  - **WH-1b, ritmo armónico** (`planning/active/ARRANQUE_ritmo_armonico.md` §5, «un ii–V–I»): cadenas de ii–V a dos acordes por compás (*Autumn Leaves*, *Oleo*) frente a vamps de un acorde por 4–16 compases (*So What*, *Song for My Father*).
+  - **Planificador de líneas (WH-1a):** las cadenas de ii–V son la prueba natural de las notas guía (3.ª y 7.ª que bajan por semitono).
+  - **Bajo:** pasar el `JazzWalkPlanner` por estos cambios.
+  - **Melodía, V7:** en lo modal, la escala por acorde (dórico).
+  - **Ritmo:** grooves y compases que salen en la lista: bossa (*Blue Bossa*, *Recorda Me*), latino recto (*Song for My Father*), 6/8 (*All Blues*), 6/4 (*Footprints*) y swing muy rápido (*Cherokee*), con sus rangos de tempo.
+- **Ojo:** *Autumn Leaves*, *All the Things You Are*, *Blue Bossa*, *A Train*, *Giant Steps* y *Stella* son examen de `agente-armonia`. Sirven para pruebas de oído aquí, pero no entran en la Biblioteca.
+- **Conecta con:** ALWTTT, [`Docs/reference/ideas/2026-11-capturas.md`](../../../../ALWTTT25/Docs/reference/ideas/2026-11-capturas.md) (2026-11-28); agente-armonia (la Biblioteca como fuente, su siguiente paso).
+- **Estado:** semilla. Después de la demo; no cambia el foco.
