@@ -105,3 +105,5 @@ Do not start implementing before steps 1–3 are done and reported.
 **Hueco:** no hay archivo de estado de JAZZ-1 todavía; crearlo al cerrar su primera sesión.
 
 **Lote J1 cerrado (2026-11-28, Music Lab):** **R5** ya tiene dos fichas en la Biblioteca (`jazz/alone-together.md`, `jazz/what-is-this-thing-called-love.md`), así que cumple el criterio de dos casos y podría encenderse por defecto si Claudio aprueba la casilla nueva en `recursos-armonicos.md`. **R10b** tiene un caso (`jazz/days-of-wine-and-roses.md`, `Fmaj7 → E♭7`, cc. 1–2): sigue apagada. La **backdoor** suma `jazz/just-friends.md` y `jazz/yardbird-suite.md` (4 casos).
+
+**Decidido (2026-11-28, Claudio aprueba la casilla en Music Lab):** la casilla «ii–V menor → mayor» está en ① con dos casos, así que **R5 puede ir encendida por defecto** como R1–R4 y R6–R9. R10b sigue apagada (el ♭VII prestado está en ② con un caso).
