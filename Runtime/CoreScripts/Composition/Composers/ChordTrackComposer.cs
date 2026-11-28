@@ -249,6 +249,7 @@ namespace MidiGenPlay.Composition
             // pre-V4 Emit call verbatim (byte-identity). Reads no rng.
             _accentRun = BuildAccentRun(part, cfg, ctx, out var accentReadback);
             _currentChoice = null;
+            _hrOptions = null;
             try
             {
                 return ComposeCore(part, cfg, bpm, channel, ctx);
@@ -257,6 +258,7 @@ namespace MidiGenPlay.Composition
             {
                 var run = _accentRun;
                 _accentRun = null;
+                _hrOptions = null;
                 // MGP-COMP-ACCENT-2 (D12): what the follow did, on the choice
                 // ComposeCore already reported (the sink keeps the reference).
                 if (accentReadback != null && _currentChoice != null)
@@ -303,6 +305,10 @@ namespace MidiGenPlay.Composition
         }
 
         private AccentRun _accentRun;
+        // WH-1b (D1=B): this render's harmonic-rhythm options, resolved once in
+        // ComposeCore from the card (null = no plan = byte-identical). Read by
+        // both emission sites through PlanHarmonicRhythm.
+        private HarmonicRhythmPlanner.Options? _hrOptions;
         private ResolvedTrackChoice _currentChoice;   // MGP-COMP-ACCENT-2: set by ComposeCore
 
         private AccentRun BuildAccentRun(SongConfig.PartConfig part,
@@ -371,9 +377,21 @@ namespace MidiGenPlay.Composition
             PatternBuilder pb, IReadOnlyList<DryWetMidiNote> voicing,
             double startBeats, double durBeats, MusicalTimeSpan beatSpan,
             int beatsPerBar, int velocity, int stepsPerBeat,
-            ChordExpressionType expression, ArpeggioRate rate, VelocityJitter jitter)
+            ChordExpressionType expression, ArpeggioRate rate, VelocityJitter jitter,
+            HarmonicRhythmPlanner.Entry hr = null)
         {
             var run = _accentRun;
+            if (run == null && hr != null)
+            {
+                // WH-1b (D5): Emit = PlanHits + EmitHits, with the plan
+                // applied in between. No plan entry => the branch below.
+                int n0 = voicing != null ? voicing.Count : 0;
+                var planned0 = ChordArticulator.PlanHits(expression, rate, startBeats, durBeats,
+                    beatsPerBar, n0, velocity, jitter);
+                ChordArticulator.EmitHits(pb, voicing, beatSpan, expression,
+                    HarmonicRhythmPlanner.Apply(planned0, hr, velocity, startBeats));
+                return;
+            }
             if (run == null)
             {
                 _articulator.Emit(pb, voicing, startBeats, durBeats, beatSpan,
@@ -411,7 +429,10 @@ namespace MidiGenPlay.Composition
                 outHits.Add(new ChordArticulator.Hit(a.start, a.dur,
                     Mathf.Clamp(a.velocity, 1, 127), a.noteIndex));
             }
-            ChordArticulator.EmitHits(pb, voicing, beatSpan, expression, outHits);
+            // WH-1b (D5): the plan applies after the accents.
+            ChordArticulator.EmitHits(pb, voicing, beatSpan, expression,
+                hr != null ? HarmonicRhythmPlanner.Apply(outHits, hr, velocity, startBeats)
+                           : (IReadOnlyList<ChordArticulator.Hit>)outHits);
         }
 
         private MidiFile ComposeCore(
@@ -462,6 +483,18 @@ namespace MidiGenPlay.Composition
             var cardSchedule = backingStyle != null ? backingStyle.articulationSchedule
                                                     : ArticulationSchedule.PerEvent;
             var schedule = ResolveSchedule(cardSchedule, trackSeed);
+
+            // WH-1b (D1=B / D3=A / D6=A): the harmonic-rhythm options, once per
+            // render. Phrase length = HoldThenTurn's N, else 4. The seed is
+            // only a hash key (density). Published in the part context for
+            // the bass (first Backing track wins); reads no rng.
+            _hrOptions = HarmonicRhythmPlanner.FromCard(backingStyle?.harmonicRhythm,
+                schedule == ArticulationSchedule.HoldThenTurn && backingStyle != null
+                    ? backingStyle.articulationPhraseBars : 4,
+                trackSeed);
+            if (_hrOptions != null && ctx != null && ctx.harmonicRhythm == null)
+                ctx.harmonicRhythm = _hrOptions;
+
             if (chordExpression == ChordExpressionType.Random ||
                 arpeggioRate == ArpeggioRate.Random)
             {
@@ -861,6 +894,9 @@ namespace MidiGenPlay.Composition
             // emission; the plan is reused on every repeat. null = off, and
             // the loop below is exactly the previous code path.
             var linePlan = PlanLinesIfEnabled(prog, scaleNames, instrument, effectiveVL, ctx);
+            // WH-1b: the harmonic-rhythm plan of the whole render (null = off).
+            var hrIndex = PlanHarmonicRhythm(prog, part, stepsPerBeat, patternTotalSteps,
+                                             partTotalSteps, beatsPerBar, "grid");
 
             for (int repeat = 0; repeat < numRepeats; repeat++)
             {
@@ -947,6 +983,7 @@ namespace MidiGenPlay.Composition
                             ? articRoller.NextRate() : arpeggioRate;
 
                     var eventJitter = velocityJitter.ForEvent(eventIndex);
+                    var hrEntry = HarmonicRhythmPlanner.Find(hrIndex, startBeats); // WH-1b
                     for (int si = 0; si < figureSegments.Count; si++)
                     {
                         var (segStart, segDur, effectiveExpression) = figureSegments[si];
@@ -966,7 +1003,8 @@ namespace MidiGenPlay.Composition
                         EmitWithAccents(pb, emitVoicing, segStart, segDur, beatSpan,
                                           beatsPerBar, e.velocity, stepsPerBeat,
                                           effectiveExpression, effectiveRate,
-                                          si == 0 ? eventJitter : eventJitter.ForEvent(si));
+                                          si == 0 ? eventJitter : eventJitter.ForEvent(si),
+                                          hrEntry);
                     }
 
                     chordMarkers.Add((startTime, rn, sym, degIdx, q));
@@ -1017,6 +1055,32 @@ namespace MidiGenPlay.Composition
         /// (accidental prefix "b"/"#"). Internal so BassTrackComposer's
         /// readback reuses the same formatting.
         /// </summary>
+        /// <summary>
+        /// WH-1b: plans the harmonic rhythm of the whole render from the same
+        /// event list the bass builds (<see cref="HarmonicRhythmPlanner.BuildEvents"/>),
+        /// indexed by nominal start. Null when the card has no plan.
+        /// </summary>
+        private Dictionary<long, HarmonicRhythmPlanner.Entry> PlanHarmonicRhythm(
+            ChordProgressionData prog, SongConfig.PartConfig part, int stepsPerBeat,
+            int patternTotalSteps, int partTotalSteps, int beatsPerBar, string site)
+        {
+            if (_hrOptions == null || prog?.events == null || prog.events.Count == 0) return null;
+            var events = HarmonicRhythmPlanner.BuildEvents(
+                prog.events.Select(e => (Mathf.Max(0, e.startStep), e.lengthSteps)),
+                stepsPerBeat, patternTotalSteps, partTotalSteps);
+            var plan = HarmonicRhythmPlanner.Plan(events, beatsPerBar, _hrOptions.Value, prog.events.Count);
+            if (_settings?.logGenerator == true)
+            {
+                var o = _hrOptions.Value;
+                Debug.Log($"<color=#c9f>[ChordTrackComposer]</color> WH-1b harmonic rhythm ({site}) " +
+                          $"part='{part?.Name}' ant={o.anticipation:0.##} restrike={o.restrike} " +
+                          $"breath={o.breath:0.##} density={o.density:0.##} phrase={o.phraseBars} " +
+                          $"pushed={plan.Count(p => p.ant > 0)}/{plan.Count} " +
+                          $"restrikes={plan.Sum(p => p.restrikes.Count)}");
+            }
+            return HarmonicRhythmPlanner.Index(plan);
+        }
+
         internal static string RomanSequence(ChordProgressionData prog)
         {
             if (prog == null || prog.events == null || prog.events.Count == 0)
@@ -1902,6 +1966,9 @@ namespace MidiGenPlay.Composition
 
             // WH-1a (D1=C): same pre-pass as the grid site.
             var linePlan = PlanLinesIfEnabled(prog, scaleNames, instrument, effectiveVL, ctx);
+            // WH-1b: same pre-pass as the grid site (§8.4 both-sites discipline).
+            var hrIndex = PlanHarmonicRhythm(prog, part, stepsPerBeat, patternTotalSteps,
+                                             partTotalSteps, beatsPerBar, "progression");
 
             for (int repeat = 0; repeat < numRepeats; repeat++)
             {
@@ -1985,6 +2052,7 @@ namespace MidiGenPlay.Composition
                             ? articRoller.NextRate() : arpeggioRate;
 
                     var eventJitter = velocityJitter.ForEvent(eventIndex);
+                    var hrEntry = HarmonicRhythmPlanner.Find(hrIndex, startBeats); // WH-1b
                     for (int si = 0; si < figureSegments.Count; si++)
                     {
                         var (segStart, segDur, effectiveExpression) = figureSegments[si];
@@ -2005,7 +2073,8 @@ namespace MidiGenPlay.Composition
                         EmitWithAccents(pb, emitVoicing, segStart, segDur, beatSpan,
                                           beatsPerBar, e.velocity, stepsPerBeat,
                                           effectiveExpression, effectiveRate,
-                                          si == 0 ? eventJitter : eventJitter.ForEvent(si));
+                                          si == 0 ? eventJitter : eventJitter.ForEvent(si),
+                                          hrEntry);
                     }
 
                     chordMarkers.Add((startTime, rn, sym, degIdx, q));

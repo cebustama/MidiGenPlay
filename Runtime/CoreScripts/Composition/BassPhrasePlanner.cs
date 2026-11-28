@@ -122,6 +122,10 @@ namespace MidiGenPlay.Composition
             public int rootMidi;  // the root, already placed in its octave
             public int quality;   // ChordQuality ordinal
             public int[] scale;   // absolute pitch classes of the part scale
+            /// <summary>WH-1b (D2=A): the harmonic-rhythm plan already pushed
+            /// this change (<see cref="start"/> is then the push point), so the
+            /// kick does not anticipate it again. Default false = unchanged.</summary>
+            public bool planned;
         }
 
         public struct DrumOnset { public double beat; public int gm; public int velocity; }
@@ -242,6 +246,8 @@ namespace MidiGenPlay.Composition
                 double? nextStart = null;
                 foreach (var c in starts) if (c > a.b + Eps && c <= a.b + 1 + Eps) { nextStart = c; break; }
                 bool changes = nextStart.HasValue && ChordAt(events, nextStart.Value) != ChordAt(events, a.b);
+                // WH-1b (D2=A): a change the plan already pushed is not re-anticipated.
+                if (changes && events[ChordAt(events, nextStart.Value)].planned) changes = false;
                 if (s.anticipation && changes)
                 {
                     drumKept.Add(new Anchor { b = a.b, w = .625, cls = a.cls, sync = true, ant = ChordAt(events, nextStart.Value) });

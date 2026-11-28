@@ -1,0 +1,177 @@
+
+<main>
+<header class="hero">
+  <span class="eyebrow">MidiGenPlay · WH-1b · el ritmo armónico</span>
+  <h1>Pruebas en el juego</h1>
+  <p class="read">Diecinueve pruebas en el Banco de cartas de ALWTTT, ahora con batería (<code>FF_Rock8c</code>). Cada una trae dos recetas, la de la columna A y la de la B: pégalas, pulsa «Renderizar las dos» y alterna. Pon ✓ ~ ✗ con una nota, juzgando siempre <b>B</b>: <b>✓</b> B suena bien y lo quieres así; <b>~</b> B mejora algo pero con reservas (dilas en la nota); <b>✗</b> B no aporta o suena peor que A. Al final, «Copiar resultados» da el bloque para el chat. Lo marcado se guarda en este navegador.</p>
+  <p class="read mono" style="color:var(--muted)">Progresiones en <code>ALWTTT25/Assets/Dev/TestCards/WH1a/</code> y <code>WH1b/</code> · página de oído: <a href="https://claude.ai/artifact/3Y4m1ydcJByCs5XnS3toXN" target="_blank" rel="noopener">casos A–Z</a> · la batería todavía no lee el plan (WH-1d)</p>
+</header>
+
+<div class="bar" role="region" aria-label="Progreso">
+  <div class="meter" aria-hidden="true"><i id="meter"></i></div>
+  <span class="count" id="count">0 de 19 con nota</span>
+  <button class="btn primary" id="copy">Copiar resultados</button>
+  <button class="btn" id="reset">Borrar lo marcado</button>
+</div>
+
+<section>
+  <h2>Antes de empezar</h2>
+  <div class="prep"><ul class="steps" id="prep"></ul></div>
+</section>
+
+<section>
+  <h2>Las pruebas</h2>
+  <p class="read">En cada receta, lo resaltado en amarillo es lo único que cambia entre A y B. Las recetas empiezan con <code>clear</code>: vacían la columna y la montan entera (Robot C2 con la batería, Sibi con TEST Chords y Conito con TEST Bass), así que no hace falta añadir cartas a mano. Los acordes van siempre con el planificador de líneas encendido (<code>lines=on</code>, aprobado en WH-1a).</p>
+  <div id="tests" style="display:grid;gap:14px"></div>
+</section>
+
+<section>
+  <h2>Al terminar</h2>
+  <div class="prep"><ul class="steps" id="end"></ul></div>
+  <div class="out">
+    <pre id="block" aria-live="polite"></pre>
+    <span class="toast" id="toast" hidden>Copiado.</span>
+  </div>
+</section>
+</main>
+
+<script>
+(()=>{
+const KEY="wh1b-juego";
+const PAGE="https://claude.ai/artifact/3Y4m1ydcJByCs5XnS3toXN";
+const PREP=[
+  "Unity con foco, MidiGenPlay y el Banco compilados: bajo «Line Planner» aparecen las filas «Empuje», «Re-ataque», «Silencio antes» y «Densidad empuje»; en el bajo, «Sigue ritmo arm.».",
+  "Una vez: ALWTTT ▸ Sesiones ▸ WH-1b ▸ Preparar pruebas de ritmo armónico (crea WH1b_01, el «1 + 3», y marca Adopt Progression Tonality en TEST Chords). Necesita las progresiones de WH-1a: si borraste la carpeta WH1a, ejecuta antes el de WH-1a.",
+  "En el Banco: «B usa la semilla de A» marcado.",
+  "En cada prueba: «Copiar A» aquí → «📥 Pegar receta» en la columna A; «Copiar B» → «📥 Pegar receta» en la B; «Renderizar las dos»; «⇄ Alternar A/B».",
+  "Si en B no cambia nada, mira las notas del render: deberían decir «ritmo armónico push=8 …» en Sibi. Con logGenerator encendido, la consola dice «WH-1b harmonic rhythm … pushed=N/M».",
+];
+const END=[
+  "En ALWTTT: git checkout Assets/Dev/TestCards/TEST_Chords_StyleBundle.asset (vuelve sin Adopt Progression Tonality).",
+  "Borra Assets/Dev/TestCards/WH1b/ (con su .meta), o guárdala si te sirve.",
+  "Copia los resultados y pégalos en el chat.",
+];
+// Ajustes por columna: push, restrike, breath, pushdens (acordes) y hrfollow (bajo).
+const OFF={push:"off",restrike:"off",breath:"off",dens:"1",follow:"on"};
+const P8={...OFF,push:"8"};
+const T=[
+  {g:"El empuje: A sin plan, B con anticipación de corchea"},
+  {id:"1",page:"A",t:"Semitono",prog:"WH1a_01",roman:"im11 – ♭iim11 · Aeolian",a:OFF,b:P8,
+   listen:"Cada cambio menos el primero entra <b>una corchea antes</b>, ligado sobre la barra; el bajo empuja con los acordes. En la página dijiste que sin batería no era igual: <b>¿ahora, con batería, se completa el efecto?</b>"},
+  {id:"2",page:"B",t:"Tercera menor",prog:"WH1a_02",roman:"im11 – iiim11 · Aeolian",a:OFF,b:P8,
+   listen:"Lo mismo a una tercera menor. ¿El empuje <b>se lleva bien con el bombo</b>, que sigue en el 1?"},
+  {id:"3",page:"C",t:"Pop",prog:"WH1a_06",roman:"I – V – vi – IV · Ionian",a:OFF,b:P8,
+   listen:"Cuatro cambios por vuelta: el loop debería sonar <b>más hacia delante</b>, sin perder el pulso."},
+  {id:"4",page:"D",t:"ii–V–I",prog:"WH1a_07",roman:"iim7 – V7 – Imaj7 (2) · Ionian",a:OFF,b:P8,
+   listen:"El empuje lleva <b>la nota guía del acorde nuevo</b> antes de tiempo. El Imaj7 de dos compases se ata al siguiente iim7."},
+  {id:"5",page:"E",t:"Core Minor (progresión real)",prog:"Prog_Min_ivV_T2_8c",roman:"carta Core Minor",a:OFF,b:P8,
+   listen:"Una progresión de verdad del juego. ¿Así quieres que suene el nivel en que se encienda?"},
+  {id:"6",page:"F",t:"1 + 3",prog:"WH1b_01",roman:"im11 (1) – iiim11 (3) · Aeolian",a:OFF,b:P8,
+   listen:"La síncopa funcionaba; el segundo acorde se hacía largo. Con batería, ¿sigue largo?"},
+  {g:"Re-ataque: A con empuje, B con empuje + re-ataque en el & del 3"},
+  {id:"7",page:"G",t:"Semitono",prog:"WH1a_01",roman:"im11 – ♭iim11 · Aeolian",a:P8,b:{...P8,restrike:"on"},
+   listen:"Tu favorito de la página («no se amontona»). El acorde se vuelve a tocar en el & del 3 de cada compás. <b>¿Choca con el bombo o la caja de este patrón?</b>"},
+  {id:"8",page:"I",t:"Pop",prog:"WH1a_06",roman:"I – V – vi – IV · Ionian",a:P8,b:{...P8,restrike:"on"},
+   listen:"Re-ataque y empuje en cada compás: el acorde golpea en el & del 3 y en el & del 4."},
+  {id:"9",page:"K",t:"Core Minor",prog:"Prog_Min_ivV_T2_8c",roman:"carta Core Minor",a:P8,b:{...P8,restrike:"on"},
+   listen:"En la página te faltaban acentos. Con la batería debajo, <b>¿siguen faltando?</b>"},
+  {g:"Silencio: A con empuje, B con empuje + semicorchea de silencio antes"},
+  {id:"10",page:"O",t:"Pop",prog:"WH1a_06",roman:"I – V – vi – IV · Ionian",a:P8,b:{...P8,breath:"16"},
+   listen:"La banda «respira» justo antes de cada empuje. ¿Suena a respiración o a corte, con la batería sonando?"},
+  {id:"11",page:"P",t:"ii–V–I",prog:"WH1a_07",roman:"iim7 – V7 – Imaj7 (2) · Ionian",a:P8,b:{...P8,breath:"16"},
+   listen:"El hueco antes de cada cambio. ¿Hace más claro el V7 → Imaj7?"},
+  {g:"Variantes"},
+  {id:"12",page:"T",t:"Densidad 0,5",prog:"WH1a_06",roman:"I – V – vi – IV · Ionian",a:P8,b:{...P8,dens:"0.5"},
+   listen:"Solo la mitad de los cambios se adelantan (fijos por la semilla). En la página te encantó la variedad: <b>¿se mantiene en el juego?</b>"},
+  {id:"13",page:"U",t:"El bajo no sigue",prog:"WH1a_01",roman:"im11 – ♭iim11 · Aeolian",a:P8,b:{...P8,follow:"off"},
+   listen:"Los acordes empujan y el bajo entra en el 1, «un juego entre los instrumentos». <b>¿Sigue funcionando con el bombo en el 1 junto al bajo?</b>"},
+  {id:"14",page:"S",t:"Semicorchea, ahora con batería",prog:"WH1a_02",roman:"im11 – iiim11 · Aeolian",a:P8,b:{...P8,push:"16"},
+   listen:"En la página no funcionaba sin acompañamiento (✗). Con batería y bajo, <b>¿se entiende el empuje de semicorchea?</b> Si sigue sin funcionar, se queda en espera hasta WH-1d."},
+  {id:"15",page:"V",t:"Todo junto · 1 + 3",prog:"WH1b_01",roman:"im11 (1) – iiim11 (3) · Aeolian",a:OFF,b:{...P8,restrike:"on",breath:"16"},
+   listen:"Empuje, re-ataque y silencio a la vez, contra el loop sin plan. ¿Es lo que querías del ep. 2?"},
+  {g:"Con otras figuras"},
+  {id:"16",page:"W",t:"Offbeat",prog:"WH1a_06",roman:"I – V – vi – IV · Ionian",a:OFF,b:P8,expr:"Offbeat",
+   listen:"El ritmo es el mismo; solo cambia el acorde del golpe del & del 4, que ya suena con el acorde nuevo."},
+  {id:"17",page:"X",t:"Arpegio en corcheas",prog:"WH1a_07",roman:"iim7 – V7 – Imaj7 (2) · Ionian",a:OFF,b:P8,expr:"ArpeggioUp",
+   listen:"La primera nota de cada acorde entra en el & del 4 y dura una negra; el resto del arpegio sigue en su sitio."},
+  {id:"18",page:"Y",t:"Bass Upper Split + re-ataque",prog:"WH1a_01",roman:"im11 – ♭iim11 · Aeolian",a:OFF,b:{...P8,restrike:"on"},expr:"BassUpperSplit",
+   listen:"El grave del piano empuja con el bajo y se re-ataca en el & del 3, junto al golpe de arriba."},
+  {id:"19",page:"nuevo",t:"Bajo en Phrases",prog:"WH1a_06",roman:"I – V – vi – IV · Ionian",a:OFF,b:P8,bass:"Phrases",
+   listen:"El bajo toca frases que siguen el bombo (MGP-BASS-PHRASE-1). Con el plan, <b>su nota de cambio se mueve al empuje</b> y el bombo ya no adelanta un cambio que el plan adelantó. ¿Bajo y acordes cambian juntos?"},
+];
+const TESTS=T.filter(t=>t.id);
+
+function lines(t,col){const s=col==="A"?t.a:t.b;const expr=t.expr||"Block";
+  const rate=expr.startsWith("Arpeggio")?" rate=Eighth":"";
+  const bass=t.bass==="Phrases"?"bass expr=Block tone=RepeatedNote mode=Phrases":"bass expr=Block tone=RepeatedNote mode=Off";
+  return ["clear",
+    `bench seed=7 bpm=96 progression=${t.prog} pattern=FF_Rock8c`,
+    `chords expr=${expr}${rate} lines=on push=${s.push} restrike=${s.restrike} breath=${s.breath} pushdens=${s.dens}`,
+    `${bass} hrfollow=${s.follow}`,
+    `# WH-1b prueba ${t.id} · ${col}`]}
+const recipe=(t,col)=>lines(t,col).join("\n");
+
+let st={};try{st=JSON.parse(localStorage.getItem(KEY)||"{}")||{}}catch(e){st={}}
+st.tests=st.tests||{};st.prep=st.prep||[];st.end=st.end||[];
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+
+function stepsList(el,items,arr,pfx){el.innerHTML="";items.forEach((s,i)=>{const li=document.createElement("li");
+  li.innerHTML=`<label><input type="checkbox" id="${pfx}${i}"><span></span></label>`;li.querySelector("span").textContent=s;
+  const cb=li.querySelector("input");cb.checked=!!arr[i];cb.onchange=()=>{arr[i]=cb.checked;save()};el.appendChild(li)})}
+stepsList(document.getElementById("prep"),PREP,st.prep,"p");
+stepsList(document.getElementById("end"),END,st.end,"e");
+
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+// Resalta los tokens que difieren entre A y B.
+function hl(t,col){const mine=lines(t,col),other=lines(t,col==="A"?"B":"A");
+  return mine.map((ln,i)=>{if(ln.startsWith("#"))return esc(ln);const o=new Set((other[i]||"").split(" "));
+    return ln.split(" ").map(tok=>o.has(tok)?esc(tok):`<span class="chg">${esc(tok)}</span>`).join(" ")}).join("\n")}
+const box=document.getElementById("tests");
+T.forEach(t=>{
+  if(t.g){const h=document.createElement("p");h.className="group";h.textContent=t.g;box.appendChild(h);return}
+  const s=st.tests[t.id]=st.tests[t.id]||{r:"",n:""};
+  const el=document.createElement("article");el.className="test";el.id="t"+t.id;
+  const ra=recipe(t,"A"),rb=recipe(t,"B");
+  el.innerHTML=`<div class="thead"><span class="tid">${t.id}</span><span class="ttitle">${esc(t.t)}</span>
+    ${t.page==="nuevo"?`<span class="tag new">NUEVO</span>`:`<a class="tag" href="${PAGE}" target="_blank" rel="noopener">CASO ${t.page}</a>`}
+    <span class="prog">${esc(t.prog)} · ${esc(t.roman)}${t.expr?" · "+esc(t.expr):""}${t.bass?" · bajo "+esc(t.bass):""}</span></div>
+    <div class="cols">
+      <div class="col a"><h4><span>A</span><button class="btn" data-copy="A">Copiar A</button></h4><pre>${hl(t,"A")}</pre></div>
+      <div class="col b"><h4><span>B</span><button class="btn" data-copy="B">Copiar B</button></h4><pre>${hl(t,"B")}</pre></div>
+    </div>
+    <p class="listen">${t.listen}</p>
+    <div class="trow"><span class="rate" role="group" aria-label="Valoración de la prueba ${t.id}">
+      <button class="btn" data-r="ok" aria-pressed="false">✓</button><button class="btn" data-r="meh" aria-pressed="false">~</button><button class="btn" data-r="bad" aria-pressed="false">✗</button></span></div>
+    <textarea id="n${t.id}" placeholder="Nota: cómo suena B frente a A, qué cambiarías…" aria-label="Nota de la prueba ${t.id}"></textarea>`;
+  const ta=el.querySelector("textarea");ta.value=s.n||"";ta.oninput=()=>{s.n=ta.value;save();update()};
+  el.querySelector('[data-copy="A"]').onclick=e=>copyText(ra,e.target,"Copiar A");
+  el.querySelector('[data-copy="B"]').onclick=e=>copyText(rb,e.target,"Copiar B");
+  el.querySelectorAll(".rate .btn").forEach(b=>b.onclick=()=>{s.r=s.r===b.dataset.r?"":b.dataset.r;save();update()});
+  box.appendChild(el)});
+
+function copyText(txt,btn,label){const ok=()=>{btn.textContent="Copiada";setTimeout(()=>btn.textContent=label,1500)};
+  const fail=()=>{const pre=btn.closest(".col").querySelector("pre");const rg=document.createRange();rg.selectNodeContents(pre);
+    const sl=getSelection();sl.removeAllRanges();sl.addRange(rg);btn.textContent="Ctrl+C"};
+  try{navigator.clipboard.writeText(txt).then(ok,fail)}catch(e){fail()}}
+const SYM={ok:"✓",meh:"~",bad:"✗"};
+function block(){return"WH1B-JUEGO\n"+TESTS.map(t=>{const s=st.tests[t.id];return`${t.id} ${SYM[s.r]||"·"} ${t.t}${s.n?" — "+s.n.replace(/\s+/g," ").trim():""}`}).join("\n")}
+function update(){let n=0;TESTS.forEach(t=>{const s=st.tests[t.id],el=document.getElementById("t"+t.id);if(s.r||s.n)n++;
+  el.classList.toggle("done",!!s.r);el.classList.toggle("meh",s.r==="meh");el.classList.toggle("bad",s.r==="bad");
+  el.querySelectorAll(".rate .btn").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.r===s.r)))});
+  document.getElementById("count").textContent=`${n} de ${TESTS.length} con nota`;
+  document.getElementById("meter").style.width=(100*n/TESTS.length)+"%";
+  document.getElementById("block").textContent=block()}
+update();save();
+
+const toast=document.getElementById("toast");
+document.getElementById("copy").onclick=()=>{const txt=block();const done=()=>{toast.hidden=false;setTimeout(()=>toast.hidden=true,1800)};
+  const pre=document.getElementById("block");
+  const fallback=()=>{const rg=document.createRange();rg.selectNodeContents(pre);const sl=getSelection();sl.removeAllRanges();sl.addRange(rg);
+    toast.textContent="Seleccionado: cópialo con Ctrl+C.";done()};
+  try{navigator.clipboard.writeText(txt).then(()=>{toast.textContent="Copiado.";done()},fallback)}catch(e){fallback()}
+  pre.scrollIntoView({block:"nearest"})};
+let armed=false;const rs=document.getElementById("reset");
+rs.onclick=()=>{if(!armed){armed=true;rs.textContent="¿Seguro? Pulsa otra vez";setTimeout(()=>{armed=false;rs.textContent="Borrar lo marcado"},3000);return}
+  try{localStorage.removeItem(KEY)}catch(e){}location.reload()};
+})();
+</script>

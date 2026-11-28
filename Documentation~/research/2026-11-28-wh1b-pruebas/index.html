@@ -525,7 +525,7 @@ function hrApply(hits, p, base) {
     else h.unshift({ s: p.at, d: Math.min(.5, p.winEnd - p.at), v: Math.min(127, base), ni: -1, push: true });
   }
   for (const r of p.restrikes) {
-    const x = h.find(y => y.s < r - HR_EPS && y.s + y.d > r + HR_EPS && y.d >= 1 - HR_EPS);
+    const x = h.find(y => y.s < r - HR_EPS && y.s + y.d > r + HR_EPS && y.d > 1 + HR_EPS); // > 1 beat: PerBeat (1-beat hits) is left alone
     if (!x) continue; // figuras rítmicas: no se tocan
     const end = x.s + x.d; x.d = r - x.s;
     h.push({ s: r, d: end - r, v: Math.round(base * .8), ni: x.ni, re: true });

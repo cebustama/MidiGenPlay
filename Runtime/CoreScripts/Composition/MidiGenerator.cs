@@ -113,6 +113,12 @@ namespace MidiGenPlay
             // normal precedence chain). Bassline ignores it in v1 (the bass
             // renders the shared progression; override Backing instead).
             public PatternDataSO patternOverride;
+            // WH-1b (D1=B): the harmonic-rhythm options the first Backing
+            // track of the part published (ChordTrackComposer, which composes
+            // first). The bass recomputes the SAME plan from them
+            // (HarmonicRhythmPlanner is pure). Null = no plan. The context is
+            // per part, so it never leaks into another part.
+            public HarmonicRhythmPlanner.Options? harmonicRhythm;
             public IChordVoicer ChordVoicer;
             public VoiceLeadingConfig chordVoicingPreset;
             public MIDIInstrumentSO DefaultMelodicInstrument;

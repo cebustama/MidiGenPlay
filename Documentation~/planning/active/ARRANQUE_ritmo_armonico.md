@@ -108,4 +108,15 @@ En WH-1e entra también el pedido de Claudio en las pruebas de WH-1a: «que los 
 - **Decisiones D1–D7 aprobadas** por Claudio tal cual: `research/2026-11-28-wh1b-pruebas/decisiones.md`.
 - **Página de oído A–Z publicada** (26 casos): https://claude.ai/artifact/3Y4m1ydcJByCs5XnS3toXN. Fuente en `research/2026-11-28-wh1b-pruebas/` (`hrplan.js` es el plan en JS que se porta a C#; `python build.py` arma `index.html`).
 - **Oído hecho (2026-11-28):** 24 ✓, 1 ~ (F, el acorde largo de «1 + 3», que es de la progresión) y 1 ✗ (S, semicorchea sin batería: se queda como opción, no recomendada, hasta WH-1d). `hrfollow=off` (U) gustó mucho: es un modo de pleno derecho. Lectura en `research/2026-11-28-wh1b-pruebas/resultados-2026-11-28.md`.
-- **Siguiente:** el código según D1–D7: `HarmonicRhythmPlanner` (portado de `hrplan.js`), los dos sitios de emisión, el bajo (figuras y `Phrases`), las cartas (`harmonicRhythm`, `followHarmonicRhythm`), el contexto y los tests EditMode. Después, las recetas A/B en el juego.
+- **Código hecho (2026-11-28), sin probar en Unity:**
+  - `Runtime/CoreScripts/Composition/HarmonicRhythmPlanner.cs` (puro). Los 26 casos de la página dan los mismos golpes en C# que en JS (`dotnet` + `node`).
+  - `Data/HarmonicRhythmSettings.cs`, el bloque `harmonicRhythm` de la carta de acordes y `followHarmonicRhythm` de la de bajo.
+  - `GenContext.harmonicRhythm`: lo publica el primer Backing.
+  - Los dos sitios de emisión de `ChordTrackComposer` (el plan va después de V4).
+  - `BassTrackComposer`: figuras normales y `Phrases`, con `ChordEv.planned` en `BassPhrasePlanner`. Pocket, SelfPocket y los walks avisan en el log y no lo leen.
+  - Tests: `Tests/Editor/HarmonicRhythmPlannerTests.cs`.
+  - Ajuste de D5: el re-ataque solo parte golpes de **más** de un tiempo, para que PerBeat no se toque (`hrplan.js` igual).
+- **Pruebas en el juego listas:** https://claude.ai/artifact/9hRGbActWHm5tbBubDfG3X (19 A/B, con batería). Detalle en `research/2026-11-28-wh1b-pruebas/pruebas-en-el-juego.md`. En ALWTTT: claves del Banco y `WH1b_RitmoArmonicoTool.cs`.
+- **Siguiente:**
+  1. Claudio corre la suite y las pruebas, y pega `WH1B-JUEGO`.
+  2. Con su OK, el SSoT del backing (§8: el plan y su orden frente a V4) y el del bajo (`followHarmonicRhythm`, Phrases), `CURRENT_STATE` y `ssot_manifest` (`carries_next_harmony` resuelto).

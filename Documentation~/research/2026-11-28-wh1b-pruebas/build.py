@@ -9,3 +9,10 @@ hr = (d / "hrplan.js").read_text(encoding="utf-8")
 out = head + body.replace("/*PLANNER*/", lines + "\n" + hr)
 (d / "index.html").write_text(out, encoding="utf-8")
 print("index.html", len(out))
+
+# Página de las pruebas en el juego: estilo de la de WH-1a + cuerpo propio.
+jh = (d / "juego.head.part").read_text(encoding="utf-8")
+jb = (d / "juego.body.part").read_text(encoding="utf-8")
+j = "<title>WH-1b · Pruebas en el juego</title>\n" + jh + jb
+(d / "juego.html").write_text(j, encoding="utf-8")
+print("juego.html", len(j))

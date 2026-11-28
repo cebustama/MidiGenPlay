@@ -115,6 +115,13 @@ namespace MidiGenPlay.Composition
         public AccentFollowSettings accentFollowSettings =
             new AccentFollowSettings { maxAttacksPerBar = 2 };
 
+        [Header("Harmonic Rhythm (WH-1b)")]
+        [Tooltip("WH-1b (D3=A): where each chord change sounds — pushed " +
+                 "early, re-struck on the & of 3, with a breath before it. " +
+                 "The bass follows the same plan (Bassline card: Follow " +
+                 "Harmonic Rhythm). All Off (default) = byte-identical.")]
+        public HarmonicRhythmSettings harmonicRhythm = new HarmonicRhythmSettings();
+
         /// <summary>
         /// Legacy picker (unchanged behavior):
         /// Priority:

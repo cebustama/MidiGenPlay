@@ -1,0 +1,78 @@
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: lista de comprobación del Banco de cartas (misma familia visual que la de V4) — una ficha por prueba con la receta de la columna A y la de la B lado a lado, cada una con su botón de copiar; qué escuchar; ✓ ~ ✗ y nota; barra fija con el progreso y «Copiar resultados». */
+:root{
+  --paper:#eef1f4; --sheet:#f8fafb; --ink:#17202b; --muted:#5b6675; --line:#c9d1da;
+  --marker:#f0c419; --a:#5b6675; --b:#2f4fa8; --new:#a8323f; --bad:#b4442c; --good:#2c7a4b; --mid:#a8741a;
+  --f-display:"Big Shoulders Display","Arial Narrow",Impact,sans-serif;
+  --f-body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --paper:#12161c; --sheet:#1a2028; --ink:#e6eaf0; --muted:#98a3b3; --line:#323b47;
+  --marker:#f2c94c; --a:#98a3b3; --b:#8fa8ff; --new:#ff7a86; --bad:#ff8a6b; --good:#6fd39a; --mid:#e8b960; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --paper:#12161c; --sheet:#1a2028; --ink:#e6eaf0; --muted:#98a3b3; --line:#323b47;
+  --marker:#f2c94c; --a:#98a3b3; --b:#8fa8ff; --new:#ff7a86; --bad:#ff8a6b; --good:#6fd39a; --mid:#e8b960; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);font:15px/1.55 var(--f-body);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 64px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--paper)}
+main{max-width:980px;margin:0 auto;display:grid;gap:32px}
+h1,h2{font-family:var(--f-display);text-wrap:balance;line-height:1.02;margin:0;letter-spacing:.01em;text-transform:uppercase;font-weight:800}
+h1{font-size:clamp(40px,7vw,72px)}
+h2{font-size:clamp(26px,4vw,36px)}
+p{margin:0}
+.read{max-width:70ch}
+.eyebrow{font:500 12px/1.4 var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+code,.mono{font-family:var(--f-mono);font-size:.88em}
+a{color:var(--b)}
+header.hero{padding-block:40px 8px;display:grid;gap:14px;border-bottom:3px solid var(--ink)}
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--paper);border-bottom:1px solid var(--line);
+  padding-block:10px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.meter{flex:1 1 200px;height:8px;background:var(--line);border-radius:4px;overflow:hidden;min-width:120px}
+.meter i{display:block;height:100%;width:0;background:var(--good);transition:width .2s}
+.count{font:500 13px var(--f-mono);color:var(--muted);font-variant-numeric:tabular-nums}
+.btn{font:500 13px var(--f-body);border:1px solid var(--line);background:var(--sheet);color:var(--ink);padding:6px 12px;border-radius:3px;cursor:pointer}
+.btn:focus-visible,textarea:focus-visible,input:focus-visible{outline:2px solid var(--b);outline-offset:2px}
+.btn.primary{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+section{display:grid;gap:14px}
+.prep{background:var(--sheet);border:1px solid var(--line);border-radius:6px;padding:14px 16px;display:grid;gap:10px}
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.steps label{display:flex;gap:10px;align-items:flex-start;cursor:pointer}
+.steps input{margin-top:4px;accent-color:var(--good);width:16px;height:16px;flex:none}
+.steps input:checked + span{color:var(--muted);text-decoration:line-through;text-decoration-color:var(--line)}
+.group{font:600 12px var(--f-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);padding-top:8px;border-top:1px solid var(--line)}
+.test{background:var(--sheet);border:1px solid var(--line);border-radius:6px;padding:14px 16px;display:grid;gap:12px;min-width:0}
+.test.done{border-left:6px solid var(--good);padding-left:11px}
+.test.done.meh{border-left-color:var(--mid)} .test.done.bad{border-left-color:var(--bad)}
+.thead{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline}
+.tid{font:800 34px/1 var(--f-display);min-width:1.6em}
+.ttitle{font-weight:600;font-size:17px}
+.tag{font:600 11px var(--f-mono);letter-spacing:.05em;padding:1px 7px;border-radius:2px;border:1px solid var(--b);color:var(--b);text-decoration:none}
+.tag.new{border-color:var(--new);color:var(--new)}
+.prog{font:500 12.5px var(--f-mono);color:var(--muted)}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px}
+.col{border:1px solid var(--line);border-radius:4px;padding:8px 10px;display:grid;gap:6px;min-width:0}
+.col h4{margin:0;display:flex;justify-content:space-between;gap:8px;align-items:center;font:600 11px var(--f-mono);letter-spacing:.08em;text-transform:uppercase}
+.col.a h4{color:var(--a)} .col.b h4{color:var(--b)}
+.col.b{border-color:color-mix(in srgb,var(--b) 45%,var(--line))}
+.col pre{margin:0;background:var(--paper);border:1px solid var(--line);border-radius:3px;padding:7px 9px;font:12px/1.5 var(--f-mono);white-space:pre-wrap;overflow-wrap:anywhere}
+.chg{background:linear-gradient(transparent 50%,color-mix(in srgb,var(--marker) 65%,transparent) 50%);padding:0 .15em}
+.listen{font-size:14.5px;max-width:78ch}
+.listen b{font-weight:600}
+.trow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.rate{display:inline-flex;gap:4px}
+.rate .btn{font-family:var(--f-mono);min-width:40px}
+.rate .btn[aria-pressed="true"][data-r="ok"]{background:var(--good);border-color:var(--good);color:var(--sheet)}
+.rate .btn[aria-pressed="true"][data-r="meh"]{background:var(--mid);border-color:var(--mid);color:var(--sheet)}
+.rate .btn[aria-pressed="true"][data-r="bad"]{background:var(--bad);border-color:var(--bad);color:var(--sheet)}
+textarea{width:100%;min-height:52px;font:14px/1.45 var(--f-body);color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:3px;padding:7px 9px;resize:vertical}
+.out{display:grid;gap:8px}
+.out pre{background:var(--sheet);border:1px solid var(--line);border-radius:4px;padding:12px;font:12.5px/1.5 var(--f-mono);white-space:pre-wrap;overflow-x:auto;margin:0;min-height:60px}
+.toast{font:500 13px var(--f-mono);color:var(--good)}
+@media (prefers-reduced-motion: reduce){.meter i{transition:none}}
+</style>
+

@@ -650,6 +650,34 @@ namespace MidiGenPlay.Composition
                               $"repeated over {part.Measures} bar(s): {orderedEvents.Count} events.");
             }
 
+            // WH-1b (D1=B / D2=A): the harmonic-rhythm plan the Backing card
+            // published, recomputed here from the same events (pure, same
+            // result as the chords). Card Off or nothing published => null and
+            // every path below is the previous code, byte-identical.
+            Dictionary<long, HarmonicRhythmPlanner.Entry> hrIndex = null;
+            var hrOptions = (bassStyle == null || bassStyle.followHarmonicRhythm)
+                ? ctx?.harmonicRhythm : null;
+            if (hrOptions != null && prog.events.Count > 0)
+            {
+                var hrEvents = HarmonicRhythmPlanner.BuildEvents(
+                    prog.events.Select(hrEv => (hrEv.startStep, hrEv.lengthSteps)),
+                    stepsPerBeat, tilePatternSteps, tilePartSteps);
+                var hrPlan = HarmonicRhythmPlanner.Plan(hrEvents, beatsPerBar,
+                    hrOptions.Value, prog.events.Count);
+                hrIndex = HarmonicRhythmPlanner.Index(hrPlan);
+                bool notYet = pocketOnsets != null || selfPocketPattern != null ||
+                              toneMode == BassArpeggioToneMode.ImprovisedWalk ||
+                              toneMode == BassArpeggioToneMode.DegreeCycle;
+                if (notYet)
+                    Debug.LogWarning($"[BassTrackComposer] WH-1b: part '{part?.Name}' has a " +
+                        $"harmonic-rhythm plan, but Pocket / Self Pocket / the walks do not " +
+                        $"read it yet (WH-1c/d): those events stay on the beat.");
+                if (_settings?.logGenerator == true)
+                    Debug.Log($"<color=#c9f>[BassTrackComposer]</color> WH-1b follows the harmonic " +
+                              $"rhythm: pushed={hrPlan.Count(hrP => hrP.ant > 0)}/{hrPlan.Count} " +
+                              $"restrikes={hrPlan.Sum(hrP => hrP.restrikes.Count)} phrases={phrasesMode}");
+            }
+
             // MGP-BASS-PHRASE-1 (D10=A / D12=A): the phrase root floor (E1 = 28,
             // or higher if the band or the instrument start higher), the real
             // scale of the part and the part end.
@@ -713,6 +741,7 @@ namespace MidiGenPlay.Composition
                         ? articRoller.NextRate() : arpeggioRate;
 
                 var evJitter = velocityJitter.ForEvent(eventIndex);
+                bool hrWalk = false;   // WH-1b: set by the walk branches below
 
                 // MGP-ALWTTT-BASS-POCKET-1: per-event segment plan. Decoupled
                 // (or window without onsets) => ONE segment carrying exactly
@@ -982,6 +1011,7 @@ namespace MidiGenPlay.Composition
                             // D-W2-POCKET=A: structurally unreachable for pocketed
                             // events — this branch sits behind the pocket
                             // substitution, §3.7 verbatim.
+                            hrWalk = true;   // WH-1b: the walks do not read the plan yet
                             var nextCe = orderedEvents[(eventIndex + 1) % orderedEvents.Count];
                             // D-TON10: the approach target must be the REAL next
                             // root (D-W2-LAST's recorded accidental-blindness is
@@ -1039,6 +1069,7 @@ namespace MidiGenPlay.Composition
                             // (PlanHits), the card's degree list gives one
                             // pitch per hit; 1-note Block segments, jitter off.
                             // No rng: the line is a pure function of the chord.
+                            hrWalk = true;   // WH-1b: the walks do not read the plan yet
                             var nextCe = orderedEvents[(eventIndex + 1) % orderedEvents.Count];
                             var nextRootPc = TransposeNoteName(
                                 scaleNames[(int)nextCe.degree], nextCe.degreeAccidental);
@@ -1123,9 +1154,14 @@ namespace MidiGenPlay.Composition
                 if (phrasesMode)
                 {
                     int rootPc = (int)chordPcs[0];
+                    // WH-1b (D2=A): the change anchor moves to the plan's point;
+                    // a change the plan already pushed is not re-anticipated by
+                    // the kick. No plan => start = startBeats, planned = false.
+                    var hrPhrase = HarmonicRhythmPlanner.Find(hrIndex, startBeats);
                     phraseEvents.Add(new BassPhrasePlanner.ChordEv
                     {
-                        start = startBeats,
+                        start = hrPhrase != null ? hrPhrase.at : startBeats,
+                        planned = hrPhrase != null && hrPhrase.ant > 0,
                         velocity = ce.velocity,
                         rootMidi = phraseFloor + ((rootPc - phraseFloor % 12) % 12 + 12) % 12,
                         quality = (int)ce.quality,
@@ -1134,6 +1170,11 @@ namespace MidiGenPlay.Composition
                     phraseEnd = Math.Max(phraseEnd, startBeats + lenBeats);
                     continue;
                 }
+
+                // WH-1b (D2=A / D5): the plan entry of this event when the bass
+                // follows it in a normal figure (not pocket, not a walk).
+                var hrEntry = (pocketPlan != null && pocketPlan.Count > 0) || hrWalk
+                    ? null : HarmonicRhythmPlanner.Find(hrIndex, startBeats);
 
                 // The bass's single emission site (SD-F2-1 discipline over
                 // segments): one unconditional articulator call site.
@@ -1161,6 +1202,16 @@ namespace MidiGenPlay.Composition
                             "bass-segment", seg.expression.ToString(),
                             _settings == null || _settings.tonalityAuditShowInfo);
 
+                    if (hrEntry != null)
+                    {
+                        // WH-1b: Emit = PlanHits + EmitHits, the plan in between.
+                        var hrHits = ChordArticulator.PlanHits(seg.expression, seg.rate,
+                            seg.startBeats, seg.lenBeats, beatsPerBar, seg.playable.Length,
+                            seg.velocity, seg.jitter);
+                        ChordArticulator.EmitHits(pb, seg.playable, beatSpan, seg.expression,
+                            HarmonicRhythmPlanner.Apply(hrHits, hrEntry, seg.velocity, seg.startBeats));
+                        continue;
+                    }
                     _articulator.Emit(pb, seg.playable, seg.startBeats, seg.lenBeats,
                                       beatSpan, beatsPerBar, seg.velocity, stepsPerBeat,
                                       seg.expression, seg.rate, seg.jitter);

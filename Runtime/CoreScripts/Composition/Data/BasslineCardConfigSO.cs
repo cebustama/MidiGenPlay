@@ -625,6 +625,16 @@ namespace MidiGenPlay.Composition
                  "Seeded by the phrase seed: same seed, same take.")]
         public PhraseTechnique phraseTechnique = PhraseTechnique.Fingered;
 
+        [Header("Harmonic Rhythm (WH-1b)")]
+        [Tooltip("WH-1b (D2=A / D3=A): follow the harmonic-rhythm plan of the " +
+                 "Backing card (pushes, re-strikes, breaths) in the normal " +
+                 "figures and in Phrases. On (default) = the bass pushes with " +
+                 "the chords; Off = it stays on the beat while the chords push " +
+                 "(ear test U, 'a game between the instruments'). Inert when " +
+                 "the Backing card has no plan. Pocket, Self Pocket and the " +
+                 "walks do not read it yet.")]
+        public bool followHarmonicRhythm = true;
+
         [Header("Jazz walk (MGP-BASS-JAZZ-1, Improvised Walk only)")]
         [Tooltip("Off (default) = the plain Improvised Walk, byte-identical. On = " +
                  "passing tones, more approaches, skips, jazz dynamics, contour, a " +
