@@ -6,7 +6,8 @@ Found from ALWTTT S11 (Medio Tiempo halves the loop to 4 bars). Loops shorter th
 
 - **Fix.** `TrimFileToLength` removes every event past `partTicks`, and returns how many meta events it dropped; `GenerateOne` logs them as `[LOOP-1]`. Runtime orchestration SSoT §6.1.
 - **Determinism.** A render with nothing past the part end is byte-identical (every 8-bar loop with an 8-bar progression). Loops shorter than their material change, which is the fix.
-- **Verified by Claudio in the game** (2026-11-28): «Compases por loop» = 2, 4, 6 and 8, and Medio Tiempo with `loopMeasuresScale: 0.5`, play to the end. EditMode suite not run yet.
+- **Verified by Claudio in the game** (2026-11-28): «Compases por loop» = 2, 4, 6 and 8, and Medio Tiempo with `loopMeasuresScale: 0.5`, play to the end. EditMode suite green (1067 tests, after the WH-1b fixture fix below).
+- **WH-1b tests.** First suite run of WH-1b: 3 orchestrator tests failed because the `TwoBarsEach` fixture gave each chord one bar (16 steps at subdivisions 4), not two. Fixed in the test only (32 steps, 4-bar progression, 8-bar part); green after the fix.
 
 ## 2026-11-27 — WH-1a: the line planner
 
