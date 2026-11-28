@@ -1,0 +1,78 @@
+<title>WH-1b · Ritmo armónico</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Hoja de pruebas WH-1b (formato de V4 y WH-1a). */
+:root{
+  --paper:#eef1f4; --sheet:#f8fafb; --ink:#17202b; --muted:#5b6675; --line:#c9d1da;
+  --marker:#d9a400; --marker-ink:#4a3800; --chord:#2f4fa8; --drum:#b8325f; --bass:#2c7a6b; --fill:#8a95a5; --bad:#b4442c; --good:#2c7a4b; --mid:#a8741a;
+  --f-display:"Big Shoulders Display","Arial Narrow",Impact,sans-serif;
+  --f-body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --paper:#12161c; --sheet:#1a2028; --ink:#e6eaf0; --muted:#98a3b3; --line:#323b47;
+  --marker:#f2c94c; --marker-ink:#1a1400; --chord:#8fa8ff; --drum:#ff7aa6; --bass:#5fd0b8; --fill:#7c8696; --bad:#ff8a6b; --good:#6fd39a; --mid:#e8b960; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --paper:#12161c; --sheet:#1a2028; --ink:#e6eaf0; --muted:#98a3b3; --line:#323b47;
+  --marker:#f2c94c; --marker-ink:#1a1400; --chord:#8fa8ff; --drum:#ff7aa6; --bass:#5fd0b8; --fill:#7c8696; --bad:#ff8a6b; --good:#6fd39a; --mid:#e8b960; color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.55 var(--f-body);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 64px}
+main{max-width:1040px;margin:0 auto;display:grid;gap:40px}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;line-height:1.02;margin:0;letter-spacing:.01em}
+h1{font-size:clamp(40px,7vw,76px);font-weight:800;text-transform:uppercase}
+h2{font-size:clamp(28px,4vw,40px);font-weight:800;text-transform:uppercase}
+p{margin:0}
+.read{max-width:70ch}
+.eyebrow{font:500 12px/1.4 var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+code,.mono{font-family:var(--f-mono);font-size:.9em}
+header.hero{padding-block:44px 8px;display:grid;gap:16px;border-bottom:3px solid var(--ink)}
+.facts{display:flex;flex-wrap:wrap;gap:6px 22px;font:13px/1.5 var(--f-mono);color:var(--muted)}
+.facts b{color:var(--ink);font-weight:500}
+section{display:grid;gap:16px}
+.group-head{display:grid;gap:6px;border-top:3px solid var(--ink);padding-top:14px}
+.cases{display:grid;gap:12px}
+.case{background:var(--sheet);border:1px solid var(--line);border-radius:6px;padding:14px 16px;display:grid;gap:10px;min-width:0}
+.case.playing{border:2px solid var(--ink);padding:13px 15px}
+.chead{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline}
+.cid{font:800 34px/1 var(--f-display);min-width:1.1em}
+.ctitle{font-weight:600;font-size:16px}
+.tag{font:600 10px var(--f-mono);letter-spacing:.06em;padding:1px 6px;border-radius:2px;border:1px solid currentColor;text-transform:uppercase}
+.tag.motor{color:var(--good)} .tag.var{color:var(--chord)} .tag.ref{color:var(--muted)}
+.cwhat{font-size:14px;max-width:75ch}
+.cfacts{font:12px var(--f-mono);color:var(--muted);display:flex;flex-wrap:wrap;gap:4px 16px}
+.cfacts b{color:var(--ink);font-weight:500}
+.roll{overflow-x:auto}
+.roll svg{display:block;width:100%;min-width:560px;height:auto}
+svg text{font-family:var(--f-mono)}
+.vtext{font:12px/1.6 var(--f-mono);color:var(--muted);display:grid;gap:2px}
+.vtext b{color:var(--ink);font-weight:500}
+.vtext .t{color:var(--chord)} .vtext .a{color:var(--marker)} .vtext .k{color:var(--drum)}
+.crow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn{font:500 13px var(--f-body);border:1px solid var(--line);background:var(--paper);color:var(--ink);padding:6px 12px;border-radius:3px;cursor:pointer}
+.btn[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.btn.on[aria-pressed="true"]{background:var(--chord);border-color:var(--chord);color:var(--sheet)}
+.rate{display:inline-flex;gap:4px;margin-left:auto}
+.rate .btn{font-family:var(--f-mono);min-width:38px}
+.rate .btn[data-r="ok"][aria-pressed="true"]{background:var(--good);border-color:var(--good);color:var(--sheet)}
+.rate .btn[data-r="meh"][aria-pressed="true"]{background:var(--mid);border-color:var(--mid);color:var(--sheet)}
+.rate .btn[data-r="no"][aria-pressed="true"]{background:var(--bad);border-color:var(--bad);color:var(--sheet)}
+input.nota{flex:1 1 220px;min-width:0;font:14px var(--f-body);padding:6px 10px;border:1px solid var(--line);border-radius:3px;background:var(--paper);color:var(--ink)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--marker);outline-offset:2px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--muted)}
+.legend span{display:inline-flex;gap:6px;align-items:center}
+.sw{width:16px;height:10px;display:inline-block;border-radius:2px}
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--paper);border-bottom:1px solid var(--line);padding-block:10px;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--paper)}
+.bar .now{font:500 13px var(--f-mono);color:var(--muted)}
+.bar .now b{color:var(--ink)}
+.bar label{font:13px var(--f-body);color:var(--muted);display:inline-flex;gap:6px;align-items:center}
+.out{background:var(--ink);color:var(--paper);border-radius:6px;padding:18px;display:grid;gap:10px}
+.out pre{margin:0;white-space:pre-wrap;word-break:break-word;font:13px/1.5 var(--f-mono)}
+.out .btn{background:var(--marker);color:var(--marker-ink);border-color:var(--marker);font-weight:600}
+.dec{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:8px}
+.dec div{border:1px solid var(--line);background:var(--sheet);border-radius:4px;padding:8px 12px;font-size:14px;min-width:0}
+.dec b{font-family:var(--f-mono)}
+@media (prefers-reduced-motion: reduce){*{transition:none!important}}

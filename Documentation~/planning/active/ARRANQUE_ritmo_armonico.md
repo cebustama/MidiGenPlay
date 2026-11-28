@@ -102,3 +102,9 @@ En WH-1e entra también el pedido de Claudio en las pruebas de WH-1a: «que los 
 - `Documentation~/research/2026-11-26-wormhole-y-neorriemanniana.md` §6.1, §6.4, §12, §13
 - `Documentation~/reference/receta-pruebas-de-oido.md`, `research/2026-11-26-wh1a-pruebas/` (formato de las dos páginas)
 - ALWTTT: `Assets/Scripts/Music/Editor/CardBench/CardBenchWindow.cs` (fila y clave de receta nuevas)
+
+## Estado (2026-11-28)
+
+- **Decisiones D1–D7 aprobadas** por Claudio tal cual: `research/2026-11-28-wh1b-pruebas/decisiones.md`.
+- **Página de oído A–Z publicada** (26 casos): https://claude.ai/artifact/3Y4m1ydcJByCs5XnS3toXN. Fuente en `research/2026-11-28-wh1b-pruebas/` (`hrplan.js` es el plan en JS que se porta a C#; `python build.py` arma `index.html`).
+- **Siguiente:** que Claudio la escuche y pegue `WH1B-PRUEBAS`; guardar el bloque en `resultados-<fecha>.md` y, con lo aprobado, el código (`HarmonicRhythmPlanner`, los dos sitios de emisión, el bajo, la carta y los tests).
