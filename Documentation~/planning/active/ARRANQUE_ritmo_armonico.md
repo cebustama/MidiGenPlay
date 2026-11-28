@@ -107,4 +107,5 @@ En WH-1e entra también el pedido de Claudio en las pruebas de WH-1a: «que los 
 
 - **Decisiones D1–D7 aprobadas** por Claudio tal cual: `research/2026-11-28-wh1b-pruebas/decisiones.md`.
 - **Página de oído A–Z publicada** (26 casos): https://claude.ai/artifact/3Y4m1ydcJByCs5XnS3toXN. Fuente en `research/2026-11-28-wh1b-pruebas/` (`hrplan.js` es el plan en JS que se porta a C#; `python build.py` arma `index.html`).
-- **Siguiente:** que Claudio la escuche y pegue `WH1B-PRUEBAS`; guardar el bloque en `resultados-<fecha>.md` y, con lo aprobado, el código (`HarmonicRhythmPlanner`, los dos sitios de emisión, el bajo, la carta y los tests).
+- **Oído hecho (2026-11-28):** 24 ✓, 1 ~ (F, el acorde largo de «1 + 3», que es de la progresión) y 1 ✗ (S, semicorchea sin batería: se queda como opción, no recomendada, hasta WH-1d). `hrfollow=off` (U) gustó mucho: es un modo de pleno derecho. Lectura en `research/2026-11-28-wh1b-pruebas/resultados-2026-11-28.md`.
+- **Siguiente:** el código según D1–D7: `HarmonicRhythmPlanner` (portado de `hrplan.js`), los dos sitios de emisión, el bajo (figuras y `Phrases`), las cartas (`harmonicRhythm`, `followHarmonicRhythm`), el contexto y los tests EditMode. Después, las recetas A/B en el juego.
