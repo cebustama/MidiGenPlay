@@ -14,7 +14,7 @@ Sirven para oír con los sonidos del juego, y esta vez con batería (`FF_Rock8c`
   - Marca Adopt Progression Tonality en TEST Chords.
   - Usa las progresiones de WH-1a.
 - **Banco de cartas (ALWTTT):**
-  - En los acordes, las filas «Empuje», «Re-ataque», «Silencio antes» y «Densidad empuje». En el bajo, «Sigue ritmo arm.».
+  - Categoría plegable «Harmonic Rhythm»: en los acordes, «Push», «Re-strike», «Breath» y «Push density»; en el bajo, «Follow». Interfaz solo en inglés (ALWTTT `91e4af4`).
   - Las claves de receta (D7): `chords … push=off|8|16 restrike=on|off breath=off|16|8 pushdens=0..1` y `bass … hrfollow=on|off`. `card` deja el valor de la carta.
   - La receta que exporta el Banco añade `push=…` solo cuando el bloque está encendido. Así las recetas antiguas no cambian.
 
@@ -33,4 +33,4 @@ Sirven para oír con los sonidos del juego, y esta vez con batería (`FF_Rock8c`
 - que la suite pase;
 - que las claves funcionen en el Banco.
 
-Si B no cambia nada, revisa las notas del render en el Banco: deberían decir «ritmo armónico push=8 …».
+Si B no cambia nada, revisa las notas del render en el Banco: deberían decir «harmonic rhythm push=8 …».

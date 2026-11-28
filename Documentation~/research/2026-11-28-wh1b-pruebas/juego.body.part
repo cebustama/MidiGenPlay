@@ -3,7 +3,7 @@
 <header class="hero">
   <span class="eyebrow">MidiGenPlay · WH-1b · el ritmo armónico</span>
   <h1>Pruebas en el juego</h1>
-  <p class="read">Diecinueve pruebas en el Banco de cartas de ALWTTT, ahora con batería (<code>FF_Rock8c</code>). Cada una trae dos recetas, la de la columna A y la de la B: pégalas, pulsa «Renderizar las dos» y alterna. Pon ✓ ~ ✗ con una nota, juzgando siempre <b>B</b>: <b>✓</b> B suena bien y lo quieres así; <b>~</b> B mejora algo pero con reservas (dilas en la nota); <b>✗</b> B no aporta o suena peor que A. Al final, «Copiar resultados» da el bloque para el chat. Lo marcado se guarda en este navegador.</p>
+  <p class="read">Diecinueve pruebas en el Banco de cartas de ALWTTT, ahora con batería (<code>FF_Rock8c</code>). Cada una trae dos recetas, la de la columna A y la de la B: pégalas, pulsa «Render both» y alterna. Pon ✓ ~ ✗ con una nota, juzgando siempre <b>B</b>: <b>✓</b> B suena bien y lo quieres así; <b>~</b> B mejora algo pero con reservas (dilas en la nota); <b>✗</b> B no aporta o suena peor que A. Al final, «Copiar resultados» da el bloque para el chat. Lo marcado se guarda en este navegador.</p>
   <p class="read mono" style="color:var(--muted)">Progresiones en <code>ALWTTT25/Assets/Dev/TestCards/WH1a/</code> y <code>WH1b/</code> · página de oído: <a href="https://claude.ai/artifact/3Y4m1ydcJByCs5XnS3toXN" target="_blank" rel="noopener">casos A–Z</a> · la batería todavía no lee el plan (WH-1d)</p>
 </header>
 
@@ -40,11 +40,11 @@
 const KEY="wh1b-juego";
 const PAGE="https://claude.ai/artifact/3Y4m1ydcJByCs5XnS3toXN";
 const PREP=[
-  "Unity con foco, MidiGenPlay y el Banco compilados: bajo «Line Planner» aparecen las filas «Empuje», «Re-ataque», «Silencio antes» y «Densidad empuje»; en el bajo, «Sigue ritmo arm.».",
+  "Unity con foco, MidiGenPlay y el Banco compilados: la categoría plegable «Harmonic Rhythm» de los acordes tiene «Push», «Re-strike», «Breath» y «Push density»; la del bajo, «Follow». Cerrada, su cabecera muestra lo que cambia (p. ej. «Harmonic Rhythm · push=8»).",
   "Una vez: ALWTTT ▸ Sesiones ▸ WH-1b ▸ Preparar pruebas de ritmo armónico (crea WH1b_01, el «1 + 3», y marca Adopt Progression Tonality en TEST Chords). Necesita las progresiones de WH-1a: si borraste la carpeta WH1a, ejecuta antes el de WH-1a.",
-  "En el Banco: «B usa la semilla de A» marcado.",
-  "En cada prueba: «Copiar A» aquí → «📥 Pegar receta» en la columna A; «Copiar B» → «📥 Pegar receta» en la B; «Renderizar las dos»; «⇄ Alternar A/B».",
-  "Si en B no cambia nada, mira las notas del render: deberían decir «ritmo armónico push=8 …» en Sibi. Con logGenerator encendido, la consola dice «WH-1b harmonic rhythm … pushed=N/M».",
+  "En el Banco: «B uses A's seed» marcado.",
+  "En cada prueba: «Copiar A» aquí → «📥 Paste recipe» en la columna A; «Copiar B» → «📥 Paste recipe» en la B; «Render both»; «⇄ Toggle A/B».",
+  "Si en B no cambia nada, mira las notas del render: deberían decir «harmonic rhythm push=8 …» en Sibi. Con logGenerator encendido, la consola dice «WH-1b harmonic rhythm … pushed=N/M».",
 ];
 const END=[
   "En ALWTTT: git checkout Assets/Dev/TestCards/TEST_Chords_StyleBundle.asset (vuelve sin Adopt Progression Tonality).",
