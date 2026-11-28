@@ -1,0 +1,33 @@
+{
+  "id": "WH1B-REPETICION",
+  "title": "WH-1b · Breath retest (eighth)",
+  "setup": [
+    {
+      "label": "Prepare WH-1b test material",
+      "menu": "ALWTTT/Sesiones/WH-1b ▸ Preparar pruebas de ritmo armónico"
+    }
+  ],
+  "before": [
+    "Card Bench: «B uses A's seed» on."
+  ],
+  "tests": [
+    {
+      "n": 1,
+      "group": "Silencio: A con empuje, B con empuje + semicorchea de silencio antes",
+      "title": "Pop · breath=8",
+      "case": "O",
+      "listen": "Repetición de la prueba 10 con el silencio de corchea (antes era de semicorchea y se notaba poco). **¿Ahora se oye la respiración antes del cambio?**",
+      "a": "clear\nbench seed=7 bpm=96 progression=WH1a_06 pattern=FF_Rock8c\nchords expr=Block lines=on push=8 restrike=off breath=off pushdens=1\nbass expr=Block tone=RepeatedNote mode=Off hrfollow=on\n# WH-1b prueba 10 · A",
+      "b": "clear\nbench seed=7 bpm=96 progression=WH1a_06 pattern=FF_Rock8c\nchords expr=Block lines=on push=8 restrike=off breath=8 pushdens=1\nbass expr=Block tone=RepeatedNote mode=Off hrfollow=on\n# WH-1b repetición 10 · B"
+    },
+    {
+      "n": 2,
+      "group": "Silencio: A con empuje, B con empuje + semicorchea de silencio antes",
+      "title": "ii–V–I · breath=8",
+      "case": "P",
+      "listen": "Repetición de la prueba 11 con el silencio de corchea (antes era de semicorchea y se notaba poco). **¿Ahora se oye la respiración antes del cambio?**",
+      "a": "clear\nbench seed=7 bpm=96 progression=WH1a_07 pattern=FF_Rock8c\nchords expr=Block lines=on push=8 restrike=off breath=off pushdens=1\nbass expr=Block tone=RepeatedNote mode=Off hrfollow=on\n# WH-1b prueba 11 · A",
+      "b": "clear\nbench seed=7 bpm=96 progression=WH1a_07 pattern=FF_Rock8c\nchords expr=Block lines=on push=8 restrike=off breath=8 pushdens=1\nbass expr=Block tone=RepeatedNote mode=Off hrfollow=on\n# WH-1b repetición 11 · B"
+    }
+  ]
+}

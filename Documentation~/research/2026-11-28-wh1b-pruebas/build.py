@@ -16,3 +16,7 @@ jb = (d / "juego.body.part").read_text(encoding="utf-8")
 j = "<title>WH-1b · Pruebas en el juego</title>\n" + jh + jb
 (d / "juego.html").write_text(j, encoding="utf-8")
 print("juego.html", len(j))
+
+# Batería para el Card Bench (JSON): la misma lista de pruebas que juego.html.
+import subprocess
+subprocess.run(["node", str(d / "to_json.js")], check=True)
