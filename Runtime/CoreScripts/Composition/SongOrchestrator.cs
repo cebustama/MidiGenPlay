@@ -792,7 +792,10 @@ namespace MidiGenPlay.Composition
             ctx.trackSeed = prevSeed;
             if (rng != null) ctx.rng = prev;
 
-            TrimFileToLength(trackFile, partTicks);
+            int trimmedMeta = TrimFileToLength(trackFile, partTicks);
+            if (trimmedMeta > 0 && _settings?.logGenerator == true)
+                Debug.Log($"{LogTag} [LOOP-1] {cfg.Role} '{cfg.MusicianId}': {trimmedMeta} " +
+                          $"meta event(s) past the part end (tick {partTicks}) removed.");
             TagTrackWithMusician(trackFile, cfg.MusicianId, cfg.Role);
 
             // MGP-MIX-1 (D-MIX-1=A / D-MIX-3): consumer mix gain, applied as
@@ -980,8 +983,10 @@ namespace MidiGenPlay.Composition
             return true;
         }
 
-        private static void TrimFileToLength(MidiFile file, long maxTicks)
+        /// <returns>Non-channel (meta) events removed past <paramref name="maxTicks"/>.</returns>
+        private static int TrimFileToLength(MidiFile file, long maxTicks)
         {
+            int removedMeta = 0;
             foreach (var chunk in file.GetTrackChunks())
             {
                 chunk.Events.ProcessNotes(
@@ -998,13 +1003,22 @@ namespace MidiGenPlay.Composition
 
                 using (var evMgr = chunk.ManageTimedEvents())
                 {
+                    // LOOP-COMPASES-1: every event past the part goes, not only channel
+                    // events. A composer's meta tags (the Backing "chd:" chord markers of
+                    // an 8-bar progression in a 4-bar part) used to survive the trim and
+                    // stretch the file -- and so the loop -- with silent bars.
                     var toRemove = new List<TimedEvent>();
                     foreach (var te in evMgr.Objects)
-                        if (te.Time > maxTicks && te.Event is ChannelEvent)
+                        if (te.Time > maxTicks)
                             toRemove.Add(te);
-                    foreach (var te in toRemove) evMgr.Objects.Remove(te);
+                    foreach (var te in toRemove)
+                    {
+                        if (!(te.Event is ChannelEvent)) removedMeta++;
+                        evMgr.Objects.Remove(te);
+                    }
                 }
             }
+            return removedMeta;
         }
 
         private static void LogTrackEnds(MidiFile file, string tag = "Song")

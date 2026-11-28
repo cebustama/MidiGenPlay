@@ -520,6 +520,21 @@ That rule matters for:
 - normalization of authored data
 - chord/rhythm pattern adaptation
 
+### 6.1 Part length is a hard cap (LOOP-COMPASES-1, 2026-11-28)
+
+`partTicks = ticksPerMeasure(Part TS) × Measures`. `GenerateOne` trims every
+composed track to it (`TrimFileToLength`): notes crossing the end are cut, notes
+starting at or after it are removed, and **every other event later than
+`partTicks` is removed, whatever its type** (channel events and meta/text
+events alike). The rendered file therefore ends at the part length; the host's
+loop duration, which it reads from the last event, follows.
+
+Before this rule only channel events were removed. The Backing track's `chd:`
+chord markers of an 8-bar progression in a 4-bar part survived (bars 4 and 6),
+so the loop lasted 6 bars with 2 silent ones. Parts whose authored material
+fits inside the part are byte-identical. The orchestrator logs `[LOOP-1]` (under
+`logGenerator`) when it drops meta events.
+
 ## 7. What this document does not define
 
 This SSoT does not define:

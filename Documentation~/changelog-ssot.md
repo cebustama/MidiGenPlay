@@ -1,5 +1,13 @@
 # changelog-ssot
 
+## 2026-11-28 — LOOP-COMPASES-1: the part length caps every event
+
+Found from ALWTTT S11 (Medio Tiempo halves the loop to 4 bars). Loops shorter than the progression went silent before their end. The MIDI dump of a 4-bar loop showed notes in all 4 bars on every track, but the Backing track kept two `chd:` markers at bars 4 and 6. `TrimFileToLength` removed only channel events, so the file, and so the loop, lasted 6 bars.
+
+- **Fix.** `TrimFileToLength` removes every event past `partTicks`, and returns how many meta events it dropped; `GenerateOne` logs them as `[LOOP-1]`. Runtime orchestration SSoT §6.1.
+- **Determinism.** A render with nothing past the part end is byte-identical (every 8-bar loop with an 8-bar progression). Loops shorter than their material change, which is the fix.
+- **Verified by Claudio in the game** (2026-11-28): «Compases por loop» = 2, 4, 6 and 8, and Medio Tiempo with `loopMeasuresScale: 0.5`, play to the end. EditMode suite not run yet.
+
 ## 2026-11-27 — WH-1a: the line planner
 
 From the 2026-11-26 wormhole design (`research/2026-11-26-wormhole-y-neorriemanniana.md`). Decisions D1=C, D2=A, D3=A, D4=A, D5=B and D6=ok, plus the in-game D1=A and D2=B. Suite green (Claudio).

@@ -28,6 +28,10 @@ Prototipo de oído: **Metrónomo de compases irregulares** (https://claude.ai/ar
 
 En *Deep Listening* (2005), el círculo de ritmo practica en grupo esta misma agrupación: hemiola (3+3 y luego 2+2+2, con los pies en el acento), grupos de 5 (3+2), 8 (2+3+3) y 7 (3+2+2), y una improvisación de acentos que se mueven sobre una palmada común. Ficha: `../../research/2026-11-17-oliveros-deep-listening.md`.
 
+## Comprobación barata para cada compás (2026-11-28)
+
+LOOP-COMPASES-1 dejó una regla y una herramienta. La regla: el largo de la parte (`ticksPerMeasure` del compás × compases) corta todo evento (orquestación §6.1). La herramienta: `Tools~/midi_dump_scan.py`, que lee el volcado de un loop y dice cuántas notas tiene cada pista en cada compás y dónde acaba el archivo. En la sesión de métricas, pasarla en cada compás nuevo (3/4, 6/8, 7/4, 12/8 agrupado…): el último evento tiene que caer en el último compás y ninguna pista debe quedarse vacía antes del final. Ojo: 7/4 no está en el enum de hoy.
+
 ## Preguntas abiertas
 
 - ¿La agrupación vive en el patrón, en la parte o en los dos (y quién manda)?
