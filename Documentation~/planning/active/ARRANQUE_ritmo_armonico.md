@@ -117,6 +117,7 @@ En WH-1e entra también el pedido de Claudio en las pruebas de WH-1a: «que los 
   - Tests: `Tests/Editor/HarmonicRhythmPlannerTests.cs`.
   - Ajuste de D5: el re-ataque solo parte golpes de **más** de un tiempo, para que PerBeat no se toque (`hrplan.js` igual).
 - **Pruebas en el juego listas:** https://claude.ai/artifact/9hRGbActWHm5tbBubDfG3X (19 A/B, con batería). Detalle en `research/2026-11-28-wh1b-pruebas/pruebas-en-el-juego.md`. En ALWTTT: claves del Banco y `WH1b_RitmoArmonicoTool.cs`.
-- **Siguiente:**
-  1. Claudio corre la suite y las pruebas, y pega `WH1B-JUEGO`.
-  2. Con su OK, el SSoT del backing (§8: el plan y su orden frente a V4) y el del bajo (`followHarmonicRhythm`, Phrases), `CURRENT_STATE` y `ssot_manifest` (`carries_next_harmony` resuelto).
+- **Pruebas en el juego hechas (2026-11-28):** 13 ✓, 5 ~ y 1 ✗, aprobadas sin cambios de código. Lectura en `research/2026-11-28-wh1b-pruebas/resultados-juego-2026-11-28.md`.
+- **Docs al día (2026-11-28, con el OK de Claudio):** SSoT del backing §8.9 (y `carries_next_harmony` resuelto en §8.6), SSoT del bajo §3.10, `CURRENT_STATE`, `ssot_manifest` y la cola.
+- **WH-1b cerrada en el juego.** Falta solo que Claudio corra la suite EditMode y diga el resultado (sin confirmar).
+- **Siguiente: WH-1d**, la batería lee el plan (fila en `Sesiones_MidiGenPlay.md`, arranque por escribir): la batería marca el empuje y la nota muerta un tiempo antes (bajo y bombo). Tangentes en la cola: `restrike=bar`, `breath=4` y el bajo en Phrases en el juego.

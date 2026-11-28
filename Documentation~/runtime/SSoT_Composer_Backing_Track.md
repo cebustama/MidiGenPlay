@@ -1020,11 +1020,11 @@ or an input, none on the seam (§8.4 already expresses LOW/UPPERS/FULL):
   Bar PARITY is derivable from absolute position; the open question is the
   cycle's phase ANCHOR (the Part start is the lab-blessed v1 approximation;
   phrase detection is explicitly rejected for v1 — spec §6.1).
-- **Harmony-carrying anticipation** (spec §6.3(b), `carries_next_harmony`):
-  the cycle-final attack sounding the NEXT chord across the barline. Needs
-  the planner to know the next chord — a contract change. The rhythmic attack
-  itself is already in the template; the lab rates the harmonic carry
-  "degradable with dignity" for v1.
+- ~~**Harmony-carrying anticipation**~~ (spec §6.3(b), `carries_next_harmony`):
+  **resolved by WH-1b (2026-11-28, §8.9)** — not inside the template, but by
+  the shared harmonic-rhythm plan: the pushed first hit of the next event
+  sounds the next chord (its own voicing) across the barline, for every
+  figure. The template's own cycle-final attack is unchanged.
 - **LOW_ALT — root/fifth bass alternation** (spec §7.1, the one real
   vocabulary limitation): a second low role ("the second-lowest note" or an
   explicit fifth). The lab blesses root-only as documented real practice.
@@ -1180,6 +1180,96 @@ striking).
 Listening tests (cases A–Z and in-game tests 1–8, all approved by Claudio):
 `research/v4-comping-pruebas/`.
 
+## 8.9 Harmonic rhythm (WH-1b, 2026-11-28)
+
+A shared plan of WHEN each chord change sounds (D-WH-1 = A), read by the
+chords and the bass. Opt-in; **all knobs at their defaults = no plan =
+byte-identical** (test-pinned: `Off_IsByteIdentical`). Resolves
+`carries_next_harmony` (§8.6).
+
+**Planner.** `HarmonicRhythmPlanner`
+(`Runtime/CoreScripts/Composition/HarmonicRhythmPlanner.cs`), pure and static,
+no Unity dependency, port of the approved ear-test prototype
+`research/2026-11-28-wh1b-pruebas/hrplan.js` (constants and order kept in
+sync; the 26 page cases give the same hits in C# and JS). No `ctx.rng` draws:
+the seed is only a hash key (`LinePlanner.Hash01(seed, i, 0x4852)`), as in
+§7.6. `Plan(events, beatsPerBar, options, cycle)` returns one `Entry` per
+chord event of the whole render (every pass):
+
+- **Push.** The first event of the render is on the ground (`Why.Ground`).
+  Every later change sounds `anticipation` beats early (`at = nominal − ant`),
+  including the first chord of the second and later passes, unless the change
+  is not on a beat (`OffBeat`), the previous event is shorter than one beat
+  (`ShortPrevious`), or the density hash rejects it (`Density`: pushed when
+  `Hash01 < density`).
+- **Breath.** Silence before each change but the first; zeroed when it would
+  leave the previous event less than half a beat (`prev.len − (ant + breath) < 0.5`).
+- **Window.** `winStart = at`; `winEnd = next.at − next.breath` (the last
+  event keeps its own end).
+- **Re-strike** (`bpb ≥ 3`). At bar position `bpb − 1.5` (the & of 3 in 4/4,
+  the & of 2 in 3/4) in every bar of the window, when the point is at least one
+  beat after `winStart` and at least half a beat before `winEnd`.
+- **Phrase data (D6).** `bar`, `barInPhrase`, `turnBar`, `phrase`, `pass`;
+  phrase length = HoldThenTurn's `articulationPhraseBars`, else 4. Read by
+  nobody yet (WH-1d/e).
+
+**Application (D5, «the hit that moves early»).** `Apply(hits, entry,
+baseVelocity, segStart)` runs on the planned hits of ONE figure segment:
+
+1. Hits are clipped at `winEnd` (the previous chord stops at the push point
+   minus the breath).
+2. Only the segment that starts at the event's nominal start is pushed: its
+   first hit at the nominal start (not an upper-voices hit) moves to `at` with
+   `dur += ant`, tied over the barline; if there is none (Offbeat, Bossa…), a
+   push stab of `min(0.5, winEnd − at)` beats at `baseVelocity` is added. An
+   arpeggio pushes only its first note. The pushed hit sounds the NEW chord,
+   with its own voicing (the §7.6 line voicing when that is on).
+3. A hit longer than one beat that spans a re-strike point is split there; the
+   new piece has velocity `round(base × 0.8)`, clamped 1..127. Rhythmic figures
+   (PerBeat, Offbeat, arpeggios) are left alone.
+
+**Card surface (D3 = A, D4 = A).** `BackingCardConfigSO.harmonicRhythm`
+(`HarmonicRhythmSettings`, `Data/HarmonicRhythmSettings.cs`): `anticipation`
+(Off / Eighth / Sixteenth = 0 / 0.5 / 0.25 beat), `restrike` (false), `breath`
+(Off / Sixteenth / Eighth = 0 / 0.25 / 0.5 beat), `density` (0..1, default 1).
+`IsActive` = any of the first three set; `HarmonicRhythmPlanner.FromCard`
+returns null otherwise. Sixteenth stays an option but is not recommended until
+the drums mark the push (ear test S ✗, in-game test 14 ✗; WH-1d).
+
+**Wiring.**
+- `ChordTrackComposer.ComposeCore` resolves the options once per render
+  (`_hrOptions`) and publishes them in the part context
+  (`GenContext.harmonicRhythm`, D1 = B): the first Backing track of the part
+  wins; the context is per part.
+- **Both emission sites** (grid and `RenderFromProgression`, §8.4 discipline)
+  call `PlanHarmonicRhythm`, which builds the events with
+  `HarmonicRhythmPlanner.BuildEvents` (one pass, tiled like MGP-BASS-TILE-1 and
+  truncated at the part end) and indexes the plan by nominal start. Each event
+  looks up its entry and passes it to `EmitWithAccents` (`hr` parameter).
+- **Order:** the plan is applied AFTER the V4 accent follow (§8.8). Without an
+  accent run, `Emit` becomes `PlanHits` + `Apply` + `EmitHits`.
+- `chd:` markers stay at the nominal time (§2.1).
+- Log (`logGenerator`): `WH-1b harmonic rhythm (grid|progression) … pushed=
+  restrikes=`.
+
+The bass recomputes the same plan from the published options
+(`SSoT_Composer_Bass_Track.md` §3.10). The drums do not read it yet (WH-1d).
+
+**Card Bench recipe keys (ALWTTT):** `chords … push=off|8|16 restrike=on|off
+breath=off|16|8 pushdens=0..1`, `bass … hrfollow=on|off`.
+
+**Tests:** `Tests/Editor/HarmonicRhythmPlannerTests.cs` (ground and eighth
+push, second pass, no push off-beat or after a short chord, density hash,
+breath, phrase data, re-strike, `FromCard` off, tiling, the push carrying the
+next chord, the push stab, arpeggio, re-strike split, later segment not
+pushed, off byte-identical, chords and bass on the same instants, bass not
+following). **Suite result not yet reported by Claudio.**
+
+**Listening verdicts:** `research/2026-11-28-wh1b-pruebas/`. Ear page 24 ✓,
+1 ~, 1 ✗ (the sixteenth without drums). In-game 13 ✓, 5 ~, 1 ✗ on the Card
+Bench: approved, no code change asked; the ~ and ✗ ask for drums that mark
+the push (WH-1d) and a stronger breath (tests 10–11, with `breath=16`).
+
 ## 9. Update triggers
 
 Update this SSoT when:
@@ -1193,6 +1283,9 @@ Update this SSoT when:
 - chord expression / articulation semantics change (§8),
 - accent-follow semantics change (§8.8): the shared block, the planner rules,
   claims, Random lists or the readback,
+- the harmonic-rhythm plan changes (§8.9): the push / breath / re-strike
+  rules, the `Apply` order or its place after the accent follow, the card
+  block, the context publication, or the parity with `hrplan.js`,
 - Tier-2 voicing-reshaping semantics change (§8.6): the reshaper seam contract,
   the power-chord/chugging reductions, the `arpeggioRate` chug overload, or the
   §7.5 reshape-vs-pin precedence,

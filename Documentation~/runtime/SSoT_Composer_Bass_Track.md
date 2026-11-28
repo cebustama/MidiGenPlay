@@ -1291,6 +1291,49 @@ planner cases, two orchestrator gates), `BassWorkshopImportTests.cs` (four).
 Suite green (Claudio, 2026-11-13). Heard in the game on the ALWTTT TEST cards
 (Claudio, 2026-11-13).
 
+### 3.10 Harmonic rhythm (WH-1b, 2026-11-28)
+
+The bass follows the harmonic-rhythm plan of the Backing card
+(`SSoT_Composer_Backing_Track.md` §8.9, D2 = A). The plan and its rules live
+there; this section owns the bass reading.
+
+**Card surface.** `BasslineCardConfigSO.followHarmonicRhythm` (bool, default
+**true**). Inert when the part has no plan (no Backing card with an active
+`harmonicRhythm` block, so `GenContext.harmonicRhythm` is null): the bass is
+then byte-identical. Off is a mode of its own: the chords push and the bass
+stays on the beat (ear test U, in-game test 13, «a game between the
+instruments»). A bundle that is not a bassline card follows.
+
+**Same plan.** The bass does not receive the plan, only the published options:
+it recomputes it with `HarmonicRhythmPlanner.BuildEvents` from its own events,
+tiled as in §1.x (MGP-BASS-TILE-1), and `Plan(…, prog.events.Count)`. The
+planner is pure, so chords and bass push on the same instants (test-pinned:
+`ChordsAndBass_PushOnTheSameInstants`, `Restrike_ChordsAndBass_OnTheAndOf3`).
+
+**Which modes read it.**
+- **Normal figures** (the decoupled path: Block, pulses, arpeggio with
+  RepeatedNote or ChordToneWalk): each segment is planned with `PlanHits`,
+  passed through `HarmonicRhythmPlanner.Apply` (same push, breath clip and
+  re-strike as the chords) and emitted with `EmitHits`.
+- **Phrases** (§3.9): the event's change anchor (`ChordEv.start`) moves to the
+  plan's `at`, and `ChordEv.planned = true` when the plan pushed it, so
+  `BassPhrasePlanner` does not anticipate that change again on a syncopated
+  kick. Breath and re-strike do not apply to phrases.
+- **Not read yet:** SlapPocket, SelfPocket and the walks (ImprovisedWalk,
+  DegreeCycle) stay on the beat; one log warning per render when a plan exists
+  (WH-1c/d).
+
+**Heard.** In-game test 19 (Phrases with the plan): approved, but the bass
+stops coinciding with the kick, which stays on the beat; WH-1d (the drums read
+the plan) closes that.
+
+**Consumer duty (ALWTTT), open.** A following bass now depends on the Backing
+card's `harmonicRhythm` block. `SongConfigBuilder.ListenSegment` folds the
+Backing hash into the bass hash only for claims (`|bx:`), so a cached bass
+stem may not be recomposed when only the Backing's harmonic rhythm changes.
+No game card turns the block on yet (only the Card Bench); check before one
+does.
+
 ## 4. MIDI plumbing
 
 Unchanged by CA-F2: channel forcing on all ChannelEvents; bank/patch stamping
@@ -1314,6 +1357,8 @@ Update this document when any of the following change:
 - the accent-follow planner, its card fields or its wiring change (§3.8).
 - the phrase planner, its templates, seed derivation, card fields or the
   importer's field mapping change (§3.9); keep the JS = C# parity green.
+- the harmonic-rhythm reading changes (§3.10): `followHarmonicRhythm`, which
+  modes read the plan, the Phrases anchor move or `ChordEv.planned`.
 - the chord-tone walk changes (§3.6): the opt-in surface, the voicing
   construction (tone set, anchoring, stacking), the zero-new-draws property,
   or the `ArpeggioFits` monophony guard,

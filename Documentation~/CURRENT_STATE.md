@@ -70,6 +70,26 @@
 
 ## Just completed
 
+- **WH-1b — the shared harmonic-rhythm plan (2026-11-28).** `HarmonicRhythmPlanner` (pure, no
+  rng; the seed is only a hash key) computes where each chord change sounds: every change but the
+  first of the render pushed an eighth (or a sixteenth) and tied over the barline, an optional
+  re-strike on the & of 3, an optional breath before the change, a density share, and phrase data.
+  It resolves `carries_next_harmony`: the pushed hit sounds the next chord.
+  - Surface: the `harmonicRhythm` block on the Backing card (`HarmonicRhythmSettings`) and
+    `followHarmonicRhythm` on the bass card (default on; off is a mode of its own).
+  - The chord card publishes the options in `GenContext.harmonicRhythm` (first Backing wins).
+    Both chord emission sites apply the plan after the V4 accent follow. The bass recomputes the
+    same plan and follows it in normal figures and in Phrases (`ChordEv.planned`); Pocket,
+    SelfPocket and the walks do not read it yet.
+  - Off is byte-identical; deterministic. Code `80625c0`, results `12f5318`.
+  - **Suite: not yet reported by Claudio (unverified).** It compiles in Unity and works in the
+    game (the plan shows in the Editor.log).
+  - Ear page 24 ✓ 1 ~ 1 ✗; in-game tests on the ALWTTT Card Bench 13 ✓ 5 ~ 1 ✗, approved with
+    no code change asked. Recipe keys `push`, `restrike`, `breath`, `pushdens` (chords) and
+    `hrfollow` (bass). Not on in any game card yet.
+  - Detail: Backing SSoT §8.9, Bass SSoT §3.10, `research/2026-11-28-wh1b-pruebas/`. Next: WH-1d,
+    the drums read the plan (they must mark the push).
+
 - **WH-1a — the line planner (2026-11-27).** `LinePlanner` is an opt-in alternative to the
   per-chord voicer (`VoiceLeadingConfig.lineMode`). It plans the whole progression as voices:
   a held anchor, a top voice in contrary motion and an inner counter-melody. It is wired at both
