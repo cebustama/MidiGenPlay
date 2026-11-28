@@ -241,9 +241,12 @@ public class HarmonicRhythmPlannerTests
     {
         var p = Dbg1Fixtures.Progression("WH1bProg",
             (ScaleDegree.Tonic, ChordQuality.Major), (ScaleDegree.Subdominant, ChordQuality.Major));
-        p.Measures = 2;
-        p.events[0].startStep = 0;  p.events[0].lengthSteps = 16;
-        p.events[1].startStep = 16; p.events[1].lengthSteps = 16;
+        // subdivisions = 4 (Dbg1Fixtures) → 16 steps per bar: two bars = 32 steps.
+        // (The first version used 16 steps, i.e. one bar each, so the expected
+        // onsets below — chords every 8 beats — never matched; first run 2026-11-28.)
+        p.Measures = 4;
+        p.events[0].startStep = 0;  p.events[0].lengthSteps = 32;
+        p.events[1].startStep = 32; p.events[1].lengthSteps = 32;
         return p;
     }
 
@@ -270,7 +273,7 @@ public class HarmonicRhythmPlannerTests
         var part = Dbg1Fixtures.Part(
             Dbg1Fixtures.Track(TrackRole.Backing, inst, pattern: prog, style: backing),
             Dbg1Fixtures.Track(TrackRole.Bassline, inst, pattern: prog, style: bass));
-        part.Measures = 4; // two passes
+        part.Measures = 8; // two passes of the 4-bar progression
         return Dbg1Fixtures.Render(orch, part, null, seed: 7);
     }
 
