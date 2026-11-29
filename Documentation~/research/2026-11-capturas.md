@@ -2,6 +2,11 @@
 
 Entradas sueltas que llegan con `/capturar`. Cada una es una semilla, no un plan.
 
+## 2026-11-29 · El registro como parámetro de significado (*Dynamic Frequency In Games*)
+- **Tipo y origen:** video, Daryl Talks Games, https://youtu.be/hhcNjRTOzcY. Entrada principal (con contraste) en [ALWTTT](../../../../ALWTTT25/Docs/reference/ideas/2026-11-capturas.md).
+- 💡 **Uso posible aquí:** agudo se asocia con pequeño y cercano, grave con grande (✅, Spence 2011). Da un criterio para la tesitura por estilo y el registro `low` (WH-1a): sala pequeña, más agudo; estadio o Gran Final, más grave.
+- **Estado:** semilla, después de la demo.
+
 ## 2026-11-24 · La evolución del solo de guitarra (Paul Davids): bends, forma de arco y caracteres de solista
 
 - **Tipo y origen:** video, https://www.youtube.com/watch?v=ZBQr7STNnCE (27:54). Por su extensión, nota propia: [`2026-11-24_solo_de_guitarra_caracteres.md`](2026-11-24_solo_de_guitarra_caracteres.md).
