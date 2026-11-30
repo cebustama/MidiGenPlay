@@ -18,8 +18,20 @@ js = "\n".join([
     (TM / "motor-canto.js").read_text(encoding="utf-8"),
     (d / "listen.js").read_text(encoding="utf-8"),
     "const PATTERNS=" + (d / "patterns.json").read_text(encoding="utf-8") + ";",
+    "const CARTAS=" + (d / "cartas" / "cartas-notas.json").read_text(encoding="utf-8") + ";",
     (d / "cases.js").read_text(encoding="utf-8"),
 ])
-out = head + body.replace("/*PLANNER*/", js)
+voz, canto = (TM / "motor-voz.js").read_text(encoding="utf-8"), (TM / "motor-canto.js").read_text(encoding="utf-8")
+assert "</script" not in voz + canto
+# Web Worker de la voz de Zig: los dos motores y el mismo onmessage que el Taller de melodías (template.html).
+worker = "\n".join([voz, canto, """self.onmessage = (ev) => {
+  const m = ev.data; let r;
+  if (m.tipo === 'juego') r = MC.cantarJuego(m.notas, m.perfil, m.opts);
+  else r = MC.cantarV2(m.notas, m.voz, m.opts);
+  MC.normalizar(r.audio, 0.11);
+  self.postMessage({ id: m.id, audio: r.audio }, [r.audio.buffer]);
+};"""])
+assert body.count("/*WORKER*/") == 1
+out = head + body.replace("/*WORKER*/", worker).replace("/*PLANNER*/", js)
 (d / "index.html").write_text(out, encoding="utf-8")
 print("index.html", len(out))

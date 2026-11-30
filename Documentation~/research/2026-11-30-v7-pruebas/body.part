@@ -11,6 +11,16 @@
 .case.playing{border-color:var(--ink)}
 .case.playing.m-off{border-color:var(--mid)}
 .case.playing.m-on{border-color:var(--mel)}
+/* la línea que suena: la versión elegida pasa al frente y cada nota se enciende al sonar */
+.mn-off{transition:opacity .15s}
+.case.m-off .mn-off{fill:var(--mid);stroke:none;stroke-dasharray:none}
+.case.m-off .mn-on,.case.m-off .mk{opacity:.18}
+.case.m-on .mn-off{opacity:.3}
+.mn.lit{fill:var(--ink)!important;stroke:var(--marker);stroke-width:2.5;stroke-dasharray:none;opacity:1!important;height:10px;transform:translateY(-2px)}
+.mn.past{opacity:1!important}
+.ph{stroke:var(--marker);stroke-width:2;opacity:.9}
+.vozsel{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.vozsel .btn[aria-pressed="true"]{background:var(--mel);border-color:var(--mel);color:var(--sheet)}
 </style>
 <main>
 <header class="hero">
@@ -18,7 +28,7 @@
   <h1>La voz escucha</h1>
   <p class="read">Hasta ahora la melodía iba por su cuenta: la batería, el bajo y los acordes ya se escuchan entre sí (V4, WH-1b, WH-1d), pero la voz no. En cada caso, <b>▶ Hoy</b> es la melodía del modo figura tal cual sale, y <b>▶ Escucha</b> es la misma melodía después de escuchar a la banda, con el comportamiento del caso. La banda suena igual en los dos botones (salvo en la referencia X).</p>
   <div class="facts">
-    <span>Melodía: <b>el planificador real del Taller de melodías</b> (Zig-zag, celdas, sus reglas), 8 compases</span>
+    <span>Melodía: <b>el planificador real del Taller de melodías</b> (Zig-zag, 8 compases) o, con el selector «Melodía», <b>una carta del juego</b> tal como la compone el C# real</span>
     <span>Batería: <b>patrones reales</b> FF_Rock8c, SP_Funk8c, FF_DiscoPulse</span>
     <span>Acentos con los pesos del motor (AccentDeriver): fuerte = 0,6 o más</span>
     <span>Acordes en bloque con el voicing de WH-1a; empuje de WH-1b marcado por la batería de WH-1d</span>
@@ -29,11 +39,12 @@
   <h2>Qué se ve</h2>
   <div class="legend">
     <span><i class="sw" style="background:var(--mel)"></i>melodía que escucha</span>
-    <span><i class="sw" style="border:1.5px dashed var(--muted)"></i>melodía de hoy</span>
+    <span><i class="sw" style="border:1.5px dashed var(--muted)"></i>melodía de hoy (al sonar «Hoy», en ámbar y al frente)</span>
+    <span><i class="sw" style="background:var(--marker)"></i>la nota que suena ahora, con la línea de tiempo</span>
     <span><i class="sw" style="background:var(--drum)"></i>batería</span>
     <span><i class="sw" style="background:var(--chord)"></i>acordes</span>
     <span><i class="sw" style="background:var(--bass)"></i>bajo</span>
-    <span>● acento fuerte · ▒ fill · ▲ nota movida · ═ alargada · = unísono · ! ajustada al acorde</span>
+    <span>● acento fuerte · ▒ fill · ▲ nota movida · ═ alargada · = unísono · ! ajustada al acorde · ♭ blue note · ⌒ ligada (slide)</span>
   </div>
   <p class="read">La melodía se dibuja con altura (más arriba, más aguda). La línea punteada amarilla marca dónde suena un cambio empujado. Las decisiones D0, D1, D4 y D5 ya están tomadas; esta página decide <b>D2</b> (qué hace la voz con la batería) y <b>D3</b> (hueco o unísono con acordes y bajo).</p>
   <div class="dec" id="dec"></div>
@@ -48,6 +59,8 @@
   <label>BPM <select id="bpm"><option value="0" selected>el del patrón</option><option>80</option><option>96</option><option>110</option><option>123</option></select></label>
   <span class="now" id="now">Nada sonando</span>
   <span class="now" id="count"></span>
+  <div class="vozsel" id="vozsel" role="group" aria-label="Voz de la melodía"><span class="mono" style="color:var(--muted)">Voz:</span></div>
+  <div class="vozsel" id="melsel" role="group" aria-label="Melodía de los casos"><span class="mono" style="color:var(--muted)">Melodía:</span></div>
 </div>
 
 <div id="groups" style="display:grid;gap:40px"></div>
@@ -58,16 +71,19 @@
     <pre id="result">Aún sin notas.</pre>
     <div class="crow"><button class="btn" id="copy" type="button">Copiar resultados</button><span id="copied" class="mono"></span></div>
   </div>
-  <p class="read">El sonido es un sinte simple del navegador: sirve para oír dónde caen las notas y los golpes, no el timbre (la voz de Zig vendrá en el Banco de cartas). La melodía de cada caso sale de la misma semilla en los dos botones.</p>
+  <p class="read">La banda es un sinte simple del navegador. La voz puede ser el sinte o <b>la voz de Zig</b>: el mismo Pink Trombone del juego, porteado a JavaScript y comprobado contra el C# (Taller de melodías), con sus modos de canto. «Zig hoy» es el perfil del juego tal cual; los demás modos son propuestas del Taller. La primera vez que suena cada caso con una voz tarda un segundo en prepararse. La melodía de cada caso sale de la misma semilla en los dos botones.</p>
 </section>
 </main>
+<script type="text/plain" id="srcMotor">
+/*WORKER*/
+</script>
 <script>
 /*PLANNER*/
 </script>
 <script>
 (function(){
 let BPMSEL=0;
-function bpmOf(cs){return BPMSEL||PATTERNS[PAT[cs.d]].bpm||100}
+function bpmOf(cs){return BPMSEL||cs.bpm||PATTERNS[PAT[cs.d]].bpm||100}
 
 // ---------------- audio ----------------
 let ctx=null,timer=null,cur=null,nextT=0,bus=null,noise=null;
@@ -99,22 +115,70 @@ function schedule(t0){const SPB=60/cur.bpm,pr=PROG[cur.p],C=cur.C;
   if(on("mChords"))C.chords.forEach(h=>notesOf(pr.V[h.k],h.ni).forEach(m=>tone(m,t0+h.s*SPB,h.d*SPB*.97,h.v,"triangle",2600,.06)));
   if(on("mBass"))C.bass.forEach(h=>h.dead?tone(36+pr.ch[h.k].root,t0+h.s*SPB,.05,70,"square",260,.22):tone(36+pr.ch[h.k].root+(h.off||0),t0+h.s*SPB,h.d*SPB*.95,h.v,"sawtooth",420,.2));
   if(on("mDrums"))C.drums.forEach(h=>drum(h.i,t0+h.b*SPB,h.v));
-  if(on("mMel"))C.mel.forEach(n=>lead(n.m,t0+n.s*SPB,n.d*SPB*.94,n.v))}
+  if(on("mMel")){if(cur.vbuf){const s=ctx.createBufferSource(),g=ctx.createGain();g.gain.value=1.1;s.buffer=cur.vbuf;s.connect(g);g.connect(bus);s.start(t0)}
+    else C.mel.forEach(n=>lead(n.m,t0+n.s*SPB,n.d*SPB*.94,n.v))}}
+
+// ---------------- voz de Zig (motor-voz.js + motor-canto.js del Taller, en un Web Worker) ----------------
+const VOCES=["Sinte","Zig hoy","Zig hoy + dicción","Pop","Punk rock","Death metal","Ópera","Crooner","Tierno y calmado","Falsete","Canto llano","Robot"];
+let VOZ="Sinte";try{const g=localStorage.getItem("v7-voz");if(g&&VOCES.includes(g))VOZ=g}catch(e){}
+const workers=[];let reqId=0;const pend=new Map();
+try{const url=URL.createObjectURL(new Blob([document.getElementById("srcMotor").textContent],{type:"text/javascript"}));
+  for(let i=0;i<2;i++){const w=new Worker(url);w.onmessage=e=>{const p=pend.get(e.data.id);if(p){pend.delete(e.data.id);p(e.data)}};workers.push(w)}}catch(e){workers.length=0}
+function renderVoz(msg){return new Promise(res=>{
+  if(workers.length){const id=++reqId;msg.id=id;pend.set(id,res);workers[id%workers.length].postMessage(msg);return}
+  setTimeout(()=>{const r=msg.tipo==="juego"?MC.cantarJuego(msg.notas,msg.perfil,msg.opts):MC.cantarV2(msg.notas,msg.voz,msg.opts);MC.normalizar(r.audio,.11);res({audio:r.audio})},20)})}
+const VCACHE=new Map();
+function vozAudio(cs,mode,C,bpm){
+  const key=`${cs.id}|${mode}|${VOZ}|${bpm}|${cs.carta||MELSRC}`;if(VCACHE.has(key))return VCACHE.get(key);
+  const SPB=60/bpm,pr=PROG[cs.p],M=MC.MODOS[VOZ],juego=!!M.juego,voz=juego?null:MC.vozDeModo(VOZ);
+  const notas=C.mel.map(n=>({beat:n.s,dur:n.d,midi:n.m,vel:n.v,finFrase:!!n.fin,firma:!!n.firma}));
+  const seed=(cs.mel&&cs.mel.semilla)||7;
+  if(juego)MC.asignarSilabas(notas,[],seed,"");else MC.asignarZigues(notas,seed,voz.dureza);
+  const ns=notas.map(n=>({start:n.beat*SPB,end:(n.beat+n.dur)*SPB-.001,note:n.midi,vel:n.vel,sil:n.sil}));
+  const dur=C.len*SPB,ton=pr.mel.tonica,rootPc=ton%12,esc=MC.ESCALAS[pr.mel.escala];
+  const msg=juego?{tipo:"juego",notas:ns,perfil:null,opts:{duracion:dur+.6,diccion:!!M.diccion,ctx:{rootPc,scalePcs:esc.map(x=>(rootPc+x)%12),beatSeconds:SPB,beatsPerBar:BPB},seed:1}}
+    :{tipo:"v2",notas:ns,voz,opts:{duracion:dur+.6,seed:1,tonica:ton}};
+  const p=renderVoz(msg).then(r=>r.audio);VCACHE.set(key,p);return p}
+function pintaVoces(){document.querySelectorAll("#vozsel .btn").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.v===VOZ)))}
+VOCES.forEach(v=>{const b=document.createElement("button");b.className="btn";b.type="button";b.dataset.v=v;b.textContent=v;
+  const M=MC.MODOS[v];if(M)b.title=M.nota;
+  b.onclick=()=>{VOZ=v;try{localStorage.setItem("v7-voz",v)}catch(e){}pintaVoces();if(cur){const c=CASES.find(x=>x.id===cur.id),m=cur.mode;stop();play(c,m)}};
+  document.getElementById("vozsel").appendChild(b)});
+pintaVoces();
+
+// ---------------- la línea que suena ----------------
+let raf=0;
+function follow(){raf=0;if(!cur||!cur.t0)return;
+  const card=document.getElementById("case-"+cur.id),svg=card&&card.querySelector("svg");if(!svg||!svg._g)return;
+  const G=svg._g,SPB=60/cur.bpm,lat=(ctx.outputLatency||ctx.baseLatency||0),el=ctx.currentTime-lat-cur.t0;
+  if(el>=0){const pos=(el/SPB)%cur.C.len;
+    const ph=svg.querySelector(".ph");if(ph){const vis=pos<G.LEN;ph.style.visibility=vis?"visible":"hidden";if(vis){const x=G.X0+pos*G.bw/BPB;ph.setAttribute("x1",x);ph.setAttribute("x2",x)}}
+    svg.querySelectorAll(".mn-"+cur.mode).forEach(r=>{const s=+r.dataset.s,e=+r.dataset.e;r.classList.toggle("lit",pos>=s&&pos<e)})}
+  raf=requestAnimationFrame(follow)}
+function unfollow(id){if(raf)cancelAnimationFrame(raf);raf=0;const card=document.getElementById("case-"+id);if(!card)return;
+  card.querySelectorAll(".mn.lit").forEach(r=>r.classList.remove("lit"));const ph=card.querySelector(".ph");if(ph)ph.style.visibility="hidden"}
 function loopLen(){return cur.C.len*60/cur.bpm}
 function tick(){while(nextT<ctx.currentTime+.3){schedule(nextT);nextT+=loopLen()}}
 const MODE_TXT={off:"hoy",on:"escucha"};
 const PL_TXT={off:"▶ Hoy",on:"▶ Escucha"},PL_ON={off:"■ Hoy · sonando",on:"■ Escucha · sonando"};
-function stop(){if(timer)clearInterval(timer);timer=null;
+let playTok=0;
+function stop(){playTok++;if(timer)clearInterval(timer);timer=null;if(cur)unfollow(cur.id);
   if(bus){const b=bus;bus=null;b.gain.cancelScheduledValues(ctx.currentTime);b.gain.setTargetAtTime(0,ctx.currentTime,.01);setTimeout(()=>b.disconnect(),150)}
   if(cur){const card=document.getElementById("case-"+cur.id);card.classList.remove("playing","m-off","m-on");card.querySelectorAll(".pl").forEach(b=>{b.setAttribute("aria-pressed","false");b.textContent=PL_TXT[b.dataset.m]})}
   cur=null;document.getElementById("now").textContent="Nada sonando"}
-function play(cs,mode){
+async function play(cs,mode){
   if(!ctx)ctx=new (window.AudioContext||window.webkitAudioContext)();
   const same=cur&&cur.id===cs.id&&cur.mode===mode;stop();if(same)return;
-  ctx.resume();bus=ctx.createGain();bus.connect(ctx.destination);cur={id:cs.id,mode,p:cs.p,bpm:bpmOf(cs),C:compute(cs,mode)};nextT=ctx.currentTime+.1;tick();timer=setInterval(tick,80);
+  const tok=playTok,bpm=bpmOf(cs),C=compute(cs,mode);ctx.resume();
+  let vbuf=null;
+  if(VOZ!=="Sinte"){document.getElementById("now").innerHTML=`Preparando la voz (${VOZ}) de <b>${cs.id}</b>…`;
+    const a=await vozAudio(cs,mode,C,bpm);if(tok!==playTok)return;
+    vbuf=ctx.createBuffer(1,a.length,MC.SR);vbuf.copyToChannel?vbuf.copyToChannel(a,0):vbuf.getChannelData(0).set(a)}
+  bus=ctx.createGain();bus.connect(ctx.destination);cur={id:cs.id,mode,p:cs.p,bpm,C,vbuf};nextT=ctx.currentTime+.1;cur.t0=nextT;tick();timer=setInterval(tick,80);
   const card=document.getElementById("case-"+cs.id);card.classList.add("playing","m-"+mode);
   const pb=card.querySelector(`.pl[data-m="${mode}"]`);pb.setAttribute("aria-pressed","true");pb.textContent=PL_ON[mode];
-  document.getElementById("now").innerHTML=`Sonando <b>${cs.id} · ${cs.t}</b> · ${MODE_TXT[mode]} · ${cur.bpm} BPM`}
+  document.getElementById("now").innerHTML=`Sonando <b>${cs.id} · ${cs.t}</b> · ${MODE_TXT[mode]} · ${VOZ==="Sinte"?"sinte":"voz "+VOZ} · ${cur.bpm} BPM`;
+  follow()}
 document.getElementById("stop").onclick=stop;
 document.getElementById("bpm").onchange=e=>{BPMSEL=+e.target.value;if(cur){const c=CASES.find(x=>x.id===cur.id),m=cur.mode;stop();play(c,m)}};
 
@@ -143,10 +207,13 @@ function render(cs,svg){
       s+=`<rect x="${x+.5}" y="${y+(12-hh)}" width="${w}" height="${hh}" rx="1.5" fill="${css(col)}" opacity="${(kind==="d"?h.v:h.v)>=85?.9:.5}"/>`})});
   s+=`<text x="2" y="${MY+12}" fill="${css("--muted")}">voz</text>`;
   const my=m=>MY+MH-((m-mlo)/(mhi-mlo))*MH;
-  off.mel.filter(n=>n.s<LEN-1e-6).forEach(n=>s+=`<rect x="${bx(n.s)+.5}" y="${my(n.m)-3}" width="${Math.max(2,n.d*bw/BPB-1.5)}" height="6" fill="none" stroke="${css("--muted")}" stroke-dasharray="3 2"/>`);
+  const ds=n=>`data-s="${n.s}" data-e="${n.s+n.d}"`;
+  off.mel.filter(n=>n.s<LEN-1e-6).forEach(n=>s+=`<rect class="mn mn-off" ${ds(n)} x="${bx(n.s)+.5}" y="${my(n.m)-3}" width="${Math.max(2,n.d*bw/BPB-1.5)}" height="6" rx="1.5" fill="none" stroke="${css("--muted")}" stroke-dasharray="3 2"/>`);
   onC.mel.filter(n=>n.s<LEN-1e-6).forEach(n=>{const x=bx(n.s)+.5,y=my(n.m)-3;
-    s+=`<rect x="${x}" y="${y}" width="${Math.max(2,n.d*bw/BPB-1.5)}" height="6" rx="1.5" fill="${css("--mel")}" opacity="${n.v>=100?.95:.6}"/>`;
-    const mk=(n.mv?"▲":"")+(n.hl?"═":"")+(n.uni?"=":"")+(n.fit?"!":"");if(mk)s+=`<text x="${x-2}" y="${y-2}" font-size="9" fill="${css("--marker")}">${mk}</text>`});
+    s+=`<rect class="mn mn-on" ${ds(n)} x="${x}" y="${y}" width="${Math.max(2,n.d*bw/BPB-1.5)}" height="6" rx="1.5" fill="${css("--mel")}" opacity="${n.v>=100?.95:.6}"/>`;
+    const mk=(n.mv?"▲":"")+(n.hl?"═":"")+(n.uni?"=":"")+(n.fit?"!":"")+(n.blue?"♭":"")+(n.slur?"⌒":"");if(mk)s+=`<text class="mk" x="${x-2}" y="${y-2}" font-size="9" fill="${css("--marker")}">${mk}</text>`});
+  s+=`<line class="ph" x1="${X0}" x2="${X0}" y1="${TOP-4}" y2="${H-4}" style="visibility:hidden"/>`;
+  svg._g={X0,bw,LEN};
   svg.setAttribute("viewBox",`0 0 ${W} ${H}`);svg.style.minWidth=Math.min(W,1200)*.7+"px";svg.innerHTML=s}
 function stat(cs){const a=compute(cs,"off"),b=compute(cs,"on");
   const mv=b.mel.filter(n=>n.mv).length,hl=b.mel.filter(n=>n.hl).length,un=b.mel.filter(n=>n.uni).length,ft=b.mel.filter(n=>n.fit).length,gone=a.mel.length-b.mel.length;
@@ -194,6 +261,15 @@ GROUPS.forEach(g=>{const s=document.createElement("section");
     box.appendChild(a);svgs.push([cs,a.querySelector("svg")])});
   groups.appendChild(s)});
 function drawAll(){svgs.forEach(([cs,svg])=>render(cs,svg))}
+// selector de melodía: el Taller (Zig-zag) o una carta real del juego, para todos los casos sin carta propia
+const MELS=[[null,"Taller (Zig-zag)"]].concat(CARTA_IDS.map(c=>[c,c]));
+try{const g=localStorage.getItem("v7-mel");if(g&&CARTA_IDS.includes(g))MELSRC=g}catch(e){}
+function pintaMels(){document.querySelectorAll("#melsel .btn").forEach(b=>b.setAttribute("aria-pressed",String((b.dataset.c||null)===MELSRC)))}
+MELS.forEach(([c,t])=>{const b=document.createElement("button");b.className="btn";b.type="button";if(c)b.dataset.c=c;b.textContent=t;
+  b.onclick=()=>{const was=cur&&CASES.find(x=>x.id===cur.id),m=cur&&cur.mode;stop();MELSRC=c;try{localStorage.setItem("v7-mel",c||"")}catch(e){}
+    pintaMels();svgs.forEach(([cs,svg])=>{const f=svg.closest(".case").querySelector(".cfacts");if(f)f.innerHTML=stat(cs)});drawAll();if(was)play(was,m)};
+  document.getElementById("melsel").appendChild(b)});
+pintaMels();svgs.forEach(([cs,svg])=>{const f=svg.closest(".case").querySelector(".cfacts");if(f)f.innerHTML=stat(cs)});
 drawAll();summary();
 const mq=matchMedia("(prefers-color-scheme: dark)");mq.addEventListener&&mq.addEventListener("change",drawAll);
 new MutationObserver(drawAll).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});

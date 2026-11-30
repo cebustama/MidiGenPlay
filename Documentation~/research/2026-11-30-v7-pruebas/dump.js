@@ -4,6 +4,7 @@ const R = "D:/Projects/MidiGenPlay/MidiGenPlay/Documentation~/research/";
 const ctx = { console, Math, JSON, Object, Array, Map, Set, Number, String };
 ctx.MC = require("D:/Projects/ALWTTT25/Docs/reference/taller-melodia/motor-canto.js");
 ctx.PATTERNS = JSON.parse(fs.readFileSync(path.join(__dirname, "patterns.json"), "utf8"));
+ctx.CARTAS = JSON.parse(fs.readFileSync(path.join(__dirname, "cartas", "cartas-notas.json"), "utf8"));
 vm.createContext(ctx);
 const src = [R + "2026-11-26-wh1a-pruebas/planner.js", R + "2026-11-28-wh1b-pruebas/hrplan.js", R + "2026-11-28-wh1d-pruebas/drumplan.js", path.join(__dirname, "listen.js"), path.join(__dirname, "cases.js")]
   .map(f => fs.readFileSync(f, "utf8").replace(/if \(typeof module[^\n]*\n?/g, "")).join("\n;\n");

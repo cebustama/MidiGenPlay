@@ -53,8 +53,19 @@ const GROUPS = [
   { id: "Referencia", title: "Pregunta y respuesta por turnos (V8)", intro: "No es de V7: necesita que el bajo escuche a la melodía. Es la idea de la reunión del 23-oct (pregunta y respuesta bajo → voz). La voz canta los compases 1–2 de cada frase y el bajo responde en los 3–4 con una frase en corcheas.", cases: [
     { id: "X", p: "POP", d: "Rock", ref: 1, mel: { semilla: 7 }, o: { turns: true }, t: "Turnos · voz 2 compases, bajo 2", w: "<b>Referencia:</b> ¿vale la pena llevarlo a V8?" },
   ] },
+  { id: "Cartas", title: "Las cartas del juego", intro: "La melodía de cada caso es la de una <b>carta real</b> (Balada, Blues, Grito, RiseUp, Showtime) tal como la compone hoy el juego: el <code>MelodyFigurePlanner.cs</code> del paquete, ejecutado con dotnet con los ajustes de la carta (forma, holds, slides, blue notes, rise, riff) y el ajuste al acorde. En el juego las cinco varían la semilla por canción; aquí va la semilla de la carta. Cada una con el comportamiento de escucha que mejor le iría.", cases: [
+    { id: "Ba", p: "POP", d: "Rock", bpm: 84, fill: 1, hr: E8, carta: "Balada", o: { breatheFill: true, push: true, fit: true, lead: true }, t: "Balada · respirar, empujar y callar en la preparación", w: "Como M, con la Balada (Ola, forma pregunta–respuesta, holds y slides) a 84 BPM." },
+    { id: "Bl", p: "POP", d: "Funk", fill: 1, hr: E8, stabs: 1, carta: "Blues", o: { breatheFill: true, push: true, fit: true, band: "avoid", antKick: "half" }, t: "Blues · todo con hueco", w: "Como V, con el Blues (Secuencia, forma AAB, swing, blue notes). Las blue notes solo salen en escalas mayores: por eso va en C–G–Am–F." },
+    { id: "Gr", p: "MIN", d: "Rock", fill: 1, stabs: 1, carta: "Grito", o: { breatheFill: true, band: "doubleTurn", stab: true }, t: "Grito · respirar y unísono de giro", w: "Como T con fills, con el Grito (Riff, densidad 0,75)." },
+    { id: "Ru", p: "POP", d: "Disco", fill: 1, hr: E8, stabs: 1, carta: "RiseUp", o: { breatheFill: true, land: true, push: true, fit: true, band: "doubleTurn", stab: true }, t: "RiseUp · fill, aterrizar, empujar y unísono de giro", w: "Como W, con RiseUp (Ola que sube 7 grados)." },
+    { id: "Sh", p: "MIN", d: "Funk", stabs: 1, carta: "Showtime", o: { band: "double", stab: true }, t: "Showtime · unísono corto", w: "Como R, con Showtime (Secuencia, swing)." },
+    { id: "Tu", p: "POP", d: "Rock", ref: 1, carta: "Blues", o: { turns: true }, t: "Blues · turnos voz–bajo", w: "La X con una carta real: la voz canta los compases 1–2 de cada frase y el bajo contesta en 3–4." },
+  ] },
 ];
 const CASES = GROUPS.flatMap(g => g.cases);
+// Fuente de la melodía de todos los casos sin carta: null = el Taller (Zig-zag); o el nombre de una carta.
+let MELSRC = null;
+const CARTA_IDS = ["Balada", "Blues", "Grito", "RiseUp", "Showtime"];
 
 // ---- batería: patrón real en bucle; fill de caja en la 2.ª mitad de los compases 4 y 8 (como en WH-1d)
 function tileDrums(cs, len) {
@@ -120,7 +131,11 @@ function bassTurns(R, pr) {
 }
 const MELCACHE = new Map();
 function melody(cs) {
-  const key = cs.id; if (MELCACHE.has(key)) return MELCACHE.get(key);
+  const src = cs.carta || MELSRC, key = cs.id + "|" + src; if (MELCACHE.has(key)) return MELCACHE.get(key);
+  if (src) {   // la carta tal como la compone el juego (volcado del C# real, cartas/cartas-notas.json)
+    const N = CARTAS[src + "|" + cs.p].notes.map(n => ({ s: n.s, d: n.d, m: n.m, v: n.v, bar: n.bar, fin: n.fin, firma: n.firma, slur: n.slur, blue: n.blue }));
+    MELCACHE.set(key, N); return N;
+  }
   const p = Object.assign({}, MC_REF(), PROG[cs.p].mel, ML, cs.mel, { compases: 8 });
   const r = MC.componer(p);
   const N = r.notas.map(n => ({ s: n.beat, d: n.dur, m: n.midi, v: n.vel, bar: n.bar, fin: !!n.finFrase, firma: !!n.firma }));
@@ -145,4 +160,4 @@ function compute(cs, mode) {
   if (cs.ref && mode === "on") bass = bassTurns(R, pr);
   return { R, drums, acc, fills: T.fills, chords, bass, mel, mel0, claims, len: R.len, plan: R.plan };
 }
-if (typeof module !== "undefined") module.exports = { GROUPS, CASES, PROG, PAT, compute };
+if (typeof module !== "undefined") module.exports = { GROUPS, CASES, PROG, PAT, compute, setMelSrc: v => { MELSRC = v; } };
