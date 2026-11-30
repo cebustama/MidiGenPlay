@@ -3,6 +3,14 @@
 :root{--mel:#7b3fb3}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--mel:#c79bff}}
 :root[data-theme="dark"]{--mel:#c79bff}
+/* cuál suena: el botón activo se llena con su color y dice «sonando»; el otro se apaga */
+.pl{min-width:150px;text-align:left}
+.pl[data-m="off"][aria-pressed="true"]{background:var(--mid);border-color:var(--mid);color:var(--sheet);font-weight:700;box-shadow:0 0 0 3px color-mix(in srgb,var(--mid) 35%,transparent)}
+.pl.on[aria-pressed="true"]{background:var(--mel);border-color:var(--mel);color:var(--sheet);font-weight:700;box-shadow:0 0 0 3px color-mix(in srgb,var(--mel) 35%,transparent)}
+.case.playing .pl[aria-pressed="false"]{opacity:.4}
+.case.playing{border-color:var(--ink)}
+.case.playing.m-off{border-color:var(--mid)}
+.case.playing.m-on{border-color:var(--mel)}
 </style>
 <main>
 <header class="hero">
@@ -95,16 +103,17 @@ function schedule(t0){const SPB=60/cur.bpm,pr=PROG[cur.p],C=cur.C;
 function loopLen(){return cur.C.len*60/cur.bpm}
 function tick(){while(nextT<ctx.currentTime+.3){schedule(nextT);nextT+=loopLen()}}
 const MODE_TXT={off:"hoy",on:"escucha"};
+const PL_TXT={off:"▶ Hoy",on:"▶ Escucha"},PL_ON={off:"■ Hoy · sonando",on:"■ Escucha · sonando"};
 function stop(){if(timer)clearInterval(timer);timer=null;
   if(bus){const b=bus;bus=null;b.gain.cancelScheduledValues(ctx.currentTime);b.gain.setTargetAtTime(0,ctx.currentTime,.01);setTimeout(()=>b.disconnect(),150)}
-  if(cur){const card=document.getElementById("case-"+cur.id);card.classList.remove("playing");card.querySelectorAll(".pl").forEach(b=>b.setAttribute("aria-pressed","false"))}
+  if(cur){const card=document.getElementById("case-"+cur.id);card.classList.remove("playing","m-off","m-on");card.querySelectorAll(".pl").forEach(b=>{b.setAttribute("aria-pressed","false");b.textContent=PL_TXT[b.dataset.m]})}
   cur=null;document.getElementById("now").textContent="Nada sonando"}
 function play(cs,mode){
   if(!ctx)ctx=new (window.AudioContext||window.webkitAudioContext)();
   const same=cur&&cur.id===cs.id&&cur.mode===mode;stop();if(same)return;
   ctx.resume();bus=ctx.createGain();bus.connect(ctx.destination);cur={id:cs.id,mode,p:cs.p,bpm:bpmOf(cs),C:compute(cs,mode)};nextT=ctx.currentTime+.1;tick();timer=setInterval(tick,80);
-  const card=document.getElementById("case-"+cs.id);card.classList.add("playing");
-  card.querySelector(`.pl[data-m="${mode}"]`).setAttribute("aria-pressed","true");
+  const card=document.getElementById("case-"+cs.id);card.classList.add("playing","m-"+mode);
+  const pb=card.querySelector(`.pl[data-m="${mode}"]`);pb.setAttribute("aria-pressed","true");pb.textContent=PL_ON[mode];
   document.getElementById("now").innerHTML=`Sonando <b>${cs.id} · ${cs.t}</b> · ${MODE_TXT[mode]} · ${cur.bpm} BPM`}
 document.getElementById("stop").onclick=stop;
 document.getElementById("bpm").onchange=e=>{BPMSEL=+e.target.value;if(cur){const c=CASES.find(x=>x.id===cur.id),m=cur.mode;stop();play(c,m)}};
