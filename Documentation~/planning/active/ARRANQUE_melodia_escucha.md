@@ -4,7 +4,8 @@ Prompt de arranque de la fila **V7** de `Sesiones_MidiGenPlay.md` (sesión 2c de
 
 ## Pegar en la sesión nueva
 
-> Lee y sigue `Documentation~/planning/active/ARRANQUE_melodia_escucha.md`. Modo IMPLEMENTATION. **La preparación de V7 está hecha** (2026-11-30): referencias, decisiones D0–D7 aprobadas, página de oído con resultados de Claudio. Esta sesión es **el código**: `MelodyListenPlanner` en C# (port de `research/2026-11-30-v7-pruebas/listen.js`, que es la referencia), los lookups D0 que siguen el plan, los ajustes en `MelodyCardConfigSO`, PASS 1c y pruebas (apagado = byte-idéntico). Lee primero `research/2026-11-30-v7-pruebas/decisiones.md` y `resultados-2026-11-30.md`. Al final, la batería JSON del Card Bench por script (las recetas `melody` ya aceptan `fig.<campo>`, `figseed`, `figvary`, `figbase`; faltan las claves de escucha). Antes de diseñar pruebas, `D:\Projects\ALWTTT25\Docseference\Herramientas_de_prueba.md`.
+> Lee y sigue `Documentation~/planning/active/ARRANQUE_melodia_escucha.md`. Modo IMPLEMENTATION. **La preparación de V7 está hecha** (2026-11-30): referencias, decisiones D0–D7 aprobadas, página de oído con resultados de Claudio. Esta sesión es **el código**: `MelodyListenPlanner` en C# (port de `research/2026-11-30-v7-pruebas/listen.js`, que es la referencia), los lookups D0 que siguen el plan, los ajustes en `MelodyCardConfigSO`, PASS 1c y pruebas (apagado = byte-idéntico). Lee primero `research/2026-11-30-v7-pruebas/decisiones.md` y `resultados-2026-11-30.md`. Al final, la batería JSON del Card Bench por script (las recetas `melody` ya aceptan `fig.<campo>`, `figseed`, `figvary`, `figbase`; faltan las claves de escucha). Antes de diseñar pruebas, `D:\Projects\ALWTTT25\Docs
+eference\Herramientas_de_prueba.md`.
 
 ## Estado al 2026-11-30 (preparación hecha)
 
