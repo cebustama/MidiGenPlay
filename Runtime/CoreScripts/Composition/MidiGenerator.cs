@@ -119,6 +119,13 @@ namespace MidiGenPlay
             // (HarmonicRhythmPlanner is pure). Null = no plan. The context is
             // per part, so it never leaks into another part.
             public HarmonicRhythmPlanner.Options? harmonicRhythm;
+            // WH-1d (D1 = A′): the WHOLE plan, computed by SongOrchestrator
+            // before PASS 0 from the first Backing track whose card has one
+            // (ChordTrackComposer.PrepassHarmonicRhythm, no side effects), so
+            // the drums — which compose first — can mark it. The chords and the
+            // bass still compute their own (same function, same inputs; a test
+            // pins equality). Null = no plan (card off, or procedural harmony).
+            public List<HarmonicRhythmPlanner.Entry> harmonicRhythmPlan;
             public IChordVoicer ChordVoicer;
             public VoiceLeadingConfig chordVoicingPreset;
             public MIDIInstrumentSO DefaultMelodicInstrument;

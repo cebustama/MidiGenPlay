@@ -70,6 +70,23 @@
 
 ## Just completed
 
+- **WH-1d — the drums mark the push (2026-11-30).** A side-effect-free prepass in the
+  orchestrator resolves the first plan-carrying Backing's progression before PASS 0 and stores the
+  plan in `GenContext.harmonicRhythmPlan`. The drum card (`RhythmCardConfigSO.harmonicRhythmMark`)
+  marks each pushed change with `DrumPushPlanner`: a kick (Add by default, or Move), an optional
+  crash as the «level» (every change / alternate / phrase start), hat muted on the 1, snare in
+  unison, open-hat prep, big-band set-up snare; a fill flows into the push.
+  - The plan gains `SwingEighth` (a third of a beat) and a lead-in (`lead`, `leadEvery`): a dead
+    note in the bass and a ghost kick before the push.
+  - Chords and bass still compute their own plan (WH-1b byte-identical, test-pinned). The marked
+    drum surface feeds the published onsets, so the Pocket bass and the V4 accent follow hear it.
+  - No plan, no rhythm card or nothing marked = byte-identical. Procedural harmony gets no mark.
+  - ALWTTT: the stem key gains `|hr:` (closes the WH-1b cache debt); Card Bench rows and a `drums`
+    recipe line; the first real use of the test-battery JSON.
+  - Suite green (Claudio). Ear page A–AD; in-game battery 19 ✓ 2 ~ 0 ✗.
+  - Detail: Rhythm SSoT §3quater, Backing SSoT §8.9.1, Bass SSoT §3.10,
+    `research/2026-11-28-wh1d-pruebas/`.
+
 - **WH-1b — the shared harmonic-rhythm plan (2026-11-28).** `HarmonicRhythmPlanner` (pure, no
   rng; the seed is only a hash key) computes where each chord change sounds: every change but the
   first of the render pushed an eighth (or a sixteenth) and tied over the barline, an optional
@@ -82,13 +99,12 @@
     same plan and follows it in normal figures and in Phrases (`ChordEv.planned`); Pocket,
     SelfPocket and the walks do not read it yet.
   - Off is byte-identical; deterministic. Code `80625c0`, results `12f5318`.
-  - **Suite: not yet reported by Claudio (unverified).** It compiles in Unity and works in the
-    game (the plan shows in the Editor.log).
+  - Suite green (Claudio).
   - Ear page 24 ✓ 1 ~ 1 ✗; in-game tests on the ALWTTT Card Bench 13 ✓ 5 ~ 1 ✗, approved with
     no code change asked. Recipe keys `push`, `restrike`, `breath`, `pushdens` (chords) and
     `hrfollow` (bass). Not on in any game card yet.
-  - Detail: Backing SSoT §8.9, Bass SSoT §3.10, `research/2026-11-28-wh1b-pruebas/`. Next: WH-1d,
-    the drums read the plan (they must mark the push).
+  - Detail: Backing SSoT §8.9, Bass SSoT §3.10, `research/2026-11-28-wh1b-pruebas/`. Followed by
+    WH-1d.
 
 - **WH-1a — the line planner (2026-11-27).** `LinePlanner` is an opt-in alternative to the
   per-chord voicer (`VoiceLeadingConfig.lineMode`). It plans the whole progression as voices:

@@ -319,6 +319,33 @@ namespace MidiGenPlay.Composition
                                  "the pattern has no grid, so the solo is ignored (grid path only).");
             }
 
+            // WH-1d (D2/D3/D5): the drums mark the harmonic-rhythm plan the
+            // orchestrator computed before PASS 0 (ctx.harmonicRhythmPlan).
+            // No plan, a card that does not mark, the legacy path or a solo
+            // loop => this block is skipped and the output is byte-identical.
+            // Applied to the surface, so the MIDI and the published onsets /
+            // accents agree (the bass Pocket and the V4 chords hear the push).
+            var markCfg = cardCfg?.harmonicRhythmMark;
+            var hrPlan = ctx?.harmonicRhythmPlan;
+            if (hasGrid && hrPlan != null && markCfg != null && markCfg.Marks &&
+                cfg.Parameters?.DrumSolo == null)
+            {
+                var props = TimeSignatureProperties[part.TimeSignature];
+                if (surface == null)
+                    surface = DrumFillPlanner.BuildSurface(
+                        data, props.BeatsPerMeasure, props.BeatUnit, part.Measures,
+                        new DrumFillPlanner.Settings { crashAfterFill = false }, out _);
+                int before = surface.Count;
+                surface = DrumPushPlanner.Apply(surface, hrPlan, markCfg, surfaceFills,
+                    props.BeatsPerMeasure, Mathf.Max(1, part.Measures) * (double)props.BeatsPerMeasure);
+                if (LogEnabled)
+                    Debug.Log($"{LogTag} [WH-1d] part='{part.Name}' mus='{cfg.MusicianId}' marks the plan: " +
+                              $"pushed={hrPlan.Count(p => p.ant > 0)} kick={markCfg.kick} crash={markCfg.crash} " +
+                              $"hat={markCfg.hatOnOne} snare={markCfg.snareUnison} openHat={markCfg.openHatPrep} " +
+                              $"setup={markCfg.setupSnare} leads={hrPlan.Count(p => p.HasLead)} " +
+                              $"hits {before}->{surface.Count}");
+            }
+
             if (hasGrid && (ctx?.SetRhythmOnsetsForPartMusician != null ||
                             ctx?.SetAccentsForPartMusician != null))
             {

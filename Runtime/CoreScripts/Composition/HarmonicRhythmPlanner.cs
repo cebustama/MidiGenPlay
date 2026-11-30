@@ -46,6 +46,8 @@ namespace MidiGenPlay.Composition
             public double density;       // 0..1
             public int phraseBars;       // D6: HoldThenTurn's N, or 4
             public int seed;             // hash key only
+            public HarmonicRhythmSettings.Lead lead;   // WH-1d D5
+            public bool leadAlternate;                 // WH-1d: every other pushed change
 
             public bool IsActive => anticipation > 0 || restrike || breath > 0;
         }
@@ -67,6 +69,13 @@ namespace MidiGenPlay.Composition
             public double winStart;    // = at
             public double winEnd;      // next.at - next.breath (last: own end)
             public List<double> restrikes = new List<double>();
+            /// <summary>WH-1d (D5): where the lead-in sounds (NaN = none).
+            /// Only on pushed changes.</summary>
+            public double leadAt = double.NaN;
+            /// <summary>WH-1d: 0-based index among the pushed changes (-1 = not pushed).
+            /// The drums use it for "every other change".</summary>
+            public int pushIndex = -1;
+            public bool HasLead => !double.IsNaN(leadAt);
         }
 
         /// <summary>Card block → options. Null or inactive block → null (no plan).</summary>
@@ -81,6 +90,8 @@ namespace MidiGenPlay.Composition
                 density = Math.Max(0.0, Math.Min(1.0, card.density)),
                 phraseBars = Math.Max(1, phraseBars),
                 seed = seed,
+                lead = card.lead,
+                leadAlternate = card.leadEvery == HarmonicRhythmSettings.LeadEvery.AlternateChanges,
             };
         }
 
@@ -139,7 +150,36 @@ namespace MidiGenPlay.Composition
                     }
                 }
             }
+            // WH-1d (D5): lead-in point of each pushed change. Kept inside the
+            // previous chord (it keeps at least an eighth before the lead-in).
+            int pushes = 0;
+            for (int i = 0; i < n; i++)
+            {
+                var p = P[i];
+                if (!(p.ant > 0)) continue;
+                p.pushIndex = pushes++;
+                if (o.lead == HarmonicRhythmSettings.Lead.Off) continue;
+                if (o.leadAlternate && p.pushIndex % 2 != 0) continue;
+                double l = LeadBeat(p.at, o.lead);
+                if (i > 0 && l >= P[i - 1].at + 0.5 - Eps) p.leadAt = l;
+            }
             return P;
+        }
+
+        /// <summary>WH-1d (D5): OnBeat = the last beat strictly before
+        /// <paramref name="at"/>; BeatBefore = at − 1; Sixteenth = at − ¼.
+        /// Port of drLeadBeat (wh1d ear page, drumplan.js).</summary>
+        public static double LeadBeat(double at, HarmonicRhythmSettings.Lead lead)
+        {
+            switch (lead)
+            {
+                case HarmonicRhythmSettings.Lead.OnBeat:
+                    double t = Math.Floor(at + Eps);
+                    return Math.Abs(t - at) < Eps ? t - 1 : t;
+                case HarmonicRhythmSettings.Lead.BeatBefore: return at - 1;
+                case HarmonicRhythmSettings.Lead.Sixteenth: return at - 0.25;
+                default: return double.NaN;
+            }
         }
 
         /// <summary>
@@ -180,6 +220,40 @@ namespace MidiGenPlay.Composition
                 h.Add(new Item(r, end - r, Math.Max(1, Math.Min(127, JsRound(baseVelocity * 0.8))), x.ni));
             }
 
+            return h.Select((x, i) => (x, i))
+                    .OrderBy(t => t.x.s).ThenBy(t => t.i)
+                    .Select(t => new ChordArticulator.Hit(t.x.s, t.x.d, t.x.v, t.x.ni))
+                    .ToList();
+        }
+
+        public const int LeadDeadVelocity = 36;      // WH-1d: like the Phrases dead notes (32 ± 4)
+        public const double LeadDeadBeats = 0.0625;
+
+        /// <summary>
+        /// WH-1d (D5): the bass lead-in. For every planned lead-in point inside
+        /// [<paramref name="segStart"/>, <paramref name="segEnd"/>) the hit
+        /// sounding there is cut and a short dead note (same pitch) is struck.
+        /// No lead-in in range => the same hits (byte-identical).
+        /// </summary>
+        public static List<ChordArticulator.Hit> ApplyLeadIns(
+            IReadOnlyList<ChordArticulator.Hit> hits, IReadOnlyList<Entry> plan,
+            double segStart, double segEnd)
+        {
+            var h = hits.Select(x => new Item(x.StartBeats, x.DurBeats, x.Velocity, x.NoteIndex)).ToList();
+            bool any = false;
+            if (plan != null)
+                foreach (var q in plan)
+                {
+                    if (!q.HasLead || q.leadAt < segStart - Eps || q.leadAt >= segEnd - Eps) continue;
+                    double l = q.leadAt;
+                    int k = h.FindIndex(y => y.s < l - Eps && y.s + y.d > l + Eps);
+                    int ni = -1;
+                    if (k >= 0) { var x = h[k]; x.d = l - x.s; h[k] = x; ni = x.ni; }
+                    else { int pk = h.FindLastIndex(y => y.s <= l + Eps); if (pk >= 0) ni = h[pk].ni; }
+                    h.Add(new Item(l, Math.Min(LeadDeadBeats, Math.Max(Eps, q.at - l)), LeadDeadVelocity, ni));
+                    any = true;
+                }
+            if (!any) return hits.ToList();
             return h.Select((x, i) => (x, i))
                     .OrderBy(t => t.x.s).ThenBy(t => t.i)
                     .Select(t => new ChordArticulator.Hit(t.x.s, t.x.d, t.x.v, t.x.ni))

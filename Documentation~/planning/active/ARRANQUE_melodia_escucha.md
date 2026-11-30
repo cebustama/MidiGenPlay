@@ -12,6 +12,12 @@ Prompt de arranque de la fila **V7** de `Sesiones_MidiGenPlay.md` (sesión 2c de
 - **La demo:** congelación el vie 27-nov. Lo de aquí entra al juego solo por **MUSICA-1** de ALWTTT, carta a carta y con oído.
 - **Después de esta sesión:** la **ronda 2 de pruebas con toda la banda** (niveles de coordinación; `IDEA_niveles_de_coordinacion.md`). Decisión de Claudio del 2026-11-20: primero la melodía, luego la ronda 2.
 
+## Novedades desde que se escribió (2026-11-30)
+
+- **WH-1a, WH-1b y WH-1d cerradas.** Hay un plan de ritmo armónico compartido (`HarmonicRhythmPlanner`, Backing SSoT §8.9): los acordes empujan el cambio una corchea, el bajo lo sigue y la batería lo marca (Rhythm SSoT §3quater). El plan del part está en `GenContext.harmonicRhythmPlan` **antes de PASS 0** (prepass de WH-1d): la melodía puede leerlo (dónde cae cada cambio, `leadAt`, `barInPhrase`). Proponerlo como opción en las decisiones.
+- **El Card Bench** tiene recetas con `drums` y la **batería de pruebas en JSON** (primer uso real en WH-1d, funcionó): las pruebas en el juego se cargan desde un JSON generado por script.
+- Releer la regla de la cola y el plan de ALWTTT antes de empezar: la demo cambió de fechas (prueba cerrada el 11-dic).
+
 ## Qué es, en una frase
 
 La melodía deja de ir por su cuenta: se apoya en los acentos fuertes, respira donde la batería hace un fill, y no se amontona encima de los golpes que ya marcaron bajo y acordes (o, a propósito, los dobla).

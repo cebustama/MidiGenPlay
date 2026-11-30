@@ -387,6 +387,72 @@ is ignored.
 Not mirrored yet: the ALWTTT Taller de batería («Parte con fills») has no
 «Solo» checkbox. Parity is the next step.
 
+## 3quater. The drums mark the harmonic-rhythm push (WH-1d, 2026-11-30)
+
+The drum card marks the push of the Backing card's harmonic-rhythm plan
+(Backing SSoT §8.9 / §8.9.1). Opt-in twice: it acts only when the part has a
+prepass plan (`GenContext.harmonicRhythmPlan`, which needs a Backing card with
+an active `harmonicRhythm` block and a progression asset) and the rhythm card
+marks something. **No plan, no rhythm card, or a card that marks nothing =
+byte-identical** (test-pinned: `NoPlan_OrACardThatDoesNotMark_IsByteIdentical`).
+Grid path only; skipped during a drum solo.
+
+**Card surface (D2, D3, D8).** `RhythmCardConfigSO.harmonicRhythmMark`
+(`HarmonicRhythmMarkSettings`, `Data/HarmonicRhythmMarkSettings.cs`):
+
+| Field | Values (default first) | Meaning |
+| --- | --- | --- |
+| `kick` | **Add** / Move / Off | Add = a kick on the push, the one on the beat stays; Move = the beat's kick moves to the push (the 1 is left empty). |
+| `crash` | **Off** / EveryChange / AlternateChanges / PhraseStart | The «level»: Off = 1, alternate = 2, every change = 3 (in-game 6, 15). |
+| `hatOnOne` | **Keep** / Mute | Mute the time-keepers on the beat after the push. |
+| `snareUnison` | **false** | Snare with the kick on the push (the short band hit). |
+| `openHatPrep` | **false** | Open hi-hat one beat before the push (rock). |
+| `setupSnare` | **false** | Snare set-up on the two eighths before the push (big band). |
+| `leadIn` | **true** | Ghost kick on the plan's lead-in point (only when the chord card sets `lead`). |
+
+`Marks` is true when any field changes something. Add stays the default after
+the in-game tests (Move was liked slightly more in rock pop, test 2; both ✓).
+
+**Planner.** `DrumPushPlanner.Apply(surface, plan, settings, fills,
+beatsPerBar, partEndBeat)` (`Composition/DrumPushPlanner.cs`), pure, no rng,
+over the drum variation surface (`DrumFillPlanner.Hit`, §3ter). For each pushed
+entry (`ant > 0`):
+
+1. **Fills (D4).** Fill hits in `[at, nominal)` are dropped: the fill flows
+   into the push. A crash on the beat (after a fill or in the groove) always
+   moves to `at`.
+2. **Kick.** Move or Add at `at`, with the velocity of the kick on the beat
+   (`KickVelocity` 110 when there is none).
+3. **Crash** per setting (`pushIndex` for alternate, `barInPhrase == 0` for
+   phrase start), `CrashVelocity` 110.
+4. Snare unison (105); hat mute at `nominal`; open-hat prep (the closed or
+   pedal hat at `at − 1` becomes `OpenHiHat` 95); set-up snare at `at − 1` and
+   at the OnBeat lead point (80); ghost kick at `leadAt` (`GhostVelocity` 45,
+   never over a real kick of 45 or more).
+
+The result is stable-sorted by beat. `MakeHit` picks the coarsest exact grid
+for each new hit (the part grid, then 2, 3, 4, 6, 8, 12, 24, 960 per beat).
+`DrumFillPlanner.IsTimeKeeper`, `IsCrash` and `IsKick` became internal.
+
+**Wiring.** `RhythmTrackComposer` applies it just before the onset and accent
+publication; when the card has no fills it builds the surface first
+(`DrumFillPlanner.BuildSurface`, no crash after fill). The marked surface feeds
+both the MIDI and the published onsets/accents, so the SlapPocket bass (Bass
+SSoT §3.10) and the V4 chord accent follow (Backing §8.8) hear the push.
+Log (`logGenerator`): `[WH-1d] … marks the plan`.
+
+**Card Bench recipe keys (ALWTTT):** `drums card= who= pattern= kick=off|move|add
+crash=off|all|alt|phrase hat=keep|mute snare=on|off openhat=on|off setup=on|off
+leadin=on|off fills=N`.
+
+**Tests:** `Tests/Editor/DrumPushPlannerTests.cs` (move, add, crash, fill,
+hat, ghost kick, identity, and the orchestrator tests). Suite green (Claudio,
+2026-11-30).
+
+**Listening:** `research/2026-11-28-wh1d-pruebas/`. Ear page A–AD
+(`resultados-2026-11-28.md`); in-game battery 19 ✓, 2 ~, 0 ✗
+(`resultados-juego-2026-11-30.md`).
+
 ## 4. Determinism contract
 
 Rhythm generation must be deterministic under the orchestration seed/RNG context.
@@ -507,3 +573,5 @@ Update this SSoT when:
   order change (PERC-FALLBACK-1)
 - onset publication changes (§3bis): its scope, the payload semantics, or the
   grid-only limitation (MGP-ALWTTT-BASS-POCKET-1)
+- the harmonic-rhythm mark changes (§3quater): `HarmonicRhythmMarkSettings`,
+  `DrumPushPlanner` or where it runs

@@ -655,6 +655,7 @@ namespace MidiGenPlay.Composition
             // result as the chords). Card Off or nothing published => null and
             // every path below is the previous code, byte-identical.
             Dictionary<long, HarmonicRhythmPlanner.Entry> hrIndex = null;
+            List<HarmonicRhythmPlanner.Entry> hrPlanList = null; // WH-1d: lead-ins
             var hrOptions = (bassStyle == null || bassStyle.followHarmonicRhythm)
                 ? ctx?.harmonicRhythm : null;
             if (hrOptions != null && prog.events.Count > 0)
@@ -665,6 +666,7 @@ namespace MidiGenPlay.Composition
                 var hrPlan = HarmonicRhythmPlanner.Plan(hrEvents, beatsPerBar,
                     hrOptions.Value, prog.events.Count);
                 hrIndex = HarmonicRhythmPlanner.Index(hrPlan);
+                hrPlanList = hrPlan;
                 bool notYet = pocketOnsets != null || selfPocketPattern != null ||
                               toneMode == BassArpeggioToneMode.ImprovisedWalk ||
                               toneMode == BassArpeggioToneMode.DegreeCycle;
@@ -1208,8 +1210,12 @@ namespace MidiGenPlay.Composition
                         var hrHits = ChordArticulator.PlanHits(seg.expression, seg.rate,
                             seg.startBeats, seg.lenBeats, beatsPerBar, seg.playable.Length,
                             seg.velocity, seg.jitter);
-                        ChordArticulator.EmitHits(pb, seg.playable, beatSpan, seg.expression,
-                            HarmonicRhythmPlanner.Apply(hrHits, hrEntry, seg.velocity, seg.startBeats));
+                        var hrOut = HarmonicRhythmPlanner.Apply(hrHits, hrEntry, seg.velocity, seg.startBeats);
+                        // WH-1d (D5): the dead note before the NEXT push, when
+                        // it falls in this segment (no lead-in => same hits).
+                        hrOut = HarmonicRhythmPlanner.ApplyLeadIns(hrOut, hrPlanList, seg.startBeats,
+                            Math.Min(seg.startBeats + seg.lenBeats, hrEntry.winEnd));
+                        ChordArticulator.EmitHits(pb, seg.playable, beatSpan, seg.expression, hrOut);
                         continue;
                     }
                     _articulator.Emit(pb, seg.playable, seg.startBeats, seg.lenBeats,

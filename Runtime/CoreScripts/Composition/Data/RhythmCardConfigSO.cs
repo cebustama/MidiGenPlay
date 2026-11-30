@@ -54,6 +54,13 @@ namespace MidiGenPlay.Composition
              "stronger, soft ones softer (clamped 1..127). Grid path only.")]
         [Range(0f, 1f)] public float accentContrast = 0f;
 
+        [Header("Harmonic rhythm (WH-1d)")]
+        [Tooltip("WH-1d: how these drums mark the push of the harmonic-rhythm " +
+             "plan set on the part's chord card (kick, crash, details, lead-in). " +
+             "Only acts when that card has a plan; grid path only. Solo loops " +
+             "ignore it.")]
+        public HarmonicRhythmMarkSettings harmonicRhythmMark = new HarmonicRhythmMarkSettings();
+
         // [MGP-REPRO-1 / D4=A] NOT WIRED: these three fields have no effect yet
         // (they only appear in a RhythmTrackComposer log). Hidden from the
         // Inspector so nobody tunes a dead knob; serialized values are kept.

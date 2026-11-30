@@ -14,7 +14,10 @@ namespace MidiGenPlay.Composition
     [Serializable]
     public class HarmonicRhythmSettings
     {
-        public enum Anticipation { Off = 0, Eighth = 1, Sixteenth = 2 }
+        public enum Anticipation { Off = 0, Eighth = 1, Sixteenth = 2, SwingEighth = 3 }
+        /// <summary>WH-1d (D5): where the lead-in (bass dead note, ghost kick) sounds before a push.</summary>
+        public enum Lead { Off = 0, OnBeat = 1, BeatBefore = 2, Sixteenth = 3 }
+        public enum LeadEvery { EveryChange = 0, AlternateChanges = 1 }
         public enum Breath { Off = 0, Sixteenth = 1, Eighth = 2 }
 
         [Tooltip("WH-1b. Every chord change except the first of the render " +
@@ -22,7 +25,8 @@ namespace MidiGenPlay.Composition
                  "'push'). From the second pass on, the first chord is pushed " +
                  "too. Off (default) = the chords change on the beat. Eighth " +
                  "is the approved one; Sixteenth needs drums that push too " +
-                 "(ear test S, WH-1d).")]
+                 "(ear test S, WH-1d). SwingEighth (WH-1d) pushes by a third " +
+                 "of a beat: the swung & for swing grooves.")]
         public Anticipation anticipation = Anticipation.Off;
 
         [Tooltip("WH-1b. Re-strike a sustained chord on the & of 3 (in other " +
@@ -41,12 +45,25 @@ namespace MidiGenPlay.Composition
         [Range(0f, 1f)]
         public float density = 1f;
 
+        [Tooltip("WH-1d (D5). A soft lead-in before each push: a dead note " +
+                 "on the bass and a ghost kick on drums that mark the plan. " +
+                 "OnBeat = on the beat before the push (the 4), BeatBefore = " +
+                 "one beat before the push (the & of 3; the clearest in the " +
+                 "ear test), Sixteenth = a sixteenth before. Off (default) = " +
+                 "none. Needs an anticipation.")]
+        public Lead lead = Lead.Off;
+
+        [Tooltip("WH-1d. Lead-in on every pushed change, or on every other " +
+                 "one (it can feel overdone with sixteenth pushes).")]
+        public LeadEvery leadEvery = LeadEvery.EveryChange;
+
         /// <summary>True when any knob changes the output.</summary>
         public bool IsActive =>
             anticipation != Anticipation.Off || restrike || breath != Breath.Off;
 
         public static double AnticipationBeats(Anticipation a) =>
-            a == Anticipation.Eighth ? 0.5 : a == Anticipation.Sixteenth ? 0.25 : 0.0;
+            a == Anticipation.Eighth ? 0.5 : a == Anticipation.Sixteenth ? 0.25
+          : a == Anticipation.SwingEighth ? 1.0 / 3.0 : 0.0;
 
         public static double BreathBeats(Breath b) =>
             b == Breath.Eighth ? 0.5 : b == Breath.Sixteenth ? 0.25 : 0.0;

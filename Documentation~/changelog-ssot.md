@@ -1,5 +1,17 @@
 # changelog-ssot
 
+## 2026-11-30 — WH-1d: the drums mark the harmonic-rhythm push
+
+From `planning/archive/ARRANQUE_bateria_lee_el_plan.md`. Decisions D1–D9 in `research/2026-11-28-wh1d-pruebas/decisiones.md` (D1 = A′, D2 = A + C by ear, D4 = B; D3, D5 and D7 by ear after two Music Lab consults). Suite green (Claudio).
+
+- **Prepass (D1 = A′).** `SongOrchestrator.PrepassHarmonicRhythm` → `ChordTrackComposer.PrepassHarmonicRhythm` resolves the first plan-carrying Backing's progression without side effects and stores the plan in `GenContext.harmonicRhythmPlan` before PASS 0. Chords and bass keep computing their own plan, so WH-1b is byte-identical. Backing SSoT §8.9.1.
+- **`HarmonicRhythmSettings`** gains `Anticipation.SwingEighth` (a third of a beat), `lead` and `leadEvery`; `Entry` gains `pushIndex`, `leadAt` and `HasLead`; new `HarmonicRhythmPlanner.LeadBeat` and `ApplyLeadIns` (the bass dead note). Bass SSoT §3.10.
+- **`DrumPushPlanner` + `RhythmCardConfigSO.harmonicRhythmMark`.** Kick Add (default) / Move, crash as the level, hat mute, snare unison, open-hat prep, set-up snare, ghost kick on the lead-in; fills flow into the push. Rhythm SSoT §3quater.
+- **ALWTTT.** `SongConfigBuilder.HarmonicRhythmSegment` (`|hr:`) closes the WH-1b cache debt; Card Bench rows and the `drums` recipe line (with `fills=N`); `CardBenchBattery` note-field focus fix. Recipe keys in `reference/receta-pruebas-de-oido.md`.
+- **Listening.** Ear page A–AD (2026-11-28) and the first in-game battery loaded from a JSON: 19 ✓, 2 ~, 0 ✗. The sixteenth push works with the drums (12); the Phrases bass follows the kick again (20); lead-in B is the clear one and A is not heard in rock (18 ~); the fill cut is not heard (14 ~).
+- **Tests:** `DrumPushPlannerTests` (15).
+- **Known limits.** Procedural harmony gets no mark; Phrases and Pocket bass do not play the dead note; the Pocket bass may follow a ghost kick; the Card Bench per-track 📋 `Recipe()` does not write drum tokens; the JS prototype `hrplan.js` has no lead.
+
 ## 2026-11-28 — LOOP-COMPASES-1: the part length caps every event
 
 Found from ALWTTT S11 (Medio Tiempo halves the loop to 4 bars). Loops shorter than the progression went silent before their end. The MIDI dump of a 4-bar loop showed notes in all 4 bars on every track, but the Backing track kept two `chd:` markers at bars 4 and 6. `TrimFileToLength` removed only channel events, so the file, and so the loop, lasted 6 bars.

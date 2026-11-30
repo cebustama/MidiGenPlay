@@ -1,0 +1,863 @@
+<title>WH-1d · La batería empuja</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Hoja de pruebas WH-1d (formato de V4 y WH-1a). */
+:root{
+  --paper:#eef1f4; --sheet:#f8fafb; --ink:#17202b; --muted:#5b6675; --line:#c9d1da;
+  --marker:#d9a400; --marker-ink:#4a3800; --chord:#2f4fa8; --drum:#b8325f; --bass:#2c7a6b; --fill:#8a95a5; --bad:#b4442c; --good:#2c7a4b; --mid:#a8741a;
+  --f-display:"Big Shoulders Display","Arial Narrow",Impact,sans-serif;
+  --f-body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --paper:#12161c; --sheet:#1a2028; --ink:#e6eaf0; --muted:#98a3b3; --line:#323b47;
+  --marker:#f2c94c; --marker-ink:#1a1400; --chord:#8fa8ff; --drum:#ff7aa6; --bass:#5fd0b8; --fill:#7c8696; --bad:#ff8a6b; --good:#6fd39a; --mid:#e8b960; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --paper:#12161c; --sheet:#1a2028; --ink:#e6eaf0; --muted:#98a3b3; --line:#323b47;
+  --marker:#f2c94c; --marker-ink:#1a1400; --chord:#8fa8ff; --drum:#ff7aa6; --bass:#5fd0b8; --fill:#7c8696; --bad:#ff8a6b; --good:#6fd39a; --mid:#e8b960; color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.55 var(--f-body);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 64px}
+main{max-width:1040px;margin:0 auto;display:grid;gap:40px}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;line-height:1.02;margin:0;letter-spacing:.01em}
+h1{font-size:clamp(40px,7vw,76px);font-weight:800;text-transform:uppercase}
+h2{font-size:clamp(28px,4vw,40px);font-weight:800;text-transform:uppercase}
+p{margin:0}
+.read{max-width:70ch}
+.eyebrow{font:500 12px/1.4 var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+code,.mono{font-family:var(--f-mono);font-size:.9em}
+header.hero{padding-block:44px 8px;display:grid;gap:16px;border-bottom:3px solid var(--ink)}
+.facts{display:flex;flex-wrap:wrap;gap:6px 22px;font:13px/1.5 var(--f-mono);color:var(--muted)}
+.facts b{color:var(--ink);font-weight:500}
+section{display:grid;gap:16px}
+.group-head{display:grid;gap:6px;border-top:3px solid var(--ink);padding-top:14px}
+.cases{display:grid;gap:12px}
+.case{background:var(--sheet);border:1px solid var(--line);border-radius:6px;padding:14px 16px;display:grid;gap:10px;min-width:0}
+.case.playing{border:2px solid var(--ink);padding:13px 15px}
+.chead{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline}
+.cid{font:800 34px/1 var(--f-display);min-width:1.1em}
+.ctitle{font-weight:600;font-size:16px}
+.tag{font:600 10px var(--f-mono);letter-spacing:.06em;padding:1px 6px;border-radius:2px;border:1px solid currentColor;text-transform:uppercase}
+.tag.motor{color:var(--good)} .tag.var{color:var(--chord)} .tag.ref{color:var(--muted)}
+.cwhat{font-size:14px;max-width:75ch}
+.cfacts{font:12px var(--f-mono);color:var(--muted);display:flex;flex-wrap:wrap;gap:4px 16px}
+.cfacts b{color:var(--ink);font-weight:500}
+.roll{overflow-x:auto}
+.roll svg{display:block;width:100%;min-width:560px;height:auto}
+svg text{font-family:var(--f-mono)}
+.vtext{font:12px/1.6 var(--f-mono);color:var(--muted);display:grid;gap:2px}
+.vtext b{color:var(--ink);font-weight:500}
+.vtext .t{color:var(--chord)} .vtext .a{color:var(--marker)} .vtext .k{color:var(--drum)}
+.crow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn{font:500 13px var(--f-body);border:1px solid var(--line);background:var(--paper);color:var(--ink);padding:6px 12px;border-radius:3px;cursor:pointer}
+.btn[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.btn.on[aria-pressed="true"]{background:var(--chord);border-color:var(--chord);color:var(--sheet)}
+.rate{display:inline-flex;gap:4px;margin-left:auto}
+.rate .btn{font-family:var(--f-mono);min-width:38px}
+.rate .btn[data-r="ok"][aria-pressed="true"]{background:var(--good);border-color:var(--good);color:var(--sheet)}
+.rate .btn[data-r="meh"][aria-pressed="true"]{background:var(--mid);border-color:var(--mid);color:var(--sheet)}
+.rate .btn[data-r="no"][aria-pressed="true"]{background:var(--bad);border-color:var(--bad);color:var(--sheet)}
+input.nota{flex:1 1 220px;min-width:0;font:14px var(--f-body);padding:6px 10px;border:1px solid var(--line);border-radius:3px;background:var(--paper);color:var(--ink)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--marker);outline-offset:2px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--muted)}
+.legend span{display:inline-flex;gap:6px;align-items:center}
+.sw{width:16px;height:10px;display:inline-block;border-radius:2px}
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--paper);border-bottom:1px solid var(--line);padding-block:10px;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--paper)}
+.bar .now{font:500 13px var(--f-mono);color:var(--muted)}
+.bar .now b{color:var(--ink)}
+.bar label{font:13px var(--f-body);color:var(--muted);display:inline-flex;gap:6px;align-items:center}
+.out{background:var(--ink);color:var(--paper);border-radius:6px;padding:18px;display:grid;gap:10px}
+.out pre{margin:0;white-space:pre-wrap;word-break:break-word;font:13px/1.5 var(--f-mono)}
+.out .btn{background:var(--marker);color:var(--marker-ink);border-color:var(--marker);font-weight:600}
+.dec{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:8px}
+.dec div{border:1px solid var(--line);background:var(--sheet);border-radius:4px;padding:8px 12px;font-size:14px;min-width:0}
+.dec b{font-family:var(--f-mono)}
+@media (prefers-reduced-motion: reduce){*{transition:none!important}}
+.lanes text{font-size:11px}
+.hrkey{display:flex;flex-wrap:wrap;gap:4px 16px;font:12px var(--f-mono);color:var(--muted)}
+.hrkey b{color:var(--ink);font-weight:500}
+.tag.var{background:transparent;border:1px solid var(--mid);color:var(--mid)}
+</style>
+<main>
+<header class="hero">
+  <span class="eyebrow">MidiGenPlay · WH-1d · la batería lee el plan · 2026-11-28</span>
+  <h1>La batería empuja</h1>
+  <p class="read">En WH-1b los acordes y el bajo adelantan cada cambio, pero la batería seguía en el tiempo. Aquí la batería también lo marca. En cada caso, <b>▶ WH-1b</b> es lo que ya hay: acordes y bajo empujan y la batería toca su patrón tal cual. <b>▶ WH-1d</b> es la batería que marca el empuje, con la variante del caso. Los acordes son los mismos en los dos botones; lo que cambia es la batería y, en algunos casos, el bajo.</p>
+  <div class="facts">
+    <span><b>Patrones reales</b> del motor (taller de batería): FF_Rock8c, SP_Funk8c, FF_DiscoPulse, SP_Jazz8c</span>
+    <span>acordes en bloque, voicing de WH-1a sin segundas</span>
+    <span><b>dos vueltas</b> por render: el primer acorde en tierra</span>
+    <span>empuje de corchea salvo donde se dice</span>
+  </div>
+</header>
+
+<section>
+  <h2>Qué se ve</h2>
+  <div class="legend">
+    <span><i class="sw" style="background:var(--drum)"></i>batería WH-1d</span>
+    <span><i class="sw" style="border:1.5px dashed var(--muted)"></i>batería WH-1b (patrón tal cual)</span>
+    <span><i class="sw" style="background:var(--chord)"></i>acordes con el plan</span>
+    <span><i class="sw" style="background:var(--bass)"></i>bajo</span>
+    <span>▲ golpe del empuje · ◆ preparación (fantasma o nota muerta)</span>
+  </div>
+  <p class="read">Las variantes son las de las decisiones: <b>D2</b> qué hace el bombo (moverlo del 1 al &amp; del 4, añadir uno conservando el del 1, o moverlo y sumar un crash); <b>D3</b> qué más suena (caja al unísono, charles callado en el 1); <b>D4</b> el fill que desemboca en el empuje; <b>D5</b> dónde cae la preparación (A: en el tiempo anterior; B: un tiempo antes del empuje; C: una semicorchea antes).</p>
+  <div class="dec" id="dec"></div>
+</section>
+
+<div class="bar">
+  <button class="btn" id="stop" type="button">■ Parar</button>
+  <label><input type="checkbox" id="mDrums" checked> batería</label>
+  <label><input type="checkbox" id="mBass" checked> bajo</label>
+  <label><input type="checkbox" id="mChords" checked> acordes</label>
+  <label>BPM <select id="bpm"><option value="0" selected>el del patrón</option><option>80</option><option>96</option><option>110</option><option>123</option></select></label>
+  <span class="now" id="now">Nada sonando</span>
+  <span class="now" id="count"></span>
+</div>
+
+<div id="groups" style="display:grid;gap:40px"></div>
+
+<section>
+  <h2>Resultados</h2>
+  <div class="out">
+    <pre id="result">Aún sin notas.</pre>
+    <div class="crow"><button class="btn" id="copy" type="button">Copiar resultados</button><span id="copied" class="mono"></span></div>
+  </div>
+  <p class="read">El sonido es un sinte simple del navegador: sirve para oír dónde caen los golpes y la dinámica, no el timbre. Con los sonidos del juego se oye después en el Banco de cartas.</p>
+</section>
+</main>
+<script>
+// WH-1a · planificador de líneas (prototipo en JS para la página de oído).
+// Es el diseño que se porta a C#: función pura, sin sorteos; la semilla solo
+// desempata por hash (FNV-1a), como ModulationPlanner.
+// También trae el voicer actual (BasicVoiceLeadingVoicer) portado tal cual,
+// para el «Apagado».
+
+// ---------------- teoría ----------------
+const QUAL = {
+  maj: [0, 4, 7], min: [0, 3, 7], dim: [0, 3, 6],
+  maj7: [0, 4, 7, 11], m7: [0, 3, 7, 10], dom7: [0, 4, 7, 10], m7b5: [0, 3, 6, 10],
+  m9: [0, 3, 7, 10, 14], maj9: [0, 4, 7, 11, 14], dom9: [0, 4, 7, 10, 14],
+  m11: [0, 3, 7, 10, 14, 17] // variante D5: no existe en MusicTheory.ChordQuality
+};
+const QSYM = { maj: "", min: "m", dim: "°", maj7: "maj7", m7: "m7", dom7: "7", m7b5: "m7♭5", m9: "m9", maj9: "maj9", dom9: "9", m11: "m11" };
+const PCN = ["C", "D♭", "D", "E♭", "E", "F", "F♯", "G", "A♭", "A", "B♭", "B"];
+const PCES = ["do", "re♭", "re", "mi♭", "mi", "fa", "fa♯", "sol", "la♭", "la", "si♭", "si"];
+function mkChord(root, q, bars) {
+  const ivs = QUAL[q];
+  return { root, q, bars, ivs, pcs: ivs.map(i => (root + i) % 12), name: PCN[root] + QSYM[q] };
+}
+const pcOf = m => ((m % 12) + 12) % 12;
+const octOf = m => Math.floor(m / 12) - 1;           // DryWetMidi: C4 = 60
+const midiOf = (pc, oct) => 12 * (oct + 1) + pc;
+const noteEs = m => PCES[pcOf(m)] + octOf(m);
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const sign = v => (v > 0) - (v < 0);
+
+// FNV-1a 32 bits → [0,1). Solo desempata.
+function hash01(...xs) {
+  let h = 0x811c9dc5;
+  for (const x of xs) { let v = (x | 0) >>> 0; for (let k = 0; k < 4; k++) { h ^= v & 255; h = Math.imul(h, 0x01000193) >>> 0; v >>>= 8; } }
+  return h / 4294967296;
+}
+
+// ---------------- APAGADO: BasicVoiceLeadingVoicer (VoiceLeading.cs) ----------------
+const VL = { useInv: true, useDrop2: true, wMove: 1, wCommon: .25, wSpace: .10, minGap: 3, maxGap: 12, maxShift: 1, wShift: 1.5 };
+const INST = { omin: 3, omax: 7 }; // Piano 1.asset
+// Mathf.RoundToInt = Math.Round (mitades al par)
+function roundEven(x) { const f = Math.floor(x), d = x - f; if (d > .5) return f + 1; if (d < .5) return f; return f % 2 === 0 ? f : f + 1; }
+function vlCands(pcs) {
+  const out = [pcs.slice()];
+  if (!VL.useInv) return out;
+  for (let i = 1; i < pcs.length; i++) out.push(pcs.map((_, k) => pcs[(k + i) % pcs.length]));
+  if (VL.useDrop2 && pcs.length >= 3) { const b = pcs.slice();[b[0], b[1]] = [b[1], b[0]]; out.push(b); }
+  return out;
+}
+function vlTargetOct(last) {
+  if (last && last.length) { const avg = last.reduce((s, m) => s + octOf(m), 0) / last.length; return clamp(roundEven(avg), INST.omin, INST.omax); }
+  return Math.trunc((INST.omin + INST.omax) / 2);
+}
+function vlRealize(pcs, near) {
+  const minO = INST.omin - 1, maxO = INST.omax - 1; let oct = near, prev = null; const out = [];
+  for (const pc of pcs) {
+    let n = midiOf(pc, oct);
+    if (prev != null && n <= prev) { while (n <= prev) n = midiOf(pc, ++oct); }
+    n = midiOf(pc, clamp(octOf(n), minO, maxO));
+    out.push(n); prev = n;
+  }
+  return out;
+}
+function vlScore(last, next) {
+  let s = 0, move = 0, common = 0;
+  if (last && last.length) {
+    const pairs = Math.min(last.length, next.length);
+    for (let i = 0; i < pairs; i++) { move += Math.abs(last[i] - next[i]); if (last[i] === next[i]) common++; }
+    s += VL.wMove * move; s -= VL.wCommon * common;
+  }
+  for (let i = 1; i < next.length; i++) {
+    const gap = next[i] - next[i - 1];
+    if (gap < VL.minGap) s += VL.wSpace * (VL.minGap - gap);
+    if (gap > VL.maxGap) s += VL.wSpace * (gap - VL.maxGap);
+  }
+  if (last && last.length) {
+    const la = last.reduce((a, m) => a + octOf(m), 0) / last.length, na = next.reduce((a, m) => a + octOf(m), 0) / next.length;
+    const ex = Math.max(0, Math.abs(na - la) - VL.maxShift);
+    if (ex > 0) s += VL.wShift * ex * 12;
+  }
+  return s;
+}
+function voiceOff(chords) {
+  let last = null; const out = [];
+  for (const c of chords) {
+    const t = vlTargetOct(last);
+    const reals = vlCands(c.pcs).map(p => vlRealize(p, t));
+    let bi = 0, bs = Infinity;
+    reals.forEach((r, i) => { const s = vlScore(last, r); if (s < bs) { bs = s; bi = i; } });
+    last = reals[bi];
+    out.push(last.map(m => ({ m, role: "off" })));
+  }
+  return out;
+}
+
+// ---------------- ENCENDIDO: el planificador de líneas ----------------
+// Constantes (las mismas irán al C#).
+const PL = {
+  bandBelowC: 2,      // franja: L = do de la octava central − 2 (si♭4 con el piano)
+  anchorLo: 3, anchorHi: 14, // el ancla vive en [L+3, L+14] (una sola altura por clase)
+  topClear: 3,        // la voz de arriba queda ≥ 3 semitonos sobre el ancla (y la contramelodía ≥ 3 debajo)
+  fillClear: 3,       // ninguna nota de relleno a 2 semitonos o menos bajo la voz de arriba (que respire, ep. 2)…
+  //                     …salvo la vecina del ancla a un semitono: es la tensión «igual y opuesta» (ep. 3)
+  guideDrop: 7,       // la 3.ª, la 7.ª o la extensión que no cabe en la franja puede bajar hasta 7 semitonos más
+  counterHold: .25,   // castigo (× Wk × intensidad) por contramelodía quieta: que camine
+  topHi: 16,          // techo de la voz de arriba: L+16
+  topPref: 12,        // centro preferido de la voz de arriba: L+12
+  counterLo: -3,      // suelo de la contramelodía y el relleno: L−3
+  counterPref: 2,     // centro preferido de la contramelodía: L+2
+  Wc: 4,              // castigo por ir en paralelo con las fundamentales (× intensidad)
+  hold: .4,           // fracción del castigo si la voz de arriba se queda quieta
+  Wk: 3,              // castigo por contramelodía en paralelo con la voz de arriba
+  rootPen: .5,        // la fundamental como nota de arriba o de la contramelodía
+  homeEnd: 2,         // el último acorde no cierra arriba en una nota del acorde casa
+  regW: .05,          // tirón hacia el centro preferido
+  maxUpper: 5,        // máximo de notas por encima de la fundamental opcional
+  clusterBonus: .8,   // premio por una segunda junto al ancla
+  semiPen: 1.5        // castigo por un semitono entre dos notas que no son el ancla
+};
+
+function stepCost(a) { return a <= 2 ? a * .5 : 1 + (a - 2) * 1.5; }
+
+// opts: { L, seed, anchor, contrary, counter, dropRoot, anchorDouble, anchorTop, cluster, fixedIntensity }
+function planLines(chords, opts) {
+  const o = Object.assign({ seed: 12345, anchor: true, contrary: true, counter: true, dropRoot: true, anchorDouble: false, anchorTop: false, cluster: true, fixedIntensity: null }, opts);
+  const L = o.L, n = chords.length, home = chords[0];
+  // La fundamental se suelta (la toca el bajo) solo en acordes de 4+ notas: una tríada sin fundamental se queda en dos.
+  const drops = c => o.dropRoot && new Set(c.pcs).size >= 4;
+  const has = (c, pc) => c.pcs.includes(pc);
+
+  // 1 · la brújula: intensidad por transición (i → i+1, en bucle)
+  const inten = [], dir = [], ic = [];
+  for (let i = 0; i < n; i++) {
+    const a = chords[i], b = chords[(i + 1) % n];
+    const common = new Set(a.pcs.filter(p => has(b, p))).size;
+    inten.push(o.fixedIntensity != null ? o.fixedIntensity : 1 - common / Math.min(new Set(a.pcs).size, new Set(b.pcs).size));
+    const d = (b.root - a.root + 12) % 12;
+    dir.push(d === 0 ? 0 : d <= 6 ? 1 : -1);
+    ic.push(Math.min(d, 12 - d));
+  }
+
+  // 2 · el ancla: la nota común que dura más acordes seguidos
+  const anchorPc = new Array(n).fill(null);
+  if (o.anchor) {
+    const pref = p => {
+      if (!has(home, p)) return 0;
+      const iv = (p - home.root + 12) % 12;
+      if (iv === 0) return 1;
+      const k = home.ivs.find(x => x % 12 === iv);
+      if (k === 10 || k === 11) return 3.3;   // 7.ª
+      if (k === 14) return 3.2;               // 9.ª
+      if (k === 17) return 3.1;               // 11.ª
+      return 2;                               // resto del acorde casa > su fundamental
+    };
+    let i = 0;
+    while (i < n) {
+      let best = null;
+      for (const p of new Set(chords[i].pcs)) {
+        let run = 1; while (i + run < n && has(chords[i + run], p)) run++;
+        const sc = run * 10 + pref(p) + hash01(o.seed, 11, i, p) * 1e-3;
+        if (!best || sc > best.sc) best = { p, run, sc };
+      }
+      if (best.run >= 2) { for (let k = 0; k < best.run; k++) anchorPc[i + k] = best.p; i += best.run; }
+      else i++;
+    }
+  }
+  const anchorM = anchorPc.map(p => p == null ? null : (() => { for (let m = L + PL.anchorLo; m <= L + PL.anchorHi; m++) if (pcOf(m) === p) return m; })());
+
+  // 3 · la voz de arriba (programación dinámica sobre toda la progresión, en bucle)
+  const topCands = chords.map((c, i) => {
+    const a = anchorM[i];
+    if (o.anchorTop && a != null) return [a];
+    const lo = a != null ? a + PL.topClear : L + 5, hi = L + PL.topHi;
+    let cs = []; for (let m = lo; m <= hi; m++) if (has(c, pcOf(m))) cs.push(m);
+    if (!cs.length && a != null) cs = [a];
+    if (!cs.length) for (let m = L + 2; m <= hi + 2; m++) if (has(c, pcOf(m))) cs.push(m);
+    return cs;
+  });
+  const topUnary = (i, m) => PL.regW * Math.abs(m - (L + PL.topPref)) + (pcOf(m) === chords[i].root ? PL.rootPen : 0)
+    + (i === n - 1 && !has(home, pcOf(m)) ? PL.homeEnd : 0) + hash01(o.seed, 21, i, m) * 1e-3;
+  const topTrans = (t, x, y) => {
+    const d = y - x; let c = stepCost(Math.abs(d));
+    if (o.contrary && dir[t] !== 0) {
+      if (d !== 0 && sign(d) === dir[t]) c += PL.Wc * inten[t];
+      if (d === 0) c += PL.Wc * inten[t] * PL.hold;
+    }
+    return c;
+  };
+  const top = cyclicDP(topCands, topUnary, topTrans);
+
+  // 4 · la contramelodía interior (en contra de la voz de arriba)
+  let counter = new Array(n).fill(null);
+  if (o.counter) {
+    const cc = chords.map((c, i) => {
+      const ref = anchorM[i] != null ? Math.min(anchorM[i], top[i]) : top[i];
+      const hi = ref - PL.topClear, lo = L + PL.counterLo, out = [];
+      for (let m = lo; m <= hi; m++) {
+        const p = pcOf(m);
+        if (!has(c, p) || p === pcOf(top[i]) || (anchorPc[i] != null && p === anchorPc[i])) continue;
+        if (drops(c) && p === c.root) continue;
+        out.push(m);
+      }
+      return out.length ? out : [null];
+    });
+    const cu = (i, m) => m == null ? 3 : PL.regW * Math.abs(m - (L + PL.counterPref)) + (pcOf(m) === chords[i].root ? PL.rootPen : 0) + hash01(o.seed, 31, i, m) * 1e-3;
+    const ct = (t, x, y) => {
+      if (x == null || y == null) return 0;
+      const d = y - x, dTop = top[(t + 1) % n] - top[t]; let c = stepCost(Math.abs(d));
+      if (dTop !== 0 && d !== 0 && sign(d) === sign(dTop)) c += PL.Wk * (.5 + inten[t]);
+      if (dTop === 0 && d === 0) c += PL.Wk * .5 * inten[t];
+      if (d === 0) c += PL.Wk * PL.counterHold * inten[t];
+      return c;
+    };
+    counter = cyclicDP(cc, cu, ct);
+  }
+
+  // 5 · el relleno, acorde por acorde, dentro de la franja
+  const out = []; let prev = null;
+  for (let i = 0; i < n; i++) {
+    const c = chords[i], notes = [{ m: top[i], role: "top" }];
+    if (anchorM[i] != null && anchorM[i] !== top[i]) notes.push({ m: anchorM[i], role: "anchor" });
+    if (anchorM[i] != null && anchorM[i] === top[i]) notes[0].role = "anchor";
+    if (counter[i] != null) notes.push({ m: counter[i], role: "counter" });
+    const usedPc = new Set(notes.map(x => pcOf(x.m)));
+    const rank = iv => { const v = iv % 12; return (v === 3 || v === 4) ? 0 : (v === 10 || v === 11 || v === 9) ? 1 : (v === 2 || v === 5) ? 2 : (v === 6 || v === 7 || v === 8) ? 3 : 4; };
+    const miss = c.ivs.filter(iv => !(iv % 12 === 0 && (drops(c) || !o.dropRoot)) && !usedPc.has((c.root + iv) % 12)).sort((a, b) => rank(a) - rank(b) || a - b);
+    const topM = top[i];
+    for (const iv of miss) {
+      if (notes.length >= PL.maxUpper && rank(iv) >= 2) continue;
+      const p = (c.root + iv) % 12; let best = null;
+      const floor = L + PL.counterLo - (rank(iv) <= 2 ? PL.guideDrop : 0);
+      const tension = m => o.cluster && anchorM[i] != null && Math.abs(m - anchorM[i]) === 1;
+      for (let m = floor; m <= topM - 1; m++) {
+        if (m > topM - PL.fillClear && !tension(m)) continue;
+        if (!o.cluster && notes.some(x => Math.abs(x.m - m) < 3)) continue; // sin segundas: como minTopInterval = 3 de hoy
+        if (pcOf(m) !== p || notes.some(x => x.m === m)) continue;
+        let s = m < L + PL.counterLo ? 2 : 0; // fuera de la franja solo si no hay otro sitio
+        if (prev) s += .3 * Math.min(...prev.map(x => Math.abs(x.m - m)));
+        for (const x of notes) {
+          const g = Math.abs(x.m - m);
+          if (x.role === "anchor" && g <= 2) s -= o.cluster ? PL.clusterBonus : 0;
+          else if (g === 1) s += PL.semiPen;
+        }
+        s += hash01(o.seed, 41, i, m) * 1e-3;
+        if (!best || s < best.s) best = { m, s };
+      }
+      if (best) notes.push({ m: best.m, role: "fill" });
+    }
+    if (o.anchorDouble && anchorM[i] != null) {
+      const d = anchorM[i] - 12; if (!notes.some(x => x.m === d)) notes.push({ m: d, role: "anchor2" });
+    }
+    if (!o.dropRoot && !notes.some(x => pcOf(x.m) === c.root && x.role !== "top")) {
+      const lowest = Math.min(...notes.map(x => x.m));
+      let r = lowest - 3; while (pcOf(r) !== c.root) r--;
+      notes.push({ m: r, role: "root" });
+    }
+    notes.sort((a, b) => a.m - b.m);
+    out.push(notes); prev = notes;
+  }
+  return { voicings: out, top, anchorM, counter, inten, dir, ic };
+}
+
+// Programación dinámica en bucle: prueba cada candidato del primer acorde,
+// recorre la progresión y suma el regreso al primero. Gana el coste menor;
+// en empate, el primero en orden (candidatos ascendentes).
+function cyclicDP(cands, unary, trans) {
+  const n = cands.length; let best = null;
+  for (const s of cands[0]) {
+    let cost = [unary(0, s)], back = [];
+    let prevC = [s];
+    for (let i = 1; i < n; i++) {
+      const nc = [], nb = [];
+      for (const y of cands[i]) {
+        let bc = Infinity, bk = 0;
+        prevC.forEach((x, k) => { const v = cost[k] + trans(i - 1, x, y); if (v < bc) { bc = v; bk = k; } });
+        nc.push(bc + unary(i, y)); nb.push(bk);
+      }
+      cost = nc; back.push(nb); prevC = cands[i];
+    }
+    let fk = 0, fc = Infinity;
+    prevC.forEach((y, k) => { const v = cost[k] + (n > 1 ? trans(n - 1, y, s) : 0); if (v < fc) { fc = v; fk = k; } });
+    if (!best || fc < best.c - 1e-9) {
+      const path = new Array(n); let k = fk;
+      for (let i = n - 1; i >= 1; i--) { path[i] = cands[i][k]; k = back[i - 1][k]; }
+      path[0] = s; best = { c: fc, path };
+    }
+  }
+  return best.path;
+}
+
+if (typeof module !== "undefined") module.exports = { QUAL, mkChord, voiceOff, planLines, noteEs, pcOf, PL, VL, INST };
+
+// WH-1b · plan de ritmo armónico (prototipo en JS para la página de oído).
+// Es el diseño que se porta a C# (HarmonicRhythmPlanner): función pura, sin
+// sorteos; la semilla solo entra como clave de hash (density < 1).
+// Las figuras son las de ChordArticulator.cs copiadas del código (Block,
+// PerBeat, Offbeat, ArpeggioUp, BassUpperSplit) con su curva de velocidad SD-5.
+
+const HR_EPS = 1e-6;
+
+// ---------------- figuras (ChordArticulator.PlanCore) ----------------
+// Hit = { s, d, v, ni }  ni: -1 acorde entero, -2 voces de arriba, >=0 nota (orden ascendente)
+function hrCurved(pos, bpb, base) {
+  const n = Math.round(pos), on = Math.abs(pos - n) < HR_EPS;
+  const f = on ? (bpb > 0 && (n % bpb) === 0 ? 1.0 : 0.85) : 0.80;
+  return Math.max(1, Math.min(127, Math.round(base * f)));
+}
+function hrFigure(fig, s, d, bpb, nNotes, base) {
+  const end = s + d, H = [];
+  const block = () => [{ s, d, v: Math.max(0, Math.min(127, base)), ni: -1 }];
+  if (fig === "PerBeat") {
+    const pos = []; const fb = Math.ceil(s - HR_EPS);
+    if (fb > s + HR_EPS) pos.push(s);
+    for (let p = fb; p < end - HR_EPS; p += 1) pos.push(p);
+    if (!pos.length) return block();
+    pos.forEach((p, i) => H.push({ s: p, d: (i + 1 < pos.length ? pos[i + 1] : end) - p, v: hrCurved(p, bpb, base), ni: -1 }));
+    return H;
+  }
+  if (fig === "Offbeat") {
+    let p = Math.floor(s + HR_EPS) + .5; while (p < s - HR_EPS) p += 1;
+    for (; p < end - HR_EPS; p += 1) H.push({ s: p, d: Math.min(.5, end - p), v: hrCurved(p, bpb, base), ni: -1 });
+    return H.length ? H : block();
+  }
+  if (fig === "ArpeggioUp") { // rate Eighth
+    const iv = .5; if (nNotes <= 0 || d < iv - HR_EPS) return block();
+    for (let k = 0; ; k++) { const t = s + k * iv; if (t >= end - HR_EPS) break; H.push({ s: t, d: Math.min(iv, end - t), v: hrCurved(t, bpb, base), ni: k % nNotes }); }
+    return H;
+  }
+  if (fig === "BassUpperSplit") {
+    if (nNotes <= 1) return block();
+    let p = Math.floor(s + HR_EPS) + .5; while (p < s - HR_EPS) p += 1;
+    const up = []; for (; p < end - HR_EPS; p += 1) up.push(p);
+    if (!up.length) return block();
+    const low = [s]; const fbar = (Math.floor((s + HR_EPS) / bpb) + 1) * bpb;
+    for (let b = fbar; b < end - HR_EPS; b += bpb) low.push(b);
+    let li = 0, ui = 0;
+    while (li < low.length || ui < up.length) {
+      const takeLow = li < low.length && (ui >= up.length || low[li] <= up[ui] + HR_EPS);
+      if (takeLow) { const q = low[li]; H.push({ s: q, d: (li + 1 < low.length ? low[li + 1] : end) - q, v: hrCurved(q, bpb, base), ni: 0 }); li++; }
+      else { const q = up[ui]; H.push({ s: q, d: Math.min(.5, end - q), v: hrCurved(q, bpb, base), ni: -2 }); ui++; }
+    }
+    return H;
+  }
+  return block(); // Block
+}
+
+// ---------------- el plan (HarmonicRhythmPlanner.Plan) ----------------
+// events: [{ start, len }] en tiempos, de todo el render (todas las vueltas).
+// s: { anticipation: 0|.5|.25, restrike: bool, breath: 0|.25|.5, density: 0..1, phraseBars, seed }
+// cycle: eventos por vuelta.
+function hrPlan(events, bpb, s, cycle) {
+  const o = Object.assign({ anticipation: 0, restrike: false, breath: 0, density: 1, phraseBars: 4, seed: 7 }, s);
+  const n = events.length, P = [];
+  for (let i = 0; i < n; i++) {
+    const e = events[i], prev = i > 0 ? events[i - 1] : null;
+    const onBeat = Math.abs(e.start - Math.round(e.start)) < HR_EPS;
+    let ant = 0, why;
+    if (i === 0) why = "en tierra (primer acorde del render)";
+    else if (!(o.anticipation > 0)) why = "sin anticipación";
+    else if (!onBeat) why = "el cambio no cae en un tiempo";
+    else if (prev.len < 1 - HR_EPS) why = "el acorde anterior dura menos de un tiempo";
+    else if (o.density < 1 && hash01(o.seed, i, 0x4852) >= o.density) why = "sorteo (density)";
+    else { ant = o.anticipation; why = "adelantado"; }
+    let breath = i > 0 ? (o.breath || 0) : 0;
+    if (prev && prev.len - (ant + breath) < .5 - HR_EPS) breath = 0; // que el anterior conserve al menos una corchea
+    const bar = Math.floor(e.start / bpb + 1e-9), pb = Math.max(1, o.phraseBars);
+    P.push({
+      i, nominal: e.start, at: e.start - ant, ant, breath, first: i === 0, why,
+      bar, barInPhrase: bar % pb, turnBar: bar % pb === pb - 1, phrase: Math.floor(bar / pb), pass: Math.floor(i / cycle)
+    });
+  }
+  // ventana de cada evento y re-ataques
+  for (let i = 0; i < n; i++) {
+    const p = P[i], e = events[i];
+    p.winStart = p.at;
+    p.winEnd = i + 1 < n ? P[i + 1].at - P[i + 1].breath : e.start + e.len;
+    p.restrikes = [];
+    if (o.restrike && bpb >= 3) {
+      const off = bpb - 1.5; // & del 3 en 4/4, & del 2 en 3/4
+      for (let b = Math.floor(p.winStart / bpb + 1e-9); b * bpb < p.winEnd - HR_EPS; b++) {
+        const r = b * bpb + off;
+        if (r >= p.winStart + 1 - HR_EPS && r <= p.winEnd - .5 + HR_EPS) p.restrikes.push(r);
+      }
+    }
+  }
+  return P;
+}
+
+// ---------------- aplicar el plan a los golpes de un evento ----------------
+// El golpe que se adelanta (D5): se corta al final de la ventana; el primer golpe
+// del evento se adelanta y queda ligado (o se añade un golpe corto de empuje si
+// la figura no toca en el 1); el re-ataque parte un golpe sostenido.
+function hrApply(hits, p, base) {
+  let h = hits.map(x => Object.assign({}, x));
+  h = h.filter(x => x.s < p.winEnd - HR_EPS);
+  h.forEach(x => { x.d = Math.min(x.d, p.winEnd - x.s); });
+  if (p.ant > 0) {
+    const f = h.find(x => Math.abs(x.s - p.nominal) < HR_EPS && x.ni !== -2);
+    if (f) { f.s = p.at; f.d += p.ant; f.push = true; }
+    else h.unshift({ s: p.at, d: Math.min(.5, p.winEnd - p.at), v: Math.min(127, base), ni: -1, push: true });
+  }
+  for (const r of p.restrikes) {
+    const x = h.find(y => y.s < r - HR_EPS && y.s + y.d > r + HR_EPS && y.d > 1 + HR_EPS); // > 1 beat: PerBeat (1-beat hits) is left alone
+    if (!x) continue; // figuras rítmicas: no se tocan
+    const end = x.s + x.d; x.d = r - x.s;
+    h.push({ s: r, d: end - r, v: Math.round(base * .8), ni: x.ni, re: true });
+  }
+  return h.map((x, k) => [x, k]).sort((a, b) => a[0].s - b[0].s || a[1] - b[1]).map(a => a[0]);
+}
+
+// Un render completo: eventos de las vueltas, golpes de acordes y de bajo.
+// prog: [{ bars, ... }]; settings null = apagado (el motor de hoy).
+function hrRender(prog, opt) {
+  const o = Object.assign({ bpb: 4, passes: 2, fig: "Block", plan: null, bassFollow: true, chordVel: 90, bassVel: 96, nNotes: 4 }, opt);
+  const ev = []; let t = 0;
+  for (let r = 0; r < o.passes; r++) prog.forEach((c, k) => { ev.push({ start: t, len: c.bars * o.bpb, k, r }); t += c.bars * o.bpb; });
+  const plan = o.plan ? hrPlan(ev, o.bpb, o.plan, prog.length) : null;
+  const chords = [], bass = [];
+  ev.forEach((e, i) => {
+    const nn = typeof o.nNotes === "function" ? o.nNotes(e.k) : o.nNotes;
+    let ch = hrFigure(o.fig, e.start, e.len, o.bpb, nn, o.chordVel);
+    let bs = [{ s: e.start, d: e.len, v: o.bassVel, ni: 0 }];
+    if (plan) { ch = hrApply(ch, plan[i], o.chordVel); if (o.bassFollow) bs = hrApply(bs, plan[i], o.bassVel); }
+    ch.forEach(x => chords.push(Object.assign(x, { k: e.k })));
+    bs.forEach(x => bass.push(Object.assign(x, { k: e.k })));
+  });
+  return { ev, plan, chords, bass, len: t };
+}
+
+// WH-1d · la batería lee el plan (prototipo en JS para la página de oído).
+// Diseño que se porta a C#: función pura sobre la superficie de golpes de la
+// batería (DrumFillPlanner.Hit) y el plan de HarmonicRhythmPlanner. Sin sorteos.
+// Golpe de batería: { i: "K"|"S"|"H"|"O"|"C"|"R"|"P", b: tiempo, v: 1..127, fill?: bool }
+//   K bombo · S caja · H charles cerrado · O charles abierto · C crash · R ride · P charles de pie
+
+const DR_EPS = 1e-6;
+const near = (a, b) => Math.abs(a - b) < DR_EPS;
+
+// Dónde cae el golpe de preparación (D5).
+//   A: el tiempo anterior a `at` (con empuje de corchea, el 4; con semicorchea, también el 4)
+//   B: un tiempo antes de `at`
+//   C: una semicorchea antes de `at`
+function drLeadBeat(at, lead) {
+  if (lead === "A") { let t = Math.floor(at + DR_EPS); if (near(t, at)) t -= 1; return t; }
+  if (lead === "B") return at - 1;
+  if (lead === "C") return at - 0.25;
+  return null;
+}
+
+// Marca el plan en la batería.
+// o = {
+//   kick: "move" | "add" | "off"   D2 A (mover) / B (añadir) / sin bombo
+//   crash: "off" | "all" | "phrase" D2 C: crash en todos los empujes o solo en el primero de cada frase
+//   snare: bool                    D3: caja al unísono en `at`
+//   hatMute: bool                  D3: se calla el charles (y el ride) del tiempo nominal
+//   lead: null | "A" | "B" | "C"   D5: bombo fantasma antes del empuje
+//   leadVel: 45
+//   leadIns: "K" | "S"             D5: la preparación en el bombo o en la caja
+//   openHat: bool                  D3 (Music Lab, rock): charles abierto un tiempo antes de `at`
+//   setup: bool                    D3 (Music Lab, jazz/big band): caja en `at − 1` y en el tiempo anterior
+//   kickVel: 0 | 1..127            0 = la del bombo del tiempo (o 110); jazz de grupo pequeño: suave
+//   swing: 0 | 1/3                 jazz: el empuje cae en el & swingueado (nominal − 1/3)
+// }
+// D4: los golpes del fill entre `at` y el nominal se quitan (el fill desemboca en el empuje);
+// el crash que caía en el nominal (después del fill) se mueve a `at`.
+function drMark(hits, plan, o) {
+  o = Object.assign({ kick: "move", crash: "off", snare: false, hatMute: false, lead: null, leadVel: 45, leadIns: "K", openHat: false, setup: false, kickVel: 0, swing: 0 }, o);
+  let h = hits.map(x => Object.assign({}, x));
+  if (!plan) return h;
+  const add = (i, b, v, tag) => {
+    const k = h.find(x => x.i === i && near(x.b, b));
+    if (k) { k.v = Math.max(k.v, v); k[tag] = true; } else h.push({ i, b, v, [tag]: true });
+  };
+  for (const p of plan) {
+    if (!(p.ant > 0)) continue;
+    const at = o.swing ? p.nominal - o.swing : p.at;
+    // D4: el fill desemboca en el empuje
+    h = h.filter(x => !(x.fill && x.b >= at - DR_EPS && x.b < p.nominal - DR_EPS));
+    // bombo
+    const nomK = h.filter(x => x.i === "K" && near(x.b, p.nominal));
+    const kv = o.kickVel || (nomK.length ? Math.max(...nomK.map(x => x.v)) : 110);
+    if (o.kick === "move") h = h.filter(x => !(x.i === "K" && near(x.b, p.nominal)));
+    if (o.kick !== "off") add("K", at, kv, "push");
+    // crash: el del nominal se mueve; uno nuevo según la opción
+    const nomC = h.filter(x => x.i === "C" && near(x.b, p.nominal));
+    const wantC = o.crash === "all" || (o.crash === "phrase" && p.barInPhrase === 0);
+    if (nomC.length || wantC) {
+      h = h.filter(x => !(x.i === "C" && near(x.b, p.nominal)));
+      add("C", at, nomC.length ? Math.max(...nomC.map(x => x.v)) : 112, "push");
+    }
+    if (o.snare) add("S", at, 105, "push");
+    if (o.hatMute) h = h.filter(x => !((x.i === "H" || x.i === "R") && near(x.b, p.nominal)));
+    // D5: preparación
+    const lb = drLeadBeat(at, o.lead);
+    if (lb !== null && !h.some(x => x.i === o.leadIns && near(x.b, lb) && x.v >= o.leadVel)) {
+      h = h.filter(x => !(x.i === o.leadIns && near(x.b, lb)));
+      h.push({ i: o.leadIns, b: lb, v: o.leadVel, lead: true });
+    }
+    if (o.openHat) { h = h.filter(x => !(x.i === "H" && near(x.b, at - 1))); add("O", at - 1, 95, "lead"); }
+    if (o.setup) for (const sb of [at - 1, drLeadBeat(at, "A")]) add("S", sb, 80, "lead");
+  }
+  return h.sort((a, b) => a.b - b.b);
+}
+
+// El bajo con la nota muerta antes del empuje (D5): corta la nota que suena y
+// toca una nota muerta corta (sin altura clara) en el punto de preparación.
+function bassLead(bass, plan, lead, swing) {
+  if (!plan || !lead) return bass;
+  let h = bass.map(x => Object.assign({}, x));
+  for (const p of plan) {
+    if (!(p.ant > 0)) continue;
+    const at = swing ? p.nominal - swing : p.at;
+    const lb = drLeadBeat(at, lead);
+    const x = h.find(y => !y.dead && y.s < lb - DR_EPS && y.s + y.d > lb + DR_EPS);
+    if (x) x.d = lb - x.s;
+    h.push({ s: lb, d: Math.min(0.125, at - lb), v: 60, ni: 0, k: x ? x.k : 0, dead: true });
+  }
+  return h.sort((a, b) => a.s - b.s);
+}
+
+// Bajo que sigue al bombo (como Pocket): la fundamental del acorde que suena en
+// cada bombo, hasta el bombo siguiente (máx. un tiempo). Los fantasmas no cuentan.
+function bassPocket(drums, plan, ev, len) {
+  const kicks = drums.filter(x => x.i === "K" && !x.lead && x.v >= 60).map(x => x.b);
+  const sounding = t => { // índice de acorde que suena en t según el plan (o el nominal)
+    let k = 0;
+    ev.forEach((e, i) => { const st = plan ? plan[i].at : e.start; if (st <= t + DR_EPS) k = e.k; });
+    return k;
+  };
+  return kicks.map((b, j) => {
+    const nx = j + 1 < kicks.length ? kicks[j + 1] : len;
+    return { s: b, d: Math.min(1, nx - b), v: 96, ni: 0, k: sounding(b), push: drums.some(x => x.push && x.i === "K" && near(x.b, b)) };
+  });
+}
+
+const PATTERNS={"FF_DiscoPulse": {"bars": 2, "sub": 4, "bpm": 118, "hits": [{"i": "K", "b": 0.0, "v": 100}, {"i": "K", "b": 1.0, "v": 100}, {"i": "K", "b": 2.0, "v": 100}, {"i": "K", "b": 3.0, "v": 100}, {"i": "K", "b": 4.0, "v": 100}, {"i": "K", "b": 5.0, "v": 100}, {"i": "K", "b": 6.0, "v": 100}, {"i": "K", "b": 7.0, "v": 100}, {"i": "S", "b": 1.0, "v": 110}, {"i": "S", "b": 1.75, "v": 50}, {"i": "S", "b": 3.0, "v": 110}, {"i": "S", "b": 3.75, "v": 50}, {"i": "S", "b": 5.0, "v": 110}, {"i": "S", "b": 5.75, "v": 50}, {"i": "S", "b": 7.0, "v": 110}, {"i": "S", "b": 7.5, "v": 50}, {"i": "S", "b": 7.75, "v": 50}, {"i": "H", "b": 0.0, "v": 80}, {"i": "H", "b": 0.25, "v": 80}, {"i": "H", "b": 0.75, "v": 80}, {"i": "H", "b": 1.0, "v": 80}, {"i": "H", "b": 1.25, "v": 80}, {"i": "H", "b": 1.75, "v": 80}, {"i": "H", "b": 2.0, "v": 80}, {"i": "H", "b": 2.25, "v": 80}, {"i": "H", "b": 2.75, "v": 80}, {"i": "H", "b": 3.0, "v": 80}, {"i": "H", "b": 3.25, "v": 80}, {"i": "H", "b": 3.75, "v": 80}, {"i": "H", "b": 4.0, "v": 80}, {"i": "H", "b": 4.25, "v": 80}, {"i": "H", "b": 4.75, "v": 80}, {"i": "H", "b": 5.0, "v": 80}, {"i": "H", "b": 5.25, "v": 80}, {"i": "H", "b": 5.75, "v": 80}, {"i": "H", "b": 6.0, "v": 80}, {"i": "H", "b": 6.25, "v": 80}, {"i": "H", "b": 6.75, "v": 80}, {"i": "H", "b": 7.0, "v": 80}, {"i": "H", "b": 7.25, "v": 80}, {"i": "H", "b": 7.75, "v": 80}, {"i": "O", "b": 0.5, "v": 120}, {"i": "O", "b": 1.5, "v": 120}, {"i": "O", "b": 2.5, "v": 120}, {"i": "O", "b": 3.5, "v": 120}, {"i": "O", "b": 4.5, "v": 120}, {"i": "O", "b": 5.5, "v": 120}, {"i": "O", "b": 6.5, "v": 120}, {"i": "O", "b": 7.5, "v": 120}]}, "FF_Rock8c": {"bars": 8, "sub": 2, "bpm": 120, "hits": [{"i": "K", "b": 0.0, "v": 110}, {"i": "K", "b": 2.0, "v": 110}, {"i": "K", "b": 4.0, "v": 110}, {"i": "K", "b": 6.0, "v": 110}, {"i": "K", "b": 8.0, "v": 110}, {"i": "K", "b": 10.0, "v": 110}, {"i": "K", "b": 12.0, "v": 110}, {"i": "K", "b": 14.0, "v": 110}, {"i": "K", "b": 15.0, "v": 110}, {"i": "K", "b": 16.0, "v": 110}, {"i": "K", "b": 18.0, "v": 110}, {"i": "K", "b": 20.0, "v": 110}, {"i": "K", "b": 21.5, "v": 110}, {"i": "K", "b": 22.0, "v": 110}, {"i": "K", "b": 24.0, "v": 110}, {"i": "K", "b": 26.0, "v": 110}, {"i": "K", "b": 28.0, "v": 110}, {"i": "S", "b": 1.0, "v": 115}, {"i": "S", "b": 3.0, "v": 115}, {"i": "S", "b": 5.0, "v": 115}, {"i": "S", "b": 7.0, "v": 115}, {"i": "S", "b": 9.0, "v": 115}, {"i": "S", "b": 11.0, "v": 115}, {"i": "S", "b": 13.0, "v": 115}, {"i": "S", "b": 15.0, "v": 115}, {"i": "S", "b": 15.5, "v": 115}, {"i": "S", "b": 17.0, "v": 115}, {"i": "S", "b": 19.0, "v": 115}, {"i": "S", "b": 21.0, "v": 115}, {"i": "S", "b": 23.0, "v": 115}, {"i": "S", "b": 25.0, "v": 115}, {"i": "S", "b": 27.0, "v": 115}, {"i": "S", "b": 29.0, "v": 115}, {"i": "S", "b": 30.0, "v": 115}, {"i": "S", "b": 30.5, "v": 115}, {"i": "S", "b": 31.0, "v": 120}, {"i": "S", "b": 31.5, "v": 120}, {"i": "H", "b": 0.0, "v": 85}, {"i": "H", "b": 0.5, "v": 85}, {"i": "H", "b": 1.0, "v": 85}, {"i": "H", "b": 1.5, "v": 85}, {"i": "H", "b": 2.0, "v": 85}, {"i": "H", "b": 2.5, "v": 85}, {"i": "H", "b": 3.0, "v": 85}, {"i": "H", "b": 3.5, "v": 85}, {"i": "H", "b": 4.0, "v": 85}, {"i": "H", "b": 4.5, "v": 85}, {"i": "H", "b": 5.0, "v": 85}, {"i": "H", "b": 5.5, "v": 85}, {"i": "H", "b": 6.0, "v": 85}, {"i": "H", "b": 6.5, "v": 85}, {"i": "H", "b": 7.0, "v": 85}, {"i": "H", "b": 7.5, "v": 85}, {"i": "H", "b": 8.0, "v": 85}, {"i": "H", "b": 8.5, "v": 85}, {"i": "H", "b": 9.0, "v": 85}, {"i": "H", "b": 9.5, "v": 85}, {"i": "H", "b": 10.0, "v": 85}, {"i": "H", "b": 10.5, "v": 85}, {"i": "H", "b": 11.0, "v": 85}, {"i": "H", "b": 11.5, "v": 85}, {"i": "H", "b": 12.0, "v": 85}, {"i": "H", "b": 12.5, "v": 85}, {"i": "H", "b": 13.0, "v": 85}, {"i": "H", "b": 13.5, "v": 85}, {"i": "H", "b": 14.0, "v": 85}, {"i": "H", "b": 14.5, "v": 85}, {"i": "H", "b": 15.0, "v": 85}, {"i": "H", "b": 15.5, "v": 85}, {"i": "H", "b": 16.0, "v": 120}, {"i": "H", "b": 16.5, "v": 85}, {"i": "H", "b": 17.0, "v": 85}, {"i": "H", "b": 17.5, "v": 85}, {"i": "H", "b": 18.0, "v": 120}, {"i": "H", "b": 18.5, "v": 85}, {"i": "H", "b": 19.0, "v": 85}, {"i": "H", "b": 19.5, "v": 85}, {"i": "H", "b": 20.0, "v": 120}, {"i": "H", "b": 20.5, "v": 85}, {"i": "H", "b": 21.0, "v": 85}, {"i": "H", "b": 21.5, "v": 85}, {"i": "H", "b": 22.0, "v": 120}, {"i": "H", "b": 22.5, "v": 85}, {"i": "H", "b": 23.0, "v": 85}, {"i": "H", "b": 23.5, "v": 85}, {"i": "H", "b": 24.0, "v": 120}, {"i": "H", "b": 24.5, "v": 85}, {"i": "H", "b": 25.0, "v": 85}, {"i": "H", "b": 25.5, "v": 85}, {"i": "H", "b": 26.0, "v": 120}, {"i": "H", "b": 26.5, "v": 85}, {"i": "H", "b": 27.0, "v": 85}, {"i": "H", "b": 27.5, "v": 85}, {"i": "H", "b": 28.0, "v": 85}, {"i": "H", "b": 28.5, "v": 85}, {"i": "H", "b": 29.0, "v": 85}, {"i": "H", "b": 29.5, "v": 85}, {"i": "C", "b": 0.0, "v": 120}, {"i": "C", "b": 16.0, "v": 120}]}, "SP_Funk8c": {"bars": 8, "sub": 4, "bpm": 100, "hits": [{"i": "K", "b": 0.0, "v": 105}, {"i": "K", "b": 1.75, "v": 105}, {"i": "K", "b": 2.5, "v": 105}, {"i": "K", "b": 4.0, "v": 105}, {"i": "K", "b": 5.75, "v": 105}, {"i": "K", "b": 6.5, "v": 105}, {"i": "K", "b": 8.0, "v": 105}, {"i": "K", "b": 9.75, "v": 105}, {"i": "K", "b": 10.5, "v": 105}, {"i": "K", "b": 12.0, "v": 105}, {"i": "K", "b": 13.75, "v": 105}, {"i": "K", "b": 14.5, "v": 105}, {"i": "K", "b": 16.0, "v": 105}, {"i": "K", "b": 17.75, "v": 105}, {"i": "K", "b": 18.5, "v": 105}, {"i": "K", "b": 20.0, "v": 105}, {"i": "K", "b": 21.75, "v": 105}, {"i": "K", "b": 22.5, "v": 105}, {"i": "K", "b": 24.0, "v": 105}, {"i": "K", "b": 25.75, "v": 105}, {"i": "K", "b": 26.5, "v": 105}, {"i": "K", "b": 28.0, "v": 105}, {"i": "K", "b": 29.75, "v": 105}, {"i": "K", "b": 30.5, "v": 105}, {"i": "S", "b": 1.0, "v": 110}, {"i": "S", "b": 1.5, "v": 50}, {"i": "S", "b": 3.0, "v": 110}, {"i": "S", "b": 3.5, "v": 50}, {"i": "S", "b": 5.0, "v": 110}, {"i": "S", "b": 5.5, "v": 50}, {"i": "S", "b": 7.0, "v": 110}, {"i": "S", "b": 7.5, "v": 50}, {"i": "S", "b": 9.0, "v": 110}, {"i": "S", "b": 9.5, "v": 50}, {"i": "S", "b": 11.0, "v": 110}, {"i": "S", "b": 11.5, "v": 50}, {"i": "S", "b": 13.0, "v": 110}, {"i": "S", "b": 13.5, "v": 50}, {"i": "S", "b": 14.25, "v": 50}, {"i": "S", "b": 15.0, "v": 110}, {"i": "S", "b": 15.5, "v": 50}, {"i": "S", "b": 17.0, "v": 110}, {"i": "S", "b": 17.5, "v": 50}, {"i": "S", "b": 19.0, "v": 110}, {"i": "S", "b": 19.5, "v": 50}, {"i": "S", "b": 21.0, "v": 110}, {"i": "S", "b": 21.5, "v": 50}, {"i": "S", "b": 23.0, "v": 110}, {"i": "S", "b": 23.5, "v": 50}, {"i": "S", "b": 25.0, "v": 110}, {"i": "S", "b": 25.5, "v": 50}, {"i": "S", "b": 27.0, "v": 110}, {"i": "S", "b": 27.5, "v": 50}, {"i": "S", "b": 29.0, "v": 110}, {"i": "S", "b": 29.5, "v": 50}, {"i": "S", "b": 31.0, "v": 110}, {"i": "S", "b": 31.75, "v": 120}, {"i": "H", "b": 0.0, "v": 80}, {"i": "H", "b": 0.25, "v": 80}, {"i": "H", "b": 0.5, "v": 80}, {"i": "H", "b": 0.75, "v": 80}, {"i": "H", "b": 1.0, "v": 80}, {"i": "H", "b": 1.25, "v": 80}, {"i": "H", "b": 1.5, "v": 80}, {"i": "H", "b": 1.75, "v": 80}, {"i": "H", "b": 2.0, "v": 80}, {"i": "H", "b": 2.25, "v": 80}, {"i": "H", "b": 2.5, "v": 80}, {"i": "H", "b": 2.75, "v": 80}, {"i": "H", "b": 3.0, "v": 80}, {"i": "H", "b": 3.25, "v": 80}, {"i": "H", "b": 3.5, "v": 80}, {"i": "H", "b": 3.75, "v": 80}, {"i": "H", "b": 4.0, "v": 80}, {"i": "H", "b": 4.25, "v": 80}, {"i": "H", "b": 4.5, "v": 80}, {"i": "H", "b": 4.75, "v": 80}, {"i": "H", "b": 5.0, "v": 80}, {"i": "H", "b": 5.25, "v": 80}, {"i": "H", "b": 5.5, "v": 80}, {"i": "H", "b": 5.75, "v": 80}, {"i": "H", "b": 6.0, "v": 80}, {"i": "H", "b": 6.25, "v": 80}, {"i": "H", "b": 6.5, "v": 80}, {"i": "H", "b": 6.75, "v": 80}, {"i": "H", "b": 7.0, "v": 80}, {"i": "H", "b": 7.25, "v": 80}, {"i": "H", "b": 7.5, "v": 80}, {"i": "H", "b": 7.75, "v": 80}, {"i": "H", "b": 8.0, "v": 80}, {"i": "H", "b": 8.25, "v": 80}, {"i": "H", "b": 8.5, "v": 80}, {"i": "H", "b": 8.75, "v": 80}, {"i": "H", "b": 9.0, "v": 80}, {"i": "H", "b": 9.25, "v": 80}, {"i": "H", "b": 9.5, "v": 80}, {"i": "H", "b": 9.75, "v": 80}, {"i": "H", "b": 10.0, "v": 80}, {"i": "H", "b": 10.25, "v": 80}, {"i": "H", "b": 10.5, "v": 80}, {"i": "H", "b": 10.75, "v": 80}, {"i": "H", "b": 11.0, "v": 80}, {"i": "H", "b": 11.25, "v": 80}, {"i": "H", "b": 11.5, "v": 80}, {"i": "H", "b": 11.75, "v": 80}, {"i": "H", "b": 12.0, "v": 80}, {"i": "H", "b": 12.25, "v": 80}, {"i": "H", "b": 12.5, "v": 80}, {"i": "H", "b": 12.75, "v": 80}, {"i": "H", "b": 13.0, "v": 80}, {"i": "H", "b": 13.25, "v": 80}, {"i": "H", "b": 13.5, "v": 80}, {"i": "H", "b": 13.75, "v": 80}, {"i": "H", "b": 14.0, "v": 80}, {"i": "H", "b": 14.25, "v": 80}, {"i": "H", "b": 14.5, "v": 80}, {"i": "H", "b": 14.75, "v": 80}, {"i": "H", "b": 15.0, "v": 80}, {"i": "H", "b": 15.25, "v": 80}, {"i": "H", "b": 15.5, "v": 80}, {"i": "H", "b": 15.75, "v": 80}, {"i": "H", "b": 16.0, "v": 120}, {"i": "H", "b": 16.25, "v": 80}, {"i": "H", "b": 16.5, "v": 80}, {"i": "H", "b": 16.75, "v": 80}, {"i": "H", "b": 17.0, "v": 120}, {"i": "H", "b": 17.25, "v": 80}, {"i": "H", "b": 17.5, "v": 80}, {"i": "H", "b": 17.75, "v": 80}, {"i": "H", "b": 18.0, "v": 120}, {"i": "H", "b": 18.25, "v": 80}, {"i": "H", "b": 18.5, "v": 80}, {"i": "H", "b": 18.75, "v": 80}, {"i": "H", "b": 19.0, "v": 120}, {"i": "H", "b": 19.25, "v": 80}, {"i": "H", "b": 19.5, "v": 80}, {"i": "H", "b": 19.75, "v": 80}, {"i": "H", "b": 20.0, "v": 120}, {"i": "H", "b": 20.25, "v": 80}, {"i": "H", "b": 20.5, "v": 80}, {"i": "H", "b": 20.75, "v": 80}, {"i": "H", "b": 21.0, "v": 120}, {"i": "H", "b": 21.25, "v": 80}, {"i": "H", "b": 21.5, "v": 80}, {"i": "H", "b": 21.75, "v": 80}, {"i": "H", "b": 22.0, "v": 120}, {"i": "H", "b": 22.25, "v": 80}, {"i": "H", "b": 22.5, "v": 80}, {"i": "H", "b": 22.75, "v": 80}, {"i": "H", "b": 23.0, "v": 120}, {"i": "H", "b": 23.25, "v": 80}, {"i": "H", "b": 23.5, "v": 80}, {"i": "H", "b": 23.75, "v": 80}, {"i": "H", "b": 24.0, "v": 120}, {"i": "H", "b": 24.25, "v": 80}, {"i": "H", "b": 24.5, "v": 80}, {"i": "H", "b": 24.75, "v": 80}, {"i": "H", "b": 25.0, "v": 120}, {"i": "H", "b": 25.25, "v": 80}, {"i": "H", "b": 25.5, "v": 80}, {"i": "H", "b": 25.75, "v": 80}, {"i": "H", "b": 26.0, "v": 120}, {"i": "H", "b": 26.25, "v": 80}, {"i": "H", "b": 26.5, "v": 80}, {"i": "H", "b": 26.75, "v": 80}, {"i": "H", "b": 27.0, "v": 120}, {"i": "H", "b": 27.25, "v": 80}, {"i": "H", "b": 27.5, "v": 80}, {"i": "H", "b": 27.75, "v": 80}, {"i": "H", "b": 28.0, "v": 120}, {"i": "H", "b": 28.25, "v": 80}, {"i": "H", "b": 28.5, "v": 80}, {"i": "H", "b": 28.75, "v": 80}, {"i": "H", "b": 29.0, "v": 120}, {"i": "H", "b": 29.25, "v": 80}, {"i": "H", "b": 29.5, "v": 80}, {"i": "H", "b": 29.75, "v": 80}, {"i": "H", "b": 30.0, "v": 120}, {"i": "H", "b": 30.25, "v": 80}, {"i": "H", "b": 30.5, "v": 80}, {"i": "H", "b": 30.75, "v": 80}, {"i": "H", "b": 31.0, "v": 120}, {"i": "H", "b": 31.25, "v": 80}, {"i": "H", "b": 31.5, "v": 80}, {"i": "O", "b": 15.5, "v": 95}]}, "SP_Jazz8c": {"bars": 8, "sub": 3, "bpm": 160, "hits": [{"i": "R", "b": 0.0, "v": 95}, {"i": "R", "b": 1.0, "v": 95}, {"i": "R", "b": 1.666667, "v": 95}, {"i": "R", "b": 2.0, "v": 95}, {"i": "R", "b": 3.0, "v": 95}, {"i": "R", "b": 3.666667, "v": 95}, {"i": "R", "b": 4.0, "v": 95}, {"i": "R", "b": 5.0, "v": 95}, {"i": "R", "b": 5.666667, "v": 95}, {"i": "R", "b": 6.0, "v": 95}, {"i": "R", "b": 7.0, "v": 95}, {"i": "R", "b": 7.666667, "v": 95}, {"i": "R", "b": 8.0, "v": 95}, {"i": "R", "b": 9.0, "v": 95}, {"i": "R", "b": 9.666667, "v": 95}, {"i": "R", "b": 10.0, "v": 95}, {"i": "R", "b": 11.0, "v": 95}, {"i": "R", "b": 11.666667, "v": 95}, {"i": "R", "b": 12.0, "v": 95}, {"i": "R", "b": 13.0, "v": 95}, {"i": "R", "b": 13.666667, "v": 95}, {"i": "R", "b": 14.0, "v": 95}, {"i": "R", "b": 15.0, "v": 95}, {"i": "R", "b": 15.666667, "v": 95}, {"i": "R", "b": 16.0, "v": 95}, {"i": "R", "b": 17.0, "v": 95}, {"i": "R", "b": 17.666667, "v": 95}, {"i": "R", "b": 18.0, "v": 95}, {"i": "R", "b": 19.0, "v": 95}, {"i": "R", "b": 19.666667, "v": 95}, {"i": "R", "b": 20.0, "v": 95}, {"i": "R", "b": 21.0, "v": 95}, {"i": "R", "b": 21.666667, "v": 95}, {"i": "R", "b": 22.0, "v": 95}, {"i": "R", "b": 23.0, "v": 95}, {"i": "R", "b": 23.666667, "v": 95}, {"i": "R", "b": 24.0, "v": 95}, {"i": "R", "b": 25.0, "v": 95}, {"i": "R", "b": 25.666667, "v": 95}, {"i": "R", "b": 26.0, "v": 95}, {"i": "R", "b": 27.0, "v": 95}, {"i": "R", "b": 27.666667, "v": 95}, {"i": "R", "b": 28.0, "v": 95}, {"i": "R", "b": 29.0, "v": 95}, {"i": "R", "b": 29.666667, "v": 95}, {"i": "R", "b": 30.0, "v": 95}, {"i": "R", "b": 31.0, "v": 95}, {"i": "R", "b": 31.666667, "v": 95}, {"i": "S", "b": 0.666667, "v": 50}, {"i": "S", "b": 3.0, "v": 50}, {"i": "S", "b": 5.666667, "v": 50}, {"i": "S", "b": 8.666667, "v": 50}, {"i": "S", "b": 10.666667, "v": 50}, {"i": "S", "b": 12.333333, "v": 50}, {"i": "S", "b": 14.0, "v": 50}, {"i": "S", "b": 16.666667, "v": 50}, {"i": "S", "b": 19.0, "v": 50}, {"i": "S", "b": 22.0, "v": 50}, {"i": "S", "b": 23.0, "v": 50}, {"i": "S", "b": 24.666667, "v": 50}, {"i": "S", "b": 31.0, "v": 100}, {"i": "S", "b": 31.333333, "v": 100}, {"i": "S", "b": 31.666667, "v": 120}, {"i": "K", "b": 0.0, "v": 50}, {"i": "K", "b": 2.0, "v": 50}, {"i": "K", "b": 4.0, "v": 50}, {"i": "K", "b": 6.0, "v": 50}, {"i": "K", "b": 8.0, "v": 50}, {"i": "K", "b": 10.0, "v": 50}, {"i": "K", "b": 12.0, "v": 50}, {"i": "K", "b": 14.0, "v": 50}, {"i": "K", "b": 16.0, "v": 50}, {"i": "K", "b": 18.0, "v": 50}, {"i": "K", "b": 20.0, "v": 50}, {"i": "K", "b": 22.0, "v": 50}, {"i": "K", "b": 24.0, "v": 50}, {"i": "K", "b": 26.0, "v": 50}, {"i": "K", "b": 28.0, "v": 50}, {"i": "K", "b": 30.0, "v": 50}, {"i": "P", "b": 1.0, "v": 75}, {"i": "P", "b": 3.0, "v": 75}, {"i": "P", "b": 5.0, "v": 75}, {"i": "P", "b": 7.0, "v": 75}, {"i": "P", "b": 9.0, "v": 75}, {"i": "P", "b": 11.0, "v": 75}, {"i": "P", "b": 13.0, "v": 75}, {"i": "P", "b": 15.0, "v": 75}, {"i": "P", "b": 17.0, "v": 75}, {"i": "P", "b": 19.0, "v": 75}, {"i": "P", "b": 21.0, "v": 75}, {"i": "P", "b": 23.0, "v": 75}, {"i": "P", "b": 25.0, "v": 75}, {"i": "P", "b": 27.0, "v": 75}, {"i": "P", "b": 29.0, "v": 75}, {"i": "P", "b": 31.0, "v": 75}]}};
+
+</script>
+<script>
+(function(){
+let BPMSEL=0; const BPB=4;
+const P=(r,q,b)=>mkChord(r,q,b||1);
+const ALT=(a,b)=>[a,b,a,b];
+const PROG={
+ W1:{n:"Cm11 ↔ D♭m11 (semitono)",ch:ALT(P(0,"m11"),P(1,"m11"))},
+ W2:{n:"Cm11 ↔ E♭m11 (tercera menor)",ch:ALT(P(0,"m11"),P(3,"m11"))},
+ POP:{n:"C–G–Am–F",ch:[P(0,"maj"),P(7,"maj"),P(9,"min"),P(5,"maj")]},
+ IIVI:{n:"ii–V–I · Dm7–G7–Cmaj7–Cmaj7",ch:[P(2,"m7"),P(7,"dom7"),P(0,"maj7",2)]},
+ CORE:{n:"Core Minor · Cm–Fm–Cm–Fm–G (2-2-2-1-1)",ch:[P(0,"min",2),P(5,"min",2),P(0,"min",2),P(5,"min"),P(7,"maj")]}
+};
+Object.values(PROG).forEach(p=>{p.V=planLines(p.ch,{L:70,cluster:false}).voicings.map(v=>v.map(x=>x.m).sort((a,b)=>a-b))});
+const PAT={Rock:"FF_Rock8c",Funk:"SP_Funk8c",Disco:"FF_DiscoPulse",Jazz:"SP_Jazz8c"};
+const E8={anticipation:.5},E16={anticipation:.25},SW={anticipation:1/3};
+const MOVE={kick:"move"},ADD={kick:"add"},MC={kick:"move",crash:"all"},MCP={kick:"move",crash:"phrase"};
+const GROUPS=[
+ {id:"D2 · El bombo",title:"Qué hace el bombo en el empuje",intro:"Rock (FF_Rock8c, 120) y C–G–Am–F, el caso de las pruebas 1–3. A mueve el bombo del 1 al &amp; del 4: el 1 queda vacío. B añade un bombo en el &amp; del 4 y conserva el del 1 (Music Lab espera que suene peor que A). C mueve y suma un crash. FF_Rock8c ya trae un crash en los compases 1 y 5: el del 5 se adelanta con el empuje en todos los casos. En D (funk, sin crash propio), el crash va solo en el primer cambio de cada frase de 4 compases.",cases:[
+  {id:"A",p:"POP",d:"Rock",m:MOVE,t:"Rock · mover el bombo",w:"¿Se oye que la batería «tira» con los acordes? ¿Se echa de menos el bombo del 1?"},
+  {id:"B",p:"POP",d:"Rock",m:ADD,t:"Rock · añadir un bombo",w:"«Ta-TA»: el empuje y el 1. ¿Más firme que A, o le quita la sorpresa?"},
+  {id:"C",p:"POP",d:"Rock",m:MC,t:"Rock · mover + crash en cada cambio",w:"El empuje como golpe de banda. ¿Demasiados platos con un cambio por compás?"},
+  {id:"D",p:"W1",d:"Funk",m:MCP,t:"Funk · mover + crash solo al empezar la frase",w:"Bombo en cada empuje, crash solo en el compás 5. ¿Es el punto medio entre E y F?"},
+  {id:"E",p:"W1",d:"Funk",m:MOVE,t:"Funk · semitono · mover",w:"SP_Funk8c (100): el bombo del 1 pasa al &amp; del 4, la caja y las semicorcheas del charles siguen. El caso de la prueba 1."},
+  {id:"F",p:"W1",d:"Funk",m:MC,t:"Funk · semitono · mover + crash",w:"Compáralo con E."},
+  {id:"G",p:"W2",d:"Funk",m:MOVE,t:"Funk · tercera menor · mover",w:"La prueba 2: Cm11 ↔ E♭m11 con la batería que acompaña."},
+  {id:"H",p:"CORE",d:"Disco",m:MOVE,t:"Disco · Core Minor · mover",w:"FF_DiscoPulse (118), el patrón de TEST_Rhythm, con bombo en cada tiempo: al mover el del 1 quedan el 4 y el &amp; del 4 seguidos. ¿Suena a empuje o a tropiezo?"}]},
+ {id:"D3 · Qué más suena",title:"Rock: caja, charles y la propuesta de Music Lab",intro:"Music Lab: en rock lo más común es <b>bombo y crash en el &amp; del 4 con el 1 vacío</b> (sin charles mientras suena el crash; esto es inferencia) y, a veces, el charles abierto en el &amp; del 3 como preparación (MusicRadar). En big band, nota larga = bombo y crash; nota corta = caja o bombo sin platos.",cases:[
+  {id:"I",p:"POP",d:"Rock",m:{kick:"move",crash:"all",hatMute:true},t:"Rock · crash + el 1 vacío (Music Lab)",w:"La propuesta por defecto de Music Lab para rock y pop. Compáralo con C: ¿se oye mejor el crash sin el charles?"},
+  {id:"J",p:"POP",d:"Rock",m:{kick:"move",crash:"all",hatMute:true,openHat:true},t:"Rock · + charles abierto en el & del 3",w:"El charles se abre un tiempo antes del empuje y lo prepara. ¿Le da impulso o ensucia?"},
+  {id:"K",p:"POP",d:"Rock",m:{kick:"move",snare:true},t:"Rock · bombo y caja al unísono, sin plato",w:"El «hit» corto de banda. Compáralo con A e I."},
+  {id:"L",p:"W1",d:"Funk",m:{kick:"move",hatMute:true},t:"Funk · charles callado en el 1",w:"Las semicorcheas del charles se interrumpen en el 1 del cambio. Compáralo con E: ¿se oye el hueco?"}]},
+ {id:"D2 · Jazz",title:"Jazz: swing y ride",intro:"SP_Jazz8c (160, ride en tresillos). Music Lab: en jazz el ride sigue y el bombo o la caja marcan la figura; para preparar una figura a contratiempo, la caja toca las dos corcheas de antes (el &amp; del 3 y el 4). El empuje del plan es una corchea <b>recta</b>; en swing, el &amp; cae en el último tresillo del 4 (sería una opción nueva, «corchea swing»).",cases:[
+  {id:"M",p:"IIVI",d:"Jazz",m:MOVE,t:"Jazz · empuje recto",w:"El plan tal cual, sin swing. ¿Choca con el ride?"},
+  {id:"N",p:"IIVI",d:"Jazz",hr:SW,m:{kick:"move",kickVel:75},v:1,t:"Jazz · & swingueado, ride que sigue (grupo pequeño)",w:"<b>Variante:</b> todo empuja en el tresillo; el bombo va suave y el ride no se para. La recomendación de Music Lab para jazz."},
+  {id:"O",p:"IIVI",d:"Jazz",hr:SW,m:{kick:"move",crash:"all",hatMute:true,setup:true},v:1,t:"Jazz · & swingueado, caja que prepara + crash (big band)",w:"<b>Variante:</b> caja en las dos corcheas de antes, bombo y crash en el &amp;, y el ride calla en el 1. Compáralo con N."}]},
+ {id:"Semicorchea",title:"El empuje de semicorchea, ahora con batería",intro:"La prueba S y la 14 no funcionaron porque la batería no acompañaba. Aquí el bombo (y el crash) caen en la última semicorchea del compás, la «a» del 4.",cases:[
+  {id:"P",p:"W2",d:"Funk",hr:E16,m:MOVE,t:"Funk · semicorchea · mover",w:"¿Ahora se nota el empuje de semicorchea, o sigue perdiéndose?"},
+  {id:"Q",p:"W2",d:"Funk",hr:E16,m:{kick:"move",crash:"all",hatMute:true},t:"Funk · semicorchea · mover + crash",w:"Con el crash marcando y el 1 vacío. Compáralo con P."},
+  {id:"R",p:"W2",d:"Funk",hr:E16,m:{kick:"move",crash:"all",hatMute:true,lead:"C"},t:"Funk · semicorchea + fantasma en el & del 4",w:"Music Lab propone un fantasma una semicorchea antes. SP_Funk8c ya tiene una caja fantasma ahí, así que se añade un bombo fantasma y la nota muerta del bajo. ¿Ayuda a ubicar el empuje?"},
+  {id:"S",p:"POP",d:"Rock",hr:E16,m:{kick:"move",crash:"all",hatMute:true},t:"Rock · semicorchea · mover + crash",w:"Un patrón de corcheas con un golpe en semicorchea. ¿Encaja o suena a error?"}]},
+ {id:"D4 · Fills",title:"El fill desemboca en el empuje",intro:"FF_DiscoPulse con un fill de caja en semicorcheas en la segunda mitad de los compases 4 y 8, como los de MGP-DRUM-FILL-1. En WH-1b el fill termina en el 4 y el crash cae en el 1, una corchea después del acorde. En WH-1d el fill se corta en el &amp; del 4 y el bombo y el crash caen ahí.",cases:[
+  {id:"T",p:"POP",d:"Disco",fill:true,m:MOVE,t:"Disco · fill + mover",w:"Escucha el compás 4: ¿el fill «llega» al acorde?"},
+  {id:"U",p:"CORE",d:"Disco",fill:true,m:MC,t:"Disco · fill + mover + crash · Core Minor",w:"El crash de después del fill se adelanta con el acorde."}]},
+ {id:"D5 · La preparación",title:"La nota muerta antes del empuje",intro:"La idea de Claudio (prueba 5): un golpe suave antes del empuje, en el bombo (fantasma, velocidad 45) y en el bajo (nota muerta corta). Tres sitios. Con empuje en el &amp; del 4: <b>A</b> cae en el 4, <b>B</b> en el &amp; del 3 (un tiempo antes) y <b>C</b> en la «a» del 4 (una semicorchea antes). V–AA van sobre «mover el bombo»; AB, sobre la propuesta de Music Lab.",cases:[
+  {id:"V",p:"POP",d:"Rock",m:{kick:"move",lead:"A"},t:"Rock · preparación A (en el 4)",w:"«4-y»: el fantasma en el 4 y el empuje en el &amp;. ¿Es lo que imaginabas?"},
+  {id:"W",p:"POP",d:"Rock",m:{kick:"move",lead:"B"},t:"Rock · preparación B (un tiempo antes)",w:"El fantasma en el &amp; del 3: más separado."},
+  {id:"X",p:"POP",d:"Rock",m:{kick:"move",lead:"C"},t:"Rock · preparación C (semicorchea antes)",w:"Pegado al empuje, casi un «flam» de bombo."},
+  {id:"Y",p:"W1",d:"Funk",m:{kick:"move",lead:"A"},t:"Funk · preparación A",w:"En funk el bombo ya hace semicorcheas: ¿se distingue la preparación?"},
+  {id:"Z",p:"W1",d:"Funk",m:{kick:"move",lead:"B"},t:"Funk · preparación B",w:""},
+  {id:"AA",p:"W1",d:"Funk",m:{kick:"move",lead:"C"},t:"Funk · preparación C",w:""},
+  {id:"AB",p:"POP",d:"Rock",m:{kick:"move",crash:"all",hatMute:true,lead:"A"},t:"Rock · preparación A sobre la propuesta de Music Lab",w:"I (crash y el 1 vacío) con el bombo fantasma en el 4 y la nota muerta del bajo. Music Lab proponía una caja fantasma en el 4, pero en rock el 4 ya lleva la caja del backbeat."}]},
+ {id:"El bajo",title:"El bajo que sigue al bombo",intro:"Como el bajo Pocket del juego: la fundamental en cada bombo. En WH-1b el bajo empuja con el plan pero el bombo no, así que se separan (la prueba 19). En WH-1d el bombo empuja y el bajo lo sigue solo, sin leer el plan.",cases:[
+  {id:"AC",p:"W1",d:"Funk",pocket:true,m:MOVE,t:"Funk · bajo en el bombo",w:"En WH-1b el bajo toca el acorde viejo en el 1 y llega tarde al cambio; en WH-1d llega con el empuje."},
+  {id:"AD",p:"CORE",d:"Rock",pocket:true,m:{kick:"move",crash:"phrase",hatMute:true,lead:"A"},t:"Todo junto · Rock · Core Minor",w:"Bajo en el bombo, crash al empezar la frase, el 1 vacío y preparación A. ¿Demasiado, o es la banda tocando junta?"}]}
+];
+const CASES=GROUPS.flatMap(g=>g.cases);
+
+function tileDrums(cs,len){const pat=PATTERNS[PAT[cs.d]],pl=pat.bars*BPB,out=[];
+  for(let r=0;r*pl<len-1e-6;r++)pat.hits.forEach(h=>{const b=h.b+r*pl;if(b<len-1e-6)out.push({i:h.i,b,v:h.v})});
+  if(cs.fill){for(let bar=3;bar*BPB<len;bar+=4){const s=bar*BPB+2,e=s+2;
+      for(let k=out.length-1;k>=0;k--){const x=out[k];if(x.b>=s-1e-6&&x.b<e-1e-6&&x.i!=="K")out.splice(k,1)}
+      for(let j=0;j<8;j++)out.push({i:"S",b:s+j*.25,v:Math.round(60+50*j/7),fill:true});
+      const c=(e<len-1e-6)?e:0;if(!out.some(x=>x.i==="C"&&Math.abs(x.b-c)<1e-6))out.push({i:"C",b:c,v:112})}}
+  return out.sort((a,b)=>a.b-b.b)}
+function compute(cs,mode){const pr=PROG[cs.p];
+  const R=hrRender(pr.ch,{bpb:BPB,fig:"Block",plan:cs.hr||E8,bassFollow:true,nNotes:k=>pr.V[k].length});
+  const base=tileDrums(cs,R.len);
+  const drums=mode==="on"?drMark(base,R.plan,cs.m):base;
+  let bass=cs.pocket?bassPocket(drums,mode==="on"?R.plan:null,R.ev,R.len):R.bass;
+  if(cs.pocket&&mode==="off")bass=bassPocket(base,null,R.ev,R.len);
+  if(mode==="on")bass=bassLead(bass,R.plan,cs.m.lead);
+  return {R,drums,bass,chords:R.chords,len:R.len,plan:R.plan}}
+function bpmOf(cs){return BPMSEL||PATTERNS[PAT[cs.d]].bpm||100}
+
+// ---------------- audio ----------------
+let ctx=null,timer=null,cur=null,nextT=0,bus=null,noise=null;
+function tone(m,t,d,v,type,cutoff,lvl){const o=ctx.createOscillator(),f=ctx.createBiquadFilter(),g=ctx.createGain();o.type=type;o.frequency.value=440*2**((m-69)/12);
+  f.type="lowpass";f.frequency.value=cutoff;o.connect(f);f.connect(g);g.connect(bus);const a=(v/127)**2*lvl;
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(a,t+.008);g.gain.exponentialRampToValueAtTime(a*.5,t+Math.min(.8,d*.6));
+  g.gain.setValueAtTime(a*.5,t+Math.max(.02,d-.04));g.gain.linearRampToValueAtTime(0,t+d+.03);o.start(t);o.stop(t+d+.08)}
+function nz(){if(!noise){noise=ctx.createBuffer(1,ctx.sampleRate*1.2,ctx.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}return noise}
+function drum(kind,t,v){const g=ctx.createGain();g.connect(bus);const a=(v/127)**2;
+  if(kind==="K"){const o=ctx.createOscillator();o.frequency.setValueAtTime(130,t);o.frequency.exponentialRampToValueAtTime(45,t+.12);o.connect(g);
+    g.gain.setValueAtTime(a*.9,t);g.gain.exponentialRampToValueAtTime(.001,t+.25);o.start(t);o.stop(t+.3);return}
+  const s=ctx.createBufferSource(),f=ctx.createBiquadFilter();s.buffer=nz();s.connect(f);f.connect(g);
+  const env=(lv,dec)=>{g.gain.setValueAtTime(a*lv,t);g.gain.exponentialRampToValueAtTime(.001,t+dec)};
+  if(kind==="S"){f.type="bandpass";f.frequency.value=1800;env(.5,.16)}
+  else if(kind==="C"){f.type="highpass";f.frequency.value=4500;env(.32,1.1)}
+  else if(kind==="R"){f.type="bandpass";f.frequency.value=6500;f.Q.value=2;env(.22,.35)}
+  else if(kind==="O"){f.type="highpass";f.frequency.value=7000;env(.2,.28)}
+  else if(kind==="P"){f.type="highpass";f.frequency.value=6000;env(.1,.04)}
+  else{f.type="highpass";f.frequency.value=7000;env(.18,.05)}
+  s.start(t);s.stop(t+1.2)}
+function notesOf(V,ni){if(ni===-1)return V;if(ni===-2)return V.length>1?V.slice(1):V;return [V[ni%V.length]]}
+function schedule(t0){const SPB=60/cur.bpm,pr=PROG[cur.p],C=cur.C;
+  if(document.getElementById("mChords").checked)C.chords.forEach(h=>notesOf(pr.V[h.k],h.ni).forEach(m=>tone(m,t0+h.s*SPB,h.d*SPB*.97,h.v,"triangle",2600,.07)));
+  if(document.getElementById("mBass").checked)C.bass.forEach(h=>h.dead?tone(36+pr.ch[h.k].root,t0+h.s*SPB,.05,70,"square",260,.22):tone(36+pr.ch[h.k].root,t0+h.s*SPB,h.d*SPB*.95,h.v,"sawtooth",420,.2));
+  if(document.getElementById("mDrums").checked)C.drums.forEach(h=>drum(h.i,t0+h.b*SPB,h.v))}
+function loopLen(){return cur.C.len*60/cur.bpm}
+function tick(){while(nextT<ctx.currentTime+.3){schedule(nextT);nextT+=loopLen()}}
+const MODE_TXT={off:"WH-1b (batería sin marcar)",on:"WH-1d"};
+function stop(){if(timer)clearInterval(timer);timer=null;
+  if(bus){const b=bus;bus=null;b.gain.cancelScheduledValues(ctx.currentTime);b.gain.setTargetAtTime(0,ctx.currentTime,.01);setTimeout(()=>b.disconnect(),150)}
+  if(cur){const card=document.getElementById("case-"+cur.id);card.classList.remove("playing");card.querySelectorAll(".pl").forEach(b=>b.setAttribute("aria-pressed","false"))}
+  cur=null;document.getElementById("now").textContent="Nada sonando"}
+function play(cs,mode){
+  if(!ctx)ctx=new (window.AudioContext||window.webkitAudioContext)();
+  const same=cur&&cur.id===cs.id&&cur.mode===mode;stop();if(same)return;
+  ctx.resume();bus=ctx.createGain();bus.connect(ctx.destination);cur={id:cs.id,mode,p:cs.p,bpm:bpmOf(cs),C:compute(cs,mode)};nextT=ctx.currentTime+.1;tick();timer=setInterval(tick,80);
+  const card=document.getElementById("case-"+cs.id);card.classList.add("playing");
+  card.querySelector(`.pl[data-m="${mode}"]`).setAttribute("aria-pressed","true");
+  document.getElementById("now").innerHTML=`Sonando <b>${cs.id} · ${cs.t}</b> · ${MODE_TXT[mode]} · ${cur.bpm} BPM`}
+document.getElementById("stop").onclick=stop;
+document.getElementById("bpm").onchange=e=>{BPMSEL=+e.target.value;if(cur){const c=CASES.find(x=>x.id===cur.id),m=cur.mode;stop();play(c,m)}};
+
+// ---------------- dibujo ----------------
+const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+function render(cs,svg){
+  const off=compute(cs,"off"),on=compute(cs,"on"),pr=PROG[cs.p];
+  const bars=Math.min(off.len/BPB,8),LEN=bars*BPB,bw=Math.max(60,960/bars),X0=96,W=X0+bars*bw+8,bx=b=>X0+b*bw/BPB;
+  const dk=(hs,set)=>hs.filter(h=>set.includes(h.i)&&h.b<LEN-1e-6);
+  const ROWS=[
+    ["bombo · 1b","d",dk(off.drums,["K"]),true],["bombo · 1d","d",dk(on.drums,["K"]),false],
+    ["caja · 1b","d",dk(off.drums,["S"]),true],["caja · 1d","d",dk(on.drums,["S"]),false],
+    ["platos · 1b","d",dk(off.drums,["H","O","C","R","P"]),true],["platos · 1d","d",dk(on.drums,["H","O","C","R","P"]),false],
+    ["acordes","c",on.chords.filter(h=>h.s<LEN-1e-6),false],
+    ["bajo · 1b","b",off.bass.filter(h=>h.s<LEN-1e-6),true],["bajo · 1d","b",on.bass.filter(h=>h.s<LEN-1e-6),false]];
+  const TOP=30,RH=20,H=TOP+ROWS.length*RH+6;
+  let s="";
+  for(let b=0;b<=bars;b++)s+=`<line x1="${X0+b*bw}" x2="${X0+b*bw}" y1="${TOP-4}" y2="${H-4}" stroke="${css("--line")}" stroke-width="1"/>`;
+  on.R.plan.forEach((p,i)=>{if(p.nominal>=LEN-1e-6)return;const x=bx(p.nominal),e=on.R.ev[i];s+=`<line x1="${x}" x2="${x}" y1="12" y2="${H-4}" stroke="${css("--ink")}" stroke-width="1" opacity=".45"/><text x="${x+3}" y="12" fill="${css("--ink")}">${pr.ch[e.k].name}</text>`;
+    if(p.ant>0){const xa=bx(p.at);s+=`<line x1="${xa}" x2="${xa}" y1="${TOP-4}" y2="${H-4}" stroke="${css("--marker")}" stroke-width="1" stroke-dasharray="2 3"/>`}});
+  ROWS.forEach(([lbl,kind,hits,ghost],ri)=>{const y=TOP+ri*RH,col=kind==="d"?"--drum":kind==="c"?"--chord":"--bass";
+    s+=`<text x="2" y="${y+13}" fill="${css("--muted")}">${lbl}</text>`;
+    hits.forEach(h=>{let x,w,hh,yy;
+      if(kind==="d"){x=bx(h.b);w=Math.max(3,bw/BPB/4-1.5);const cy=h.i==="C"?14:h.i==="R"||h.i==="O"?10:h.i==="P"?5:8;hh=h.lead?6:cy;yy=y+(14-hh)}
+      else{x=bx(h.s);w=Math.max(2,h.d*bw/BPB-1.5);hh=h.dead?6:14;yy=y+(14-hh)}
+      const op=(kind==="d"?h.v:h.dead?50:h.v)>=85?.95:.55;
+      s+=ghost?`<rect x="${x+.5}" y="${yy}" width="${w}" height="${hh}" fill="none" stroke="${css("--muted")}" stroke-dasharray="3 2"/>`
+              :`<rect x="${x+.5}" y="${yy}" width="${w}" height="${hh}" rx="1.5" fill="${css(col)}" opacity="${op}"/>`;
+      if(!ghost&&h.push)s+=`<text x="${x-3}" y="${y+1}" font-size="9" fill="${css("--marker")}">▲</text>`;
+      if(!ghost&&(h.lead||h.dead))s+=`<text x="${x-3}" y="${y+1}" font-size="9" fill="${css("--marker")}">◆</text>`})});
+  svg.setAttribute("viewBox",`0 0 ${W} ${H}`);svg.style.minWidth=Math.min(W,1200)*.7+"px";svg.innerHTML=s}
+const KICK_TXT={move:"mover",add:"añadir",off:"sin bombo"},CR_TXT={off:"no",all:"en cada empuje",phrase:"al empezar la frase"};
+function stat(cs){const on=compute(cs,"on"),pl=on.plan,m=Object.assign({kick:"move",crash:"off"},cs.m);
+  const pushed=pl.filter(p=>p.ant>0).length,ant=(cs.hr||E8).anticipation;
+  return `<span>${PAT[cs.d]} · <b>${bpmOf(cs)}</b> BPM</span><span>empuje <b>${ant===.5?"corchea":ant===.25?"semicorchea":"& swingueado"}</b> · ${pushed} de ${pl.length-1} cambios</span><span>bombo <b>${KICK_TXT[m.kick]}</b></span><span>crash <b>${CR_TXT[m.crash]}</b></span>${m.snare?"<span>caja <b>al unísono</b></span>":""}${m.hatMute?"<span>charles <b>callado en el 1</b></span>":""}${m.lead?`<span>preparación <b>${m.lead}</b></span>`:""}${cs.fill?"<span><b>fill</b> en los compases 4 y 8</span>":""}${cs.pocket?"<span>bajo <b>en el bombo</b></span>":""}`}
+
+// ---------------- notas ----------------
+const KEY="wh1d-pruebas";let notes={};try{notes=JSON.parse(localStorage.getItem(KEY)||"{}")||{}}catch(e){notes={}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(notes))}catch(e){}summary()}
+const SYM={ok:"✓",meh:"~",no:"✗"};
+function summary(){const lines=[];let done=0;
+  CASES.forEach(cs=>{const r=notes[cs.id];if(!r||(!r.r&&!r.t))return;done++;lines.push(`${cs.id} ${r.r?SYM[r.r]:"·"} ${cs.t}${r.t?" — "+r.t:""}`)});
+  document.getElementById("result").textContent=lines.length?"WH1D-PRUEBAS\n"+lines.join("\n"):"Aún sin notas.";
+  document.getElementById("count").textContent=`${done} de ${CASES.length} con nota`}
+document.getElementById("copy").onclick=()=>{const txt=document.getElementById("result").textContent;const m=document.getElementById("copied");
+  const sel=()=>{const r=document.createRange();r.selectNodeContents(document.getElementById("result"));const s=getSelection();s.removeAllRanges();s.addRange(r);m.textContent="Seleccionado: copia con Ctrl+C"};
+  try{navigator.clipboard.writeText(txt).then(()=>m.textContent="Copiado",sel)}catch(e){sel()}};
+
+// ---------------- página ----------------
+document.getElementById("dec").innerHTML=[
+ ["D2","¿qué hace el bombo?","A mover · B añadir · C/D crash · E–H funk y disco · M–O jazz"],
+ ["D3","¿caja y charles?","I el 1 vacío · J charles abierto · K caja · L funk"],
+ ["S/14","¿la semicorchea, ahora sí?","P, Q, R, S"],
+ ["D4","¿el fill desemboca?","T, U"],
+ ["D5","¿dónde va la preparación?","V/Y = A · W/Z = B · X/AA = C · AB con crash"],
+ ["19","¿el bajo vuelve al bombo?","AC, AD"]
+].map(([id,t,c])=>`<div><b>${id}</b> · ${t}<br><span class="mono" style="color:var(--muted)">${c}</span></div>`).join("");
+const groups=document.getElementById("groups");const svgs=[];
+GROUPS.forEach(g=>{const s=document.createElement("section");
+  s.innerHTML=`<div class="group-head"><span class="eyebrow">${g.id}</span><h2>${g.title}</h2><p class="read">${g.intro}</p></div><div class="cases"></div>`;
+  const box=s.querySelector(".cases");
+  g.cases.forEach(cs=>{const a=document.createElement("article");a.className="case";a.id="case-"+cs.id;
+    a.innerHTML=`<div class="chead"><span class="cid">${cs.id}</span><span class="ctitle">${cs.t}</span><span class="tag ${cs.v?"var":"motor"}">${cs.v?"variante":"motor"}</span></div>
+      <p class="cwhat">${cs.w||"Compáralo con los otros dos de la preparación."}</p><div class="cfacts">${stat(cs)}</div>
+      <div class="roll lanes"><svg role="img" aria-label="Caso ${cs.id}: batería, acordes y bajo, WH-1b frente a WH-1d"></svg></div>
+      <div class="hrkey"><span>${PROG[cs.p].n}</span></div>
+      <div class="crow"><button class="btn pl" data-m="off" type="button" aria-pressed="false">▶ WH-1b</button><button class="btn pl on" data-m="on" type="button" aria-pressed="false">▶ WH-1d</button>
+        <input class="nota" id="nota-${cs.id}" type="text" placeholder="Nota (opcional)" aria-label="Nota del caso ${cs.id}">
+        <span class="rate">${["ok","meh","no"].map(r=>`<button class="btn" type="button" data-r="${r}" aria-pressed="false" aria-label="${r}">${SYM[r]}</button>`).join("")}</span></div>`;
+    a.querySelectorAll(".pl").forEach(b=>b.onclick=()=>play(cs,b.dataset.m));
+    const inp=a.querySelector(".nota");inp.value=(notes[cs.id]&&notes[cs.id].t)||"";
+    inp.oninput=()=>{notes[cs.id]={...(notes[cs.id]||{}),t:inp.value};save()};
+    const rb=a.querySelectorAll(".rate .btn");const paint=()=>rb.forEach(b=>b.setAttribute("aria-pressed",String((notes[cs.id]||{}).r===b.dataset.r)));
+    rb.forEach(b=>b.onclick=()=>{const r=notes[cs.id]||{};r.r=r.r===b.dataset.r?null:b.dataset.r;notes[cs.id]=r;paint();save()});paint();
+    box.appendChild(a);svgs.push([cs,a.querySelector("svg")])});
+  groups.appendChild(s)});
+function drawAll(){svgs.forEach(([cs,svg])=>render(cs,svg))}
+drawAll();summary();
+const mq=matchMedia("(prefers-color-scheme: dark)");mq.addEventListener&&mq.addEventListener("change",drawAll);
+new MutationObserver(drawAll).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});
+const fd=hs=>hs.filter(h=>h.b<999).map(h=>`${h.i}${+h.b.toFixed(3)}${h.push?"▲":""}${h.lead?"◆":""}`).join(" ");
+const fb=hs=>hs.filter(h=>h.s<999).map(h=>`${+h.s.toFixed(3)}+${+h.d.toFixed(3)}${h.dead?"◆":""}k${h.k}`).join(" ");
+window.__dump=()=>CASES.map(cs=>{const a=compute(cs,"off"),b=compute(cs,"on");return {id:cs.id,offD:fd(a.drums),onD:fd(b.drums),offB:fb(a.bass),onB:fb(b.bass),same:fd(a.drums)===fd(b.drums)&&fb(a.bass)===fb(b.bass)}});
+})();
+</script>

@@ -339,6 +339,10 @@ namespace MidiGenPlay.Composition
                     // Backing changes no byte; list order, channels and
                     // per-track seeds never depended on compose order
                     // (ORDER-1).
+                    // WH-1d (D1 = A′): the harmonic-rhythm plan, before PASS 0.
+                    PrepassHarmonicRhythm(part, ctx,
+                        c => ResolveTrackSeedSong(baseSeed, entry.PartIndex, rep, c.Role, c.MusicianId),
+                        c => null);
                     RunPass(role => role == TrackRole.Rhythm);
                     // PASS 0b: Backing — the shared-harmony publisher.
                     RunPass(role => role == TrackRole.Backing);
@@ -655,6 +659,14 @@ namespace MidiGenPlay.Composition
             // reads no harmony, so running it before the Backing changes no
             // byte. Interim rule: queue session 3 ("the entry order leads")
             // may replace it.
+            // WH-1d (D1 = A′): the harmonic-rhythm plan, before PASS 0, with
+            // the same per-track seed and per-render override the Backing gets.
+            PrepassHarmonicRhythm(part, ctx,
+                c => ResolveTrackSeedPart(baseSeed, partIndex, c.Role, c.MusicianId),
+                c => patternOverrides != null &&
+                     patternOverrides.TryGetValue(new MusicianTrackKey(c.MusicianId, c.Role), out var hrPo)
+                     ? hrPo : null);
+
             GeneratePass(role => role == TrackRole.Rhythm);
 
             // PASS 0b: Backing — the shared-harmony publisher (ORDER-1).
@@ -1085,6 +1097,37 @@ namespace MidiGenPlay.Composition
         // GenerateSinglePart ctx.rng.
         public static int ResolvePartContextSeed(int baseSeed, int partIndex)
             => baseSeed + partIndex * 397;
+
+        /// <summary>
+        /// WH-1d (D1 = A′): computes the part's harmonic-rhythm plan before any
+        /// track composes and leaves it on the context. First Backing track in
+        /// LIST order whose card has a plan wins — the same one that publishes
+        /// <c>ctx.harmonicRhythm</c> today (the Backing pass runs in list order).
+        /// Reads no shared rng; publishes nothing else.
+        /// </summary>
+        private void PrepassHarmonicRhythm(SongConfig.PartConfig part, MidiGenerator.GenContext ctx,
+            Func<SongConfig.PartConfig.TrackConfig, int> seedOf,
+            Func<SongConfig.PartConfig.TrackConfig, PatternDataSO> overrideOf)
+        {
+            if (ctx == null || part?.Tracks == null) return;
+            ctx.harmonicRhythmPlan = null;
+            var composer = new ChordTrackComposer(_settings, _voicer);
+            foreach (var cfg in part.Tracks)
+            {
+                if (cfg == null || cfg.Role != TrackRole.Backing) continue;
+                if (!(cfg.Parameters?.Style is BackingCardConfigSO card) ||
+                    card.harmonicRhythm == null || !card.harmonicRhythm.IsActive) continue;
+                var plan = composer.PrepassHarmonicRhythm(part, cfg, ctx, seedOf(cfg),
+                                                          overrideOf(cfg), out _);
+                ctx.harmonicRhythmPlan = plan;
+                if (_settings?.logGenerator == true)
+                    Debug.Log($"{LogTag} WH-1d prepass part='{part.Name}' mus='{cfg.MusicianId}' " +
+                              (plan == null ? "no plan (no progression resolved before composing)"
+                                            : $"pushed={plan.Count(p => p.ant > 0)}/{plan.Count} " +
+                                              $"leads={plan.Count(p => p.HasLead)}"));
+                return;
+            }
+        }
 
         public static int ResolveTrackSeedSong(
             int baseSeed, int partIndex, int rep, TrackRole role, string musicianId)

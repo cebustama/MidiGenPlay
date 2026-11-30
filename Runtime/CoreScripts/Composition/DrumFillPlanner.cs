@@ -838,16 +838,16 @@ namespace MidiGenPlay.Composition
             return Mathf.Clamp((int)System.Math.Round(v, System.MidpointRounding.AwayFromZero), 1, 127);
         }
 
-        private static bool IsTimeKeeper(GeneralMidiPercussion p)
+        internal static bool IsTimeKeeper(GeneralMidiPercussion p)
             => p == GeneralMidiPercussion.ClosedHiHat || p == GeneralMidiPercussion.OpenHiHat
             || p == GeneralMidiPercussion.RideCymbal1 || p == GeneralMidiPercussion.RideCymbal2
             || p == GeneralMidiPercussion.RideBell;
 
-        private static bool IsCrash(GeneralMidiPercussion p)
+        internal static bool IsCrash(GeneralMidiPercussion p)
             => p == GeneralMidiPercussion.CrashCymbal1 || p == GeneralMidiPercussion.CrashCymbal2
             || p == GeneralMidiPercussion.ChineseCymbal || p == GeneralMidiPercussion.SplashCymbal;
 
-        private static bool IsKick(GeneralMidiPercussion p)
+        internal static bool IsKick(GeneralMidiPercussion p)
             => p == GeneralMidiPercussion.AcousticBassDrum || p == GeneralMidiPercussion.BassDrum1;
     }
 }

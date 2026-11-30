@@ -75,9 +75,11 @@ bass expr=Block tone=RepeatedNote mode=Off         # añade TEST_Bass a Conito s
   - `expr`, `rate`, `sched`, `phrase`, `every` y `inst`;
   - el bloque de escucha: `mode`, `thr`, `max`, `stab`, `lanes`, `boost`, `cut`, `fill`, `entry`, `close`, `fullChord`, `fullBoost` y `avoid`;
   - **`lines=off|on|top|double|seconds|root|low|card`**, el planificador de líneas de WH-1a. `noseconds` se lee como `on`.
-  - **`push=off|8|16 restrike=on|off breath=off|16|8 pushdens=0..1`**, el ritmo armónico de WH-1b.
+  - **`push=off|8|16|swing restrike=on|off breath=off|16|8 pushdens=0..1`**, el ritmo armónico de WH-1b (`swing` es de WH-1d).
+  - **`lead=off|a|b|c leadevery=1|2`**, la preparación de WH-1d (a = en el tiempo, b = un tiempo antes, c = una semicorchea antes; `leadevery=2`, cambios alternos).
 - **`bass`** acepta lo mismo que `chords` salvo `rate`, `lines` y las de ritmo armónico, y añade `tone`, `pstyle`, `ptech`, `psnare`, `pdead`, `pseed`, `variant` y `hrfollow=on|off`.
 - **Lista completa y al día de claves y herramientas:** `D:\Projects\ALWTTT25\Docs\reference\Herramientas_de_prueba.md`.
+- **`drums card=… who=… pattern=…`** (WH-1d) añade la batería (TEST_Rhythm en Robot C2 por defecto; `_` = espacio en `who`) y cómo marca el empuje: `kick=off|move|add crash=off|all|alt|phrase hat=keep|mute snare=on|off openhat=on|off setup=on|off leadin=on|off fills=N`. En una prueba B, escribe todas las claves, para que no se cuelen los valores de la carta.
 - **`melody card=… who=…`** añade una carta de melodía.
 
 Todo es solo para ese render: las cartas no se tocan. Con las dos columnas pegadas, «Render both» y «⇄ Toggle A/B».

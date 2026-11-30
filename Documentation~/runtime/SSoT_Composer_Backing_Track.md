@@ -1233,8 +1233,10 @@ baseVelocity, segStart)` runs on the planned hits of ONE figure segment:
 (Off / Eighth / Sixteenth = 0 / 0.5 / 0.25 beat), `restrike` (false), `breath`
 (Off / Sixteenth / Eighth = 0 / 0.25 / 0.5 beat), `density` (0..1, default 1).
 `IsActive` = any of the first three set; `HarmonicRhythmPlanner.FromCard`
-returns null otherwise. Sixteenth stays an option but is not recommended until
-the drums mark the push (ear test S ✗, in-game test 14 ✗; WH-1d).
+returns null otherwise. Sixteenth needs the drums to mark the push (ear test
+S ✗, WH-1b in-game test 14 ✗; with the WH-1d drums it works: WH-1d in-game
+test 12). WH-1d appends `SwingEighth` (= 3, a third of a beat), `lead` and
+`leadEvery` (§8.9.1).
 
 **Wiring.**
 - `ChordTrackComposer.ComposeCore` resolves the options once per render
@@ -1253,7 +1255,8 @@ the drums mark the push (ear test S ✗, in-game test 14 ✗; WH-1d).
   restrikes=`.
 
 The bass recomputes the same plan from the published options
-(`SSoT_Composer_Bass_Track.md` §3.10). The drums do not read it yet (WH-1d).
+(`SSoT_Composer_Bass_Track.md` §3.10). The drums read the prepass plan
+(§8.9.1, Rhythm SSoT §3quater).
 
 **Card Bench recipe keys (ALWTTT):** `chords … push=off|8|16 restrike=on|off
 breath=off|16|8 pushdens=0..1`, `bass … hrfollow=on|off`.
@@ -1263,12 +1266,58 @@ push, second pass, no push off-beat or after a short chord, density hash,
 breath, phrase data, re-strike, `FromCard` off, tiling, the push carrying the
 next chord, the push stab, arpeggio, re-strike split, later segment not
 pushed, off byte-identical, chords and bass on the same instants, bass not
-following). **Suite result not yet reported by Claudio.**
+following). Suite green (Claudio, 2026-11-28).
 
 **Listening verdicts:** `research/2026-11-28-wh1b-pruebas/`. Ear page 24 ✓,
 1 ~, 1 ✗ (the sixteenth without drums). In-game 13 ✓, 5 ~, 1 ✗ on the Card
 Bench: approved, no code change asked; the ~ and ✗ ask for drums that mark
 the push (WH-1d) and a stronger breath (tests 10–11, with `breath=16`).
+
+### 8.9.1 Prepass, swing and lead-in (WH-1d, 2026-11-30)
+
+The drums compose in PASS 0, before the chords (PASS 2), so they cannot read
+`GenContext.harmonicRhythm`. WH-1d adds a side-effect-free **prepass** (D1 = A′).
+
+**Prepass.** Before PASS 0, on both orchestrator paths (song and single part),
+`SongOrchestrator.PrepassHarmonicRhythm` takes the first Backing track, in list
+order, whose card has an active `harmonicRhythm` block, and calls
+`ChordTrackComposer.PrepassHarmonicRhythm(part, cfg, ctx, trackSeed,
+patternOverride, out options)`. It mirrors steps 0–2c of `ComposeCore`
+without side effects: render override → the card's `PickProgressionOverride`
+with `new System.Random(trackSeed)` (the same first draw the track rng makes) →
+shared cache / host default → `TrackParameters.Pattern` →
+`NormalizeProgressionForPartIfNeeded`. It plans with the same options
+(`ResolveSchedule` phrase length) and the same `BuildEvents` + `Plan` calls and
+stores the result in `GenContext.harmonicRhythmPlan`. The procedural harmony
+path (no progression asset) has no prepass plan: the drums do not mark it.
+Log (`logGenerator`): `WH-1d prepass … pushed=N/M leads=K`.
+
+**Chords and bass do not read the prepass plan.** They still compute their own
+plan with the same function and inputs, so WH-1b stays byte-identical
+(test-pinned: `ChordsAndBass_OfWH1b_DoNotChange_WhenTheDrumsMark`; the kick
+lands on the chords' push instants: `Kick_LandsOnTheChordsPushInstants`).
+
+**Swing (D7).** `Anticipation.SwingEighth = 3`: the push sounds a third of a
+beat early (the swung &). Approved by ear (O; in-game 11, «Excelente x2»).
+
+**Lead-in (D5).** `HarmonicRhythmSettings.lead` (`Off` default / `OnBeat` /
+`BeatBefore` / `Sixteenth`) and `leadEvery` (`EveryChange` / `AlternateChanges`).
+At the end of `Plan`, every pushed entry gets `pushIndex` (0, 1, 2… over the
+pushed entries) and, when `lead` is on (with `AlternateChanges`, only on even
+`pushIndex`), `leadAt = LeadBeat(at, lead)`: OnBeat = the last whole beat
+strictly before `at`; BeatBefore = `at − 1`; Sixteenth = `at − 0.25`. The
+lead-in is dropped unless it falls at least half a beat after the previous
+entry's `at`. `Entry.HasLead`. The bass plays a dead note there (Bass SSoT
+§3.10) and the drums a ghost kick (Rhythm SSoT §3quater). By ear: BeatBefore
+is the clearest (W; in-game 16–17); OnBeat is not heard in rock in the game
+(18 ~); Sixteenth is overdone on every change and fine on alternate ones (19).
+
+**Card Bench recipe keys (ALWTTT):** `chords … push=off|8|16|swing
+lead=off|a|b|c leadevery=1|2`; the drums line is in Rhythm SSoT §3quater.
+
+**Tests:** `Tests/Editor/DrumPushPlannerTests.cs` (`SwingEighth_IsAThirdOfABeat`,
+`LeadBeat_ThreePlaces`, `Plan_LeadIns_OnPushedChangesOnly_EveryOtherWhenAsked`
+and the orchestrator tests). Suite green (Claudio, 2026-11-30).
 
 ## 9. Update triggers
 

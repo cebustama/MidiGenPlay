@@ -1081,6 +1081,57 @@ namespace MidiGenPlay.Composition
             return HarmonicRhythmPlanner.Index(plan);
         }
 
+        /// <summary>
+        /// WH-1d (D1 = A′): the plan this Backing track WILL compute, worked out
+        /// BEFORE any track composes so the drums (PASS 0) can mark it. Mirrors
+        /// ComposeCore steps 0–2c — render override → card pick → shared cache /
+        /// host default → TrackParameters.Pattern → TS normalization — and
+        /// ComposeCore's options, with NO side effects: its own rng seeded like
+        /// the track's (the card pick is the track rng's first draw), nothing
+        /// published, the part untouched. Tonality adoption and requality change
+        /// qualities, never timing, so they are skipped. Null when the card has
+        /// no plan or no progression resolves (procedural path: the drums do
+        /// not mark, the chords and bass behave as in WH-1b).
+        /// SongOrchestratorHarmonicRhythmPrepassTests pins plan equality.
+        /// </summary>
+        internal List<HarmonicRhythmPlanner.Entry> PrepassHarmonicRhythm(
+            SongConfig.PartConfig part, SongConfig.PartConfig.TrackConfig cfg,
+            MidiGenerator.GenContext ctx, int trackSeed, PatternDataSO patternOverride,
+            out HarmonicRhythmPlanner.Options? options)
+        {
+            options = null;
+            var backingStyle = cfg?.Parameters?.Style as BackingCardConfigSO;
+            if (part == null || backingStyle?.harmonicRhythm == null || !backingStyle.harmonicRhythm.IsActive)
+                return null;
+
+            var schedule = ResolveSchedule(backingStyle.articulationSchedule, trackSeed);
+            options = HarmonicRhythmPlanner.FromCard(backingStyle.harmonicRhythm,
+                schedule == ArticulationSchedule.HoldThenTurn ? backingStyle.articulationPhraseBars : 4,
+                trackSeed);
+            if (options == null) return null;
+
+            ChordProgressionData prog = patternOverride as ChordProgressionData;
+            if (prog == null)
+                prog = backingStyle.PickProgressionOverride(new System.Random(trackSeed),
+                    part.TimeSignature, _settings, out _, verbose: false);
+            if (prog == null)
+                prog = ctx?.GetProgressionForPart?.Invoke(part)
+                       ?? cfg.Parameters?.Pattern as ChordProgressionData;
+            if (prog == null || prog.events == null || prog.events.Count == 0) return null;
+            prog = NormalizeProgressionForPartIfNeeded(part, prog);
+            if (prog.events == null || prog.events.Count == 0) return null;
+
+            int beatsPerBar = TimeSignatureProperties[part.TimeSignature].BeatsPerMeasure;
+            int stepsPerBeat = Mathf.Max(1, prog.subdivisions);
+            int stepsPerMeasure = beatsPerBar * stepsPerBeat;
+            int partTotalSteps = Mathf.Max(1, part.Measures) * stepsPerMeasure;
+            int patternTotalSteps = Mathf.Max(1, prog.Measures) * stepsPerMeasure;
+            var events = HarmonicRhythmPlanner.BuildEvents(
+                prog.events.Select(e => (Mathf.Max(0, e.startStep), e.lengthSteps)),
+                stepsPerBeat, patternTotalSteps, partTotalSteps);
+            return HarmonicRhythmPlanner.Plan(events, beatsPerBar, options.Value, prog.events.Count);
+        }
+
         internal static string RomanSequence(ChordProgressionData prog)
         {
             if (prog == null || prog.events == null || prog.events.Count == 0)

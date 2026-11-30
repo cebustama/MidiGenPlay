@@ -1324,15 +1324,27 @@ planner is pure, so chords and bass push on the same instants (test-pinned:
   (WH-1c/d).
 
 **Heard.** In-game test 19 (Phrases with the plan): approved, but the bass
-stops coinciding with the kick, which stays on the beat; WH-1d (the drums read
-the plan) closes that.
+stops coinciding with the kick, which stays on the beat. Closed by WH-1d: with
+the drums marking the push, a Phrases bass with `followHarmonicRhythm` off
+follows the kick again (WH-1d in-game test 20, «ahora sí»).
 
-**Consumer duty (ALWTTT), open.** A following bass now depends on the Backing
-card's `harmonicRhythm` block. `SongConfigBuilder.ListenSegment` folds the
-Backing hash into the bass hash only for claims (`|bx:`), so a cached bass
-stem may not be recomposed when only the Backing's harmonic rhythm changes.
-No game card turns the block on yet (only the Card Bench); check before one
-does.
+**Lead-in dead note (WH-1d, D5).** When the plan carries a lead-in
+(`Entry.leadAt`, Backing SSoT §8.9.1), normal figures pass their planned hits
+through `HarmonicRhythmPlanner.ApplyLeadIns(hits, plan, segStart, segEnd)`
+after `Apply`: the hit sounding at `leadAt` is cut there and a dead note
+(`LeadDeadVelocity` 36, `LeadDeadBeats` 1/16 beat, same `NoteIndex`) is added.
+No lead-in in range = the same hits (byte-identical). Phrases and Pocket do not
+play it. Test-pinned: `LeadIn_BassDeadNote_AndGhostKick_OneBeatBeforeThePush`.
+
+**Pocket follows the moved kick (WH-1d).** SlapPocket reads the drums'
+published onsets, which now include the push kick (Rhythm SSoT §3quater):
+`PocketBass_FollowsTheMovedKick`. It may also follow a ghost lead-in kick.
+
+**Consumer duty (ALWTTT), closed (WH-1d, D6).** `SongConfigBuilder` appends
+`HarmonicRhythmSegment` to the stem key: for a bass that follows the plan (or
+has no bass card) and for drums that mark it, `|hr:` + the hashes of the
+Backing tracks with an active plan; "" otherwise, so keys without a plan do
+not change.
 
 ## 4. MIDI plumbing
 
@@ -1358,7 +1370,8 @@ Update this document when any of the following change:
 - the phrase planner, its templates, seed derivation, card fields or the
   importer's field mapping change (§3.9); keep the JS = C# parity green.
 - the harmonic-rhythm reading changes (§3.10): `followHarmonicRhythm`, which
-  modes read the plan, the Phrases anchor move or `ChordEv.planned`.
+  modes read the plan, the Phrases anchor move, `ChordEv.planned` or the
+  lead-in dead note (`ApplyLeadIns`).
 - the chord-tone walk changes (§3.6): the opt-in surface, the voicing
   construction (tone set, anchoring, stacking), the zero-new-draws property,
   or the `ArpeggioFits` monophony guard,
