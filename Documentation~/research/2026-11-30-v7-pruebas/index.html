@@ -1,0 +1,2385 @@
+<title>V7 · La voz escucha</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Hoja de pruebas V7 (formato de V4 y WH-1a). */
+:root{
+  --paper:#eef1f4; --sheet:#f8fafb; --ink:#17202b; --muted:#5b6675; --line:#c9d1da;
+  --marker:#d9a400; --marker-ink:#4a3800; --chord:#2f4fa8; --drum:#b8325f; --bass:#2c7a6b; --fill:#8a95a5; --bad:#b4442c; --good:#2c7a4b; --mid:#a8741a;
+  --f-display:"Big Shoulders Display","Arial Narrow",Impact,sans-serif;
+  --f-body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --paper:#12161c; --sheet:#1a2028; --ink:#e6eaf0; --muted:#98a3b3; --line:#323b47;
+  --marker:#f2c94c; --marker-ink:#1a1400; --chord:#8fa8ff; --drum:#ff7aa6; --bass:#5fd0b8; --fill:#7c8696; --bad:#ff8a6b; --good:#6fd39a; --mid:#e8b960; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --paper:#12161c; --sheet:#1a2028; --ink:#e6eaf0; --muted:#98a3b3; --line:#323b47;
+  --marker:#f2c94c; --marker-ink:#1a1400; --chord:#8fa8ff; --drum:#ff7aa6; --bass:#5fd0b8; --fill:#7c8696; --bad:#ff8a6b; --good:#6fd39a; --mid:#e8b960; color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.55 var(--f-body);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 64px}
+main{max-width:1040px;margin:0 auto;display:grid;gap:40px}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;line-height:1.02;margin:0;letter-spacing:.01em}
+h1{font-size:clamp(40px,7vw,76px);font-weight:800;text-transform:uppercase}
+h2{font-size:clamp(28px,4vw,40px);font-weight:800;text-transform:uppercase}
+p{margin:0}
+.read{max-width:70ch}
+.eyebrow{font:500 12px/1.4 var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+code,.mono{font-family:var(--f-mono);font-size:.9em}
+header.hero{padding-block:44px 8px;display:grid;gap:16px;border-bottom:3px solid var(--ink)}
+.facts{display:flex;flex-wrap:wrap;gap:6px 22px;font:13px/1.5 var(--f-mono);color:var(--muted)}
+.facts b{color:var(--ink);font-weight:500}
+section{display:grid;gap:16px}
+.group-head{display:grid;gap:6px;border-top:3px solid var(--ink);padding-top:14px}
+.cases{display:grid;gap:12px}
+.case{background:var(--sheet);border:1px solid var(--line);border-radius:6px;padding:14px 16px;display:grid;gap:10px;min-width:0}
+.case.playing{border:2px solid var(--ink);padding:13px 15px}
+.chead{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline}
+.cid{font:800 34px/1 var(--f-display);min-width:1.1em}
+.ctitle{font-weight:600;font-size:16px}
+.tag{font:600 10px var(--f-mono);letter-spacing:.06em;padding:1px 6px;border-radius:2px;border:1px solid currentColor;text-transform:uppercase}
+.tag.motor{color:var(--good)} .tag.var{color:var(--chord)} .tag.ref{color:var(--muted)}
+.cwhat{font-size:14px;max-width:75ch}
+.cfacts{font:12px var(--f-mono);color:var(--muted);display:flex;flex-wrap:wrap;gap:4px 16px}
+.cfacts b{color:var(--ink);font-weight:500}
+.roll{overflow-x:auto}
+.roll svg{display:block;width:100%;min-width:560px;height:auto}
+svg text{font-family:var(--f-mono)}
+.vtext{font:12px/1.6 var(--f-mono);color:var(--muted);display:grid;gap:2px}
+.vtext b{color:var(--ink);font-weight:500}
+.vtext .t{color:var(--chord)} .vtext .a{color:var(--marker)} .vtext .k{color:var(--drum)}
+.crow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn{font:500 13px var(--f-body);border:1px solid var(--line);background:var(--paper);color:var(--ink);padding:6px 12px;border-radius:3px;cursor:pointer}
+.btn[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.btn.on[aria-pressed="true"]{background:var(--chord);border-color:var(--chord);color:var(--sheet)}
+.rate{display:inline-flex;gap:4px;margin-left:auto}
+.rate .btn{font-family:var(--f-mono);min-width:38px}
+.rate .btn[data-r="ok"][aria-pressed="true"]{background:var(--good);border-color:var(--good);color:var(--sheet)}
+.rate .btn[data-r="meh"][aria-pressed="true"]{background:var(--mid);border-color:var(--mid);color:var(--sheet)}
+.rate .btn[data-r="no"][aria-pressed="true"]{background:var(--bad);border-color:var(--bad);color:var(--sheet)}
+input.nota{flex:1 1 220px;min-width:0;font:14px var(--f-body);padding:6px 10px;border:1px solid var(--line);border-radius:3px;background:var(--paper);color:var(--ink)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--marker);outline-offset:2px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--muted)}
+.legend span{display:inline-flex;gap:6px;align-items:center}
+.sw{width:16px;height:10px;display:inline-block;border-radius:2px}
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--paper);border-bottom:1px solid var(--line);padding-block:10px;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--paper)}
+.bar .now{font:500 13px var(--f-mono);color:var(--muted)}
+.bar .now b{color:var(--ink)}
+.bar label{font:13px var(--f-body);color:var(--muted);display:inline-flex;gap:6px;align-items:center}
+.out{background:var(--ink);color:var(--paper);border-radius:6px;padding:18px;display:grid;gap:10px}
+.out pre{margin:0;white-space:pre-wrap;word-break:break-word;font:13px/1.5 var(--f-mono)}
+.out .btn{background:var(--marker);color:var(--marker-ink);border-color:var(--marker);font-weight:600}
+.dec{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:8px}
+.dec div{border:1px solid var(--line);background:var(--sheet);border-radius:4px;padding:8px 12px;font-size:14px;min-width:0}
+.dec b{font-family:var(--f-mono)}
+@media (prefers-reduced-motion: reduce){*{transition:none!important}}
+.lanes text{font-size:11px}
+.hrkey{display:flex;flex-wrap:wrap;gap:4px 16px;font:12px var(--f-mono);color:var(--muted)}
+:root{--mel:#7b3fb3}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--mel:#c79bff}}
+:root[data-theme="dark"]{--mel:#c79bff}
+</style>
+<main>
+<header class="hero">
+  <span class="eyebrow">MidiGenPlay · V7 · la melodía escucha a la banda · 2026-11-30</span>
+  <h1>La voz escucha</h1>
+  <p class="read">Hasta ahora la melodía iba por su cuenta: la batería, el bajo y los acordes ya se escuchan entre sí (V4, WH-1b, WH-1d), pero la voz no. En cada caso, <b>▶ Hoy</b> es la melodía del modo figura tal cual sale, y <b>▶ Escucha</b> es la misma melodía después de escuchar a la banda, con el comportamiento del caso. La banda suena igual en los dos botones (salvo en la referencia X).</p>
+  <div class="facts">
+    <span>Melodía: <b>el planificador real del Taller de melodías</b> (Zig-zag, celdas, sus reglas), 8 compases</span>
+    <span>Batería: <b>patrones reales</b> FF_Rock8c, SP_Funk8c, FF_DiscoPulse</span>
+    <span>Acentos con los pesos del motor (AccentDeriver): fuerte = 0,6 o más</span>
+    <span>Acordes en bloque con el voicing de WH-1a; empuje de WH-1b marcado por la batería de WH-1d</span>
+  </div>
+</header>
+
+<section>
+  <h2>Qué se ve</h2>
+  <div class="legend">
+    <span><i class="sw" style="background:var(--mel)"></i>melodía que escucha</span>
+    <span><i class="sw" style="border:1.5px dashed var(--muted)"></i>melodía de hoy</span>
+    <span><i class="sw" style="background:var(--drum)"></i>batería</span>
+    <span><i class="sw" style="background:var(--chord)"></i>acordes</span>
+    <span><i class="sw" style="background:var(--bass)"></i>bajo</span>
+    <span>● acento fuerte · ▒ fill · ▲ nota movida · ═ alargada · = unísono · ! ajustada al acorde</span>
+  </div>
+  <p class="read">La melodía se dibuja con altura (más arriba, más aguda). La línea punteada amarilla marca dónde suena un cambio empujado. Las decisiones D0, D1, D4 y D5 ya están tomadas; esta página decide <b>D2</b> (qué hace la voz con la batería) y <b>D3</b> (hueco o unísono con acordes y bajo).</p>
+  <div class="dec" id="dec"></div>
+</section>
+
+<div class="bar">
+  <button class="btn" id="stop" type="button">■ Parar</button>
+  <label><input type="checkbox" id="mMel" checked> voz</label>
+  <label><input type="checkbox" id="mDrums" checked> batería</label>
+  <label><input type="checkbox" id="mBass" checked> bajo</label>
+  <label><input type="checkbox" id="mChords" checked> acordes</label>
+  <label>BPM <select id="bpm"><option value="0" selected>el del patrón</option><option>80</option><option>96</option><option>110</option><option>123</option></select></label>
+  <span class="now" id="now">Nada sonando</span>
+  <span class="now" id="count"></span>
+</div>
+
+<div id="groups" style="display:grid;gap:40px"></div>
+
+<section>
+  <h2>Resultados</h2>
+  <div class="out">
+    <pre id="result">Aún sin notas.</pre>
+    <div class="crow"><button class="btn" id="copy" type="button">Copiar resultados</button><span id="copied" class="mono"></span></div>
+  </div>
+  <p class="read">El sonido es un sinte simple del navegador: sirve para oír dónde caen las notas y los golpes, no el timbre (la voz de Zig vendrá en el Banco de cartas). La melodía de cada caso sale de la misma semilla en los dos botones.</p>
+</section>
+</main>
+<script>
+// WH-1a · planificador de líneas (prototipo en JS para la página de oído).
+// Es el diseño que se porta a C#: función pura, sin sorteos; la semilla solo
+// desempata por hash (FNV-1a), como ModulationPlanner.
+// También trae el voicer actual (BasicVoiceLeadingVoicer) portado tal cual,
+// para el «Apagado».
+
+// ---------------- teoría ----------------
+const QUAL = {
+  maj: [0, 4, 7], min: [0, 3, 7], dim: [0, 3, 6],
+  maj7: [0, 4, 7, 11], m7: [0, 3, 7, 10], dom7: [0, 4, 7, 10], m7b5: [0, 3, 6, 10],
+  m9: [0, 3, 7, 10, 14], maj9: [0, 4, 7, 11, 14], dom9: [0, 4, 7, 10, 14],
+  m11: [0, 3, 7, 10, 14, 17] // variante D5: no existe en MusicTheory.ChordQuality
+};
+const QSYM = { maj: "", min: "m", dim: "°", maj7: "maj7", m7: "m7", dom7: "7", m7b5: "m7♭5", m9: "m9", maj9: "maj9", dom9: "9", m11: "m11" };
+const PCN = ["C", "D♭", "D", "E♭", "E", "F", "F♯", "G", "A♭", "A", "B♭", "B"];
+const PCES = ["do", "re♭", "re", "mi♭", "mi", "fa", "fa♯", "sol", "la♭", "la", "si♭", "si"];
+function mkChord(root, q, bars) {
+  const ivs = QUAL[q];
+  return { root, q, bars, ivs, pcs: ivs.map(i => (root + i) % 12), name: PCN[root] + QSYM[q] };
+}
+const pcOf = m => ((m % 12) + 12) % 12;
+const octOf = m => Math.floor(m / 12) - 1;           // DryWetMidi: C4 = 60
+const midiOf = (pc, oct) => 12 * (oct + 1) + pc;
+const noteEs = m => PCES[pcOf(m)] + octOf(m);
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const sign = v => (v > 0) - (v < 0);
+
+// FNV-1a 32 bits → [0,1). Solo desempata.
+function hash01(...xs) {
+  let h = 0x811c9dc5;
+  for (const x of xs) { let v = (x | 0) >>> 0; for (let k = 0; k < 4; k++) { h ^= v & 255; h = Math.imul(h, 0x01000193) >>> 0; v >>>= 8; } }
+  return h / 4294967296;
+}
+
+// ---------------- APAGADO: BasicVoiceLeadingVoicer (VoiceLeading.cs) ----------------
+const VL = { useInv: true, useDrop2: true, wMove: 1, wCommon: .25, wSpace: .10, minGap: 3, maxGap: 12, maxShift: 1, wShift: 1.5 };
+const INST = { omin: 3, omax: 7 }; // Piano 1.asset
+// Mathf.RoundToInt = Math.Round (mitades al par)
+function roundEven(x) { const f = Math.floor(x), d = x - f; if (d > .5) return f + 1; if (d < .5) return f; return f % 2 === 0 ? f : f + 1; }
+function vlCands(pcs) {
+  const out = [pcs.slice()];
+  if (!VL.useInv) return out;
+  for (let i = 1; i < pcs.length; i++) out.push(pcs.map((_, k) => pcs[(k + i) % pcs.length]));
+  if (VL.useDrop2 && pcs.length >= 3) { const b = pcs.slice();[b[0], b[1]] = [b[1], b[0]]; out.push(b); }
+  return out;
+}
+function vlTargetOct(last) {
+  if (last && last.length) { const avg = last.reduce((s, m) => s + octOf(m), 0) / last.length; return clamp(roundEven(avg), INST.omin, INST.omax); }
+  return Math.trunc((INST.omin + INST.omax) / 2);
+}
+function vlRealize(pcs, near) {
+  const minO = INST.omin - 1, maxO = INST.omax - 1; let oct = near, prev = null; const out = [];
+  for (const pc of pcs) {
+    let n = midiOf(pc, oct);
+    if (prev != null && n <= prev) { while (n <= prev) n = midiOf(pc, ++oct); }
+    n = midiOf(pc, clamp(octOf(n), minO, maxO));
+    out.push(n); prev = n;
+  }
+  return out;
+}
+function vlScore(last, next) {
+  let s = 0, move = 0, common = 0;
+  if (last && last.length) {
+    const pairs = Math.min(last.length, next.length);
+    for (let i = 0; i < pairs; i++) { move += Math.abs(last[i] - next[i]); if (last[i] === next[i]) common++; }
+    s += VL.wMove * move; s -= VL.wCommon * common;
+  }
+  for (let i = 1; i < next.length; i++) {
+    const gap = next[i] - next[i - 1];
+    if (gap < VL.minGap) s += VL.wSpace * (VL.minGap - gap);
+    if (gap > VL.maxGap) s += VL.wSpace * (gap - VL.maxGap);
+  }
+  if (last && last.length) {
+    const la = last.reduce((a, m) => a + octOf(m), 0) / last.length, na = next.reduce((a, m) => a + octOf(m), 0) / next.length;
+    const ex = Math.max(0, Math.abs(na - la) - VL.maxShift);
+    if (ex > 0) s += VL.wShift * ex * 12;
+  }
+  return s;
+}
+function voiceOff(chords) {
+  let last = null; const out = [];
+  for (const c of chords) {
+    const t = vlTargetOct(last);
+    const reals = vlCands(c.pcs).map(p => vlRealize(p, t));
+    let bi = 0, bs = Infinity;
+    reals.forEach((r, i) => { const s = vlScore(last, r); if (s < bs) { bs = s; bi = i; } });
+    last = reals[bi];
+    out.push(last.map(m => ({ m, role: "off" })));
+  }
+  return out;
+}
+
+// ---------------- ENCENDIDO: el planificador de líneas ----------------
+// Constantes (las mismas irán al C#).
+const PL = {
+  bandBelowC: 2,      // franja: L = do de la octava central − 2 (si♭4 con el piano)
+  anchorLo: 3, anchorHi: 14, // el ancla vive en [L+3, L+14] (una sola altura por clase)
+  topClear: 3,        // la voz de arriba queda ≥ 3 semitonos sobre el ancla (y la contramelodía ≥ 3 debajo)
+  fillClear: 3,       // ninguna nota de relleno a 2 semitonos o menos bajo la voz de arriba (que respire, ep. 2)…
+  //                     …salvo la vecina del ancla a un semitono: es la tensión «igual y opuesta» (ep. 3)
+  guideDrop: 7,       // la 3.ª, la 7.ª o la extensión que no cabe en la franja puede bajar hasta 7 semitonos más
+  counterHold: .25,   // castigo (× Wk × intensidad) por contramelodía quieta: que camine
+  topHi: 16,          // techo de la voz de arriba: L+16
+  topPref: 12,        // centro preferido de la voz de arriba: L+12
+  counterLo: -3,      // suelo de la contramelodía y el relleno: L−3
+  counterPref: 2,     // centro preferido de la contramelodía: L+2
+  Wc: 4,              // castigo por ir en paralelo con las fundamentales (× intensidad)
+  hold: .4,           // fracción del castigo si la voz de arriba se queda quieta
+  Wk: 3,              // castigo por contramelodía en paralelo con la voz de arriba
+  rootPen: .5,        // la fundamental como nota de arriba o de la contramelodía
+  homeEnd: 2,         // el último acorde no cierra arriba en una nota del acorde casa
+  regW: .05,          // tirón hacia el centro preferido
+  maxUpper: 5,        // máximo de notas por encima de la fundamental opcional
+  clusterBonus: .8,   // premio por una segunda junto al ancla
+  semiPen: 1.5        // castigo por un semitono entre dos notas que no son el ancla
+};
+
+function stepCost(a) { return a <= 2 ? a * .5 : 1 + (a - 2) * 1.5; }
+
+// opts: { L, seed, anchor, contrary, counter, dropRoot, anchorDouble, anchorTop, cluster, fixedIntensity }
+function planLines(chords, opts) {
+  const o = Object.assign({ seed: 12345, anchor: true, contrary: true, counter: true, dropRoot: true, anchorDouble: false, anchorTop: false, cluster: true, fixedIntensity: null }, opts);
+  const L = o.L, n = chords.length, home = chords[0];
+  // La fundamental se suelta (la toca el bajo) solo en acordes de 4+ notas: una tríada sin fundamental se queda en dos.
+  const drops = c => o.dropRoot && new Set(c.pcs).size >= 4;
+  const has = (c, pc) => c.pcs.includes(pc);
+
+  // 1 · la brújula: intensidad por transición (i → i+1, en bucle)
+  const inten = [], dir = [], ic = [];
+  for (let i = 0; i < n; i++) {
+    const a = chords[i], b = chords[(i + 1) % n];
+    const common = new Set(a.pcs.filter(p => has(b, p))).size;
+    inten.push(o.fixedIntensity != null ? o.fixedIntensity : 1 - common / Math.min(new Set(a.pcs).size, new Set(b.pcs).size));
+    const d = (b.root - a.root + 12) % 12;
+    dir.push(d === 0 ? 0 : d <= 6 ? 1 : -1);
+    ic.push(Math.min(d, 12 - d));
+  }
+
+  // 2 · el ancla: la nota común que dura más acordes seguidos
+  const anchorPc = new Array(n).fill(null);
+  if (o.anchor) {
+    const pref = p => {
+      if (!has(home, p)) return 0;
+      const iv = (p - home.root + 12) % 12;
+      if (iv === 0) return 1;
+      const k = home.ivs.find(x => x % 12 === iv);
+      if (k === 10 || k === 11) return 3.3;   // 7.ª
+      if (k === 14) return 3.2;               // 9.ª
+      if (k === 17) return 3.1;               // 11.ª
+      return 2;                               // resto del acorde casa > su fundamental
+    };
+    let i = 0;
+    while (i < n) {
+      let best = null;
+      for (const p of new Set(chords[i].pcs)) {
+        let run = 1; while (i + run < n && has(chords[i + run], p)) run++;
+        const sc = run * 10 + pref(p) + hash01(o.seed, 11, i, p) * 1e-3;
+        if (!best || sc > best.sc) best = { p, run, sc };
+      }
+      if (best.run >= 2) { for (let k = 0; k < best.run; k++) anchorPc[i + k] = best.p; i += best.run; }
+      else i++;
+    }
+  }
+  const anchorM = anchorPc.map(p => p == null ? null : (() => { for (let m = L + PL.anchorLo; m <= L + PL.anchorHi; m++) if (pcOf(m) === p) return m; })());
+
+  // 3 · la voz de arriba (programación dinámica sobre toda la progresión, en bucle)
+  const topCands = chords.map((c, i) => {
+    const a = anchorM[i];
+    if (o.anchorTop && a != null) return [a];
+    const lo = a != null ? a + PL.topClear : L + 5, hi = L + PL.topHi;
+    let cs = []; for (let m = lo; m <= hi; m++) if (has(c, pcOf(m))) cs.push(m);
+    if (!cs.length && a != null) cs = [a];
+    if (!cs.length) for (let m = L + 2; m <= hi + 2; m++) if (has(c, pcOf(m))) cs.push(m);
+    return cs;
+  });
+  const topUnary = (i, m) => PL.regW * Math.abs(m - (L + PL.topPref)) + (pcOf(m) === chords[i].root ? PL.rootPen : 0)
+    + (i === n - 1 && !has(home, pcOf(m)) ? PL.homeEnd : 0) + hash01(o.seed, 21, i, m) * 1e-3;
+  const topTrans = (t, x, y) => {
+    const d = y - x; let c = stepCost(Math.abs(d));
+    if (o.contrary && dir[t] !== 0) {
+      if (d !== 0 && sign(d) === dir[t]) c += PL.Wc * inten[t];
+      if (d === 0) c += PL.Wc * inten[t] * PL.hold;
+    }
+    return c;
+  };
+  const top = cyclicDP(topCands, topUnary, topTrans);
+
+  // 4 · la contramelodía interior (en contra de la voz de arriba)
+  let counter = new Array(n).fill(null);
+  if (o.counter) {
+    const cc = chords.map((c, i) => {
+      const ref = anchorM[i] != null ? Math.min(anchorM[i], top[i]) : top[i];
+      const hi = ref - PL.topClear, lo = L + PL.counterLo, out = [];
+      for (let m = lo; m <= hi; m++) {
+        const p = pcOf(m);
+        if (!has(c, p) || p === pcOf(top[i]) || (anchorPc[i] != null && p === anchorPc[i])) continue;
+        if (drops(c) && p === c.root) continue;
+        out.push(m);
+      }
+      return out.length ? out : [null];
+    });
+    const cu = (i, m) => m == null ? 3 : PL.regW * Math.abs(m - (L + PL.counterPref)) + (pcOf(m) === chords[i].root ? PL.rootPen : 0) + hash01(o.seed, 31, i, m) * 1e-3;
+    const ct = (t, x, y) => {
+      if (x == null || y == null) return 0;
+      const d = y - x, dTop = top[(t + 1) % n] - top[t]; let c = stepCost(Math.abs(d));
+      if (dTop !== 0 && d !== 0 && sign(d) === sign(dTop)) c += PL.Wk * (.5 + inten[t]);
+      if (dTop === 0 && d === 0) c += PL.Wk * .5 * inten[t];
+      if (d === 0) c += PL.Wk * PL.counterHold * inten[t];
+      return c;
+    };
+    counter = cyclicDP(cc, cu, ct);
+  }
+
+  // 5 · el relleno, acorde por acorde, dentro de la franja
+  const out = []; let prev = null;
+  for (let i = 0; i < n; i++) {
+    const c = chords[i], notes = [{ m: top[i], role: "top" }];
+    if (anchorM[i] != null && anchorM[i] !== top[i]) notes.push({ m: anchorM[i], role: "anchor" });
+    if (anchorM[i] != null && anchorM[i] === top[i]) notes[0].role = "anchor";
+    if (counter[i] != null) notes.push({ m: counter[i], role: "counter" });
+    const usedPc = new Set(notes.map(x => pcOf(x.m)));
+    const rank = iv => { const v = iv % 12; return (v === 3 || v === 4) ? 0 : (v === 10 || v === 11 || v === 9) ? 1 : (v === 2 || v === 5) ? 2 : (v === 6 || v === 7 || v === 8) ? 3 : 4; };
+    const miss = c.ivs.filter(iv => !(iv % 12 === 0 && (drops(c) || !o.dropRoot)) && !usedPc.has((c.root + iv) % 12)).sort((a, b) => rank(a) - rank(b) || a - b);
+    const topM = top[i];
+    for (const iv of miss) {
+      if (notes.length >= PL.maxUpper && rank(iv) >= 2) continue;
+      const p = (c.root + iv) % 12; let best = null;
+      const floor = L + PL.counterLo - (rank(iv) <= 2 ? PL.guideDrop : 0);
+      const tension = m => o.cluster && anchorM[i] != null && Math.abs(m - anchorM[i]) === 1;
+      for (let m = floor; m <= topM - 1; m++) {
+        if (m > topM - PL.fillClear && !tension(m)) continue;
+        if (!o.cluster && notes.some(x => Math.abs(x.m - m) < 3)) continue; // sin segundas: como minTopInterval = 3 de hoy
+        if (pcOf(m) !== p || notes.some(x => x.m === m)) continue;
+        let s = m < L + PL.counterLo ? 2 : 0; // fuera de la franja solo si no hay otro sitio
+        if (prev) s += .3 * Math.min(...prev.map(x => Math.abs(x.m - m)));
+        for (const x of notes) {
+          const g = Math.abs(x.m - m);
+          if (x.role === "anchor" && g <= 2) s -= o.cluster ? PL.clusterBonus : 0;
+          else if (g === 1) s += PL.semiPen;
+        }
+        s += hash01(o.seed, 41, i, m) * 1e-3;
+        if (!best || s < best.s) best = { m, s };
+      }
+      if (best) notes.push({ m: best.m, role: "fill" });
+    }
+    if (o.anchorDouble && anchorM[i] != null) {
+      const d = anchorM[i] - 12; if (!notes.some(x => x.m === d)) notes.push({ m: d, role: "anchor2" });
+    }
+    if (!o.dropRoot && !notes.some(x => pcOf(x.m) === c.root && x.role !== "top")) {
+      const lowest = Math.min(...notes.map(x => x.m));
+      let r = lowest - 3; while (pcOf(r) !== c.root) r--;
+      notes.push({ m: r, role: "root" });
+    }
+    notes.sort((a, b) => a.m - b.m);
+    out.push(notes); prev = notes;
+  }
+  return { voicings: out, top, anchorM, counter, inten, dir, ic };
+}
+
+// Programación dinámica en bucle: prueba cada candidato del primer acorde,
+// recorre la progresión y suma el regreso al primero. Gana el coste menor;
+// en empate, el primero en orden (candidatos ascendentes).
+function cyclicDP(cands, unary, trans) {
+  const n = cands.length; let best = null;
+  for (const s of cands[0]) {
+    let cost = [unary(0, s)], back = [];
+    let prevC = [s];
+    for (let i = 1; i < n; i++) {
+      const nc = [], nb = [];
+      for (const y of cands[i]) {
+        let bc = Infinity, bk = 0;
+        prevC.forEach((x, k) => { const v = cost[k] + trans(i - 1, x, y); if (v < bc) { bc = v; bk = k; } });
+        nc.push(bc + unary(i, y)); nb.push(bk);
+      }
+      cost = nc; back.push(nb); prevC = cands[i];
+    }
+    let fk = 0, fc = Infinity;
+    prevC.forEach((y, k) => { const v = cost[k] + (n > 1 ? trans(n - 1, y, s) : 0); if (v < fc) { fc = v; fk = k; } });
+    if (!best || fc < best.c - 1e-9) {
+      const path = new Array(n); let k = fk;
+      for (let i = n - 1; i >= 1; i--) { path[i] = cands[i][k]; k = back[i - 1][k]; }
+      path[0] = s; best = { c: fc, path };
+    }
+  }
+  return best.path;
+}
+
+if (typeof module !== "undefined") module.exports = { QUAL, mkChord, voiceOff, planLines, noteEs, pcOf, PL, VL, INST };
+
+// WH-1b · plan de ritmo armónico (prototipo en JS para la página de oído).
+// Es el diseño que se porta a C# (HarmonicRhythmPlanner): función pura, sin
+// sorteos; la semilla solo entra como clave de hash (density < 1).
+// Las figuras son las de ChordArticulator.cs copiadas del código (Block,
+// PerBeat, Offbeat, ArpeggioUp, BassUpperSplit) con su curva de velocidad SD-5.
+
+const HR_EPS = 1e-6;
+
+// ---------------- figuras (ChordArticulator.PlanCore) ----------------
+// Hit = { s, d, v, ni }  ni: -1 acorde entero, -2 voces de arriba, >=0 nota (orden ascendente)
+function hrCurved(pos, bpb, base) {
+  const n = Math.round(pos), on = Math.abs(pos - n) < HR_EPS;
+  const f = on ? (bpb > 0 && (n % bpb) === 0 ? 1.0 : 0.85) : 0.80;
+  return Math.max(1, Math.min(127, Math.round(base * f)));
+}
+function hrFigure(fig, s, d, bpb, nNotes, base) {
+  const end = s + d, H = [];
+  const block = () => [{ s, d, v: Math.max(0, Math.min(127, base)), ni: -1 }];
+  if (fig === "PerBeat") {
+    const pos = []; const fb = Math.ceil(s - HR_EPS);
+    if (fb > s + HR_EPS) pos.push(s);
+    for (let p = fb; p < end - HR_EPS; p += 1) pos.push(p);
+    if (!pos.length) return block();
+    pos.forEach((p, i) => H.push({ s: p, d: (i + 1 < pos.length ? pos[i + 1] : end) - p, v: hrCurved(p, bpb, base), ni: -1 }));
+    return H;
+  }
+  if (fig === "Offbeat") {
+    let p = Math.floor(s + HR_EPS) + .5; while (p < s - HR_EPS) p += 1;
+    for (; p < end - HR_EPS; p += 1) H.push({ s: p, d: Math.min(.5, end - p), v: hrCurved(p, bpb, base), ni: -1 });
+    return H.length ? H : block();
+  }
+  if (fig === "ArpeggioUp") { // rate Eighth
+    const iv = .5; if (nNotes <= 0 || d < iv - HR_EPS) return block();
+    for (let k = 0; ; k++) { const t = s + k * iv; if (t >= end - HR_EPS) break; H.push({ s: t, d: Math.min(iv, end - t), v: hrCurved(t, bpb, base), ni: k % nNotes }); }
+    return H;
+  }
+  if (fig === "BassUpperSplit") {
+    if (nNotes <= 1) return block();
+    let p = Math.floor(s + HR_EPS) + .5; while (p < s - HR_EPS) p += 1;
+    const up = []; for (; p < end - HR_EPS; p += 1) up.push(p);
+    if (!up.length) return block();
+    const low = [s]; const fbar = (Math.floor((s + HR_EPS) / bpb) + 1) * bpb;
+    for (let b = fbar; b < end - HR_EPS; b += bpb) low.push(b);
+    let li = 0, ui = 0;
+    while (li < low.length || ui < up.length) {
+      const takeLow = li < low.length && (ui >= up.length || low[li] <= up[ui] + HR_EPS);
+      if (takeLow) { const q = low[li]; H.push({ s: q, d: (li + 1 < low.length ? low[li + 1] : end) - q, v: hrCurved(q, bpb, base), ni: 0 }); li++; }
+      else { const q = up[ui]; H.push({ s: q, d: Math.min(.5, end - q), v: hrCurved(q, bpb, base), ni: -2 }); ui++; }
+    }
+    return H;
+  }
+  return block(); // Block
+}
+
+// ---------------- el plan (HarmonicRhythmPlanner.Plan) ----------------
+// events: [{ start, len }] en tiempos, de todo el render (todas las vueltas).
+// s: { anticipation: 0|.5|.25, restrike: bool, breath: 0|.25|.5, density: 0..1, phraseBars, seed }
+// cycle: eventos por vuelta.
+function hrPlan(events, bpb, s, cycle) {
+  const o = Object.assign({ anticipation: 0, restrike: false, breath: 0, density: 1, phraseBars: 4, seed: 7 }, s);
+  const n = events.length, P = [];
+  for (let i = 0; i < n; i++) {
+    const e = events[i], prev = i > 0 ? events[i - 1] : null;
+    const onBeat = Math.abs(e.start - Math.round(e.start)) < HR_EPS;
+    let ant = 0, why;
+    if (i === 0) why = "en tierra (primer acorde del render)";
+    else if (!(o.anticipation > 0)) why = "sin anticipación";
+    else if (!onBeat) why = "el cambio no cae en un tiempo";
+    else if (prev.len < 1 - HR_EPS) why = "el acorde anterior dura menos de un tiempo";
+    else if (o.density < 1 && hash01(o.seed, i, 0x4852) >= o.density) why = "sorteo (density)";
+    else { ant = o.anticipation; why = "adelantado"; }
+    let breath = i > 0 ? (o.breath || 0) : 0;
+    if (prev && prev.len - (ant + breath) < .5 - HR_EPS) breath = 0; // que el anterior conserve al menos una corchea
+    const bar = Math.floor(e.start / bpb + 1e-9), pb = Math.max(1, o.phraseBars);
+    P.push({
+      i, nominal: e.start, at: e.start - ant, ant, breath, first: i === 0, why,
+      bar, barInPhrase: bar % pb, turnBar: bar % pb === pb - 1, phrase: Math.floor(bar / pb), pass: Math.floor(i / cycle)
+    });
+  }
+  // ventana de cada evento y re-ataques
+  for (let i = 0; i < n; i++) {
+    const p = P[i], e = events[i];
+    p.winStart = p.at;
+    p.winEnd = i + 1 < n ? P[i + 1].at - P[i + 1].breath : e.start + e.len;
+    p.restrikes = [];
+    if (o.restrike && bpb >= 3) {
+      const off = bpb - 1.5; // & del 3 en 4/4, & del 2 en 3/4
+      for (let b = Math.floor(p.winStart / bpb + 1e-9); b * bpb < p.winEnd - HR_EPS; b++) {
+        const r = b * bpb + off;
+        if (r >= p.winStart + 1 - HR_EPS && r <= p.winEnd - .5 + HR_EPS) p.restrikes.push(r);
+      }
+    }
+  }
+  return P;
+}
+
+// ---------------- aplicar el plan a los golpes de un evento ----------------
+// El golpe que se adelanta (D5): se corta al final de la ventana; el primer golpe
+// del evento se adelanta y queda ligado (o se añade un golpe corto de empuje si
+// la figura no toca en el 1); el re-ataque parte un golpe sostenido.
+function hrApply(hits, p, base) {
+  let h = hits.map(x => Object.assign({}, x));
+  h = h.filter(x => x.s < p.winEnd - HR_EPS);
+  h.forEach(x => { x.d = Math.min(x.d, p.winEnd - x.s); });
+  if (p.ant > 0) {
+    const f = h.find(x => Math.abs(x.s - p.nominal) < HR_EPS && x.ni !== -2);
+    if (f) { f.s = p.at; f.d += p.ant; f.push = true; }
+    else h.unshift({ s: p.at, d: Math.min(.5, p.winEnd - p.at), v: Math.min(127, base), ni: -1, push: true });
+  }
+  for (const r of p.restrikes) {
+    const x = h.find(y => y.s < r - HR_EPS && y.s + y.d > r + HR_EPS && y.d > 1 + HR_EPS); // > 1 beat: PerBeat (1-beat hits) is left alone
+    if (!x) continue; // figuras rítmicas: no se tocan
+    const end = x.s + x.d; x.d = r - x.s;
+    h.push({ s: r, d: end - r, v: Math.round(base * .8), ni: x.ni, re: true });
+  }
+  return h.map((x, k) => [x, k]).sort((a, b) => a[0].s - b[0].s || a[1] - b[1]).map(a => a[0]);
+}
+
+// Un render completo: eventos de las vueltas, golpes de acordes y de bajo.
+// prog: [{ bars, ... }]; settings null = apagado (el motor de hoy).
+function hrRender(prog, opt) {
+  const o = Object.assign({ bpb: 4, passes: 2, fig: "Block", plan: null, bassFollow: true, chordVel: 90, bassVel: 96, nNotes: 4 }, opt);
+  const ev = []; let t = 0;
+  for (let r = 0; r < o.passes; r++) prog.forEach((c, k) => { ev.push({ start: t, len: c.bars * o.bpb, k, r }); t += c.bars * o.bpb; });
+  const plan = o.plan ? hrPlan(ev, o.bpb, o.plan, prog.length) : null;
+  const chords = [], bass = [];
+  ev.forEach((e, i) => {
+    const nn = typeof o.nNotes === "function" ? o.nNotes(e.k) : o.nNotes;
+    let ch = hrFigure(o.fig, e.start, e.len, o.bpb, nn, o.chordVel);
+    let bs = [{ s: e.start, d: e.len, v: o.bassVel, ni: 0 }];
+    if (plan) { ch = hrApply(ch, plan[i], o.chordVel); if (o.bassFollow) bs = hrApply(bs, plan[i], o.bassVel); }
+    ch.forEach(x => chords.push(Object.assign(x, { k: e.k })));
+    bs.forEach(x => bass.push(Object.assign(x, { k: e.k })));
+  });
+  return { ev, plan, chords, bass, len: t };
+}
+
+// WH-1d · la batería lee el plan (prototipo en JS para la página de oído).
+// Diseño que se porta a C#: función pura sobre la superficie de golpes de la
+// batería (DrumFillPlanner.Hit) y el plan de HarmonicRhythmPlanner. Sin sorteos.
+// Golpe de batería: { i: "K"|"S"|"H"|"O"|"C"|"R"|"P", b: tiempo, v: 1..127, fill?: bool }
+//   K bombo · S caja · H charles cerrado · O charles abierto · C crash · R ride · P charles de pie
+
+const DR_EPS = 1e-6;
+const near = (a, b) => Math.abs(a - b) < DR_EPS;
+
+// Dónde cae el golpe de preparación (D5).
+//   A: el tiempo anterior a `at` (con empuje de corchea, el 4; con semicorchea, también el 4)
+//   B: un tiempo antes de `at`
+//   C: una semicorchea antes de `at`
+function drLeadBeat(at, lead) {
+  if (lead === "A") { let t = Math.floor(at + DR_EPS); if (near(t, at)) t -= 1; return t; }
+  if (lead === "B") return at - 1;
+  if (lead === "C") return at - 0.25;
+  return null;
+}
+
+// Marca el plan en la batería.
+// o = {
+//   kick: "move" | "add" | "off"   D2 A (mover) / B (añadir) / sin bombo
+//   crash: "off" | "all" | "phrase" D2 C: crash en todos los empujes o solo en el primero de cada frase
+//   snare: bool                    D3: caja al unísono en `at`
+//   hatMute: bool                  D3: se calla el charles (y el ride) del tiempo nominal
+//   lead: null | "A" | "B" | "C"   D5: bombo fantasma antes del empuje
+//   leadVel: 45
+//   leadIns: "K" | "S"             D5: la preparación en el bombo o en la caja
+//   openHat: bool                  D3 (Music Lab, rock): charles abierto un tiempo antes de `at`
+//   setup: bool                    D3 (Music Lab, jazz/big band): caja en `at − 1` y en el tiempo anterior
+//   kickVel: 0 | 1..127            0 = la del bombo del tiempo (o 110); jazz de grupo pequeño: suave
+//   swing: 0 | 1/3                 jazz: el empuje cae en el & swingueado (nominal − 1/3)
+// }
+// D4: los golpes del fill entre `at` y el nominal se quitan (el fill desemboca en el empuje);
+// el crash que caía en el nominal (después del fill) se mueve a `at`.
+function drMark(hits, plan, o) {
+  o = Object.assign({ kick: "move", crash: "off", snare: false, hatMute: false, lead: null, leadVel: 45, leadIns: "K", openHat: false, setup: false, kickVel: 0, swing: 0 }, o);
+  let h = hits.map(x => Object.assign({}, x));
+  if (!plan) return h;
+  const add = (i, b, v, tag) => {
+    const k = h.find(x => x.i === i && near(x.b, b));
+    if (k) { k.v = Math.max(k.v, v); k[tag] = true; } else h.push({ i, b, v, [tag]: true });
+  };
+  for (const p of plan) {
+    if (!(p.ant > 0)) continue;
+    const at = o.swing ? p.nominal - o.swing : p.at;
+    // D4: el fill desemboca en el empuje
+    h = h.filter(x => !(x.fill && x.b >= at - DR_EPS && x.b < p.nominal - DR_EPS));
+    // bombo
+    const nomK = h.filter(x => x.i === "K" && near(x.b, p.nominal));
+    const kv = o.kickVel || (nomK.length ? Math.max(...nomK.map(x => x.v)) : 110);
+    if (o.kick === "move") h = h.filter(x => !(x.i === "K" && near(x.b, p.nominal)));
+    if (o.kick !== "off") add("K", at, kv, "push");
+    // crash: el del nominal se mueve; uno nuevo según la opción
+    const nomC = h.filter(x => x.i === "C" && near(x.b, p.nominal));
+    const wantC = o.crash === "all" || (o.crash === "phrase" && p.barInPhrase === 0);
+    if (nomC.length || wantC) {
+      h = h.filter(x => !(x.i === "C" && near(x.b, p.nominal)));
+      add("C", at, nomC.length ? Math.max(...nomC.map(x => x.v)) : 112, "push");
+    }
+    if (o.snare) add("S", at, 105, "push");
+    if (o.hatMute) h = h.filter(x => !((x.i === "H" || x.i === "R") && near(x.b, p.nominal)));
+    // D5: preparación
+    const lb = drLeadBeat(at, o.lead);
+    if (lb !== null && !h.some(x => x.i === o.leadIns && near(x.b, lb) && x.v >= o.leadVel)) {
+      h = h.filter(x => !(x.i === o.leadIns && near(x.b, lb)));
+      h.push({ i: o.leadIns, b: lb, v: o.leadVel, lead: true });
+    }
+    if (o.openHat) { h = h.filter(x => !(x.i === "H" && near(x.b, at - 1))); add("O", at - 1, 95, "lead"); }
+    if (o.setup) for (const sb of [at - 1, drLeadBeat(at, "A")]) add("S", sb, 80, "lead");
+  }
+  return h.sort((a, b) => a.b - b.b);
+}
+
+// El bajo con la nota muerta antes del empuje (D5): corta la nota que suena y
+// toca una nota muerta corta (sin altura clara) en el punto de preparación.
+function bassLead(bass, plan, lead, swing) {
+  if (!plan || !lead) return bass;
+  let h = bass.map(x => Object.assign({}, x));
+  for (const p of plan) {
+    if (!(p.ant > 0)) continue;
+    const at = swing ? p.nominal - swing : p.at;
+    const lb = drLeadBeat(at, lead);
+    const x = h.find(y => !y.dead && y.s < lb - DR_EPS && y.s + y.d > lb + DR_EPS);
+    if (x) x.d = lb - x.s;
+    h.push({ s: lb, d: Math.min(0.125, at - lb), v: 60, ni: 0, k: x ? x.k : 0, dead: true });
+  }
+  return h.sort((a, b) => a.s - b.s);
+}
+
+// Bajo que sigue al bombo (como Pocket): la fundamental del acorde que suena en
+// cada bombo, hasta el bombo siguiente (máx. un tiempo). Los fantasmas no cuentan.
+function bassPocket(drums, plan, ev, len) {
+  const kicks = drums.filter(x => x.i === "K" && !x.lead && x.v >= 60).map(x => x.b);
+  const sounding = t => { // índice de acorde que suena en t según el plan (o el nominal)
+    let k = 0;
+    ev.forEach((e, i) => { const st = plan ? plan[i].at : e.start; if (st <= t + DR_EPS) k = e.k; });
+    return k;
+  };
+  return kicks.map((b, j) => {
+    const nx = j + 1 < kicks.length ? kicks[j + 1] : len;
+    return { s: b, d: Math.min(1, nx - b), v: 96, ni: 0, k: sounding(b), push: drums.some(x => x.push && x.i === "K" && near(x.b, b)) };
+  });
+}
+
+/* motor-voz.js — Pink Trombone (fork de ALWTTT, POC-FORK 1–7) portado a JavaScript, más extensiones.
+ *
+ * PARTE 1 · FIEL. Port 1:1 de Assets/PinkTrombonePOC/PinkTromboneSrc (C#, que a su vez es el port de
+ * lostmsu del original web de Neil Thapen, MIT). Glottis usa float (MathF) en C#: aquí cada operación
+ * pasa por Math.fround. Tract usa double, igual que aquí. System.Random sembrado se reproduce con la
+ * misma recurrencia de Knuth que .NET (Net5CompatSeedImpl), así que el ruido es el mismo.
+ * Con todas las extensiones en su valor neutro, la salida debe coincidir con C# (paridad/).
+ *
+ * PARTE 2 · EXTENSIONES (propuesta, no existen en C#; cada una apagada por defecto):
+ *   X1 constricciones libres (consonantes: oclusivas, fricativas, nasales) — algoritmo del original web
+ *   X2 longitud del tracto (n ≠ 44: laringe alta o baja, voz de niño o de gigante)
+ *   X3 glotis extra: subarmónico (growl), aspereza por ciclo (jitter/shimmer), ganancia de aire
+ *
+ * Sin DOM: corre en el navegador (window.MV) y en Node (module.exports).
+ */
+(function (root) {
+  'use strict';
+  const f = Math.fround;
+  const PIf = f(Math.PI);
+
+  // ---------------------------------------------------------------- System.Random (.NET, sembrado)
+  const MBIG = 2147483647, MSEED = 161803398;
+  class DotNetRandom {
+    constructor(seed) {
+      this.seed = seed | 0;
+      const sa = new Int32Array(56);
+      const subtraction = (seed === -2147483648) ? 2147483647 : Math.abs(seed | 0);
+      let mj = MSEED - subtraction;
+      sa[55] = mj;
+      let mk = 1, ii = 0;
+      for (let i = 1; i < 55; i++) {
+        if ((ii += 21) >= 55) ii -= 55;
+        sa[ii] = mk;
+        mk = mj - mk;
+        if (mk < 0) mk += MBIG;
+        mj = sa[ii];
+      }
+      for (let k = 1; k < 5; k++) {
+        for (let i = 1; i < 56; i++) {
+          let n = i + 30;
+          if (n >= 55) n -= 55;
+          sa[i] = sa[i] - sa[1 + n];
+          if (sa[i] < 0) sa[i] += MBIG;
+        }
+      }
+      this.sa = sa; this.inext = 0; this.inextp = 21;
+    }
+    nextDouble() {
+      let a = this.inext, b = this.inextp;
+      if (++a >= 56) a = 1;
+      if (++b >= 56) b = 1;
+      let r = this.sa[a] - this.sa[b];
+      if (r === MBIG) r--;
+      if (r < 0) r += MBIG;
+      this.sa[a] = r; this.inext = a; this.inextp = b;
+      return r * (1.0 / MBIG);
+    }
+  }
+
+  // ---------------------------------------------------------------- Noise (Noise.cs)
+  function createFilteredNoiseSource(f0, q, sampleRate, bufferSize, random) {
+    const buf = new Float64Array(bufferSize);
+    for (let i = 0; i < bufferSize; i++) buf[i] = 2 * random.nextDouble() - 1;
+    let idx = 0;
+    const w0 = 2 * Math.PI * f0 / sampleRate;
+    const alpha = Math.sin(w0) / (2 * q);
+    const b0 = alpha, b1 = 0, b2 = -alpha, a0 = 1 + alpha, a1 = -2 * Math.cos(w0), a2 = 1 - alpha;
+    const nb0 = b0 / a0, nb1 = b1 / a0, nb2 = b2 / a0, na1 = a1 / a0, na2 = a2 / a0;
+    let x1 = 0, x2 = 0, y1 = 0, y2 = 0;
+    return function () {
+      if (idx >= bufferSize) idx = 0;
+      const x = buf[idx++];
+      const y = nb0 * x + nb1 * x1 + nb2 * x2 - na1 * y1 - na2 * y2;
+      x2 = x1; x1 = x; y2 = y1; y1 = y;
+      return f(y);
+    };
+  }
+
+  // ---------------------------------------------------------------- NoiseGenerator.cs (simplex 2D, float)
+  const GRAD3 = [[1,1,0],[-1,1,0],[1,-1,0],[-1,-1,0],[1,0,1],[-1,0,1],[1,0,-1],[-1,0,-1],[0,1,1],[0,-1,1],[0,1,-1],[0,-1,-1]];
+  const P = [151,160,137,91,90,15,131,13,201,95,96,53,194,233,7,225,140,36,103,30,69,142,8,99,37,240,21,10,23,190,6,148,247,120,234,75,0,26,197,62,94,252,219,203,117,35,11,32,57,177,33,88,237,149,56,87,174,20,125,136,171,168,68,175,74,165,71,134,139,48,27,166,77,146,158,231,83,111,229,122,60,211,133,230,220,105,92,41,55,46,245,40,244,102,143,54,65,25,63,161,1,216,80,73,209,76,132,187,208,89,18,169,200,196,135,130,116,188,159,86,164,100,109,198,173,186,3,64,52,217,226,250,124,123,5,202,38,147,118,126,255,82,85,212,207,206,59,227,47,16,58,17,182,189,28,42,223,183,170,213,119,248,152,2,44,154,163,70,221,153,101,155,167,43,172,9,129,22,39,253,19,98,108,110,79,113,224,232,178,185,112,104,218,246,97,228,251,34,242,193,238,210,144,12,191,179,162,241,81,51,145,235,249,14,239,107,49,192,214,31,181,199,106,157,184,84,204,176,115,121,50,45,127,4,150,254,138,236,205,93,222,114,67,29,24,72,243,141,128,195,78,66,215,61,156,180];
+  const SQ3 = f(Math.sqrt(3));
+  const F2 = f(f(0.5) * f(SQ3 - 1));
+  const G2 = f(f(3 - SQ3) / 6);
+  const G2x2 = f(2 * G2);
+  const C12 = f(1.2), C07 = f(0.7);
+  class NoiseGenerator {
+    constructor(seed) {
+      this.perm = new Int32Array(512); this.gx = new Float32Array(512); this.gy = new Float32Array(512);
+      seed &= 0xFFFF;
+      if (seed < 256) seed = (seed | (seed << 8)) & 0xFFFF;
+      for (let i = 0; i < 256; i++) {
+        const v = (i & 1) === 1 ? (P[i] ^ (seed & 255)) : (P[i] ^ ((seed >> 8) & 255));
+        this.perm[i] = this.perm[i + 256] = v;
+        const g = GRAD3[v % 12];
+        this.gx[i] = this.gx[i + 256] = g[0]; this.gy[i] = this.gy[i + 256] = g[1];
+      }
+    }
+    simplex2(xin, yin) {
+      const s = f(f(xin + yin) * F2);
+      let i = Math.floor(f(xin + s)), j = Math.floor(f(yin + s));
+      const t = f(f(i + j) * G2);
+      const x0 = f(f(xin - i) + t), y0 = f(f(yin - j) + t);
+      let i1, j1;
+      if (x0 > y0) { i1 = 1; j1 = 0; } else { i1 = 0; j1 = 1; }
+      const x1 = f(f(x0 - i1) + G2), y1 = f(f(y0 - j1) + G2);
+      const x2 = f(f(x0 - 1) + G2x2), y2 = f(f(y0 - 1) + G2x2);
+      i &= 255; j &= 255;
+      const perm = this.perm, gx = this.gx, gy = this.gy;
+      const g0 = i + perm[j], g1 = i + i1 + perm[j + j1], g2 = i + 1 + perm[j + 1];
+      let n0, n1, n2;
+      let t0 = f(f(f(0.5) - f(x0 * x0)) - f(y0 * y0));
+      if (t0 < 0) n0 = 0; else { t0 = f(t0 * t0); n0 = f(f(t0 * t0) * f(f(gx[g0] * x0) + f(gy[g0] * y0))); }
+      let t1 = f(f(f(0.5) - f(x1 * x1)) - f(y1 * y1));
+      if (t1 < 0) n1 = 0; else { t1 = f(t1 * t1); n1 = f(f(t1 * t1) * f(f(gx[g1] * x1) + f(gy[g1] * y1))); }
+      let t2 = f(f(f(0.5) - f(x2 * x2)) - f(y2 * y2));
+      if (t2 < 0) n2 = 0; else { t2 = f(t2 * t2); n2 = f(f(t2 * t2) * f(f(gx[g2] * x2) + f(gy[g2] * y2))); }
+      return f(70 * f(f(n0 + n1) + n2));
+    }
+    simplex(x) { return this.simplex2(f(x * C12), f(f(-x) * C07)); }
+  }
+
+  // ---------------------------------------------------------------- small seeded RNG for the extensions
+  function mulberry32(a) {
+    return function () {
+      a |= 0; a = (a + 0x6D2B79F5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  // float constants used by Glottis
+  const K = {
+    c013: f(0.13), c005: f(0.05), c01: f(0.1), c002: f(0.02), c004: f(0.04), c02: f(0.2), c04: f(0.4),
+    c199: f(1.99), c046: f(0.46), c036: f(0.36), c407: f(4.07), c215: f(2.15), c096: f(0.96), c05: f(0.5),
+    c03: f(0.3), c025: f(0.25), m001: f(-0.01), c0048: f(0.048), c0224: f(0.224), c0118: f(0.118),
+    c12: f(1.2), c011: f(0.11), c05b: f(0.5), twelfth: f(1 / 12), PI2: f(PIf * 2),
+  };
+
+  // ---------------------------------------------------------------- Glottis.cs
+  class Glottis {
+    constructor(sampleRate, random) {
+      this.alwaysVoice = true; this.autoWobble = true; this.isTouched = false;
+      this.targetTenseness = f(0.6); this.targetFrequency = 140;
+      this.vibratoAmount = f(0.005); this.vibratoFrequency = 6;
+      this.pitchJitterGain = 1; this.tensenessJitterGain = 1;
+      this.sampleRate = sampleRate; this.sampleCount = 0;
+      this.intensity = 0; this.waveformLoudness = 1; this.userLoudness = 1;
+      this.smoothFrequency = 140; this.timeInWaveform = 0;
+      this.oldTenseness = f(0.6); this.newTenseness = f(0.6);
+      this.oldFrequency = 140; this.newFrequency = 140;
+      this.noise = new NoiseGenerator(random.seed >>> 0);
+      this.aspirationNoiseSource = createFilteredNoiseSource(500, 0.5, sampleRate, 0x8000, random);
+      this.invRate = f(1 / sampleRate);
+      // X3 extensions (neutral values = exact fork behavior)
+      this.x = { sub: 0, jitter: 0, shimmer: 0, air: 1, voz: 1 };   // voz: TALLER-MEL-A, sonoridad (0 = solo aire, susurro)
+      this.cycle = 0; this.cycAmp = 1; this.xrand = mulberry32(((random.seed | 0) ^ 0x5bd1e995) | 0);
+      this.setupWaveform(0);
+    }
+    setMusicalNote(semitone) {
+      this.targetFrequency = f(440 * f(Math.pow(2, f(f(semitone) * K.twelfth))));
+    }
+    step(lambda) {
+      const time = f(f(this.sampleCount) / this.sampleRate);
+      if (this.timeInWaveform > this.waveformLength) {
+        this.timeInWaveform = f(this.timeInWaveform - this.waveformLength);
+        this.setupWaveform(lambda);
+      }
+      let out1 = this.normalizedLF(f(this.timeInWaveform / this.waveformLength));
+      if (this.x.voz !== 1) out1 = f(out1 * this.x.voz);
+      const asp = this.aspirationNoiseSource();
+      const tt = this.targetTenseness;
+      const aspiration1 = f(f(f(this.intensity * f(1 - f(Math.sqrt(tt)))) * this.getNoiseModulator()) * asp);
+      let aspiration2 = f(aspiration1 * f(K.c02 + f(K.c002 * this.noise.simplex(f(time * K.c199)))));
+      if (this.x.air !== 1) aspiration2 = f(aspiration2 * this.x.air);
+      const result = f(out1 + aspiration2);
+      this.sampleCount++;
+      this.timeInWaveform = f(this.timeInWaveform + this.invRate);
+      return result;
+    }
+    getNoiseModulator() {
+      const voiced = f(K.c01 + f(K.c02 * Math.max(0, f(Math.sin(f(f(K.PI2 * this.timeInWaveform) / this.waveformLength))))));
+      const ti = f(this.targetTenseness * this.intensity);
+      return f(f(ti * voiced) + f(f(1 - ti) * K.c03));
+    }
+    adjustParameters(deltaTime) {
+      const delta = f(f(deltaTime * this.sampleRate) / 512);
+      const oldTime = f(f(this.sampleCount) / this.sampleRate);
+      const newTime = f(oldTime + deltaTime);
+      // adjustIntensity
+      if (this.isTouched || this.alwaysVoice) this.intensity = f(this.intensity + f(K.c013 * delta));
+      else this.intensity = f(this.intensity - f(K.c005 * delta));
+      this.intensity = Math.min(1, Math.max(this.intensity, 0));
+      // calculateNewFrequency
+      if (this.intensity === 0) this.smoothFrequency = this.targetFrequency;
+      else if (this.targetFrequency > this.smoothFrequency)
+        this.smoothFrequency = Math.min(f(this.smoothFrequency * f(1 + f(K.c01 * delta))), this.targetFrequency);
+      else if (this.targetFrequency < this.smoothFrequency)
+        this.smoothFrequency = Math.max(f(this.smoothFrequency / f(1 + f(K.c01 * delta))), this.targetFrequency);
+      this.oldFrequency = this.newFrequency;
+      this.newFrequency = Math.max(10, f(this.smoothFrequency * f(1 + this.calculateVibrato(newTime))));
+      // calculateNewTenseness
+      this.oldTenseness = this.newTenseness;
+      const tj = this.tensenessJitterGain, tt = this.targetTenseness, n = this.noise;
+      this.newTenseness = Math.max(0, f(f(tt + f(f(tj * K.c01) * n.simplex(f(newTime * K.c046)))) + f(f(tj * K.c005) * n.simplex(f(newTime * K.c036)))));
+      if (!this.isTouched && this.alwaysVoice)
+        this.newTenseness = f(this.newTenseness + f(f(3 - tt) * f(1 - this.intensity)));
+    }
+    calculateVibrato(time) {
+      const n = this.noise, pj = this.pitchJitterGain;
+      let v = f(this.vibratoAmount * f(Math.sin(f(f(K.PI2 * time) * this.vibratoFrequency))));
+      v = f(v + f(f(pj * K.c002) * n.simplex(f(time * K.c407))));
+      v = f(v + f(f(pj * K.c004) * n.simplex(f(time * K.c215))));
+      if (this.autoWobble) {
+        v = f(v + f(K.c02 * n.simplex(f(time * K.c096))));
+        v = f(v + f(K.c04 * n.simplex(f(time * K.c05))));
+      }
+      return v;
+    }
+    setupWaveform(lambda) {
+      const frequency = f(this.oldFrequency + f(lambda * f(this.newFrequency - this.oldFrequency)));
+      const tenseness = f(this.oldTenseness + f(lambda * f(this.newTenseness - this.oldTenseness)));
+      this.waveformLength = f(1 / frequency);
+      this.waveformLoudness = f(Math.pow(Math.max(0, tenseness), 0.25));
+      const rd = Math.min(2.7, Math.max(f(3 * f(1 - tenseness)), 0.5));
+      const ra = f(K.m001 + f(K.c0048 * rd));
+      const rk = f(K.c0224 + f(K.c0118 * rd));
+      const q = f(K.c05b + f(K.c12 * rk));
+      const rg = f(f(f(rk / 4) * q) / f(f(K.c011 * rd) - f(ra * q)));
+      const ta = ra;
+      const tp = f(1 / f(2 * rg));
+      const te = f(tp + f(tp * rk));
+      const epsilon = f(1 / ta);
+      const shift = f(Math.exp(f(f(-epsilon) * f(1 - te))));
+      const delta = f(1 - shift);
+      const rhsIntegral = f(f(f(f(1 / epsilon) * f(shift - 1)) + f(f(1 - te) * shift)) / delta);
+      const totalLowerIntegral = f(rhsIntegral - f(f(te - tp) / 2));
+      const totalUpperIntegral = f(-totalLowerIntegral);
+      const omega = f(PIf / tp);
+      const s = f(Math.sin(f(omega * te)));
+      const y = f(f(f(f(-PIf) * s) * totalUpperIntegral) / f(tp * 2));
+      const z = f(Math.log(y));
+      const alpha = f(z / f(f(tp / 2) - te));
+      const e0 = f(-1 / f(s * f(Math.exp(f(alpha * te)))));
+      this.alpha = alpha; this.e0 = e0; this.epsilon = epsilon; this.shift = shift;
+      this.delta = delta; this.te = te; this.omega = omega;
+      // X3: per-cycle extras (only when active, so the default path is untouched)
+      const x = this.x;
+      if (x.sub > 0 || x.jitter > 0 || x.shimmer > 0) {
+        this.cycle++;
+        let per = 1, amp = 1;
+        if (x.sub > 0) {               // period doubling: alternate long/strong and short/weak cycles
+          const odd = (this.cycle & 1) === 1;
+          per *= odd ? 1 + 0.22 * x.sub : 1 - 0.22 * x.sub;
+          amp *= odd ? 1 : 1 - 0.75 * x.sub;
+        }
+        if (x.jitter > 0) per *= 1 + x.jitter * 0.25 * (this.xrand() * 2 - 1);
+        if (x.shimmer > 0) amp *= 1 - x.shimmer * 0.6 * this.xrand();
+        this.waveformLength = f(this.waveformLength * per);
+        this.cycAmp = amp;
+      } else this.cycAmp = 1;
+    }
+    normalizedLF(t) {
+      const out = t > this.te
+        ? f(f(f(-f(Math.exp(f(f(-this.epsilon) * f(t - this.te))))) + this.shift) / this.delta)
+        : f(f(this.e0 * f(Math.exp(f(this.alpha * t)))) * f(Math.sin(f(this.omega * t))));
+      let r = f(f(f(out * this.intensity) * this.waveformLoudness) * this.userLoudness);
+      if (this.cycAmp !== 1) r = f(r * this.cycAmp);
+      return r;
+    }
+  }
+
+  // ---------------------------------------------------------------- Tract.cs (+ X2 length)
+  class Tract {
+    constructor(glottis, sampleRate, random, n) {
+      n = n || 44;
+      this.glottis = glottis; this.sampleRate = sampleRate;
+      this.fricationNoiseSource = createFilteredNoiseSource(1000, 0.5, sampleRate, 0x8000, random);
+      const sc = n / 44;
+      this.n = n;
+      this.bladeStart = n === 44 ? 10 : Math.round(10 * sc);
+      this.tipStart = n === 44 ? 32 : Math.round(32 * sc);
+      this.lipStart = n === 44 ? 39 : Math.round(39 * sc);
+      this.noseLength = n === 44 ? 28 : Math.round(28 * sc);
+      this.noseStart = n - this.noseLength + 1;
+      this.glottalEnd = n === 44 ? 7 : Math.round(7 * sc);
+      this.sampleCount = 0; this.time = 0;
+      const D = (k) => new Float64Array(k);
+      this.right = D(n); this.left = D(n); this.reflection = D(n); this.newReflection = D(n);
+      this.junctionOutputRight = D(n); this.junctionOutputLeft = D(n + 1); this.diameter = D(n);
+      const NL = this.noseLength;
+      this.noseRight = D(NL); this.noseLeft = D(NL); this.noseJunctionOutputRight = D(NL);
+      this.noseJunctionOutputLeft = D(NL + 1); this.noseReflection = D(NL); this.noseDiameter = D(NL);
+      this.reflectionLeft = this.reflectionRight = this.reflectionNose = 0;
+      this.newReflectionLeft = this.newReflectionRight = this.newReflectionNose = 0;
+      this.transients = []; this.turbulencePoints = [];
+      this.lipOut = 0; this.noseOut = 0;
+    }
+    calculateNoseReflections() {
+      const NL = this.noseLength, a = new Float64Array(NL);
+      for (let i = 0; i < NL; i++) a[i] = Math.max(1e-6, this.noseDiameter[i] * this.noseDiameter[i]);
+      for (let i = 1; i < NL; i++) this.noseReflection[i] = (a[i - 1] - a[i]) / (a[i - 1] + a[i]);
+    }
+    calculateNewBlockParameters() {
+      const n = this.n, d = this.diameter;
+      let prev = d[0] * d[0];
+      for (let i = 1; i < n; i++) {
+        const ai = d[i] * d[i];
+        this.reflection[i] = this.newReflection[i];
+        const sum = prev + ai;
+        this.newReflection[i] = (Math.abs(sum) > 1e-6) ? (prev - ai) / sum : 1;
+        prev = ai;
+      }
+      this.reflectionLeft = this.newReflectionLeft;
+      this.reflectionRight = this.newReflectionRight;
+      this.reflectionNose = this.newReflectionNose;
+      const NS = this.noseStart;
+      const velumA = this.noseDiameter[0] * this.noseDiameter[0];
+      const an0 = d[NS] * d[NS], an1 = d[NS + 1] * d[NS + 1];
+      const sum = an0 + an1 + velumA;
+      const ok = Math.abs(sum) > 1e-6;
+      this.newReflectionLeft = ok ? (2 * an0 - sum) / sum : 1;
+      this.newReflectionRight = ok ? (2 * an1 - sum) / sum : 1;
+      this.newReflectionNose = ok ? (2 * velumA - sum) / sum : 1;
+    }
+    step(glottalOutput, lambda) {
+      const n = this.n;
+      const R = this.right, L = this.left, JR = this.junctionOutputRight, JL = this.junctionOutputLeft;
+      // transients
+      for (let i = this.transients.length - 1; i >= 0; i--) {
+        const tr = this.transients[i];
+        const alive = f(this.time - tr.startTime);
+        if (alive > tr.lifeTime) { this.transients.splice(i, 1); continue; }
+        const amp = tr.strength * Math.pow(2, -tr.exponent * alive);
+        R[tr.position] += amp * 0.5; L[tr.position] += amp * 0.5;
+      }
+      // turbulence
+      const tps = this.turbulencePoints;
+      for (let k = 0; k < tps.length; k++) {
+        const p = tps[k];
+        if (p.position < 2 || p.position > n) continue;
+        if (p.diameter <= 0) continue;
+        let intensity;
+        if (Number.isNaN(p.endTime)) intensity = Math.min(1, Math.max((this.time - p.startTime) / 0.1, 0));
+        else intensity = Math.min(1, Math.max(1 - (this.time - p.endTime) / 0.1, 0));
+        if (intensity <= 0) continue;
+        const noise = 0.66 * this.fricationNoiseSource() * intensity * this.glottis.getNoiseModulator();
+        const i0 = Math.floor(p.position), dl = p.position - i0;
+        const thin = Math.min(1, Math.max(8 * (0.7 - p.diameter), 0));
+        const open = Math.min(1, Math.max(30 * (p.diameter - 0.3), 0));
+        const n0 = noise * (1 - dl) * thin * open, n1 = noise * dl * thin * open;
+        if (i0 + 1 < n) { R[i0 + 1] += n0 * 0.5; L[i0 + 1] += n0 * 0.5; }
+        if (i0 + 2 < n) { R[i0 + 2] += n1 * 0.5; L[i0 + 2] += n1 * 0.5; }
+      }
+      JR[0] = L[0] * 0.75 + glottalOutput;
+      JL[n] = R[n - 1] * -0.85;
+      const rf = this.reflection, nrf = this.newReflection;
+      for (let i = 1; i < n; i++) {
+        const r = rf[i] + lambda * (nrf[i] - rf[i]);
+        const w = r * (R[i - 1] + L[i]);
+        JR[i] = R[i - 1] - w;
+        JL[i] = L[i] + w;
+      }
+      const NS = this.noseStart, NLf = this.noseLeft;
+      {
+        let r = this.reflectionLeft + lambda * (this.newReflectionLeft - this.reflectionLeft);
+        JL[NS] = r * R[NS - 1] + (1 + r) * (NLf[0] + L[NS]);
+        r = this.reflectionRight + lambda * (this.newReflectionRight - this.reflectionRight);
+        JR[NS] = r * L[NS] + (1 + r) * (R[NS - 1] + NLf[0]);
+        r = this.reflectionNose + lambda * (this.newReflectionNose - this.reflectionNose);
+        this.noseJunctionOutputRight[0] = r * NLf[0] + (1 + r) * (L[NS] + R[NS - 1]);
+      }
+      for (let i = 0; i < n; i++) { R[i] = JR[i] * 0.999; L[i] = JL[i + 1] * 0.999; }
+      const lipOutput = R[n - 1];
+      const NL = this.noseLength, NR = this.noseRight, NJR = this.noseJunctionOutputRight, NJL = this.noseJunctionOutputLeft, nrefl = this.noseReflection;
+      NJL[NL] = NR[NL - 1] * -0.85;
+      for (let i = 1; i < NL; i++) {
+        const w = nrefl[i] * (NR[i - 1] + NLf[i]);
+        NJR[i] = NR[i - 1] - w;
+        NJL[i] = NLf[i] + w;
+      }
+      for (let i = 0; i < NL; i++) { NR[i] = NJR[i]; NLf[i] = NJL[i + 1]; }
+      const noseOutput = NR[NL - 1];
+      this.sampleCount++;
+      this.time = f(f(this.sampleCount) / this.sampleRate);
+      return f(lipOutput + noseOutput);
+    }
+  }
+
+  // ---------------------------------------------------------------- TractShaper.cs (+ X1 constrictions)
+  class TractShaper {
+    constructor(tract) {
+      this.tract = tract;
+      this.velumOpenTarget = f(0.4); this.velumClosedTarget = f(0.01);
+      this.targetDiameter = new Float64Array(tract.n);
+      this.tongueIndex = 12.9; this.tongueDiameter = 2.43; this.tongueDirty = false;
+      this.lastObstruction = -1;
+      this.constrictions = [];      // X1: [{index (44-space), diameter}] ; empty = fork behavior
+      this.constrDirty = false;
+      this.velumOverride = null;    // X1: null = fork behavior; number = velum target
+      this.shapeNose(true);
+      tract.calculateNoseReflections();
+      this.shapeNose(false);
+      for (let i = 0; i < tract.n; i++) { const d = this.getRestDiameter(i); tract.diameter[i] = d; this.targetDiameter[i] = d; }
+    }
+    setTongue(idx, dia) {
+      if (idx !== this.tongueIndex) { this.tongueIndex = idx; this.tongueDirty = true; }
+      if (dia !== this.tongueDiameter) { this.tongueDiameter = dia; this.tongueDirty = true; }
+    }
+    setConstrictions(list) { this.constrictions = list || []; this.constrDirty = true; }
+    getRestDiameter(i) {
+      const T = this.tract;
+      if (i < T.glottalEnd) return 0.6;
+      if (i < T.bladeStart) return 1.1;
+      if (i >= T.lipStart) return 1.5;
+      const ti = T.n === 44 ? this.tongueIndex : this.tongueIndex * T.n / 44;
+      const t = 1.1 * Math.PI * (ti - i) / (T.tipStart - T.bladeStart);
+      const fixed = 2 + (this.tongueDiameter - 2) / 1.5;
+      let curve = (1.5 - fixed + 1.7) * Math.cos(t);
+      if (i === T.bladeStart - 2 || i === T.lipStart - 1) curve *= 0.8;
+      if (i === T.bladeStart || i === T.lipStart - 2) curve *= 0.94;
+      return 1.5 - curve;
+    }
+    applyConstrictions() {
+      // Original web Pink Trombone (TractUI.setRestDiameter, touch loop), with the UI's
+      // "diameter -= 0.3" already applied by the caller: 0 = closed.
+      const T = this.tract, n = T.n, td = this.targetDiameter, sc = n / 44;
+      for (const c of this.constrictions) {
+        const index = c.index * sc, diameter = Math.max(0, c.diameter);
+        let width;
+        if (index < 25 * sc) width = 10 * sc;
+        else if (index >= T.tipStart) width = 5 * sc;
+        else width = (10 - 5 * (index - 25 * sc) / (T.tipStart - 25 * sc)) * sc;
+        if (index >= 2 && index < n && diameter < 3) {
+          const ii = Math.round(index);
+          for (let i = -Math.ceil(width) - 1; i < width + 1; i++) {
+            const k = ii + i;
+            if (k < 0 || k >= n) continue;
+            let rel = Math.abs(k - index) - 0.5, shrink;
+            if (rel <= 0) shrink = 0;
+            else if (rel > width) shrink = 1;
+            else shrink = 0.5 * (1 - Math.cos(Math.PI * rel / width));
+            if (diameter < td[k]) td[k] = diameter + (td[k] - diameter) * shrink;
+          }
+        }
+      }
+    }
+    adjustTractShape(deltaTime) {
+      const T = this.tract, n = T.n;
+      if (this.tongueDirty || this.constrDirty) {
+        this.tongueDirty = false;
+        for (let i = 0; i < n; i++) this.targetDiameter[i] = this.getRestDiameter(i);
+        if (this.constrictions.length) this.applyConstrictions();
+        this.constrDirty = this.constrictions.length > 0;
+      }
+      const amount = deltaTime * 15;
+      let newLast = -1;
+      for (let i = 0; i < n; i++) {
+        const d = T.diameter[i], td = this.targetDiameter[i];
+        if (d <= 0) newLast = i;
+        let slow;
+        if (i < T.noseStart) slow = 0.6;
+        else if (i >= T.tipStart) slow = 1;
+        else slow = 0.6 + 0.4 * (i - T.noseStart) / (T.tipStart - T.noseStart);
+        const up = slow * amount, down = 2 * amount;
+        T.diameter[i] = d < td ? Math.min(d + up, td) : Math.max(d - down, td);
+      }
+      if (this.lastObstruction >= 0 && newLast < 0 && T.noseDiameter[0] < 0.223) {
+        T.transients.push({ position: this.lastObstruction, startTime: T.time, lifeTime: 0.2, strength: 0.3, exponent: 200 });
+      }
+      this.lastObstruction = newLast;
+      const vt = this.velumOverride == null ? this.velumTarget : this.velumOverride;
+      const v = T.noseDiameter[0], up = amount * 0.25, down = amount * 0.1;
+      T.noseDiameter[0] = v < vt ? Math.min(v + up, vt) : Math.max(v - down, vt);
+    }
+    shapeNose(open) {
+      const T = this.tract, NL = T.noseLength;
+      this.velumTarget = open ? this.velumOpenTarget : this.velumClosedTarget;
+      for (let i = 0; i < NL; i++) {
+        const d = i * 2.0 / NL;
+        let dia;
+        if (i === 0) dia = this.velumTarget;
+        else if (d < 1) dia = 0.4 + 1.6 * d;
+        else dia = 0.5 + 1.5 * (2 - d);
+        T.noseDiameter[i] = Math.min(dia, 1.9);
+      }
+    }
+  }
+
+  // ---------------------------------------------------------------- PinkTrombone.cs facade
+  class PinkTrombone {
+    constructor(sampleRate, seed, opts) {
+      opts = opts || {};
+      const random = new DotNetRandom(seed == null ? 12345 : seed);
+      this.sampleRate = sampleRate;
+      this.glottis = new Glottis(sampleRate, random);
+      this.tract = new Tract(this.glottis, 2 * sampleRate, random, opts.tractLength || 44);
+      this.shaper = new TractShaper(this.tract);
+    }
+    set intensity(v) { this.glottis.intensity = f(v); }
+    set loudness(v) { this.glottis.userLoudness = f(v); }
+    set isTouched(v) { this.glottis.isTouched = !!v; }
+    get isTouched() { return this.glottis.isTouched; }
+    set alwaysVoice(v) { this.glottis.alwaysVoice = !!v; }
+    set targetFrequency(v) { this.glottis.targetFrequency = f(v); }
+    set targetTenseness(v) { this.glottis.targetTenseness = f(v); }
+    set vibratoGain(v) { this.glottis.vibratoAmount = f(v); }
+    set vibratoFrequency(v) { this.glottis.vibratoFrequency = f(v); }
+    set vibratoWobble(v) { this.glottis.autoWobble = !!v; }
+    set pitchJitterGain(v) { this.glottis.pitchJitterGain = f(v); }
+    set tensenessJitterGain(v) { this.glottis.tensenessJitterGain = f(v); }
+    setTongue(idx, dia) { this.shaper.setTongue(idx, dia); }
+    setMusicalNote(semitone) { this.glottis.setMusicalNote(semitone); }
+    reset() { this.calculateNewBlockParameters(0); }
+    calculateNewBlockParameters(dt) {
+      this.glottis.adjustParameters(dt);
+      this.shaper.adjustTractShape(dt);
+      this.tract.calculateNewBlockParameters();
+    }
+    /** Synthesize buf.length samples into buf (Float32Array) starting at offset off, count len. */
+    synthesize(buf, off, len) {
+      off = off || 0; len = len == null ? buf.length - off : len;
+      let p = 0;
+      while (p < len) {
+        const bl = Math.min(512, len - p);
+        this.synthesizeBlock(buf, off + p, bl);
+        p += bl;
+      }
+    }
+    synthesizeBlock(buf, off, len) {
+      const dt = f(len / this.sampleRate);
+      this.calculateNewBlockParameters(dt);
+      const g = this.glottis, t = this.tract, c0125 = f(0.125);
+      for (let i = 0; i < len; i++) {
+        const l1 = i / len, l2 = (i + 0.5) / len;
+        const go = g.step(f(l1));
+        const v1 = t.step(go, l1);
+        const v2 = t.step(go, l2);
+        buf[off + i] = f(f(v1 + v2) * c0125);
+      }
+    }
+  }
+
+  const api = { PinkTrombone, DotNetRandom, NoiseGenerator, mulberry32 };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  else root.MV = api;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+/* motor-canto.js — melodías, sílabas y los dos cantantes del Taller de melodías.
+ *
+ *  cantarJuego(notas, perfil, opts)  Port de SingerVoice.cs v7 (ALWTTT) tal como corre en el gig:
+ *                                    characterEnabled = true (ApplyProfile), bloque de 1024 muestras,
+ *                                    tone stage de 2 polos, expressivityEnabled = false (prefab
+ *                                    Zig_SingerVoice). opts.diccion = true enciende el C-lite M1–M3.
+ *  cantarV2(notas, voz, opts)        Propuesta: sílabas con consonantes (X1), longitud del tracto (X2),
+ *                                    growl/aspereza/aire (X3), scoop, caída, glide, ataque, saturación.
+ *  componer(p)                       Melodía por figura (escalera, zig-zag, saltos, ola, pedal,
+ *                                    secuencia, paseo) + ritmo por celdas + reglas (post-salto,
+ *                                    acorde en tiempos fuertes, cadencia, firma).
+ * Requiere motor-voz.js (MV). Sin DOM.
+ */
+(function (root) {
+  'use strict';
+  const MV = root.MV || (typeof require !== 'undefined' ? require('./motor-voz.js') : null);
+  const SR = 48000;
+  const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+  const clamp01 = (v) => clamp(v, 0, 1);
+  const lerp = (a, b, t) => a + (b - a) * t;
+
+  // ======================================================================= escalas y progresiones
+  const ESCALAS = {
+    'Mayor (jónico)': [0, 2, 4, 5, 7, 9, 11], 'Menor natural (eólico)': [0, 2, 3, 5, 7, 8, 10],
+    'Dórico': [0, 2, 3, 5, 7, 9, 10], 'Frigio': [0, 1, 3, 5, 7, 8, 10], 'Lidio': [0, 2, 4, 6, 7, 9, 11],
+    'Mixolidio': [0, 2, 4, 5, 7, 9, 10], 'Locrio': [0, 1, 3, 5, 6, 8, 10],
+    'Menor armónica': [0, 2, 3, 5, 7, 8, 11], 'Menor melódica': [0, 2, 3, 5, 7, 9, 11],
+    'Frigio dominante': [0, 1, 4, 5, 7, 8, 10], 'Húngara menor': [0, 2, 3, 6, 7, 8, 11],
+    'Pentatónica mayor': [0, 2, 4, 7, 9], 'Pentatónica menor': [0, 3, 5, 7, 10], 'Blues': [0, 3, 5, 6, 7, 10],
+    'Hirajoshi': [0, 2, 3, 7, 8], 'Tonos enteros': [0, 2, 4, 6, 8, 10],
+  };
+  const EN_EL_JUEGO = new Set(['Mayor (jónico)', 'Menor natural (eólico)', 'Dórico', 'Frigio', 'Lidio', 'Mixolidio', 'Locrio']);
+  const PROGRESIONES = { 'I–V–vi–IV': [0, 4, 5, 3], 'I–vi–IV–V': [0, 5, 3, 4], 'I–IV–V–I': [0, 3, 4, 0], 'i–VI–III–VII': [0, 5, 2, 6], 'ii–V–I–I': [1, 4, 0, 0], 'Pedal (solo I)': [0, 0, 0, 0] };
+
+  const hash = (s) => { let h = 2166136261 >>> 0; for (const c of String(s)) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0; } return h | 0; };
+  const rngDe = (seed, sal) => MV.mulberry32((seed | 0) ^ hash(sal));
+  const elegir = (r, items, pesos) => { let t = 0; for (const w of pesos) t += w; let x = r() * t; for (let i = 0; i < items.length; i++) { x -= pesos[i]; if (x <= 0) return items[i]; } return items[items.length - 1]; };
+
+  function gradoAMidi(esc, tonica, g) {
+    const L = esc.length, oct = Math.floor(g / L), k = ((g % L) + L) % L;
+    return tonica + 12 * oct + esc[k];
+  }
+  /** Notas del acorde (en grados) del compás: tríada por terceras en la escala; si la escala no es de 7, raíz y quinta. */
+  function acordeEnGrados(esc, raizGrado) {
+    if (esc.length === 7) return [raizGrado, raizGrado + 2, raizGrado + 4];
+    // raíz + el grado más cercano a una quinta justa
+    let best = 0, bd = 99; for (let k = 1; k < esc.length; k++) { const d = Math.abs(esc[k] - 7); if (d < bd) { bd = d; best = k; } }
+    return [raizGrado, raizGrado + best];
+  }
+
+  // ======================================================================= ritmo
+  // Celdas de un compás de 4/4 en negras. d = densidad, s = síncopa.
+  const CELDAS = [
+    { c: [4], d: 0.0 }, { c: [2, 2], d: 0.2 }, { c: [3, 1], d: 0.25 }, { c: [1, 1, 2], d: 0.4 }, { c: [2, 1, 1], d: 0.4 },
+    { c: [1.5, 1.5, 1], d: 0.45, s: 1 }, { c: [1, 1, 1, 1], d: 0.55 }, { c: [0.5, 1, 0.5, 2], d: 0.6, s: 1 },
+    { c: [1, 0.5, 0.5, 1, 1], d: 0.7 }, { c: [0.5, 1, 1, 1, 0.5], d: 0.72, s: 1 }, { c: [0.5, 0.5, 0.5, 0.5, 1, 1], d: 0.8 },
+    { c: [0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5], d: 1.0 }, { c: [0.75, 0.75, 0.5, 0.75, 0.75, 0.5], d: 0.85, s: 1 },
+  ];
+  function ritmo(p, r) {
+    const out = [];
+    for (let b = 0; b < p.compases; b++) {
+      const finFrase = (b % p.frase) === p.frase - 1;
+      let cel;
+      if (p.ritmo === 'riseup') cel = [3, 1];
+      else if (finFrase && p.cadencia) cel = p.densidad > 0.6 ? [1, 1, 2] : (p.densidad > 0.3 ? [2, 2] : [4]);
+      else {
+        const pesos = CELDAS.map((x) => Math.exp(-((x.d - p.densidad) ** 2) / 0.03) * (x.s ? 0.1 + 2 * p.sincopa : 1 - 0.6 * p.sincopa));
+        cel = elegir(r, CELDAS, pesos).c;
+      }
+      let t = 0;
+      cel.forEach((dur, i) => {
+        const beat = b * 4 + t;
+        const silencio = i > 0 && !(finFrase && i === cel.length - 1) && r() < p.silencios;
+        let start = beat;
+        if (p.swing > 0 && Math.abs((t % 1) - 0.5) < 1e-6) start += p.swing / 6;  // corchea a contratiempo
+        if (!silencio) out.push({ beat: start, dur: Math.max(0.25, dur - (p.swing > 0 && dur === 0.5 ? p.swing / 6 : 0)), bar: b, enBar: t, finFrase: finFrase && i === cel.length - 1 });
+        t += dur;
+      });
+    }
+    return out;
+  }
+
+  // ======================================================================= figuras
+  const FIGURAS = ['Rise Up (exacto)', 'Escalera', 'Zig-zag', 'Saltos', 'Ola', 'Pedal', 'Secuencia', 'Paseo'];
+
+  function componer(p) {
+    const esc = ESCALAS[p.escala] || ESCALAS['Mayor (jónico)'];
+    const L = esc.length, r = rngDe(p.semilla, 'mel'), rr = rngDe(p.semilla, 'rit');
+    const prog = PROGRESIONES[p.progresion] || PROGRESIONES['I–V–vi–IV'];
+    const acordeDe = (bar) => acordeEnGrados(esc, prog[bar % prog.length]);
+    const tonica = p.tonica;
+    if (p.figura === 'Rise Up (exacto)') {
+      // MelodyPattern_RiseUp_44_8m.asset, tal cual (grado, inicio, duración, velocidad)
+      const RU = [[0, 0, 3, 92], [1, 3, 1, 90], [1, 4, 3, 96], [2, 7, 1, 94], [2, 8, 3, 100], [3, 11, 1, 98], [3, 12, 3, 104], [4, 15, 1, 102], [4, 16, 3, 108], [5, 19, 1, 100], [5, 20, 3, 112], [6, 23, 1, 110], [6, 24, 3, 116], [7, 27, 1, 114], [7, 28, 4, 120]];
+      const notas = RU.map(([g, s, d, v]) => ({ beat: s, dur: d, grado: g, midi: gradoAMidi(esc, tonica, g), vel: v, bar: Math.floor(s / 4), finFrase: g === 7 && d === 4 }));
+      return { notas, compases: 8, prog, esc };
+    }
+    const ritmos = ritmo(p, rr);
+    const N = ritmos.length;
+    const top = Math.round(L * p.rango), bottom = p.direccion === 'baja' || p.direccion === 'valle' ? -Math.round(L * p.rango / 2) : 0;
+    let g = p.direccion === 'baja' ? top : (p.direccion === 'valle' ? 0 : 0);
+    let dir = (p.direccion === 'baja' || p.direccion === 'valle') ? -1 : 1;
+    let prevMove = 0, kk = 0;
+    const motivo = [0, 1, -1, 2].map((x, i) => (i === 0 ? 0 : x * (r() < 0.5 ? 1 : -1)));
+    for (let i = 1; i < 4; i++) motivo[i] = [1, 2, -1, 1, -2, 0][Math.floor(r() * 6)];
+    const notas = [];
+    const anclaPedal = p.pedal === 'quinta' ? Math.min(4, L - 1) : 0;
+    let linea = 0;
+    for (let i = 0; i < N; i++) {
+      const rt = ritmos[i];
+      const prog01 = i / Math.max(1, N - 1);
+      if (p.direccion === 'arco') dir = prog01 < 0.5 ? 1 : -1;
+      if (p.direccion === 'valle') dir = prog01 < 0.5 ? -1 : 1;
+      let mov = 0;
+      if (i > 0) {
+        const k = kk - 1;
+        switch (p.figura) {
+          case 'Escalera': mov = dir * p.sube; break;
+          case 'Zig-zag': mov = (k % 2 === 0) ? dir * p.sube : -dir * p.baja; break;
+          case 'Saltos': mov = dir * (r() < 0.25 ? 4 : 2); if (r() < 0.3) mov = -mov / 2 | 0 || -dir; break;
+          case 'Ola': { const per = Math.max(4, p.periodo || 8), amp = Math.max(1, (p.sube + p.baja)); const tgt = Math.round(amp * Math.sin(2 * Math.PI * k / per) + dir * p.sube * k / per); mov = tgt - g; break; }
+          case 'Pedal': if (k % 2 === 1) { mov = anclaPedal - g; } else { linea += dir * p.sube; if (anclaPedal + linea > top || anclaPedal + linea < bottom) { dir = -dir; linea += 2 * dir * p.sube; } mov = (anclaPedal + linea) - g; } break;
+          case 'Secuencia': { const m = motivo.length, rep = Math.floor(k / m), j = k % m; let off = 0; for (let q = 1; q <= j; q++) off += motivo[q]; mov = rep * dir * p.sube + off - g; break; }
+          case 'Paseo': default: { const opts = [-2, -1, 0, 1, 2]; const w = opts.map((s) => (s === 0 ? 0.4 : 1 / Math.abs(s)) * (Math.sign(s) === dir ? 1 + p.sube * 0.5 : 1)); mov = elegir(r, opts, w); }
+        }
+        // variación: la figura no es una regla de hierro
+        if (p.variacion > 0 && r() < p.variacion) mov += r() < 0.5 ? 1 : -1;
+        // regla post-salto (von Hippel y Huron 2000): tras un salto de 3+ grados, paso en contra
+        if (p.postSalto && Math.abs(prevMove) >= 3 && Math.sign(mov) === Math.sign(prevMove)) mov = -Math.sign(prevMove);
+        if (p.repetir > 0 && r() < p.repetir) mov = 0;
+      }
+      let ng = g + mov;
+      // rango
+      if (ng > top) { if (p.alTope === 'octava') ng -= L; else { dir = -1; ng = Math.min(top, g) - 1; } }
+      if (ng < bottom - 1) { if (p.alTope === 'octava') ng += L; else { dir = 1; ng = Math.max(bottom - 1, g) + 1; } }
+      // nota del acorde en tiempos fuertes
+      const fuerte = Math.abs(rt.enBar % 2) < 1e-6;
+      if (p.acordeFuerte && fuerte) {
+        const ac = acordeDe(rt.bar);
+        let best = ng, bd = 99;
+        for (let o = -2; o <= 2; o++) for (const a of ac) { const cand = a + o * L; const d = Math.abs(cand - ng); if (d < bd) { bd = d; best = cand; } }
+        if (bd <= 1) ng = best;
+      }
+      // cadencia al cerrar frase: última frase a la tónica, las demás a la quinta o la segunda
+      if (p.cadencia && rt.finFrase) {
+        const ultima = rt.bar === p.compases - 1;
+        const meta = ultima ? 0 : (r() < 0.6 ? Math.min(4, L - 1) : 1);
+        let best = ng, bd = 99; for (let o = -2; o <= 2; o++) { const cand = meta + o * L; const d = Math.abs(cand - ng); if (d < bd) { bd = d; best = cand; } }
+        ng = best;
+      }
+      prevMove = ng - g; g = ng; kk++;
+      const accent = Math.abs(rt.enBar) < 1e-6 ? 1 : (Math.abs(rt.enBar - 2) < 1e-6 ? 0.6 : 0.3);
+      const vel = clamp(Math.round(78 + 22 * accent + p.crescendo * 18 * ((rt.bar % p.frase) / Math.max(1, p.frase - 1)) + (rt.finFrase ? 6 : 0) + (r() * 8 - 4)), 40, 127);
+      notas.push({ beat: rt.beat, dur: rt.dur, grado: g, midi: gradoAMidi(esc, tonica, g), vel, bar: rt.bar, finFrase: rt.finFrase });
+    }
+    // firma de Ziggy: vecina superior rápida antes del cierre de cada frase + caída al final
+    if (p.firma) {
+      const extra = [];
+      for (const n of notas) if (n.finFrase && n.dur >= 1) {
+        extra.push({ beat: n.beat - 0.25, dur: 0.25, grado: n.grado + 1, midi: gradoAMidi(esc, tonica, n.grado + 1), vel: Math.min(127, n.vel + 6), bar: n.bar, firma: true });
+        n.caida = true;
+      }
+      for (const e of extra) {
+        // D-MELFIG-12 (2026-11-14): la nota previa real (no otra firma), recortada justo hasta la firma.
+        const prev = notas.filter((n) => !n.firma && n.beat < e.beat).pop();
+        if (prev && prev.beat + prev.dur > e.beat) prev.dur = e.beat - prev.beat;
+        notas.push(e);
+      }
+      notas.sort((a, b) => a.beat - b.beat);
+    }
+    return { notas, compases: p.compases, prog, esc };
+  }
+
+  // ======================================================================= melodías fijas (antiguas y tradicionales)
+  // Melodías que existen fuera del juego, nota a nota y con su letra, para oírlas en la voz de Zig.
+  // notas: [midi, inicio, duración, sílaba] en negras; sílaba '-' = melisma (sigue la vocal anterior).
+  // Las alturas están escritas con «Do = 60»: la tónica del taller transporta (tónica − 60).
+  // ficha: de dónde sale cada dato, qué es seguro y qué es interpretación. Ver ../ideas/2026-11-16_melodias_antiguas.md.
+  const MELODIAS_FIJAS = [{"id": "seikilos", "categoria": "antiguas", "epoca": "s. I d.C.", "region": "Asia Menor (Aydın, Turquía)", "licencia": "libre", "licenciaMotivo": "Todo está en la piedra: alturas, duraciones y letra. Las barras de compás son editoriales, pero no hay decisión creativa que proteger.", "nombre": "Epitafio de Seikilos (s. I d.C.)", "compas": "6/8", "beatsPorCompas": 3, "bpm": 75, "tonica": 64, "escala": "Dórico", "conLetra": true, "modo": "Tierno y calmado", "notaTonica": "Aquí la tónica es Mi (el final de la melodía); con «Do» en el selector suena a la altura de la partitura de Wikipedia, una cuarta más alta que el original.", "notas": [[69, 0, 0.5, "Hó"], [76, 0.5, 1.0, "son"], [76, 1.5, 1.5, "zêis,"], [73, 3.0, 0.5, "phaí"], [74, 3.5, 0.5, ""], [76, 4.0, 0.5, ""], [74, 4.5, 1.5, "nou"], [73, 6.0, 1.0, "mē"], [74, 7.0, 0.5, "dèn"], [76, 7.5, 0.5, "hó"], [74, 8.0, 0.5, "lōs"], [73, 8.5, 0.5, ""], [71, 9.0, 0.5, "sù"], [69, 9.5, 1.0, "lu"], [71, 10.5, 0.5, "poû"], [67, 11.0, 1.0, ""], [69, 12.0, 0.5, "pròs"], [73, 12.5, 0.5, "o"], [76, 13.0, 0.5, "lí"], [74, 13.5, 0.5, "gon"], [73, 14.0, 0.5, "és"], [74, 14.5, 0.5, ""], [73, 15.0, 0.5, "ti"], [69, 15.5, 1.0, "tò"], [71, 16.5, 0.5, "zên"], [67, 17.0, 1.0, ""], [69, 18.0, 0.5, "tò"], [73, 18.5, 0.5, "té"], [71, 19.0, 0.5, "los"], [74, 19.5, 0.5, "ho"], [76, 20.0, 0.5, "khró"], [73, 20.5, 0.5, "nos"], [69, 21.0, 0.5, "ap"], [69, 21.5, 1.0, "ai"], [69, 22.5, 0.5, "teî."], [66, 23.0, 0.5, ""], [64, 23.5, 0.5, ""]], "ficha": {"que": "Una canción grabada con su notación en una estela funeraria de mármol, cerca de Aydın (Turquía); la mandó tallar un tal Seikilos. Es la composición completa más antigua que se puede tocar con alturas y ritmo. Hallada en 1883; hoy en el Museo Nacional de Dinamarca.", "seguro": ["Las alturas: notación griega de letras, bien entendida.", "Las duraciones largas: signos de dos y tres tiempos (diseme y triseme) sobre la letra.", "La letra: «Mientras vivas, brilla; no te aflijas por nada. La vida dura poco y el tiempo exige su tributo»."], "interpretacion": ["El compás de 6/8 y dónde caen las barras son editoriales; Armand D'Angour propone moverlas.", "La altura: está escrita una cuarta por encima del original (tono jastio).", "La pronunciación del griego, en transliteración simple; la voz canta sin acentos ni tonos."], "fuentes": ["Partitura de la Wikipedia inglesa «Seikilos epitaph» (fuente LilyPond), que sigue a Pöhlmann y West, Documents of Ancient Greek Music (2001).", "Video: The Archaeologist's Notebook, «What Ancient Music Actually Sounded Like», 18:43–20:30."]}}, {"id": "hurrita", "categoria": "antiguas", "epoca": "~1400 a.C.", "region": "Ugarit (Siria)", "licencia": "moderna", "licenciaMotivo": "La tablilla es libre; el ritmo y la lectura son de Vitale (1982). Para el juego, una lectura propia.", "nombre": "Himno hurrita a Nikal (h.6, ~1400 a.C.) · lectura de Vitale", "compas": "2/4 y 3/4 (mixto)", "beatsPorCompas": 2, "barras": [0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22, 24, 26, 29, 32, 35, 38, 41, 44, 47, 50, 53, 56, 59, 62, 65, 68, 71, 74, 77, 80, 83, 86, 89, 92, 95, 98, 101, 104, 107, 110, 113, 116, 119, 122, 125, 128, 131, 134, 137, 140, 143, 146, 149, 152, 155, 158, 161, 164, 166, 168, 170, 172, 174, 176, 178, 180, 182, 184, 186, 188], "bpm": 90, "tonica": 62, "escala": "Dórico", "conLetra": false, "modo": "Tierno y calmado", "notaTonica": "La tónica Re es una elección del taller (la nota final de esta lectura); la tablilla no dice cuál es.", "notas": [[69, 0, 2.0, ""], [71, 2.0, 1.0, ""], [72, 3.0, 1.0, ""], [74, 4.0, 2.0, ""], [74, 6.0, 0.3333, ""], [72, 6.3333, 0.3333, ""], [71, 6.6667, 0.3333, ""], [69, 7.0, 0.3333, ""], [67, 7.3333, 0.3333, ""], [65, 7.6667, 0.3333, ""], [69, 8.0, 2.0, ""], [71, 10.0, 1.0, ""], [72, 11.0, 1.0, ""], [74, 12.0, 2.0, ""], [65, 14.0, 1.0, ""], [67, 15.0, 0.5, ""], [69, 15.5, 0.5, ""], [74, 16.0, 2.0, ""], [74, 18.0, 2.0, ""], [72, 20.0, 2.0, ""], [72, 22.0, 2.0, ""], [71, 24.0, 2.0, ""], [71, 26.0, 3.0, ""], [69, 29.0, 3.0, ""], [69, 32.0, 3.0, ""], [67, 35.0, 3.0, ""], [67, 38.0, 3.0, ""], [72, 41.0, 2.0, ""], [71, 43.0, 1.0, ""], [69, 44.0, 3.0, ""], [71, 47.0, 1.0, ""], [69, 48.0, 1.0, ""], [67, 49.0, 1.0, ""], [65, 50.0, 2.0, ""], [67, 52.0, 1.0, ""], [69, 53.0, 3.0, ""], [76, 56.0, 1.0, ""], [74, 57.0, 1.0, ""], [72, 58.0, 1.0, ""], [71, 59.0, 1.0, ""], [69, 60.0, 1.0, ""], [67, 61.0, 1.0, ""], [74, 62.0, 1.0, ""], [72, 63.0, 1.0, ""], [71, 64.0, 1.0, ""], [69, 65.0, 1.0, ""], [67, 66.0, 1.0, ""], [65, 67.0, 1.0, ""], [72, 68.0, 1.0, ""], [71, 69.0, 0.5, ""], [69, 69.5, 0.5, ""], [67, 70.0, 0.5, ""], [65, 70.5, 0.5, ""], [76, 71.0, 1.0, ""], [74, 72.0, 1.0, ""], [72, 73.0, 1.0, ""], [71, 74.0, 1.0, ""], [69, 75.0, 1.0, ""], [67, 76.0, 1.0, ""], [74, 77.0, 0.5, ""], [72, 77.5, 0.5, ""], [71, 78.0, 0.5, ""], [69, 78.5, 0.5, ""], [67, 79.0, 0.5, ""], [65, 79.5, 0.5, ""], [71, 80.0, 1.0, ""], [72, 81.0, 0.5, ""], [74, 81.5, 0.5, ""], [76, 82.0, 1.0, ""], [74, 83.0, 1.0, ""], [72, 84.0, 1.0, ""], [71, 85.0, 1.0, ""], [72, 86.0, 3.0, ""], [72, 89.0, 3.0, ""], [71, 92.0, 3.0, ""], [69, 95.0, 3.0, ""], [71, 98.0, 1.0, ""], [69, 99.0, 1.0, ""], [67, 100.0, 1.0, ""], [65, 101.0, 2.0, ""], [67, 103.0, 1.0, ""], [69, 104.0, 3.0, ""], [76, 107.0, 2.0, ""], [74, 109.0, 1.0, ""], [72, 110.0, 3.0, ""], [71, 113.0, 2.0, ""], [69, 115.0, 1.0, ""], [67, 116.0, 3.0, ""], [74, 119.0, 0.5, ""], [72, 119.5, 0.5, ""], [71, 120.0, 0.5, ""], [69, 120.5, 0.5, ""], [67, 121.0, 0.5, ""], [65, 121.5, 0.5, ""], [71, 122.0, 1.0, ""], [72, 123.0, 0.5, ""], [74, 123.5, 0.5, ""], [76, 124.0, 1.0, ""], [65, 125.0, 1.0, ""], [67, 126.0, 1.0, ""], [69, 127.0, 1.0, ""], [76, 128.0, 2.0, ""], [74, 130.0, 1.0, ""], [72, 131.0, 3.0, ""], [71, 134.0, 2.0, ""], [69, 136.0, 1.0, ""], [67, 137.0, 3.0, ""], [65, 140.0, 1.0, ""], [67, 141.0, 1.0, ""], [69, 142.0, 1.0, ""], [76, 143.0, 1.0, ""], [74, 144.0, 1.0, ""], [72, 145.0, 1.0, ""], [71, 146.0, 1.0, ""], [69, 147.0, 1.0, ""], [67, 148.0, 1.0, ""], [65, 149.0, 1.0, ""], [67, 150.0, 1.0, ""], [69, 151.0, 1.0, ""], [76, 152.0, 1.0, ""], [74, 153.0, 1.0, ""], [72, 154.0, 1.0, ""], [71, 155.0, 1.0, ""], [69, 156.0, 1.0, ""], [67, 157.0, 1.0, ""], [74, 158.0, 1.0, ""], [72, 159.0, 1.0, ""], [71, 160.0, 1.0, ""], [69, 161.0, 1.0, ""], [67, 162.0, 1.0, ""], [65, 163.0, 1.0, ""], [67, 164.0, 1.0, ""], [69, 165.0, 1.0, ""], [71, 166.0, 1.0, ""], [72, 167.0, 1.0, ""], [69, 168.0, 2.0, ""], [71, 170.0, 1.0, ""], [72, 171.0, 1.0, ""], [74, 172.0, 2.0, ""], [67, 174.0, 0.5, ""], [69, 174.5, 0.5, ""], [71, 175.0, 0.5, ""], [72, 175.5, 0.5, ""], [69, 176.0, 2.0, ""], [71, 178.0, 2.0, ""], [72, 180.0, 2.0, ""], [74, 182.0, 2.0, ""], [67, 184.0, 0.5, ""], [69, 184.5, 0.5, ""], [71, 185.0, 0.5, ""], [72, 185.5, 0.5, ""], [69, 186.0, 1.0, ""], [71, 187.0, 1.0, ""], [72, 188.0, 1.0, ""], [74, 189.0, 1.0, ""]], "ficha": {"que": "La notación musical completa más antigua que se conoce: una tablilla de arcilla en cuneiforme hallada en el palacio de Ugarit (Siria), con un himno en lengua hurrita a Nikal, diosa de los huertos, e instrucciones para una lira de nueve cuerdas.", "seguro": ["Que existe y qué es: letra arriba, instrucciones musicales abajo (nombres de intervalos y números).", "La afinación descrita (nīd qablim) y que es para lira."], "interpretacion": ["Todo lo demás. No hay ritmo en la tablilla, y las lecturas (Kilmer, Wulstan, Vitale, West, Dumbrill…) no coinciden ni en si son notas sueltas o acordes de dos notas.", "Esta es la de Raoul Vitale (1979–82): introducción y cierre instrumentales en 2/4 y la parte cantada en 3/4; el ritmo es suyo.", "No se canta la letra: esta lectura no la pone bajo las notas. Zig canta con la vocal o las sílabas del modo."], "fuentes": ["Wikimedia Commons, «Hurrian Hymn 6 interpreted by Raoul Vitale.png» (Vitale en Ugarit-Forschungen 14, 1982, y AAAS 29–30).", "Para otras lecturas: M. L. West, «The Babylonian Musical Notation and the Hurrian Melodic Texts», Music & Letters 75:2 (1994).", "Video: The Archaeologist's Notebook, 16:29–18:40."]}}, {"id": "bosco", "categoria": "antiguas", "epoca": "h. 1500 (cuadro) · 2014 (lectura)", "region": "Países Bajos · Museo del Prado", "licencia": "moderna", "licenciaMotivo": "El cuadro es libre; la transcripción de Hamrick (2014) no tiene licencia conocida. Para el juego, leer el cuadro nosotros.", "nombre": "La canción del trasero (El Bosco, h. 1500) · lectura de Hamrick", "compas": "4/4", "beatsPorCompas": 4, "bpm": 120, "tonica": 65, "escala": "Lidio", "conLetra": false, "modo": "Ópera", "notaTonica": "La tónica Fa es una elección del taller (la nota final de su versión).", "notas": [[69, 0, 1.0, ""], [76, 1.0, 1.0, ""], [72, 2.0, 1.0, ""], [74, 3.0, 1.0, ""], [72, 4.0, 1.0, ""], [69, 5.0, 1.0, ""], [69, 6.0, 1.0, ""], [65, 7.0, 1.0, ""], [65, 8.0, 1.0, ""], [71, 9.0, 1.0, ""], [65, 10.0, 1.0, ""], [74, 11.0, 1.0, ""], [72, 12.0, 1.0, ""], [69, 13.0, 1.0, ""], [76, 14.0, 1.0, ""], [67, 15.0, 1.0, ""], [65, 16.0, 1.0, ""], [72, 17.0, 1.0, ""], [65, 18.0, 1.0, ""], [72, 19.0, 1.0, ""], [74, 20.0, 1.0, ""], [76, 21.0, 1.0, ""], [72, 22.0, 1.0, ""], [69, 23.0, 1.0, ""], [72, 24.0, 1.0, ""], [65, 25.0, 1.0, ""], [74, 26.0, 1.0, ""], [76, 27.0, 1.0, ""], [77, 28.0, 1.0, ""], [76, 29.0, 1.0, ""], [72, 30.0, 1.0, ""], [76, 31.0, 1.0, ""], [69, 32.0, 1.0, ""], [72, 33.0, 1.0, ""], [74, 34.0, 1.0, ""], [72, 35.0, 1.0, ""], [72, 36.0, 1.0, ""], [76, 37.0, 1.0, ""], [76, 38.0, 1.0, ""], [76, 39.0, 1.0, ""], [74, 40.0, 1.0, ""], [72, 41.0, 1.0, ""], [72, 42.0, 1.0, ""], [72, 43.0, 1.0, ""], [76, 44.0, 1.0, ""], [72, 45.0, 1.0, ""], [76, 46.0, 1.0, ""], [76, 47.0, 1.0, ""], [77, 48.0, 2.0, ""]], "ficha": {"que": "Una línea de música pintada en las nalgas de un condenado, en el panel del Infierno de «El jardín de las delicias» del Bosco (Museo del Prado). La transcribió Amelia Hamrick, estudiante, en febrero de 2014, y se hizo viral.", "seguro": ["Que la partitura está en el cuadro y es una melodía de una sola línea en notación cuadrada.", "Las notas de esta versión: las de la grabación de Hamrick (las de su archivo MIDI y su PDF ya no están en línea)."], "interpretacion": ["La clave: Hamrick supuso Do en la segunda línea, «como es común en los cantos de la época», y luego dijo que la hizo en media hora y con errores.", "El ritmo: todas negras a 120, como en su grabación; el cuadro no lo dice.", "earlymusicmuse.com sostiene que sus supuestos de clave y notación no son los de la época."], "fuentes": ["Publicación de Hamrick en Tumblr (feb. 2014, archivada en la Wayback Machine) y su grabación; notas medidas por análisis espectral.", "earlymusicmuse.com/bosch1 (crítica de la transcripción)."]}}];
+
+  function melodiaFija(id, transponer) {
+    const f = MELODIAS_FIJAS.find((x) => x.id === id);
+    if (!f) return null;
+    const esc = ESCALAS[f.escala] || ESCALAS['Mayor (jónico)'], L = esc.length, ton = f.tonica;
+    const T = transponer | 0, bpc = f.beatsPorCompas;
+    // grado: el de la escala declarada (para el resumen y la segunda voz); una nota cromática toma el de abajo
+    const gradoDe = (m) => { let g = Math.floor((m - ton) / 12) * L - L; while (gradoAMidi(esc, ton, g + 1) <= m) g++; return g; };
+    const ultimaF = f.notas[f.notas.length - 1], fin = ultimaF[1] + ultimaF[2];
+    const beats = f.barras ? Math.ceil(fin - 1e-9) : Math.ceil(fin / bpc - 1e-9) * bpc;
+    // inicio de cada compás: los de la ficha (compás mixto) o cada bpc negras
+    const barras = f.barras ? f.barras.slice() : Array.from({ length: beats / bpc }, (_, b) => b * bpc);
+    const barDe = (s) => { let b = 0; while (b + 1 < barras.length && barras[b + 1] <= s + 1e-6) b++; return b; };
+    // la voz canta sin tildes ni signos: «zêis,» → «zeis»; la sílaba vacía en una melodía con letra es melisma
+    const cantable = (t) => t.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^a-z]/g, '');
+    let prev = '';
+    const notas = f.notas.map(([m, s, d, sil], i) => {
+      let silaba = cantable(sil || '');
+      if (sil === '-' || (!silaba && f.conLetra && prev)) silaba = prev.replace(/^[^aeiouə]+/, '').replace(/[^aeiouə]+$/, '') || prev;
+      else if (silaba) prev = silaba;
+      const bar = barDe(s), enBar = s - barras[bar];
+      const sig = f.notas[i + 1], finFrase = !sig || sig[1] > s + d + 1e-6;
+      return { beat: s, dur: d, grado: gradoDe(m), midi: m + T, vel: Math.abs(enBar) < 1e-6 ? 104 : 92, bar, enBar, finFrase, sil: silaba, silFija: sil || '' };
+    });
+    return { notas, compases: barras.length, beats, beatsPorCompas: bpc, barras, prog: [0], esc, tonica: ton + T, fija: f };
+  }
+
+  // ======================================================================= sílabas
+  // Lugar de articulación en el índice del tracto (44 secciones), de la interfaz original de Pink
+  // Trombone y de la tabla de zakaton/pink-trombone-midi. d = diámetro (0 = cierre).
+  const CONS = {
+    b: { i: 41, d: 0, sonora: 1, tipo: 'ocl' }, p: { i: 41, d: 0, sonora: 0, tipo: 'ocl' },
+    d: { i: 36, d: 0, sonora: 1, tipo: 'ocl' }, t: { i: 36, d: 0, sonora: 0, tipo: 'ocl' },
+    g: { i: 21, d: 0, sonora: 1, tipo: 'ocl' }, k: { i: 21, d: 0, sonora: 0, tipo: 'ocl' },
+    m: { i: 41, d: 0, sonora: 1, tipo: 'nas' }, n: { i: 36, d: 0, sonora: 1, tipo: 'nas' },
+    s: { i: 36, d: 0.55, sonora: 0, tipo: 'fri' }, z: { i: 36, d: 0.55, sonora: 1, tipo: 'fri' },
+    x: { i: 31, d: 0.55, sonora: 0, tipo: 'fri' }, f: { i: 41, d: 0.5, sonora: 0, tipo: 'fri' }, v: { i: 41, d: 0.5, sonora: 1, tipo: 'fri' },
+    l: { i: 38, d: 0.9, sonora: 1, tipo: 'apr' }, w: { i: 41, d: 0.6, sonora: 1, tipo: 'apr' }, y: { i: 30, d: 0.9, sonora: 1, tipo: 'apr' },
+    r: { i: 36, d: 0, sonora: 1, tipo: 'vib' }, h: { tipo: 'asp', sonora: 0 },
+  };
+  // Vocales del español calibradas midiendo F1/F2 del motor (paridad/vocales.mjs) contra Quilis.
+  const VOCALES = {
+    a: { i: 18, d: 2.7, lab: 1.2 }, e: { i: 29, d: 3.15, lab: 0.9 }, i: { i: 29, d: 2.4, lab: 0.9 },
+    o: { i: 11, d: 2.1, lab: 0.9 }, u: { i: 13, d: 2.1, lab: 0.5 }, 'ə': { i: 12.9, d: 2.43, lab: null },
+  };
+  function parseSilaba(s) {
+    s = String(s || '').toLowerCase().replace('sh', 'x').replace('ch', 'x').replace('ñ', 'n');
+    if (s === 'mm' || s === 'm') return { onset: [], vocal: 'mm' };
+    const onset = []; let j = 0;
+    while (j < s.length && CONS[s[j]] && !VOCALES[s[j]]) { onset.push(s[j]); j++; }
+    const vs = s.slice(j); const vocal = [...vs].find((c) => VOCALES[c]) || 'ə';
+    const coda = [...vs].reverse().find((c) => CONS[c] && !VOCALES[c]);
+    return { onset, vocal, vocal2: [...vs].filter((c) => VOCALES[c])[1] || null, coda: coda || null };
+  }
+  function asignarSilabas(notas, banco, seed, texto) {
+    const r = rngDe(seed, 'sil');
+    let lista = null;
+    if (texto && texto.trim()) lista = texto.trim().split(/[\s,\-]+/).filter(Boolean);
+    let motivo = null;
+    notas.forEach((n, i) => {
+      if (lista) { n.sil = lista[i % lista.length]; return; }
+      if (!banco || !banco.length) { n.sil = ''; return; }
+      if (!motivo || i % 4 === 0) motivo = [0, 1, 2, 3].map(() => elegir(r, banco.map((b) => b[0]), banco.map((b) => b[1])));
+      n.sil = n.firma ? motivo[0] : (n.finFrase && n.dur >= 1 ? (banco.find((b) => b[2] === 'fin') || [motivo[3]])[0] : motivo[i % 4]);
+    });
+  }
+
+  // ======================================================================= zigués
+  // Sílabas con la fonotaxis del español (CV, CCV con r/l, codas n s l r) y un sesgo extraterrestre:
+  // más u, i, z, x (sh) y k, diptongos, codas raras (x, k) y palabras que se repiten como un idioma.
+  // dureza 0 = l m n y w (tierno); 1 = k t x z g d r y codas duras (punk, death metal).
+  function zigues(seed, dureza) {
+    const r = rngDe(seed, 'zig'), d = clamp01(dureza == null ? 0.5 : dureza);
+    const suaves = ['l', 'm', 'n', 'y', 'w', 's', ''], duras = ['k', 't', 'x', 'z', 'g', 'd', 'r', 'b'];
+    const grupos = ['kr', 'tr', 'gl', 'bl', 'kl', 'gr', 'zr'];
+    const vocales = ['a', 'e', 'i', 'o', 'u', 'u', 'i', 'o'];
+    const dipt = ['ue', 'ia', 'io', 'ai', 'oi', 'au', 'ui'];
+    const silaba = () => {
+      let on;
+      const x = r();
+      if (x < 0.12 * d) on = grupos[Math.floor(r() * grupos.length)];
+      else if (x < 0.12 * d + 0.55 * d) on = duras[Math.floor(r() * duras.length)];
+      else on = suaves[Math.floor(r() * suaves.length)];
+      const v = r() < 0.15 ? dipt[Math.floor(r() * dipt.length)] : vocales[Math.floor(r() * vocales.length)];
+      let coda = '';
+      if (r() < 0.06 + 0.12 * d) coda = d > 0.5 ? ['x', 'k', 's'][Math.floor(r() * 3)] : ['n', 's', 'l'][Math.floor(r() * 3)];
+      return on + v + coda;
+    };
+    const lex = [];
+    for (let i = 0; i < 9; i++) {
+      const n = 1 + Math.floor(r() * 3), w = [];
+      for (let k = 0; k < n; k++) w.push(silaba());
+      if (n >= 2 && r() < 0.3) w[1] = w[0];          // reduplicación: «zuzu», «kalka»
+      lex.push(w);
+    }
+    return lex;
+  }
+  // VOZ-2 (D2 = A, 2026-11-14): seedVerso opcional. El juego saca el léxico de la semilla del banco
+  // (el idioma de Zig) y el verso de la canción y la parte; el taller pasa una sola semilla para los dos.
+  function asignarZigues(notas, seed, dureza, seedVerso) {
+    const lex = zigues(seed, dureza), r = rngDe(seedVerso == null ? seed : seedVerso, 'zigfrase');
+    // un «verso» de 4 palabras que vuelve, con variaciones: suena a idioma, no a ruido
+    const verso = [0, 1, 2, 3].map(() => Math.floor(r() * lex.length));
+    let cola = [], vi = 0;
+    const usadas = [];
+    for (const n of notas) {
+      if (!cola.length) { let w = verso[vi % verso.length]; if (r() < 0.25) w = Math.floor(r() * lex.length); vi++; cola = lex[w].slice(); usadas.push(lex[w].join('')); }
+      n.sil = cola.shift();
+      if (n.finFrase && cola.length) cola = [];
+    }
+    return { lexico: lex.map((w) => w.join('')), usadas };
+  }
+
+  // ======================================================================= estilos de sílabas (TALLER-MEL-A)
+  // Los que el juego conoce: zigues, modo (lista), texto, letra. Los demás son solo del taller hasta
+  // VOZ-2b; su TV1 los lleva como «texto» con las sílabas que suenan y lo avisa (estiloTV1).
+  const SILABAS_ESTILOS = {
+    zigues: { nombre: 'Zigués', ej: 'kru zi lo', juego: true },
+    modo: { nombre: 'Las del modo', ej: 'na la hey', juego: true },
+    letra: { nombre: 'Letra original', ej: 'hó son zeis', juego: true, soloConLetra: true },
+    texto: { nombre: 'Texto propio', ej: 'lo que escribas', juego: true },
+    solfeo: { nombre: 'Solfeo', ej: 'do re mi', nota: 'El nombre de cada nota según su grado (do móvil: do = tónica). Los nombres vienen del himno Ut queant laxis, donde Guido d\'Arezzo (s. XI) tomó la primera sílaba de cada verso.' },
+    scat: { nombre: 'Scat', ej: 'du bi du bap', nota: 'Sílabas sin significado del jazz, como un instrumento: abiertas en los tiempos, cerradas y cortas a contratiempo, un remate con consonante al cerrar la frase. La grabación que suele citarse como origen es Heebie Jeebies de Louis Armstrong (1926).' },
+    konnakol: { nombre: 'Konnakol', ej: 'ta ka di mi', nota: 'La percusión hablada del sur de la India (solkattu): las notas de un mismo pulso se dicen con el grupo de su tamaño, ta (1), ta ka (2), ta ki ta (3), ta ka di mi (4), ta di gi na tom (5). Nelson, Solkattu Manual (Wesleyan, 2008). Por pulsos de la melodía; la agrupación métrica (METRICA-1) entrará después.' },
+    mm: { nombre: 'Boca cerrada', ej: 'mm', nota: 'Bocca chiusa: labios cerrados y velo abierto, todo sale por la nariz.' },
+    vocal: { nombre: 'Vocal sola', ej: 'a a a', nota: 'Sin consonantes: la vocal base de la voz en todas las notas.' },
+  };
+  const SOLFEO = ['do', 're', 'mi', 'fa', 'sol', 'la', 'si'];
+  const SOLFEO_PC = ['do', 'do', 're', 're', 'mi', 'fa', 'fa', 'sol', 'sol', 'la', 'la', 'si'];
+  const KONNAKOL = { 1: ['ta'], 2: ['ta', 'ka'], 3: ['ta', 'ki', 'ta'], 4: ['ta', 'ka', 'di', 'mi'], 5: ['ta', 'di', 'gi', 'na', 'tom'], 6: ['ta', 'ka', 'di', 'mi', 'ta', 'ka'], 7: ['ta', 'ka', 'di', 'mi', 'ta', 'ki', 'ta'], 8: ['ta', 'ka', 'di', 'mi', 'ta', 'ka', 'di', 'mi'] };
+  function konnakolGrupo(k) { if (KONNAKOL[k]) return KONNAKOL[k]; const out = []; while (out.length < k) out.push(...KONNAKOL[Math.min(4, k - out.length)] || KONNAKOL[1]); return out.slice(0, k); }
+  /** Pone las sílabas de un estilo del taller. opts: { esc, seed, vocal }. Devuelve true si lo conoce. */
+  function asignarEstiloSilabas(estilo, notas, opts) {
+    opts = opts || {};
+    if (estilo === 'solfeo') {
+      const esc = opts.esc || ESCALAS['Mayor (jónico)'], L = esc.length;
+      for (const n of notas) { const k = (((n.grado | 0) % L) + L) % L; n.sil = L === 7 ? SOLFEO[k] : SOLFEO_PC[esc[k]]; }
+      return true;
+    }
+    if (estilo === 'konnakol') {
+      // por pulsos (D2 = A): las notas que empiezan en el mismo pulso forman un grupo
+      const grupos = new Map();
+      for (const n of notas) { const p = Math.floor(n.beat + 1e-6); if (!grupos.has(p)) grupos.set(p, []); grupos.get(p).push(n); }
+      for (const g of grupos.values()) { const sil = konnakolGrupo(g.length); g.forEach((n, i) => { n.sil = sil[i]; }); }
+      return true;
+    }
+    if (estilo === 'scat') {
+      const r = rngDe(opts.seed | 0, 'scat');
+      const enTiempo = ['du', 'ba', 'da', 'du'], contra = ['bi', 'di', 'li', 'bi'], remate = ['bap', 'dat', 'ya', 'dop'];
+      notas.forEach((n, i) => {
+        const fuerte = Math.abs((n.beat % 1)) < 1e-6;
+        n.sil = n.finFrase && n.dur >= 0.5 ? remate[Math.floor(r() * remate.length)] : (fuerte ? enTiempo : contra)[Math.floor(r() * 4)];
+        if (i > 0 && notas[i - 1].midi === n.midi && !n.finFrase) n.sil = 'n' + n.sil.slice(1);   // nota repetida: «du-n-du»
+      });
+      return true;
+    }
+    if (estilo === 'mm') { for (const n of notas) n.sil = 'mm'; return true; }
+    if (estilo === 'vocal') { for (const n of notas) n.sil = opts.vocal && opts.vocal !== 'ə' ? opts.vocal : ''; return true; }
+    return false;
+  }
+
+  // ======================================================================= segunda voz (Doble Armonía)
+  // 'juego' = NearestChordToneHarmonyStrategy de MidiGenPlay: la nota del acorde más cercana a la
+  // melodía entre 3 y 14 semitonos (min/maxDistanceFromMelody por defecto), desempate por cercanía a
+  // la nota anterior. Si no, un intervalo diatónico fijo en grados.
+  const RELACIONES = { 'Como el juego (nota del acorde)': 'juego', 'Tercera arriba': 2, 'Tercera abajo': -2, 'Sexta abajo': -5, 'Quinta abajo': -4, 'Octava abajo': 'oct', 'Unísono (doblar)': 0 };
+  function armonizar(mel, tonica, rel, ritmo) {
+    const esc = mel.esc, L = esc.length;
+    const acordePcs = (bar) => acordeEnGrados(esc, mel.prog[bar % mel.prog.length]).map((g) => (((tonica + esc[((g % L) + L) % L]) % 12) + 12) % 12);
+    const out = [];
+    let last = null;
+    const voz = (n) => {
+      if (rel === 'oct') return n.midi - 12;
+      if (typeof rel === 'number') return gradoAMidi(esc, tonica, n.grado + rel);
+      const pcs = acordePcs(n.bar);
+      let best = null, bm = 999, bl = 999;
+      for (let m = n.midi - 14; m <= n.midi + 14; m++) {
+        if (!pcs.includes(((m % 12) + 12) % 12)) continue;
+        const dm = Math.abs(m - n.midi); if (dm < 3) continue;
+        const dl = last == null ? 0 : Math.abs(m - last);
+        if (dm < bm || (dm === bm && dl < bl)) { best = m; bm = dm; bl = dl; }
+      }
+      return best;
+    };
+    if (ritmo === 'coro') {
+      for (let h = 0; h < (mel.beats || mel.compases * 4) / 2; h++) {
+        const t0 = h * 2, ns = mel.notas.filter((n) => n.beat >= t0 && n.beat < t0 + 2);
+        if (!ns.length) continue;
+        const m = voz(ns[0]); if (m == null) continue;
+        out.push({ beat: t0, dur: 2, midi: m, grado: ns[0].grado, vel: Math.max(40, ns[0].vel - 18), bar: ns[0].bar, sil: null, finFrase: ns[ns.length - 1].finFrase });
+        last = m;
+      }
+      return out;
+    }
+    const shift = ritmo === 'eco' ? 1 : 0, total = mel.beats || mel.compases * 4;
+    for (const n of mel.notas) {
+      const m = voz(n); if (m == null) continue;
+      const beat = n.beat + shift;
+      if (beat >= total) continue;
+      out.push({ beat, dur: Math.min(n.dur, total - beat), midi: m, grado: n.grado, vel: Math.max(40, n.vel - 8), bar: Math.floor(beat / 4), sil: n.sil, finFrase: n.finFrase, caida: n.caida });
+      last = m;
+    }
+    return out;
+  }
+
+  // ======================================================================= modos de voz
+  // Cada modo es una posición de las perillas. Los cinco primeros campos existen hoy en VoiceProfileSO.
+  const BASE = {
+    looseness: 0.15, vibratoDepth: 0.4, vibratoSpeedHz: 6, vibratoDelay: 0.35, vibratoRamp: 0.4, brightness: 0.5,
+    transpose: -12, tensLo: 0.4, tensHi: 0.6, minLoudness: 0.15, pitchLead: 0.06,
+    tracto: 44, aire: 1, growl: 0, aspereza: 0, saturacion: 0, scoop: 0, scoopMs: 90, caida: 0, glideMs: 0,
+    ataque: 0, legato: 0.3, vocalBase: 'ə', silabas: [], nivel: 0.12, dureza: 0.5,
+  };
+  const MODOS = {
+    'Zig hoy': { nota: 'El perfil VoiceProfile_Zig y el prefab, tal cual: vocal fija «uh» (expressivity apagada).', juego: true },
+    'Zig hoy + dicción': { nota: 'Lo mismo, con expressivityEnabled encendido: un booleano en el prefab.', juego: true, diccion: true },
+    'Tierno y calmado': { nota: 'Voz soplada (tensión baja = Rd alto), mucho aire, vibrato lento y tardío, brillo bajo, vocales redondas y legato. Bocca chiusa en las notas largas.', v: { dureza: 0.1, looseness: 0.08, vibratoDepth: 0.35, vibratoSpeedHz: 5, vibratoDelay: 0.5, vibratoRamp: 0.6, brightness: 0.28, tensLo: 0.22, tensHi: 0.42, minLoudness: 0.1, tracto: 46, aire: 1.8, glideMs: 110, scoop: 0.4, scoopMs: 140, legato: 0.9, vocalBase: 'u', silabas: [['mm', 2, 'fin'], ['lu', 2], ['u', 2], ['no', 1], ['la', 1]] } },
+    'Pop': { nota: 'Modal, vibrato corto al final de las notas largas, pequeños scoops, sílabas de coro.', v: { dureza: 0.4, looseness: 0.12, vibratoDepth: 0.5, vibratoSpeedHz: 5.8, vibratoDelay: 0.25, brightness: 0.55, tensLo: 0.45, tensHi: 0.66, scoop: 0.6, scoopMs: 70, caida: 0.5, legato: 0.6, silabas: [['na', 3], ['la', 2], ['da', 1], ['ye', 1], ['oh', 1, 'fin']] } },
+    'Punk rock': { nota: 'Voz apretada (tensión alta = Rd bajo), sin vibrato, laringe alta (tracto corto, más brillo), ataques empujados, caídas al final y saturación de micro. Sin fuente específica de punk: rasgos de rock y belt (Guzman 2013).', v: { dureza: 0.85, looseness: 0.3, vibratoDepth: 0, brightness: 0.82, tensLo: 0.72, tensHi: 0.92, minLoudness: 0.5, tracto: 40, transpose: -7, aspereza: 0.25, saturacion: 0.45, scoop: 1.5, scoopMs: 60, caida: 2.5, ataque: 0.25, legato: 0.05, pitchLead: 0.02, silabas: [['hey', 3], ['go', 2], ['oi', 2], ['ya', 2], ['no', 1], ['hey', 2, 'fin']] } },
+    'Death metal': { nota: 'Growl: vibración supraglótica con subarmónicos (Sakakibara et al. 2004; Aaen et al. 2020), más flujo de aire (Guzman et al. 2019), laringe baja y oscura, registro grave.', v: { dureza: 0.95, looseness: 0.35, vibratoDepth: 0, brightness: 0.32, tensLo: 0.78, tensHi: 0.95, minLoudness: 0.55, tracto: 52, transpose: -24, aire: 3, growl: 0.85, aspereza: 0.6, saturacion: 0.55, scoop: 0, caida: 1.5, ataque: 0.15, legato: 0.4, vocalBase: 'o', silabas: [['gro', 2], ['uo', 2], ['bro', 1], ['ro', 1], ['dru', 1], ['o', 2, 'fin']] } },
+    'Ópera': { nota: 'Laringe baja (tracto largo), vibrato amplio y regular a 5,6 Hz desde casi el inicio (Prame 1994: 5,5–6,7 Hz, ±60 cents), legato, vocales abiertas.', v: { dureza: 0.3, looseness: 0.04, vibratoDepth: 2.6, vibratoSpeedHz: 5.6, vibratoDelay: 0.12, vibratoRamp: 0.25, brightness: 0.62, tensLo: 0.52, tensHi: 0.72, tracto: 50, glideMs: 60, legato: 0.85, vocalBase: 'a', silabas: [['a', 3], ['o', 2], ['la', 1], ['ah', 1, 'fin']] } },
+    'Crooner': { nota: 'Grave, cerca del micro: aire, brillo bajo, vibrato lento y profundo, deslices (glide) entre notas.', v: { dureza: 0.3, looseness: 0.18, vibratoDepth: 1.4, vibratoSpeedHz: 4.8, vibratoDelay: 0.4, brightness: 0.35, tensLo: 0.35, tensHi: 0.55, tracto: 48, transpose: -14, aire: 1.4, glideMs: 140, scoop: 1, scoopMs: 120, legato: 0.8, silabas: [['bu', 2], ['du', 2], ['ba', 1], ['oh', 1, 'fin']] } },
+    'Falsete': { nota: 'Registro alto y soplado, tracto corto: voz de pájaro o de fantasma.', v: { dureza: 0.15, looseness: 0.1, vibratoDepth: 0.8, vibratoSpeedHz: 6.2, brightness: 0.45, tensLo: 0.18, tensHi: 0.32, transpose: 0, tracto: 38, aire: 2.2, glideMs: 60, legato: 0.7, vocalBase: 'u', silabas: [['u', 3], ['i', 1], ['hu', 1]] } },
+    'Robot': { nota: 'Cero vida: sin jitter, sin vibrato, sin glide, staccato y sílabas de máquina.', v: { dureza: 0.75, looseness: 0, vibratoDepth: 0, brightness: 0.7, tensLo: 0.6, tensHi: 0.6, glideMs: 0, pitchLead: 0, legato: 0, silabas: [['bi', 2], ['bo', 2], ['di', 1], ['du', 1], ['ti', 1]] } },
+    'Borracho': { nota: 'El Pink Trombone original sin domar: looseness 1 (35 cents de desviación) y vibrato lento y hondo.', v: { dureza: 0.45, looseness: 1, vibratoDepth: 1.2, vibratoSpeedHz: 4.5, brightness: 0.35, tensLo: 0.4, tensHi: 0.55, glideMs: 160, legato: 0.9, aspereza: 0.2, silabas: [['la', 2], ['lo', 2], ['ay', 1], ['hic', 1]] } },
+  };
+  // TALLER-MEL-A: cinco modos nuevos. Cuatro estrenan perillas que el juego aún no tiene (soloTaller);
+  // el canto llano usa solo las de hoy. Las perillas nuevas viven fuera de BASE (NUEVAS) para que el
+  // TV1 de los modos viejos salga igual que antes; en neutro, el motor es el de hoy byte a byte.
+  const NUEVAS = { sonoridad: 1, nasalidad: 0, quiebre: 0, garganta: 0, bordon: -12, realce: 0 };
+  Object.assign(MODOS, {
+    'Susurro': { soloTaller: true, nota: 'Sin voz: las cuerdas no vibran y solo suena el ruido del aire al pasar por la glotis entreabierta, filtrado por la boca (sonoridad 0). Las consonantes pesan más. En el susurro los formantes suben y se ensanchan. Fuente: J. Wolfe, «Glottal signal, vocal tract resonances and output sound» (UNSW Voice Acoustics).', v: { dureza: 0.6, sonoridad: 0, aire: 3, tensLo: 0.05, tensHi: 0.15, minLoudness: 0.45, looseness: 0.05, vibratoDepth: 0, brightness: 0.78, legato: 0.4, scoop: 0, glideMs: 0, vocalBase: 'a', silabas: [['shi', 2], ['su', 2], ['si', 1], ['fa', 1], ['ta', 1], ['ki', 1]] } },
+    'Canto de garganta': { soloTaller: true, nota: 'Khöömei (sygyt): un bordón grave fijo y la melodía en sus armónicos 6–12, que la lengua elige moviendo una resonancia estrecha. Cada nota se proyecta al armónico más cercano (el roll marca cuánto se movió). Bloothooft et al. (JASA 1992) lo explican por F2 y F3 juntos en una banda estrecha; Adachi y Yamada (JASA 1999, con resonancia magnética), por la cavidad de atrás. Aquí se imita el resultado, no la anatomía: en Pink Trombone lo que destaca el armónico es estrechar la punta de la lengua y los labios (medido: +7 a +18 dB sobre sus vecinos). Eso no basta para oírlo: el bordón sigue 16 dB por encima. El «realce» (no físico) lo pone delante. Bordón una octava abajo (−24, ~65 Hz con Do, como lo pidió el oído de Claudio) y la melodía en los armónicos 8–16: el silbido queda ~6 dB bajo el bordón, claro pero sin taparlo.', v: { garganta: 1, bordon: -24, realce: 0.8, dureza: 0.1, tensLo: 0.75, tensHi: 0.85, minLoudness: 0.6, aire: 0.4, looseness: 0.02, vibratoDepth: 0, brightness: 0.85, legato: 1, glideMs: 0, scoop: 0, caida: 0, vocalBase: 'u', silabas: [['u', 3], ['o', 1]] } },
+    'Nasal (twang)': { soloTaller: true, nota: 'El velo abierto todo el tiempo (nasalidad), laringe alta, tensión y brillo: la voz «de nariz» del country y del pato. Ojo: Sundberg y Thalén («What is twang?», J. Voice 2010) muestran que el twang se oye sobre todo por los formantes, no necesariamente por la nariz; este modo es el twang nasal.', v: { nasalidad: 0.6, tracto: 40, tensLo: 0.6, tensHi: 0.85, brightness: 0.85, aire: 0.6, vibratoDepth: 0.3, vibratoDelay: 0.3, scoop: 0.4, legato: 0.5, dureza: 0.5, vocalBase: 'e', silabas: [['ne', 2], ['nya', 2], ['ye', 1], ['hey', 1], ['ni', 1]] } },
+    'Canto llano': { nota: 'Gregoriano tal como se canta hoy (Solesmes): sin vibrato ni scoop, todo ligado, laringe baja, emisión suave y vocales latinas. Es práctica moderna: cómo sonaba en la Edad Media no se sabe. Solo usa perillas que ya existen, así que su TV1 entra en el juego.', v: { dureza: 0.2, looseness: 0.03, vibratoDepth: 0, scoop: 0, caida: 0, glideMs: 40, legato: 1, tracto: 48, tensLo: 0.38, tensHi: 0.52, brightness: 0.38, aire: 1.2, ataque: 0, minLoudness: 0.3, vocalBase: 'a', silabas: [['a', 2], ['ve', 1], ['ma', 1], ['ri', 1], ['glo', 1], ['al', 1], ['le', 1], ['lu', 1], ['ia', 1], ['do', 1], ['mi', 1], ['ne', 1], ['ut', 1], ['re', 1], ['a', 2, 'fin']] } },
+    'Yodel': { soloTaller: true, nota: 'En los saltos de 5 semitonos o más, la voz cambia de registro: de pecho abajo a cabeza (más ligera y soplada) arriba, con un quiebre audible en el cambio y la vocal que sigue al registro (o abajo, i arriba: «yo-de-lei-i»). El registro se decide por la altura de la nota (con margen) o por un salto de 5+ semitonos. Los yodlers hacen ese cambio más rápido y estable que voces sin entrenar («Vocal perfection in yodelling: pitch stabilities and transition times», Logopedics Phoniatrics Vocology, 2010).', v: { quiebre: 0.8, tensLo: 0.5, tensHi: 0.75, vibratoDepth: 0.6, vibratoDelay: 0.25, glideMs: 0, legato: 0.8, brightness: 0.6, dureza: 0.3, silabas: [['yo', 2], ['de', 1], ['lei', 2], ['i', 1], ['du', 1], ['hu', 1, 'fin']] } },
+  });
+  function vozDeModo(nombre) { return Object.assign({}, BASE, NUEVAS, (MODOS[nombre] && MODOS[nombre].v) || {}); }
+
+  // ---- canto de garganta: posturas medidas (TALLER-MEL-A). F = frecuencia del armónico que destaca;
+  // lengua (i, d), punta de la lengua (ci, cd) y labios (lab). Barrido en scratch con bordones de 98, 131 y
+  // 165 Hz, Goertzel en los armónicos 1–16: prominencia +7 a +18 dB sobre los vecinos ±2.
+  const GARGANTA = [[588, 23, 1.8, 38, 0.15, 1.1], [686, 23, 1.8, 37, 0.15, 0.7], [785, 23, 2.1, 38.5, 0.15, 1.1], [882, 26, 1.8, 38.5, 0.15, 1.1], [916, 20, 1.8, 32.5, 0.15, 1.1], [980, 26, 1.8, 38, 0.15, 1.1], [1047, 23, 2.1, 36, 0.15, 0.4], [1078, 26, 1.8, 37.5, 0.15, 1.1], [1154, 23, 2.1, 35.5, 0.15, 1.1], [1176, 26, 2.1, 39, 0.25, 1.1], [1308, 26, 2.1, 37.5, 0.15, 1.1], [1319, 23, 2.1, 34.5, 0.15, 0.7], [1439, 23, 2.1, 34, 0.15, 1.1], [1483, 26, 2.1, 37.5, 0.25, 1.1], [1570, 23, 2.1, 33.5, 0.15, 1.1], [1648, 26, 2.1, 36, 0.15, 0.4], [1813, 26, 2.1, 35.5, 0.15, 0.7], [1978, 26, 2.1, 35, 0.15, 0.7]];
+  const hz = (m) => 440 * Math.pow(2, (m - 69) / 12);
+  function posturaGarganta(F) { let best = GARGANTA[0], bd = Infinity; for (const r of GARGANTA) { const d = Math.abs(Math.log(r[0] / F)); if (d < bd) { bd = d; best = r; } } return { i: best[1], d: best[2], ci: best[3], cd: best[4], lab: best[5] }; }
+  /** Proyecta una nota a los armónicos 6–12 del bordón (D3 = A): el armónico n más cercano en cualquier
+   *  octava de la nota. Devuelve n, la altura real (midi) y cuántos cents se movió. */
+  function proyectarGarganta(midi, bordonMidi) {
+    let best = null;
+    // armónicos 6–12; con un bordón grave (< 100 Hz, una octava por debajo), 8–16, para que el silbido
+    // siga en la zona de las posturas medidas
+    const grave = hz(bordonMidi) < 100, nMin = grave ? 8 : 6, nMax = grave ? 16 : 12;
+    for (let n = nMin; n <= nMax; n++) {
+      const real = bordonMidi + 12 * Math.log2(n);
+      const dif = ((midi - real) % 12 + 18) % 12 - 6;               // distancia por clase de altura, −6..6
+      const lejos = Math.abs(midi - real);                            // desempate de octava: el más cercano a la nota escrita
+      if (!best || Math.abs(dif) < Math.abs(best.dif) - 1e-9 || (Math.abs(Math.abs(dif) - Math.abs(best.dif)) < 1e-9 && lejos < best.lejos)) best = { n, real, dif, lejos };
+    }
+    return { n: best.n, midi: best.real, cents: Math.round(best.dif * 100) };
+  }
+  const PERFIL_ZIG = { looseness: 0.15, vibratoDepth: 0.4, vibratoSpeedHz: 6, diction: 1, mouth: 0, brightness: 0.5, transposeSemitones: -12, tensenessAtVel0: 0.4, tensenessAtVel127: 0.6, vibratoDelaySeconds: 0.35, vibratoRampSeconds: 0.4, pitchLeadSeconds: 0.06, leadFullInterval: 7, minLoudness: 0.15, startTrimMs: 20, gain: 1 };
+
+  // ======================================================================= notas a segundos
+  function aSegundos(mel, bpm) {
+    const sb = 60 / bpm;
+    return mel.notas.map((n) => ({ start: n.beat * sb, end: (n.beat + n.dur) * sb - 0.001, note: n.midi, vel: n.vel, sil: n.sil, caida: n.caida, grado: n.grado }));
+  }
+
+  // ======================================================================= cantante del juego (SingerVoice v7)
+  const PRESETS_JUEGO = [[12.9, 2.43], [14.0, 2.9], [27.0, 2.1], [18.0, 3.2]];
+  function cantarJuego(notas, perfil, opts) {
+    opts = opts || {};
+    const p = Object.assign({}, PERFIL_ZIG, perfil || {});
+    const dur = opts.duracion || (notas.length ? notas[notas.length - 1].end + 1 : 1);
+    const frames = Math.ceil(dur * SR / 1024) * 1024;
+    const out = new Float32Array(frames);
+    const v = new MV.PinkTrombone(SR, opts.seed == null ? 1 : opts.seed);
+    // Arm: lead por intervalo + C-lite (ApplyExpressivity)
+    const ev = notas.map((n) => Object.assign({}, n));
+    for (let i = 0; i < ev.length; i++) {
+      if (i === 0) { ev[i].lead = 0; continue; }
+      const interval = Math.abs(ev[i].note - ev[i - 1].note);
+      const want = p.pitchLeadSeconds * clamp01(interval / Math.max(1, p.leadFullInterval));
+      ev[i].lead = Math.min(want, (ev[i - 1].end - ev[i - 1].start) * 0.6);
+    }
+    const base = PRESETS_JUEGO[clamp(p.mouth, 0, 3)];
+    const expr = !!opts.diccion, ctx = opts.ctx;
+    for (let i = 0; i < ev.length; i++) {
+      ev[i].vi = base[0]; ev[i].vd = base[1]; ev[i].tb = 0;
+      if (!expr || !ctx) continue;
+      const dic = p.diction, m1 = 0.7 * dic, m2 = 2 * dic, m3 = 0.08 * dic;
+      const d = ev[i].end - ev[i].start;
+      let w = 0.5;
+      if (ctx.beatSeconds > 0) {
+        const beats = ev[i].start / ctx.beatSeconds, inBar = beats % ctx.beatsPerBar;
+        const onBeat = Math.abs(inBar - Math.round(inBar)) < 0.10;
+        const nearest = Math.round(inBar) % ctx.beatsPerBar;
+        w = !onBeat ? 0.25 : (nearest === 0 ? 1 : 0.6);
+      }
+      const open01 = clamp01(clamp01(0.5 * clamp01(d / 0.8) + 0.5 * w) * m1);
+      ev[i].vi = lerp(base[0], PRESETS_JUEGO[1][0], open01); ev[i].vd = lerp(base[1], PRESETS_JUEGO[1][1], open01);
+      if (i > 0) ev[i].vi = clamp(ev[i].vi + Math.sign(ev[i].note - ev[i - 1].note) * m2, 0, 44);
+      const rel = (((ev[i].note % 12) - ctx.rootPc) % 12 + 12) % 12, deg = ctx.scalePcs.indexOf(rel);
+      const b = { 0: -1, 4: -0.6, 2: -0.4, 5: -0.2, 1: 0.3, 3: 0.5, 6: 1 }[deg]; ev[i].tb = (b == null ? 0.8 : b) * m3;
+    }
+    v.reset(); v.vibratoGain = 0; v.vibratoFrequency = p.vibratoSpeedHz; v.vibratoWobble = false;
+    v.pitchJitterGain = p.looseness; v.tensenessJitterGain = p.looseness; v.alwaysVoice = false; v.isTouched = false;
+    let clock = 0, nextIdx = 0, nextPitch = 0, gate = false, activeEnd = 0, noteOn = 0, curVi = base[0], curVd = base[1], lp1 = 0, lp2 = 0;
+    const a = 1 - Math.exp(-2 * Math.PI * (1200 * Math.pow(2, 3.1 * p.brightness)) / SR);
+    const snaps = [];
+    for (let off = 0; off < frames; off += 1024) {
+      if (expr) v.setTongue(curVi, curVd); else v.setTongue(base[0], base[1]);
+      const blockEnd = clock + 1024 / SR;
+      while (nextPitch < ev.length && ev[nextPitch].start - ev[nextPitch].lead < blockEnd) {
+        const pv = ev[nextPitch]; v.setMusicalNote(pv.note + p.transposeSemitones - 69); curVi = pv.vi; curVd = pv.vd; nextPitch++;
+      }
+      while (nextIdx < ev.length && ev[nextIdx].start < blockEnd) {
+        const e = ev[nextIdx], vel01 = clamp01(e.vel / 127);
+        v.loudness = clamp01(p.minLoudness + (1 - p.minLoudness) * vel01);
+        let t = lerp(p.tensenessAtVel0, p.tensenessAtVel127, vel01);
+        if (expr) t = clamp(t + e.tb, Math.min(p.tensenessAtVel0, p.tensenessAtVel127), Math.max(p.tensenessAtVel0, p.tensenessAtVel127));
+        v.targetTenseness = clamp01(t);
+        v.isTouched = true; gate = true; activeEnd = e.end; noteOn = clock; nextIdx++;
+      }
+      if (gate && clock >= activeEnd) { gate = false; v.isTouched = false; }
+      const held = clock - noteOn, vr = p.vibratoRampSeconds <= 0 ? 1 : clamp01((held - p.vibratoDelaySeconds) / p.vibratoRampSeconds);
+      v.vibratoGain = clamp(p.vibratoDepth * 0.012 * vr, 0, 0.1);
+      v.synthesize(out, off, 1024);
+      for (let i = off; i < off + 1024; i++) { lp1 += a * (out[i] - lp1); lp2 += a * (lp1 - lp2); out[i] = lp2 * p.gain; }
+      snaps.push(snap(v, clock, ev[nextIdx - 1]));
+      clock = blockEnd;
+    }
+    return { audio: out, snaps, sr: SR, bloque: 1024 };
+  }
+
+  function snap(v, t, nota, sil) {
+    const T = v.tract, g = v.glottis;
+    return { t, d: Float32Array.from(T.diameter), velo: T.noseDiameter[0], f0: g.smoothFrequency, tens: g.targetTenseness, int: g.intensity, n: T.n, ti: v.shaper.tongueIndex, td: v.shaper.tongueDiameter, sil: sil != null ? sil : (nota && nota.sil) || '' };
+  }
+
+  // ======================================================================= cantante propuesto (v2)
+  function cantarV2(notas, voz, opts) {
+    opts = opts || {};
+    const V = Object.assign({}, BASE, NUEVAS, voz || {});
+    const dur = opts.duracion || (notas.length ? notas[notas.length - 1].end + 1 : 1);
+    const B = 256, frames = Math.ceil(dur * SR / B) * B, out = new Float32Array(frames);
+    const v = new MV.PinkTrombone(SR, opts.seed == null ? 1 : opts.seed, { tractLength: Math.round(V.tracto) });
+    const g = v.glottis, T = v.tract, S = v.shaper, sc = T.n / 44;
+    g.x.sub = V.growl; g.x.jitter = V.aspereza; g.x.shimmer = V.aspereza * 0.8; g.x.air = V.aire;
+    if (V.sonoridad !== 1) g.x.voz = clamp01(V.sonoridad);                      // susurro
+    // canto de garganta: bordón fijo (tónica + bordon) y la lengua sobre el armónico de cada nota
+    const GG = V.garganta > 0, Gk = clamp01(V.garganta);
+    const bordonMidi = GG ? (opts.tonica != null ? opts.tonica : Math.min(...notas.map((n) => n.note))) + V.bordon : 0;
+    const Q = V.quiebre > 0 ? clamp01(V.quiebre) : 0;                          // yodel
+    const yMid = Q && notas.length ? (Math.min(...notas.map((n) => n.note)) + Math.max(...notas.map((n) => n.note))) / 2 : 0;
+    // realce (no físico, como la saturación): un filtro estrecho sobre el armónico elegido y menos graves
+    // en la señal seca, para que el silbido se oiga delante del bordón. Solo con garganta.
+    const R = GG && V.realce > 0 ? clamp01(V.realce) : 0;
+    let rf = 0, rq = 18, rx1 = 0, rx2 = 0, ry1 = 0, ry2 = 0, rlo = 0;
+    const aLo = 1 - Math.exp(-2 * Math.PI * 450 / SR);
+    v.vibratoWobble = false; v.pitchJitterGain = clamp01(V.looseness); v.tensenessJitterGain = clamp01(V.looseness);
+    v.alwaysVoice = false; v.isTouched = false; v.vibratoFrequency = V.vibratoSpeedHz;
+    const ev = notas.map((n, i) => {
+      const s = parseSilaba(n.sil == null || n.sil === '' ? V.vocalBase : n.sil);
+      return Object.assign({}, n, { s, i });
+    });
+    // consonantes: cuánto antes del ataque empiezan
+    const preDe = (c) => ({ ocl: 0.075, nas: 0.08, fri: 0.1, apr: 0.07, vib: 0.03, asp: 0.07 }[c.tipo] || 0.06);
+    ev.forEach((e, i) => {
+      const prevEnd = i > 0 ? ev[i - 1].end : -1;
+      e.c = e.s.onset.length ? CONS[e.s.onset[0]] : null;
+      e.c2 = e.s.onset.length > 1 ? CONS[e.s.onset[1]] : null;
+      const pre = e.c ? preDe(e.c) : 0;
+      e.cStart = e.start - Math.min(pre, Math.max(0.02, (e.start - prevEnd) + 0.06));
+      e.legatoNext = i < ev.length - 1 && ev[i + 1].start - e.end < 0.03 + 0.15 * V.legato;
+      e.vowel = e.s.vocal === 'mm' ? 'u' : e.s.vocal;
+      if (GG) { const pj = proyectarGarganta(e.note, bordonMidi); e.gg = posturaGarganta(hz(pj.midi)); e.ggHz = hz(pj.midi); e.ggN = pj.n; }
+      if (Q) {   // registro: por altura (con histéresis) o por salto de 5+ semitonos; el cambio es el quiebre
+        const prev = i > 0 ? ev[i - 1] : null, d = prev ? e.note - prev.note : 0, ant = prev ? prev.reg : 'pecho';
+        e.reg = d >= 5 ? 'cabeza' : d <= -5 ? 'pecho' : e.note >= yMid + 2 ? 'cabeza' : e.note <= yMid - 1 ? 'pecho' : ant;
+        e.salto = prev && e.reg !== ant ? (e.reg === 'cabeza' ? 1 : -1) : 0;
+      }
+    });
+    let cur = -1, semis = null, lp1 = 0, lp2 = 0, touched = false, noteOnT = 0;
+    const a = 1 - Math.exp(-2 * Math.PI * (1200 * Math.pow(2, 3.1 * V.brightness)) / SR);
+    const snaps = []; let turb = null; let lastNote = null;
+    v.reset();
+    for (let off = 0; off < frames; off += B) {
+      const t = off / SR;
+      // nota activa: la última cuyo inicio de consonante ya pasó (prioridad a la última)
+      while (cur + 1 < ev.length && ev[cur + 1].cStart <= t) cur++;
+      const e = cur >= 0 ? ev[cur] : null;
+      let constr = [], velo = null, wantTouch = false, tens = V.tensLo, loud = 0.5, sil = '';
+      if (e) {
+        sil = e.sil || '';
+        const enCons = t < e.start, hasta = e.legatoNext ? ev[cur + 1].cStart : e.end;
+        const vivo = t < hasta;
+        const vel01 = clamp01(e.vel / 127);
+        loud = clamp01(V.minLoudness + (1 - V.minLoudness) * vel01);
+        tens = lerp(V.tensLo, V.tensHi, vel01);
+        if (t - e.start < 0.08 && t >= e.start) tens += V.ataque;          // ataque empujado
+        if (Q) {   // cabeza: ligera y soplada; pecho: apretada y llena
+          tens = e.reg === 'cabeza' ? Math.max(0.08, tens - 0.45 * Q) : tens + 0.18 * Q;
+          g.x.air = e.reg === 'cabeza' ? V.aire * (1 + 1.5 * Q) : V.aire;
+          if (e.reg === 'pecho') loud = clamp01(loud + 0.12 * Q);
+          if (e.salto && t >= e.start && t - e.start < 0.045) loud *= 1 - 0.85 * Q;  // el quiebre: la voz se cae un instante
+        }
+        // vocal
+        const vo = VOCALES[e.vowel] || VOCALES['ə'];
+        v.setTongue(vo.i, vo.d);
+        if (vo.lab != null && vo.lab < 1.5) constr.push({ index: 41, diameter: vo.lab });
+        // segunda vocal (diptongo: «oi», «ay», «ye»): pasa a la mitad de la nota
+        if (e.s.vocal2 && t > (e.start + e.end) / 2) { const v2 = VOCALES[e.s.vocal2]; v.setTongue(v2.i, v2.d); constr = v2.lab != null ? [{ index: 41, diameter: v2.lab }] : []; }
+        if (e.s.vocal === 'mm') { constr.push({ index: 41, diameter: 0 }); velo = 0.4; }
+        if (Q && e.s.vocal !== 'mm') {   // yodel: la vocal sigue al registro («yo-de-lei-i»): i arriba, o abajo
+          const R2 = VOCALES[e.reg === 'cabeza' ? 'i' : 'o'];
+          v.setTongue(lerp(S.tongueIndex, R2.i, Q), lerp(S.tongueDiameter, R2.d, Q));
+        }
+        if (GG) {   // la lengua va de la vocal a la postura del armónico, según la perilla
+          const P = e.gg, ti = S.tongueIndex, td = S.tongueDiameter;
+          v.setTongue(lerp(ti, P.i, Gk), lerp(td, P.d, Gk));
+          const lab0 = constr.length && constr[constr.length - 1].index === 41 ? constr.pop().diameter : 1.5;
+          constr.push({ index: P.ci, diameter: lerp(3, P.cd, Gk) }, { index: 41, diameter: lerp(lab0, P.lab, Gk) });
+        }
+        // consonante de ataque
+        if (e.c && enCons) {
+          const c = (e.c2 && e.start - t < 0.035) ? e.c2 : e.c;
+          if (c.tipo === 'asp') { tens = 0.08; wantTouch = true; }
+          else {
+            constr.push({ index: c.i, diameter: c.d });
+            if (c.tipo === 'nas') velo = 0.4;
+            wantTouch = !!c.sonora;
+          }
+        } else if (vivo) wantTouch = true;
+        // coda (consonante final: «hey» no, «oh» no; «hic» sí) en los últimos 80 ms
+        if (e.s.coda && vivo && hasta - t < 0.08) { const c = CONS[e.s.coda]; if (c && c.i) constr.push({ index: c.i, diameter: c.d }); }
+        if (!vivo) wantTouch = false;
+        // altura: scoop, caída, glide
+        let target = GG ? bordonMidi : e.note + V.transpose;
+        const sinceOn = t - e.start;
+        if (Q && e.salto && sinceOn >= 0 && sinceOn < 0.075) target += e.salto * 2 * Q * (1 - sinceOn / 0.075);   // se pasa y vuelve
+        if (GG) { /* el bordón no se mueve: ni scoop ni caída */ } else if (V.scoop > 0 && sinceOn >= 0 && sinceOn < V.scoopMs / 1000) target -= V.scoop * (1 - sinceOn / (V.scoopMs / 1000));
+        const finalDeFrase = !e.legatoNext;
+        if (!GG && ((V.caida > 0 && finalDeFrase) || e.caida)) { const fall = e.caida ? Math.max(V.caida, 2) : V.caida, fw = 0.18; const left = hasta - t; if (left < fw && left >= 0) target -= fall * (1 - left / fw) ** 2; }
+        if (e !== lastNote) { noteOnT = e.start; lastNote = e; if (semis == null) semis = target; }
+        if (semis == null || V.glideMs <= 0) semis = target;
+        else semis += (target - semis) * (1 - Math.exp(-(B / SR) / (V.glideMs / 1000)));
+        if (V.pitchLead > 0 && cur + 1 < ev.length && ev[cur + 1].start - t < V.pitchLead && V.glideMs <= 0 && !GG) semis = ev[cur + 1].note + V.transpose - (V.scoop > 0 ? V.scoop : 0);
+        v.setMusicalNote(semis - 69);
+      }
+      const fric = e && e.c && e.c.tipo === 'fri' && t < e.start;
+      if (fric && !turb) { turb = { position: e.c.i * sc, diameter: e.c.d, startTime: T.time, endTime: NaN }; T.turbulencePoints.push(turb); }
+      if (!fric && turb && Number.isNaN(turb.endTime)) turb.endTime = T.time;
+      if (turb && !Number.isNaN(turb.endTime) && T.time - turb.endTime > 0.15) { T.turbulencePoints.splice(T.turbulencePoints.indexOf(turb), 1); turb = null; }
+      S.setConstrictions(constr);
+      S.velumOverride = velo;
+      if (V.nasalidad > 0) S.velumOverride = Math.max(velo == null ? 0.01 : velo, 0.01 + 0.39 * clamp01(V.nasalidad));
+      if (wantTouch !== touched) { v.isTouched = wantTouch; touched = wantTouch; }
+      v.loudness = loud;
+      v.targetTenseness = clamp01(tens);
+      const held = t - noteOnT, vr = V.vibratoRamp <= 0 ? 1 : clamp01((held - V.vibratoDelay) / V.vibratoRamp);
+      v.vibratoGain = clamp(V.vibratoDepth * 0.012 * vr, 0, 0.1);
+      v.synthesize(out, off, B);
+      const drive = V.saturacion, k = 1 + 12 * drive, norm = Math.tanh(k * 0.25);
+      let b0 = 0, a1 = 0, a2 = 0, a0 = 1;
+      if (R) {   // centro del filtro: el armónico de la nota, con un deslizamiento corto entre notas
+        const want = e && e.ggHz ? e.ggHz : rf;
+        if (e && e.ggN) rq = Math.max(18, 1.5 * e.ggN);   // banda más estrecha que la distancia entre armónicos
+        if (want) rf = rf ? rf * Math.pow(want / rf, 1 - Math.exp(-(B / SR) / 0.025)) : want;
+        const w0 = 2 * Math.PI * (rf || 1000) / SR, al = Math.sin(w0) / (2 * rq);
+        a0 = 1 + al; b0 = al / a0; a1 = -2 * Math.cos(w0) / a0; a2 = (1 - al) / a0;
+      }
+      for (let i = off; i < off + B; i++) {
+        lp1 += a * (out[i] - lp1); lp2 += a * (lp1 - lp2);
+        let s = lp2;
+        if (R) {
+          const y = b0 * s - b0 * rx2 - a1 * ry1 - a2 * ry2; rx2 = rx1; rx1 = s; ry2 = ry1; ry1 = y;
+          rlo += aLo * (s - rlo);
+          s = (s - 0.8 * R * rlo + 6 * R * y) * (1 + 0.8 * R);   // con ganancia de compensación
+        }
+        if (drive > 0) s = Math.tanh(k * s) / norm * 0.25;
+        out[i] = s;
+      }
+      if ((off / B) % 4 === 0) snaps.push(snap(v, t, e, sil));
+    }
+    return { audio: out, snaps, sr: SR, bloque: B * 4 };
+  }
+
+  /** Normaliza al RMS objetivo (para comparar modos con el mismo volumen). */
+  function normalizar(audio, rmsObj) {
+    let s = 0, c = 0; for (let i = 0; i < audio.length; i++) { const x = audio[i]; if (Math.abs(x) > 1e-4) { s += x * x; c++; } }
+    const rms = Math.sqrt(s / Math.max(1, c)); const k = rms > 0 ? rmsObj / rms : 1;
+    let pk = 0; for (let i = 0; i < audio.length; i++) { audio[i] *= k; pk = Math.max(pk, Math.abs(audio[i])); }
+    if (pk > 0.98) { const q = 0.98 / pk; for (let i = 0; i < audio.length; i++) audio[i] *= q; }
+    return k;
+  }
+
+  // [VOZ-3 / D3 = B] El gain de un estilo, calculado aquí y llevado al juego dentro del TV1: la voz
+  // canta la melodía de referencia (zigués de Zig, lexiconSeed 4242, con la dureza del estilo) y su
+  // RMS se iguala al de la Zig de hoy en el juego (v7 + dicción). Lo mismo que gen-estilos.mjs.
+  const RMS_ZIG = 0.0792340595239839;
+  const MEL_REF = { tonica: 60, escala: 'Mayor (jónico)', progresion: 'I–V–vi–IV', bpm: 100, compases: 8, frase: 4, figura: 'Zig-zag', sube: 2, baja: 1, rango: 1.5, direccion: 'sube', alTope: 'rebota', ritmo: 'celdas', densidad: 0.45, sincopa: 0.3, silencios: 0.1, swing: 0, variacion: 0.1, postSalto: true, acordeFuerte: true, cadencia: true, repetir: 0.05, crescendo: 0.5, firma: false, semilla: 7, periodo: 8, pedal: 'tonica' };
+  function gainDeVoz(voz) {
+    const V = Object.assign({}, BASE, NUEVAS, voz || {});
+    const mel = componer(MEL_REF), sb = 60 / MEL_REF.bpm;
+    const notas = aSegundos(mel, MEL_REF.bpm).map((n, i) => Object.assign(n, { dur: mel.notas[i].dur }));
+    notas.forEach((n, i) => {
+      const last = i === notas.length - 1, gap = last ? Infinity : (notas[i + 1].start - n.end) / sb;
+      n.finFrase = last || gap >= 0.95 || n.dur >= 1.95;
+    });
+    for (const n of notas) n.caida = n.finFrase && V.caida > 0 && n.dur >= 0.95;
+    asignarZigues(notas, 4242, V.dureza, 12345);
+    const r = cantarV2(notas, V, { seed: 1, tonica: MEL_REF.tonica });
+    let s = 0, c = 0, pk = 0;
+    for (const x of r.audio) { if (Math.abs(x) > 1e-4) { s += x * x; c++; } pk = Math.max(pk, Math.abs(x)); }
+    const rms = Math.sqrt(s / Math.max(1, c)), gain = Math.min(2, RMS_ZIG / rms);
+    return { rms, gain, picoConGain: pk * gain };
+  }
+
+  /** [VOZ-3] El TV1 (sin el prefijo ni el base64): la voz entera con los nombres del taller, las
+   *  sílabas y el gain. Lo usan el botón «Copiar TV1» y la paridad del importador. */
+  const SIL_TV1 = { zigues: 'zigues', modo: 'lista', texto: 'texto', letra: 'texto' };
+  // [TALLER-MEL-A, D4 = C] Lo que el juego aún no sabe hacer va en un bloque «soloTaller», que solo se
+  // escribe si hace falta: el TV1 de los modos viejos sale igual que antes y el importador no avisa.
+  // Un estilo de sílabas que el juego no conoce (solfeo, scat, konnakol, mm, vocal) viaja como «texto»
+  // con las sílabas que suenan aquí (silabasCantadas), nunca convertido en zigués en silencio.
+  function estiloTV1({ nombre, modo, voz, silMode, lexiconSeed, texto, gain, rms, silabasCantadas }) {
+    const V = Object.assign({}, BASE, voz || {});
+    const conocido = !!SIL_TV1[silMode] || silMode == null;
+    const perillas = Object.fromEntries(Object.keys(NUEVAS).filter((k) => V[k] != null && (k === 'bordon' || k === 'realce' ? V.garganta > 0 && (k === 'bordon' || V[k] !== NUEVAS[k]) : V[k] !== NUEVAS[k])).map((k) => [k, V[k]]));
+    const tv = {
+      v: 1, nombre, modo,
+      voz: Object.fromEntries(Object.keys(BASE).filter((k) => k !== 'silabas' && k !== 'nivel').map((k) => [k, V[k]])),
+      silabas: { modo: conocido ? (SIL_TV1[silMode] || 'zigues') : 'texto', lexiconSeed, dureza: V.dureza, lista: V.silabas || [], texto: conocido ? (texto || '') : (silabasCantadas || texto || '') },
+      gain: +gain.toFixed(4), rms: rms == null ? undefined : +rms.toFixed(5),
+    };
+    if (Object.keys(perillas).length || !conocido) {
+      tv.soloTaller = { nota: 'El juego todavía no lee este bloque (VOZ-2b).' };
+      if (Object.keys(perillas).length) tv.soloTaller.perillas = perillas;
+      if (!conocido) tv.soloTaller.silabas = silMode;
+    }
+    return tv;
+  }
+
+  const api = { SILABAS_ESTILOS, asignarEstiloSilabas, NUEVAS, GARGANTA, posturaGarganta, proyectarGarganta, MELODIAS_FIJAS, melodiaFija, zigues, asignarZigues, armonizar, RELACIONES, SR, ESCALAS, EN_EL_JUEGO, PROGRESIONES, FIGURAS, CONS, VOCALES, MODOS, BASE, PERFIL_ZIG, PRESETS_JUEGO, componer, asignarSilabas, parseSilaba, aSegundos, cantarJuego, cantarV2, vozDeModo, normalizar, gainDeVoz, estiloTV1,
+ gradoAMidi, acordeEnGrados };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  else root.MC = api;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+// listen.js — prototipo de MelodyListenPlanner (V7, 2026-11-30). Puro, sin azar.
+// Recibe las notas del planificador de figuras (en tiempos) y lo que la banda publica,
+// y devuelve las notas movidas, cortadas, alargadas o quitadas. Es la referencia del C#.
+//
+// notes: [{ s, d, m, v, bar, fin, firma }]   (s = inicio en tiempos, d = duración, m = midi)
+// band:  { acc: [{ b, w, fill }], fills: [{ s, e }], plan: [...] | null,
+//          claims: [beats], pcsAt: beat -> pcs del acorde que SUENA (con el empuje), bpb }
+// o:     opciones (ver LISTEN_DEF). Marca en cada nota: mv (movida), hl (alargada), push, uni (unísono).
+const LS_EPS = 1e-6;
+const LISTEN_DEF = {
+  thr: 0.6,          // umbral de acento fuerte (como AccentFollowSettings)
+  breatheFill: false,// d · ninguna nota empieza dentro de un fill; la que lo cruza se corta
+  land: false,       // e · la nota del crash que cierra el fill: más fuerte y sostenida 2 tiempos
+  reinforce: false,  // a · +16 en el acento fuerte, −8 fuera (mín. 50)
+  magnet: false,     // b · un ataque a ≤ 1 semicorchea de un acento fuerte salta al acento
+  hold: false,       // c · la nota sobre un crash se sostiene hasta el siguiente tiempo fuerte
+  antKick: null,     // f · "all" | "half": la nota del 3 con bombo fuerte se anticipa al & del 2
+  dodgeSnare: false, // f′ · la nota que cae con la caja fuerte (2 y 4) se corre al &
+  push: false,       // g · la nota del 1 de un cambio empujado se adelanta a `at`
+  lead: false,       // g′ · silencio en la preparación (el tiempo anterior a `at`)
+  breath: false,     // h · corte en at − breath
+  fit: false,        // D0 · la nota en [at, nominal) se ajusta al acorde que ya suena
+  band: null,        // D3 · "avoid" | "double" | "doubleTurn"
+  stab: false,       // D3 · con double: la nota del unísono dura una corchea
+  turns: false,      // referencia · la voz canta los compases 1–2 de cada frase y calla 3–4
+};
+const lsNear = (a, b) => Math.abs(a - b) < LS_EPS;
+
+function listen(notesIn, band, opt) {
+  const o = Object.assign({}, LISTEN_DEF, opt);
+  const bpb = band.bpb || 4;
+  let N = notesIn.map(n => Object.assign({}, n));
+  const sort = () => N.sort((a, b) => a.s - b.s);
+  const at = b => N.find(n => lsNear(n.s, b));
+  const strong = (b, f) => band.acc.find(a => lsNear(a.b, b) && a.w >= o.thr && (!f || f(a)));
+  const inFill = b => (band.fills || []).some(f => b >= f.s - LS_EPS && b < f.e - LS_EPS);
+  // corta lo que suena en `b` (la nota que empezó antes) y quita lo que empieza en [b, e)
+  const clear = (b, e, keep) => {
+    N = N.filter(n => n === keep || !(n.s >= b - LS_EPS && n.s < e - LS_EPS));
+    for (const n of N) if (n !== keep && n.s < b - LS_EPS && n.s + n.d > b + LS_EPS) n.d = b - n.s;
+    N = N.filter(n => n.d >= 0.125 - LS_EPS);
+  };
+  // mueve el ataque a `to` y conserva el final; antes = corta la anterior
+  const moveTo = (n, to) => {
+    const end = n.s + n.d;
+    if (to < n.s) { clear(to, n.s, n); n.s = to; n.d = end - to; }
+    else { n.s = to; n.d = end - to; }
+    n.mv = true;
+    if (n.d < 0.25 - LS_EPS) N = N.filter(x => x !== n);
+  };
+  const plan = band.plan || [];
+  const pushed = plan.filter(p => p.ant > 0);
+
+  // referencia: turnos voz–bajo
+  if (o.turns) N = N.filter(n => (n.bar % 4) < 2);
+
+  // d · respirar en el fill
+  if (o.breatheFill) for (const f of band.fills || []) clear(f.s, f.e);
+
+  // g · empujar con la banda (y g′ preparación, h respiro)
+  if (o.push) for (const p of pushed) {
+    const n = N.find(x => lsNear(x.s, p.nominal) && !x.firma);
+    if (!n) continue;
+    moveTo(n, p.at); n.push = true;
+  }
+  if (o.lead) for (const p of pushed) {
+    let t = Math.floor(p.at + LS_EPS); if (lsNear(t, p.at)) t -= 1;   // drLeadBeat "A"
+    clear(t, p.at, N.find(x => lsNear(x.s, p.at)));
+  }
+  if (o.breath) for (const p of plan) if (p.breath > 0) clear(p.at - p.breath, p.at, N.find(x => lsNear(x.s, p.at)));
+
+  // f · anticipar el bombo del 3 / f′ esquivar la caja
+  if (o.antKick) for (const n of [...N]) {
+    const ib = n.s - n.bar * bpb;
+    if (!lsNear(ib, 2) || n.fin || n.firma) continue;
+    if (o.antKick === "half" && n.bar % 2 === 0) continue;
+    if (!strong(n.s, a => a.k)) continue;
+    if (at(n.s - 0.5)) continue;
+    const prev = N.filter(x => x.s < n.s - LS_EPS).pop();
+    if (prev && n.s - 0.5 - prev.s < 0.25 - LS_EPS) continue;     // la anterior conserva una semicorchea
+    moveTo(n, n.s - 0.5);
+  }
+  if (o.dodgeSnare) for (const n of [...N]) {
+    const ib = n.s - n.bar * bpb;
+    if (!(lsNear(ib, 1) || lsNear(ib, 3)) || n.fin || n.d <= 0.5 + LS_EPS) continue;
+    if (!strong(n.s, a => a.sn)) continue;
+    if (at(n.s + 0.5)) continue;
+    moveTo(n, n.s + 0.5);
+  }
+
+  // b · imantar
+  if (o.magnet) for (const n of [...N]) {
+    if (n.fin || n.firma || lsNear(n.s, Math.round(n.s))) continue;
+    const a = band.acc.filter(a => a.w >= o.thr && !a.fill && Math.abs(a.b - n.s) <= 0.25 + LS_EPS && !lsNear(a.b, n.s))
+      .sort((x, y) => y.w - x.w || x.b - y.b)[0];
+    if (!a || at(a.b)) continue;
+    moveTo(n, a.b);
+  }
+
+  // D3 · bajo y acordes
+  if (o.band) for (const c of band.claims || []) {
+    if (lsNear(c % bpb, 0)) continue;                                 // en el 1 tocan todos: es lo normal
+    const bar = Math.floor(c / bpb + LS_EPS);
+    if (o.band === "avoid") {
+      const n = at(c); if (!n || n.fin) continue;
+      if (n.d > 0.5 + LS_EPS && !at(c + 0.5)) moveTo(n, c + 0.5);
+      else N = N.filter(x => x !== n);
+    } else {
+      if (o.band === "doubleTurn" && bar % 4 !== 3) continue;
+      let n = at(c);
+      if (!n) {
+        n = N.filter(x => !x.fin && !x.firma && Math.abs(x.s - c) <= 0.5 + LS_EPS).sort((x, y) => Math.abs(x.s - c) - Math.abs(y.s - c) || x.s - y.s)[0];
+        if (!n) continue;
+        moveTo(n, c);
+        if (!N.includes(n)) continue;
+      }
+      n.uni = true;
+      if (o.stab) n.d = Math.min(n.d, 0.5);
+    }
+    sort();
+  }
+
+  // c · nota larga en el crash
+  if (o.hold) for (const a of band.acc) {
+    if (!a.cr || a.w < o.thr || !lsNear(a.b % 2, 0)) continue;
+    const n = at(a.b); if (!n || n.fin) continue;
+    const until = a.b + 2;
+    clear(a.b + LS_EPS * 10, until, n);
+    n.d = Math.max(n.d, until - n.s); n.hl = true;
+  }
+  // e · aterrizar con el crash del cierre del fill
+  if (o.land) for (const f of band.fills || []) {
+    const n = at(f.e); if (!n) continue;
+    clear(f.e + LS_EPS * 10, f.e + 2, n);
+    n.d = Math.max(n.d, 2); n.v = Math.min(127, n.v + 20); n.hl = true;
+  }
+
+  // D0 · el acorde que ya suena
+  if (o.fit && band.pcsAt) for (const n of N) {
+    if (!pushed.some(p => n.s >= p.at - LS_EPS && n.s < p.nominal - LS_EPS)) continue;
+    const pcs = band.pcsAt(n.s), pc = ((n.m % 12) + 12) % 12;
+    if (pcs.includes(pc)) continue;
+    let best = n.m, bd = 99;
+    for (const c of pcs) for (const k of [-12, 0, 12]) { const cand = n.m - pc + c + k, d = Math.abs(cand - n.m); if (d < bd || (d === bd && cand < best)) { bd = d; best = cand; } }
+    if (bd <= 2) { n.m = best; n.fit = true; }
+  }
+
+  // a · reforzar
+  if (o.reinforce) for (const n of N) {
+    if (strong(n.s, a => !a.fill)) { n.v = Math.min(127, n.v + 16); n.rf = true; }
+    else n.v = Math.max(50, n.v - 8);
+  }
+  return sort();
+}
+if (typeof module !== "undefined") module.exports = { listen, LISTEN_DEF };
+
+const PATTERNS={"FF_DiscoPulse": {"bars": 2, "sub": 4, "bpm": 118, "hits": [{"i": "K", "b": 0.0, "v": 100}, {"i": "K", "b": 1.0, "v": 100}, {"i": "K", "b": 2.0, "v": 100}, {"i": "K", "b": 3.0, "v": 100}, {"i": "K", "b": 4.0, "v": 100}, {"i": "K", "b": 5.0, "v": 100}, {"i": "K", "b": 6.0, "v": 100}, {"i": "K", "b": 7.0, "v": 100}, {"i": "S", "b": 1.0, "v": 110}, {"i": "S", "b": 1.75, "v": 50}, {"i": "S", "b": 3.0, "v": 110}, {"i": "S", "b": 3.75, "v": 50}, {"i": "S", "b": 5.0, "v": 110}, {"i": "S", "b": 5.75, "v": 50}, {"i": "S", "b": 7.0, "v": 110}, {"i": "S", "b": 7.5, "v": 50}, {"i": "S", "b": 7.75, "v": 50}, {"i": "H", "b": 0.0, "v": 80}, {"i": "H", "b": 0.25, "v": 80}, {"i": "H", "b": 0.75, "v": 80}, {"i": "H", "b": 1.0, "v": 80}, {"i": "H", "b": 1.25, "v": 80}, {"i": "H", "b": 1.75, "v": 80}, {"i": "H", "b": 2.0, "v": 80}, {"i": "H", "b": 2.25, "v": 80}, {"i": "H", "b": 2.75, "v": 80}, {"i": "H", "b": 3.0, "v": 80}, {"i": "H", "b": 3.25, "v": 80}, {"i": "H", "b": 3.75, "v": 80}, {"i": "H", "b": 4.0, "v": 80}, {"i": "H", "b": 4.25, "v": 80}, {"i": "H", "b": 4.75, "v": 80}, {"i": "H", "b": 5.0, "v": 80}, {"i": "H", "b": 5.25, "v": 80}, {"i": "H", "b": 5.75, "v": 80}, {"i": "H", "b": 6.0, "v": 80}, {"i": "H", "b": 6.25, "v": 80}, {"i": "H", "b": 6.75, "v": 80}, {"i": "H", "b": 7.0, "v": 80}, {"i": "H", "b": 7.25, "v": 80}, {"i": "H", "b": 7.75, "v": 80}, {"i": "O", "b": 0.5, "v": 120}, {"i": "O", "b": 1.5, "v": 120}, {"i": "O", "b": 2.5, "v": 120}, {"i": "O", "b": 3.5, "v": 120}, {"i": "O", "b": 4.5, "v": 120}, {"i": "O", "b": 5.5, "v": 120}, {"i": "O", "b": 6.5, "v": 120}, {"i": "O", "b": 7.5, "v": 120}]}, "FF_Rock8c": {"bars": 8, "sub": 2, "bpm": 120, "hits": [{"i": "K", "b": 0.0, "v": 110}, {"i": "K", "b": 2.0, "v": 110}, {"i": "K", "b": 4.0, "v": 110}, {"i": "K", "b": 6.0, "v": 110}, {"i": "K", "b": 8.0, "v": 110}, {"i": "K", "b": 10.0, "v": 110}, {"i": "K", "b": 12.0, "v": 110}, {"i": "K", "b": 14.0, "v": 110}, {"i": "K", "b": 15.0, "v": 110}, {"i": "K", "b": 16.0, "v": 110}, {"i": "K", "b": 18.0, "v": 110}, {"i": "K", "b": 20.0, "v": 110}, {"i": "K", "b": 21.5, "v": 110}, {"i": "K", "b": 22.0, "v": 110}, {"i": "K", "b": 24.0, "v": 110}, {"i": "K", "b": 26.0, "v": 110}, {"i": "K", "b": 28.0, "v": 110}, {"i": "S", "b": 1.0, "v": 115}, {"i": "S", "b": 3.0, "v": 115}, {"i": "S", "b": 5.0, "v": 115}, {"i": "S", "b": 7.0, "v": 115}, {"i": "S", "b": 9.0, "v": 115}, {"i": "S", "b": 11.0, "v": 115}, {"i": "S", "b": 13.0, "v": 115}, {"i": "S", "b": 15.0, "v": 115}, {"i": "S", "b": 15.5, "v": 115}, {"i": "S", "b": 17.0, "v": 115}, {"i": "S", "b": 19.0, "v": 115}, {"i": "S", "b": 21.0, "v": 115}, {"i": "S", "b": 23.0, "v": 115}, {"i": "S", "b": 25.0, "v": 115}, {"i": "S", "b": 27.0, "v": 115}, {"i": "S", "b": 29.0, "v": 115}, {"i": "S", "b": 30.0, "v": 115}, {"i": "S", "b": 30.5, "v": 115}, {"i": "S", "b": 31.0, "v": 120}, {"i": "S", "b": 31.5, "v": 120}, {"i": "H", "b": 0.0, "v": 85}, {"i": "H", "b": 0.5, "v": 85}, {"i": "H", "b": 1.0, "v": 85}, {"i": "H", "b": 1.5, "v": 85}, {"i": "H", "b": 2.0, "v": 85}, {"i": "H", "b": 2.5, "v": 85}, {"i": "H", "b": 3.0, "v": 85}, {"i": "H", "b": 3.5, "v": 85}, {"i": "H", "b": 4.0, "v": 85}, {"i": "H", "b": 4.5, "v": 85}, {"i": "H", "b": 5.0, "v": 85}, {"i": "H", "b": 5.5, "v": 85}, {"i": "H", "b": 6.0, "v": 85}, {"i": "H", "b": 6.5, "v": 85}, {"i": "H", "b": 7.0, "v": 85}, {"i": "H", "b": 7.5, "v": 85}, {"i": "H", "b": 8.0, "v": 85}, {"i": "H", "b": 8.5, "v": 85}, {"i": "H", "b": 9.0, "v": 85}, {"i": "H", "b": 9.5, "v": 85}, {"i": "H", "b": 10.0, "v": 85}, {"i": "H", "b": 10.5, "v": 85}, {"i": "H", "b": 11.0, "v": 85}, {"i": "H", "b": 11.5, "v": 85}, {"i": "H", "b": 12.0, "v": 85}, {"i": "H", "b": 12.5, "v": 85}, {"i": "H", "b": 13.0, "v": 85}, {"i": "H", "b": 13.5, "v": 85}, {"i": "H", "b": 14.0, "v": 85}, {"i": "H", "b": 14.5, "v": 85}, {"i": "H", "b": 15.0, "v": 85}, {"i": "H", "b": 15.5, "v": 85}, {"i": "H", "b": 16.0, "v": 120}, {"i": "H", "b": 16.5, "v": 85}, {"i": "H", "b": 17.0, "v": 85}, {"i": "H", "b": 17.5, "v": 85}, {"i": "H", "b": 18.0, "v": 120}, {"i": "H", "b": 18.5, "v": 85}, {"i": "H", "b": 19.0, "v": 85}, {"i": "H", "b": 19.5, "v": 85}, {"i": "H", "b": 20.0, "v": 120}, {"i": "H", "b": 20.5, "v": 85}, {"i": "H", "b": 21.0, "v": 85}, {"i": "H", "b": 21.5, "v": 85}, {"i": "H", "b": 22.0, "v": 120}, {"i": "H", "b": 22.5, "v": 85}, {"i": "H", "b": 23.0, "v": 85}, {"i": "H", "b": 23.5, "v": 85}, {"i": "H", "b": 24.0, "v": 120}, {"i": "H", "b": 24.5, "v": 85}, {"i": "H", "b": 25.0, "v": 85}, {"i": "H", "b": 25.5, "v": 85}, {"i": "H", "b": 26.0, "v": 120}, {"i": "H", "b": 26.5, "v": 85}, {"i": "H", "b": 27.0, "v": 85}, {"i": "H", "b": 27.5, "v": 85}, {"i": "H", "b": 28.0, "v": 85}, {"i": "H", "b": 28.5, "v": 85}, {"i": "H", "b": 29.0, "v": 85}, {"i": "H", "b": 29.5, "v": 85}, {"i": "C", "b": 0.0, "v": 120}, {"i": "C", "b": 16.0, "v": 120}]}, "SP_Funk8c": {"bars": 8, "sub": 4, "bpm": 100, "hits": [{"i": "K", "b": 0.0, "v": 105}, {"i": "K", "b": 1.75, "v": 105}, {"i": "K", "b": 2.5, "v": 105}, {"i": "K", "b": 4.0, "v": 105}, {"i": "K", "b": 5.75, "v": 105}, {"i": "K", "b": 6.5, "v": 105}, {"i": "K", "b": 8.0, "v": 105}, {"i": "K", "b": 9.75, "v": 105}, {"i": "K", "b": 10.5, "v": 105}, {"i": "K", "b": 12.0, "v": 105}, {"i": "K", "b": 13.75, "v": 105}, {"i": "K", "b": 14.5, "v": 105}, {"i": "K", "b": 16.0, "v": 105}, {"i": "K", "b": 17.75, "v": 105}, {"i": "K", "b": 18.5, "v": 105}, {"i": "K", "b": 20.0, "v": 105}, {"i": "K", "b": 21.75, "v": 105}, {"i": "K", "b": 22.5, "v": 105}, {"i": "K", "b": 24.0, "v": 105}, {"i": "K", "b": 25.75, "v": 105}, {"i": "K", "b": 26.5, "v": 105}, {"i": "K", "b": 28.0, "v": 105}, {"i": "K", "b": 29.75, "v": 105}, {"i": "K", "b": 30.5, "v": 105}, {"i": "S", "b": 1.0, "v": 110}, {"i": "S", "b": 1.5, "v": 50}, {"i": "S", "b": 3.0, "v": 110}, {"i": "S", "b": 3.5, "v": 50}, {"i": "S", "b": 5.0, "v": 110}, {"i": "S", "b": 5.5, "v": 50}, {"i": "S", "b": 7.0, "v": 110}, {"i": "S", "b": 7.5, "v": 50}, {"i": "S", "b": 9.0, "v": 110}, {"i": "S", "b": 9.5, "v": 50}, {"i": "S", "b": 11.0, "v": 110}, {"i": "S", "b": 11.5, "v": 50}, {"i": "S", "b": 13.0, "v": 110}, {"i": "S", "b": 13.5, "v": 50}, {"i": "S", "b": 14.25, "v": 50}, {"i": "S", "b": 15.0, "v": 110}, {"i": "S", "b": 15.5, "v": 50}, {"i": "S", "b": 17.0, "v": 110}, {"i": "S", "b": 17.5, "v": 50}, {"i": "S", "b": 19.0, "v": 110}, {"i": "S", "b": 19.5, "v": 50}, {"i": "S", "b": 21.0, "v": 110}, {"i": "S", "b": 21.5, "v": 50}, {"i": "S", "b": 23.0, "v": 110}, {"i": "S", "b": 23.5, "v": 50}, {"i": "S", "b": 25.0, "v": 110}, {"i": "S", "b": 25.5, "v": 50}, {"i": "S", "b": 27.0, "v": 110}, {"i": "S", "b": 27.5, "v": 50}, {"i": "S", "b": 29.0, "v": 110}, {"i": "S", "b": 29.5, "v": 50}, {"i": "S", "b": 31.0, "v": 110}, {"i": "S", "b": 31.75, "v": 120}, {"i": "H", "b": 0.0, "v": 80}, {"i": "H", "b": 0.25, "v": 80}, {"i": "H", "b": 0.5, "v": 80}, {"i": "H", "b": 0.75, "v": 80}, {"i": "H", "b": 1.0, "v": 80}, {"i": "H", "b": 1.25, "v": 80}, {"i": "H", "b": 1.5, "v": 80}, {"i": "H", "b": 1.75, "v": 80}, {"i": "H", "b": 2.0, "v": 80}, {"i": "H", "b": 2.25, "v": 80}, {"i": "H", "b": 2.5, "v": 80}, {"i": "H", "b": 2.75, "v": 80}, {"i": "H", "b": 3.0, "v": 80}, {"i": "H", "b": 3.25, "v": 80}, {"i": "H", "b": 3.5, "v": 80}, {"i": "H", "b": 3.75, "v": 80}, {"i": "H", "b": 4.0, "v": 80}, {"i": "H", "b": 4.25, "v": 80}, {"i": "H", "b": 4.5, "v": 80}, {"i": "H", "b": 4.75, "v": 80}, {"i": "H", "b": 5.0, "v": 80}, {"i": "H", "b": 5.25, "v": 80}, {"i": "H", "b": 5.5, "v": 80}, {"i": "H", "b": 5.75, "v": 80}, {"i": "H", "b": 6.0, "v": 80}, {"i": "H", "b": 6.25, "v": 80}, {"i": "H", "b": 6.5, "v": 80}, {"i": "H", "b": 6.75, "v": 80}, {"i": "H", "b": 7.0, "v": 80}, {"i": "H", "b": 7.25, "v": 80}, {"i": "H", "b": 7.5, "v": 80}, {"i": "H", "b": 7.75, "v": 80}, {"i": "H", "b": 8.0, "v": 80}, {"i": "H", "b": 8.25, "v": 80}, {"i": "H", "b": 8.5, "v": 80}, {"i": "H", "b": 8.75, "v": 80}, {"i": "H", "b": 9.0, "v": 80}, {"i": "H", "b": 9.25, "v": 80}, {"i": "H", "b": 9.5, "v": 80}, {"i": "H", "b": 9.75, "v": 80}, {"i": "H", "b": 10.0, "v": 80}, {"i": "H", "b": 10.25, "v": 80}, {"i": "H", "b": 10.5, "v": 80}, {"i": "H", "b": 10.75, "v": 80}, {"i": "H", "b": 11.0, "v": 80}, {"i": "H", "b": 11.25, "v": 80}, {"i": "H", "b": 11.5, "v": 80}, {"i": "H", "b": 11.75, "v": 80}, {"i": "H", "b": 12.0, "v": 80}, {"i": "H", "b": 12.25, "v": 80}, {"i": "H", "b": 12.5, "v": 80}, {"i": "H", "b": 12.75, "v": 80}, {"i": "H", "b": 13.0, "v": 80}, {"i": "H", "b": 13.25, "v": 80}, {"i": "H", "b": 13.5, "v": 80}, {"i": "H", "b": 13.75, "v": 80}, {"i": "H", "b": 14.0, "v": 80}, {"i": "H", "b": 14.25, "v": 80}, {"i": "H", "b": 14.5, "v": 80}, {"i": "H", "b": 14.75, "v": 80}, {"i": "H", "b": 15.0, "v": 80}, {"i": "H", "b": 15.25, "v": 80}, {"i": "H", "b": 15.5, "v": 80}, {"i": "H", "b": 15.75, "v": 80}, {"i": "H", "b": 16.0, "v": 120}, {"i": "H", "b": 16.25, "v": 80}, {"i": "H", "b": 16.5, "v": 80}, {"i": "H", "b": 16.75, "v": 80}, {"i": "H", "b": 17.0, "v": 120}, {"i": "H", "b": 17.25, "v": 80}, {"i": "H", "b": 17.5, "v": 80}, {"i": "H", "b": 17.75, "v": 80}, {"i": "H", "b": 18.0, "v": 120}, {"i": "H", "b": 18.25, "v": 80}, {"i": "H", "b": 18.5, "v": 80}, {"i": "H", "b": 18.75, "v": 80}, {"i": "H", "b": 19.0, "v": 120}, {"i": "H", "b": 19.25, "v": 80}, {"i": "H", "b": 19.5, "v": 80}, {"i": "H", "b": 19.75, "v": 80}, {"i": "H", "b": 20.0, "v": 120}, {"i": "H", "b": 20.25, "v": 80}, {"i": "H", "b": 20.5, "v": 80}, {"i": "H", "b": 20.75, "v": 80}, {"i": "H", "b": 21.0, "v": 120}, {"i": "H", "b": 21.25, "v": 80}, {"i": "H", "b": 21.5, "v": 80}, {"i": "H", "b": 21.75, "v": 80}, {"i": "H", "b": 22.0, "v": 120}, {"i": "H", "b": 22.25, "v": 80}, {"i": "H", "b": 22.5, "v": 80}, {"i": "H", "b": 22.75, "v": 80}, {"i": "H", "b": 23.0, "v": 120}, {"i": "H", "b": 23.25, "v": 80}, {"i": "H", "b": 23.5, "v": 80}, {"i": "H", "b": 23.75, "v": 80}, {"i": "H", "b": 24.0, "v": 120}, {"i": "H", "b": 24.25, "v": 80}, {"i": "H", "b": 24.5, "v": 80}, {"i": "H", "b": 24.75, "v": 80}, {"i": "H", "b": 25.0, "v": 120}, {"i": "H", "b": 25.25, "v": 80}, {"i": "H", "b": 25.5, "v": 80}, {"i": "H", "b": 25.75, "v": 80}, {"i": "H", "b": 26.0, "v": 120}, {"i": "H", "b": 26.25, "v": 80}, {"i": "H", "b": 26.5, "v": 80}, {"i": "H", "b": 26.75, "v": 80}, {"i": "H", "b": 27.0, "v": 120}, {"i": "H", "b": 27.25, "v": 80}, {"i": "H", "b": 27.5, "v": 80}, {"i": "H", "b": 27.75, "v": 80}, {"i": "H", "b": 28.0, "v": 120}, {"i": "H", "b": 28.25, "v": 80}, {"i": "H", "b": 28.5, "v": 80}, {"i": "H", "b": 28.75, "v": 80}, {"i": "H", "b": 29.0, "v": 120}, {"i": "H", "b": 29.25, "v": 80}, {"i": "H", "b": 29.5, "v": 80}, {"i": "H", "b": 29.75, "v": 80}, {"i": "H", "b": 30.0, "v": 120}, {"i": "H", "b": 30.25, "v": 80}, {"i": "H", "b": 30.5, "v": 80}, {"i": "H", "b": 30.75, "v": 80}, {"i": "H", "b": 31.0, "v": 120}, {"i": "H", "b": 31.25, "v": 80}, {"i": "H", "b": 31.5, "v": 80}, {"i": "O", "b": 15.5, "v": 95}]}};
+// cases.js — casos de la página de oído de V7 y su cálculo (sin DOM; lo usan la página y dump.js).
+// Necesita: planLines, mkChord (WH-1a), hrRender (WH-1b), drMark (WH-1d), listen (listen.js),
+// MC.componer (Taller de melodías) y PATTERNS (patrones reales del taller de batería).
+const BPB = 4;
+const PCH = (r, q, b) => mkChord(r, q, b || 1);
+const PROG = {
+  POP: { n: "C–G–Am–F", ch: [PCH(0, "maj"), PCH(7, "maj"), PCH(9, "min"), PCH(5, "maj")], mel: { tonica: 72, escala: "Mayor (jónico)", progresion: "I–V–vi–IV" } },
+  MIN: { n: "Am–F–C–G", ch: [PCH(9, "min"), PCH(5, "maj"), PCH(0, "maj"), PCH(7, "maj")], mel: { tonica: 69, escala: "Menor natural (eólico)", progresion: "i–VI–III–VII" } },
+  IIVI: { n: "Dm7–G7–Cmaj7", ch: [PCH(2, "m7"), PCH(7, "dom7"), PCH(0, "maj7", 2)], mel: { tonica: 72, escala: "Mayor (jónico)", progresion: "ii–V–I–I" } },
+};
+Object.values(PROG).forEach(p => { p.V = planLines(p.ch, { L: 70, cluster: false }).voicings.map(v => v.map(x => x.m).sort((a, b) => a - b)); });
+const PAT = { Rock: "FF_Rock8c", Funk: "SP_Funk8c", Disco: "FF_DiscoPulse" };
+const E8 = { anticipation: .5 }, E8B = { anticipation: .5, breath: .5 };
+// Melodías: el taller con sus valores por defecto (Zig-zag, densidad 0,45…) salvo lo que dice cada caso.
+const ML = { figura: "Zig-zag", rango: 1.2 };
+const BUSY = { densidad: .7, sincopa: .6 };
+const GROUPS = [
+  { id: "D2 d · Fills", title: "Respirar en el fill", intro: "La regla con más respaldo (Music Lab): el fill de la batería va en el respiro de la voz. La batería hace un fill de caja en la segunda mitad de los compases 4 y 8 (como MGP-DRUM-FILL-1) y la cadencia de la frase cae justo ahí. <b>Encendido:</b> ninguna nota empieza dentro del fill y la que lo cruza se corta en su entrada.", cases: [
+    { id: "A", p: "POP", d: "Rock", fill: 1, mel: { semilla: 7 }, o: { breatheFill: true }, t: "Rock · respirar en el fill", w: "¿Se oye la batería «contestando» en el hueco? ¿La frase queda cortada o cerrada?" },
+    { id: "B", p: "MIN", d: "Funk", fill: 1, mel: { semilla: 11, ...BUSY }, o: { breatheFill: true }, t: "Funk · menor · respirar en el fill", w: "Melodía más ocupada (densidad 0,7). Compárala con A." },
+    { id: "C", p: "MIN", d: "Disco", fill: 1, mel: { semilla: 3 }, o: { breatheFill: true, land: true }, t: "Disco · respirar + aterrizar con el crash (e)", w: "Además, la nota que cae con el crash de después del fill suena más fuerte y se sostiene dos tiempos: la voz «aterriza» con la batería." },
+  ] },
+  { id: "D2 a–c · Acentos", title: "Qué hace la voz con un acento", intro: "Sin fills ni empuje: solo los acentos del patrón. Fuerte = peso ≥ 0,6 (bombo, caja y crash a velocidad normal; el charles pesa 0,3).", cases: [
+    { id: "D", p: "POP", d: "Rock", mel: { semilla: 7 }, o: { reinforce: true }, t: "Rock · reforzar (a)", w: "+16 de velocidad en las notas que caen con bombo o caja, −8 en las demás. Con la voz de Zig se notaría poco: ¿se oye aquí?" },
+    { id: "E", p: "MIN", d: "Funk", mel: { semilla: 5, ...BUSY }, o: { magnet: true }, t: "Funk · imantar (b)", w: "Un ataque a una semicorchea de un bombo o caja fuerte salta encima. SP_Funk8c tiene bombo en el «a» del 2 y en el «y» del 3: ¿la voz se pega al groove o pierde su síncopa?" },
+    { id: "F", p: "POP", d: "Rock", mel: { semilla: 9, densidad: .6 }, o: { hold: true }, t: "Rock · nota larga en el crash (c)", w: "FF_Rock8c trae crash en los compases 1 y 5: la nota de ahí se sostiene hasta el 3. Music Lab: solo inferencia." },
+    { id: "G", p: "MIN", d: "Disco", fill: 1, mel: { semilla: 9, densidad: .6 }, o: { hold: true, land: true, breatheFill: true }, t: "Disco · nota larga en cada crash (c + d + e)", w: "Con los fills, cada crash de después del fill también sostiene. Compáralo con C." },
+  ] },
+  { id: "D2 f · Síncopa", title: "La voz entre los golpes", intro: "Music Lab (Tan, Lustig y Temperley, 2019): en rock, una síncopa es una anticipación. Se anticipan sobre todo el 1 y el 3 (los tiempos del bombo), unas 23 de cada 100 sílabas fuertes, y la nota que se adelanta deja vacío el tiempo. El 2 y el 4 (la caja) casi nunca.", cases: [
+    { id: "H", p: "POP", d: "Rock", mel: { semilla: 4, densidad: .55 }, o: { antKick: "all" }, t: "Rock · anticipar el bombo del 3 (f)", w: "La nota del 3 pasa al «y» del 2. En todos los compases donde hay nota en el 3." },
+    { id: "I", p: "POP", d: "Rock", mel: { semilla: 4, densidad: .55 }, o: { antKick: "half" }, t: "Rock · anticipar solo en los compases pares (f, la mitad)", w: "La misma idea en uno de cada dos compases, más cerca de la dosis del corpus. Compárala con H." },
+    { id: "J", p: "POP", d: "Rock", v: 1, mel: { semilla: 4, densidad: .55 }, o: { dodgeSnare: true }, t: "Rock · esquivar la caja (f′)", w: "<b>Variante</b> que Music Lab desaconseja: la nota que cae con la caja del 2 o el 4 se retrasa al «y». ¿Suena a funk o a desfase?" },
+  ] },
+  { id: "D2 g–h · Plan", title: "La voz empuja con la banda", intro: "Acordes y bajo empujan una corchea (WH-1b) y la batería lo marca con el bombo (WH-1d). <b>Apagado:</b> la voz se queda en el 1. <b>Encendido:</b> la nota del 1 de cada cambio se adelanta al «y» del 4, y lo que había ahí se quita (Music Lab: si también suena el 1, se anula el empuje).", cases: [
+    { id: "K", p: "POP", d: "Rock", hr: E8, mel: { semilla: 7 }, o: { push: true, fit: true }, t: "Rock · empujar (g)", w: "¿La voz «tira» con la banda o se adelanta sola?" },
+    { id: "L", p: "MIN", d: "Funk", hr: E8, mel: { semilla: 11, ...BUSY }, o: { push: true, fit: true }, t: "Funk · empujar", w: "Con una melodía ocupada. Compárala con K." },
+    { id: "M", p: "POP", d: "Rock", hr: E8, mel: { semilla: 7 }, o: { push: true, fit: true, lead: true }, t: "Rock · empujar + callar en la preparación", w: "Además, la voz calla en el 4 (donde el bajo pone la nota muerta y el bombo su fantasma) y entra en el «y». ¿Más claro el empuje?", m: { kick: "move", lead: "A" }, bassLead: "A" },
+    { id: "N", p: "IIVI", d: "Rock", hr: E8B, mel: { semilla: 4, densidad: .55 }, o: { push: true, fit: true, breath: true }, t: "ii–V–I · empujar + respirar con la banda (h)", w: "Acordes y bajo respiran una corchea antes del empuje (breath); la voz también corta ahí." },
+    { id: "O", p: "POP", d: "Funk", hr: E8, mel: { semilla: 32, densidad: .75, sincopa: .7 }, o: { fit: true }, t: "D0 · la nota del «y» del 4 en el acorde que ya suena", w: "La voz no empuja; la banda sí. <b>Apagado:</b> una nota en el «y» del 4 se elige con el acorde viejo. <b>Encendido:</b> si no es nota del acorde nuevo, se va a la más cercana (solo las de esa media corchea). Es el arreglo D0, siempre encendido con plan. Busca el choque en el apagado." },
+  ] },
+  { id: "D3 · Bajo y acordes", title: "Hueco o unísono", intro: "Los acordes tocan, además del acorde del 1, un golpe corto en cada bombo o caja fuerte (Accent Follow de V4, Attacks + Gaps con stab de corchea, como TEST_Chords): esos son sus reclamos. <b>Hueco:</b> la voz no ataca donde atacan los acordes (se corre una corchea o calla). <b>Unísono:</b> un ataque cercano se pega al golpe. En el 1 todos tocan juntos: eso no se toca.", cases: [
+    { id: "P", p: "MIN", d: "Funk", stabs: 1, mel: { semilla: 11, ...BUSY }, o: { band: "avoid" }, t: "Funk · dejar hueco (D3 A)", w: "¿Se oye a la voz y a los acordes repartiéndose el compás?" },
+    { id: "Q", p: "MIN", d: "Funk", stabs: 1, mel: { semilla: 11, ...BUSY }, o: { band: "double" }, t: "Funk · unísono (D3 B)", w: "Lo contrario: la voz golpea con los acordes. Music Lab: en el stop-time la voz no dobla; el unísono es un momento especial." },
+    { id: "R", p: "MIN", d: "Funk", stabs: 1, mel: { semilla: 11, ...BUSY }, o: { band: "double", stab: true }, t: "Funk · unísono corto, como un hit", w: "Como Q, pero la nota del unísono dura una corchea, igual que el golpe de los acordes." },
+    { id: "S", p: "POP", d: "Rock", stabs: 1, mel: { semilla: 7, densidad: .6 }, o: { band: "avoid" }, t: "Rock · dejar hueco", w: "Con bombo y caja en cada tiempo, los acordes golpean mucho: ¿la voz queda demasiado vacía?" },
+    { id: "T", p: "POP", d: "Rock", stabs: 1, mel: { semilla: 7, densidad: .6 }, o: { band: "doubleTurn", stab: true }, t: "Rock · unísono solo en el compás de giro", w: "El unísono como momento: solo en el compás 4 de cada frase. ¿Así se oye como golpe de banda y no como costumbre?" },
+  ] },
+  { id: "Juntos", title: "Combinaciones", intro: "Lo que podría ser el modo por defecto.", cases: [
+    { id: "U", p: "POP", d: "Rock", fill: 1, hr: E8, mel: { semilla: 7 }, o: { breatheFill: true, push: true, fit: true }, t: "Rock · respirar en el fill + empujar", w: "d + g: la voz deja el fill a la batería y empuja con la banda en los cambios." },
+    { id: "V", p: "MIN", d: "Funk", fill: 1, hr: E8, stabs: 1, mel: { semilla: 11, ...BUSY }, o: { breatheFill: true, push: true, fit: true, band: "avoid", antKick: "half" }, t: "Funk · todo: fill, empuje, hueco y síncopa", w: "d + g + D3 hueco + f a medias. ¿La banda suena tocando junta o la voz queda deshecha?" },
+    { id: "W", p: "MIN", d: "Disco", fill: 1, hr: E8, stabs: 1, mel: { semilla: 3 }, o: { breatheFill: true, land: true, push: true, fit: true, band: "doubleTurn", stab: true }, t: "Disco · fill, aterrizar, empujar y unísono de giro", w: "d + e + g + unísono solo en el compás de giro." },
+  ] },
+  { id: "Referencia", title: "Pregunta y respuesta por turnos (V8)", intro: "No es de V7: necesita que el bajo escuche a la melodía. Es la idea de la reunión del 23-oct (pregunta y respuesta bajo → voz). La voz canta los compases 1–2 de cada frase y el bajo responde en los 3–4 con una frase en corcheas.", cases: [
+    { id: "X", p: "POP", d: "Rock", ref: 1, mel: { semilla: 7 }, o: { turns: true }, t: "Turnos · voz 2 compases, bajo 2", w: "<b>Referencia:</b> ¿vale la pena llevarlo a V8?" },
+  ] },
+];
+const CASES = GROUPS.flatMap(g => g.cases);
+
+// ---- batería: patrón real en bucle; fill de caja en la 2.ª mitad de los compases 4 y 8 (como en WH-1d)
+function tileDrums(cs, len) {
+  const pat = PATTERNS[PAT[cs.d]], pl = pat.bars * BPB, out = [], fills = [];
+  for (let r = 0; r * pl < len - 1e-6; r++) pat.hits.forEach(h => { const b = h.b + r * pl; if (b < len - 1e-6) out.push({ i: h.i, b, v: h.v }); });
+  if (cs.fill) for (let bar = 3; bar * BPB < len; bar += 4) {
+    const s = bar * BPB + 2, e = s + 2;
+    for (let k = out.length - 1; k >= 0; k--) { const x = out[k]; if (x.b >= s - 1e-6 && x.b < e - 1e-6 && x.i !== "K") out.splice(k, 1); }
+    for (let j = 0; j < 8; j++) out.push({ i: "S", b: s + j * .25, v: Math.round(60 + 50 * j / 7), fill: true });
+    const c = (e < len - 1e-6) ? e : 0; if (!out.some(x => x.i === "C" && Math.abs(x.b - c) < 1e-6)) out.push({ i: "C", b: c, v: 112 });
+    fills.push({ s, e });
+  }
+  return { hits: out.sort((a, b) => a.b - b.b), fills };
+}
+// ---- acentos (AccentDeriver): peso = máx. de InstrumentWeight × (vel/127)² en el instante
+const IW = { K: 1, S: 1, C: 1, R: .5, O: .5, H: .3, P: .3 };
+function accents(hits, fills) {
+  const by = new Map();
+  for (const h of hits) {
+    const key = Math.round(h.b * 1e4) / 1e4;
+    const w = Math.min(1, IW[h.i] * (h.v / 127) ** 2);
+    const a = by.get(key) || { b: h.b, w: 0, k: false, sn: false, cr: false };
+    a.w = Math.max(a.w, w);
+    if (h.i === "K" && w >= .36) a.k = true;
+    if (h.i === "S" && w >= .36) a.sn = true;
+    if (h.i === "C") a.cr = true;
+    by.set(key, a);
+  }
+  const acc = [...by.values()].sort((a, b) => a.b - b.b);
+  acc.forEach(a => { a.fill = fills.some(f => a.b >= f.s - 1e-6 && a.b < f.e - 1e-6); });
+  return acc;
+}
+// ---- acordes con stabs (V4 Attacks + Gaps, stab de corchea, máx. 4 por compás, sin tocar dentro del fill)
+function chordStabs(chords, acc, ev, thr) {
+  const out = chords.map(x => Object.assign({}, x)), claims = [];
+  const perBar = {};
+  for (const a of acc) {
+    if (a.w < thr || a.fill || Math.abs(a.b % BPB) < 1e-6) continue;
+    const bar = Math.floor(a.b / BPB); if ((perBar[bar] = (perBar[bar] || 0) + 1) > 4) continue;
+    const e = ev.filter(x => x.start <= a.b + 1e-6).pop();
+    // el acorde sostenido se corta y suena un golpe corto
+    for (const h of out) if (h.s < a.b - 1e-6 && h.s + h.d > a.b + 1e-6) h.d = a.b - h.s;
+    out.push({ s: a.b, d: .5, v: 100, ni: -1, k: e.k, stab: true });
+    claims.push(a.b);
+  }
+  return { chords: out.sort((a, b) => a.s - b.s), claims };
+}
+// ---- el acorde que suena en un instante (con el empuje): pcs del acorde
+function pcsAtFn(R, pr) {
+  const starts = R.ev.map((e, i) => ({ t: R.plan ? R.plan[i].at : e.start, k: e.k }));
+  return b => { let k = starts[0].k; for (const s of starts) if (s.t <= b + 1e-6) k = s.k; return pr.ch[k].pcs; };
+}
+// ---- bajo que responde (referencia X): corcheas por el acorde en los compases 3–4 de la frase
+function bassTurns(R, pr) {
+  const out = [];
+  for (let bar = 0; bar * BPB < R.len; bar++) {
+    const e = R.ev.filter(x => x.start <= bar * BPB + 1e-6).pop(), c = pr.ch[e.k];
+    if (bar % 4 < 2) { out.push({ s: bar * BPB, d: 4, v: 96, k: e.k }); continue; }
+    const iv = [0, c.ivs[1], c.ivs[2], 12, c.ivs[2], c.ivs[1], 0, -5];
+    iv.forEach((x, j) => out.push({ s: bar * BPB + j * .5, d: .45, v: j % 2 ? 84 : 100, k: e.k, off: x }));
+  }
+  return out;
+}
+const MELCACHE = new Map();
+function melody(cs) {
+  const key = cs.id; if (MELCACHE.has(key)) return MELCACHE.get(key);
+  const p = Object.assign({}, MC_REF(), PROG[cs.p].mel, ML, cs.mel, { compases: 8 });
+  const r = MC.componer(p);
+  const N = r.notas.map(n => ({ s: n.beat, d: n.dur, m: n.midi, v: n.vel, bar: n.bar, fin: !!n.finFrase, firma: !!n.firma }));
+  MELCACHE.set(key, N); return N;
+}
+function MC_REF() { return { tonica: 60, escala: "Mayor (jónico)", progresion: "I–V–vi–IV", bpm: 100, compases: 8, frase: 4, figura: "Zig-zag", sube: 2, baja: 1, rango: 1.5, direccion: "sube", alTope: "rebota", ritmo: "celdas", densidad: 0.45, sincopa: 0.3, silencios: 0.1, swing: 0, variacion: 0.1, postSalto: true, acordeFuerte: true, cadencia: true, repetir: 0.05, crescendo: 0.5, firma: false, semilla: 7, periodo: 8, pedal: "tonica" }; }
+
+function compute(cs, mode) {
+  const pr = PROG[cs.p];
+  const R = hrRender(pr.ch, { bpb: BPB, fig: "Block", plan: cs.hr || null, bassFollow: true, nNotes: k => pr.V[k].length });
+  const T = tileDrums(cs, R.len);
+  let drums = T.hits;
+  if (R.plan) drums = drMark(drums, R.plan, cs.m || { kick: "move" });
+  const acc = accents(drums, T.fills);
+  let chords = R.chords, claims = [];
+  if (cs.stabs) ({ chords, claims } = chordStabs(chords, acc, R.ev, .6));
+  let bass = R.bass;
+  if (R.plan && cs.bassLead) bass = bassLead(bass, R.plan, cs.bassLead);
+  const mel0 = melody(cs);
+  const band = { acc, fills: T.fills, plan: R.plan, claims, pcsAt: pcsAtFn(R, pr), bpb: BPB };
+  const mel = mode === "on" ? listen(mel0, band, cs.o) : mel0.map(n => Object.assign({}, n));
+  if (cs.ref && mode === "on") bass = bassTurns(R, pr);
+  return { R, drums, acc, fills: T.fills, chords, bass, mel, mel0, claims, len: R.len, plan: R.plan };
+}
+if (typeof module !== "undefined") module.exports = { GROUPS, CASES, PROG, PAT, compute };
+
+</script>
+<script>
+(function(){
+let BPMSEL=0;
+function bpmOf(cs){return BPMSEL||PATTERNS[PAT[cs.d]].bpm||100}
+
+// ---------------- audio ----------------
+let ctx=null,timer=null,cur=null,nextT=0,bus=null,noise=null;
+function tone(m,t,d,v,type,cutoff,lvl){const o=ctx.createOscillator(),f=ctx.createBiquadFilter(),g=ctx.createGain();o.type=type;o.frequency.value=440*2**((m-69)/12);
+  f.type="lowpass";f.frequency.value=cutoff;o.connect(f);f.connect(g);g.connect(bus);const a=(v/127)**2*lvl;
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(a,t+.008);g.gain.exponentialRampToValueAtTime(a*.5,t+Math.min(.8,d*.6));
+  g.gain.setValueAtTime(a*.5,t+Math.max(.02,d-.04));g.gain.linearRampToValueAtTime(0,t+d+.03);o.start(t);o.stop(t+d+.08)}
+function lead(m,t,d,v){const o=ctx.createOscillator(),o2=ctx.createOscillator(),f=ctx.createBiquadFilter(),g=ctx.createGain();
+  o.type="sawtooth";o2.type="square";o.frequency.value=o2.frequency.value=440*2**((m-69)/12);o2.detune.value=7;
+  f.type="lowpass";f.frequency.value=2200;o.connect(f);o2.connect(f);f.connect(g);g.connect(bus);const a=(v/127)**2*.11;
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(a,t+.015);g.gain.setValueAtTime(a*.85,t+Math.max(.03,d-.05));g.gain.linearRampToValueAtTime(0,t+d);
+  o.start(t);o2.start(t);o.stop(t+d+.05);o2.stop(t+d+.05)}
+function nz(){if(!noise){noise=ctx.createBuffer(1,ctx.sampleRate*1.2,ctx.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}return noise}
+function drum(kind,t,v){const g=ctx.createGain();g.connect(bus);const a=(v/127)**2;
+  if(kind==="K"){const o=ctx.createOscillator();o.frequency.setValueAtTime(130,t);o.frequency.exponentialRampToValueAtTime(45,t+.12);o.connect(g);
+    g.gain.setValueAtTime(a*.9,t);g.gain.exponentialRampToValueAtTime(.001,t+.25);o.start(t);o.stop(t+.3);return}
+  const s=ctx.createBufferSource(),f=ctx.createBiquadFilter();s.buffer=nz();s.connect(f);f.connect(g);
+  const env=(lv,dec)=>{g.gain.setValueAtTime(a*lv,t);g.gain.exponentialRampToValueAtTime(.001,t+dec)};
+  if(kind==="S"){f.type="bandpass";f.frequency.value=1800;env(.5,.16)}
+  else if(kind==="C"){f.type="highpass";f.frequency.value=4500;env(.32,1.1)}
+  else if(kind==="R"){f.type="bandpass";f.frequency.value=6500;f.Q.value=2;env(.22,.35)}
+  else if(kind==="O"){f.type="highpass";f.frequency.value=7000;env(.2,.28)}
+  else if(kind==="P"){f.type="highpass";f.frequency.value=6000;env(.1,.04)}
+  else{f.type="highpass";f.frequency.value=7000;env(.18,.05)}
+  s.start(t);s.stop(t+1.2)}
+function notesOf(V,ni){if(ni===-1)return V;if(ni===-2)return V.length>1?V.slice(1):V;return [V[ni%V.length]]}
+const on=id=>document.getElementById(id).checked;
+function schedule(t0){const SPB=60/cur.bpm,pr=PROG[cur.p],C=cur.C;
+  if(on("mChords"))C.chords.forEach(h=>notesOf(pr.V[h.k],h.ni).forEach(m=>tone(m,t0+h.s*SPB,h.d*SPB*.97,h.v,"triangle",2600,.06)));
+  if(on("mBass"))C.bass.forEach(h=>h.dead?tone(36+pr.ch[h.k].root,t0+h.s*SPB,.05,70,"square",260,.22):tone(36+pr.ch[h.k].root+(h.off||0),t0+h.s*SPB,h.d*SPB*.95,h.v,"sawtooth",420,.2));
+  if(on("mDrums"))C.drums.forEach(h=>drum(h.i,t0+h.b*SPB,h.v));
+  if(on("mMel"))C.mel.forEach(n=>lead(n.m,t0+n.s*SPB,n.d*SPB*.94,n.v))}
+function loopLen(){return cur.C.len*60/cur.bpm}
+function tick(){while(nextT<ctx.currentTime+.3){schedule(nextT);nextT+=loopLen()}}
+const MODE_TXT={off:"hoy",on:"escucha"};
+function stop(){if(timer)clearInterval(timer);timer=null;
+  if(bus){const b=bus;bus=null;b.gain.cancelScheduledValues(ctx.currentTime);b.gain.setTargetAtTime(0,ctx.currentTime,.01);setTimeout(()=>b.disconnect(),150)}
+  if(cur){const card=document.getElementById("case-"+cur.id);card.classList.remove("playing");card.querySelectorAll(".pl").forEach(b=>b.setAttribute("aria-pressed","false"))}
+  cur=null;document.getElementById("now").textContent="Nada sonando"}
+function play(cs,mode){
+  if(!ctx)ctx=new (window.AudioContext||window.webkitAudioContext)();
+  const same=cur&&cur.id===cs.id&&cur.mode===mode;stop();if(same)return;
+  ctx.resume();bus=ctx.createGain();bus.connect(ctx.destination);cur={id:cs.id,mode,p:cs.p,bpm:bpmOf(cs),C:compute(cs,mode)};nextT=ctx.currentTime+.1;tick();timer=setInterval(tick,80);
+  const card=document.getElementById("case-"+cs.id);card.classList.add("playing");
+  card.querySelector(`.pl[data-m="${mode}"]`).setAttribute("aria-pressed","true");
+  document.getElementById("now").innerHTML=`Sonando <b>${cs.id} · ${cs.t}</b> · ${MODE_TXT[mode]} · ${cur.bpm} BPM`}
+document.getElementById("stop").onclick=stop;
+document.getElementById("bpm").onchange=e=>{BPMSEL=+e.target.value;if(cur){const c=CASES.find(x=>x.id===cur.id),m=cur.mode;stop();play(c,m)}};
+
+// ---------------- dibujo ----------------
+const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+function render(cs,svg){
+  const off=compute(cs,"off"),onC=compute(cs,"on"),pr=PROG[cs.p];
+  const bars=Math.min(off.len/BPB,8),LEN=bars*BPB,bw=Math.max(60,960/bars),X0=80,W=X0+bars*bw+8,bx=b=>X0+b*bw/BPB;
+  const dk=(hs,set)=>hs.filter(h=>set.includes(h.i)&&h.b<LEN-1e-6);
+  const all=off.mel.concat(onC.mel),mlo=Math.min(...all.map(n=>n.m))-1,mhi=Math.max(...all.map(n=>n.m))+1;
+  const TOP=30,RH=18,MH=Math.max(70,(mhi-mlo)*4);
+  const ROWS=[["bombo","d",dk(off.drums,["K"])],["caja","d",dk(off.drums,["S"])],["platos","d",dk(off.drums,["H","O","C","R","P"])],
+    ["acentos","a",off.acc.filter(a=>a.w>=.6&&a.b<LEN-1e-6)],["acordes","c",off.chords.filter(h=>h.s<LEN-1e-6)],["bajo","b",onC.bass.filter(h=>h.s<LEN-1e-6)]];
+  const MY=TOP+ROWS.length*RH+8,H=MY+MH+10;
+  let s="";
+  off.fills.forEach(f=>{if(f.s<LEN)s+=`<rect x="${bx(f.s)}" y="${TOP-4}" width="${bx(Math.min(f.e,LEN))-bx(f.s)}" height="${H-TOP}" fill="${css("--fill")}" opacity=".16"/>`});
+  for(let b=0;b<=bars;b++)s+=`<line x1="${X0+b*bw}" x2="${X0+b*bw}" y1="${TOP-4}" y2="${H-4}" stroke="${css("--line")}" stroke-width="1"/>`;
+  off.R.ev.forEach((e,i)=>{if(e.start>=LEN-1e-6)return;const x=bx(e.start);s+=`<text x="${x+3}" y="12" fill="${css("--ink")}">${pr.ch[e.k].name}</text>`;
+    const p=off.plan&&off.plan[i];if(p&&p.ant>0){const xa=bx(p.at);s+=`<line x1="${xa}" x2="${xa}" y1="${TOP-4}" y2="${H-4}" stroke="${css("--marker")}" stroke-width="1" stroke-dasharray="2 3"/>`}});
+  ROWS.forEach(([lbl,kind,hits],ri)=>{const y=TOP+ri*RH,col=kind==="d"?"--drum":kind==="c"?"--chord":kind==="b"?"--bass":"--ink";
+    s+=`<text x="2" y="${y+12}" fill="${css("--muted")}">${lbl}</text>`;
+    hits.forEach(h=>{
+      if(kind==="a"){s+=`<circle cx="${bx(h.b)+3}" cy="${y+7}" r="${2+3*h.w}" fill="${css(h.fill?"--fill":"--drum")}" opacity=".85"/>`;return}
+      let x,w,hh;if(kind==="d"){x=bx(h.b);w=Math.max(3,bw/BPB/4-1.5);hh=h.i==="C"?12:h.i==="R"||h.i==="O"?8:h.i==="H"||h.i==="P"?5:10}
+      else{x=bx(h.s);w=Math.max(2,h.d*bw/BPB-1.5);hh=h.stab?8:12}
+      s+=`<rect x="${x+.5}" y="${y+(12-hh)}" width="${w}" height="${hh}" rx="1.5" fill="${css(col)}" opacity="${(kind==="d"?h.v:h.v)>=85?.9:.5}"/>`})});
+  s+=`<text x="2" y="${MY+12}" fill="${css("--muted")}">voz</text>`;
+  const my=m=>MY+MH-((m-mlo)/(mhi-mlo))*MH;
+  off.mel.filter(n=>n.s<LEN-1e-6).forEach(n=>s+=`<rect x="${bx(n.s)+.5}" y="${my(n.m)-3}" width="${Math.max(2,n.d*bw/BPB-1.5)}" height="6" fill="none" stroke="${css("--muted")}" stroke-dasharray="3 2"/>`);
+  onC.mel.filter(n=>n.s<LEN-1e-6).forEach(n=>{const x=bx(n.s)+.5,y=my(n.m)-3;
+    s+=`<rect x="${x}" y="${y}" width="${Math.max(2,n.d*bw/BPB-1.5)}" height="6" rx="1.5" fill="${css("--mel")}" opacity="${n.v>=100?.95:.6}"/>`;
+    const mk=(n.mv?"▲":"")+(n.hl?"═":"")+(n.uni?"=":"")+(n.fit?"!":"");if(mk)s+=`<text x="${x-2}" y="${y-2}" font-size="9" fill="${css("--marker")}">${mk}</text>`});
+  svg.setAttribute("viewBox",`0 0 ${W} ${H}`);svg.style.minWidth=Math.min(W,1200)*.7+"px";svg.innerHTML=s}
+function stat(cs){const a=compute(cs,"off"),b=compute(cs,"on");
+  const mv=b.mel.filter(n=>n.mv).length,hl=b.mel.filter(n=>n.hl).length,un=b.mel.filter(n=>n.uni).length,ft=b.mel.filter(n=>n.fit).length,gone=a.mel.length-b.mel.length;
+  const ch=[mv?`<b>${mv}</b> movidas`:"",hl?`<b>${hl}</b> alargadas`:"",un?`<b>${un}</b> al unísono`:"",ft?`<b>${ft}</b> ajustadas`:"",gone>0?`<b>${gone}</b> menos`:"",cs.id==="D"?"<b>velocidad</b> en los acentos":""].filter(Boolean).join(" · ");
+  return `<span>${PAT[cs.d]} · <b>${bpmOf(cs)}</b> BPM</span><span>${PROG[cs.p].n}</span>${a.plan?`<span>empuje de <b>corchea</b>${(cs.hr||{}).breath?" + respiro":""}</span>`:""}${cs.fill?"<span><b>fill</b> en los compases 4 y 8</span>":""}${cs.stabs?`<span>acordes con <b>${a.claims.length}</b> golpes en los acentos</span>`:""}<span>${a.mel.length} notas → ${ch||"sin cambios"}</span>`}
+
+// ---------------- notas ----------------
+const KEY="v7-pruebas";let notes={};try{notes=JSON.parse(localStorage.getItem(KEY)||"{}")||{}}catch(e){notes={}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(notes))}catch(e){}summary()}
+const SYM={ok:"✓",meh:"~",no:"✗"};
+function summary(){const lines=[];let done=0;
+  CASES.forEach(cs=>{const r=notes[cs.id];if(!r||(!r.r&&!r.t))return;done++;lines.push(`${cs.id} ${r.r?SYM[r.r]:"·"} ${cs.t}${r.t?" — "+r.t:""}`)});
+  document.getElementById("result").textContent=lines.length?"V7-PRUEBAS\n"+lines.join("\n"):"Aún sin notas.";
+  document.getElementById("count").textContent=`${done} de ${CASES.length} con nota`}
+document.getElementById("copy").onclick=()=>{const txt=document.getElementById("result").textContent;const m=document.getElementById("copied");
+  const sel=()=>{const r=document.createRange();r.selectNodeContents(document.getElementById("result"));const s=getSelection();s.removeAllRanges();s.addRange(r);m.textContent="Seleccionado: copia con Ctrl+C"};
+  try{navigator.clipboard.writeText(txt).then(()=>m.textContent="Copiado",sel)}catch(e){sel()}};
+
+// ---------------- página ----------------
+document.getElementById("dec").innerHTML=[
+ ["d","¿respirar en el fill?","A, B, C"],
+ ["a–c","¿qué hacer con un acento?","D reforzar · E imantar · F, G nota larga"],
+ ["f","¿la voz entre los golpes?","H, I anticipar el bombo · J esquivar la caja"],
+ ["g–h · D0","¿empujar con la banda?","K, L empujar · M preparación · N respiro · O acorde que suena"],
+ ["D3","¿hueco o unísono?","P, S hueco · Q, R, T unísono"],
+ ["juntos","¿cuál sería el modo por defecto?","U, V, W · X referencia (V8)"]
+].map(([id,t,c])=>`<div><b>${id}</b> · ${t}<br><span class="mono" style="color:var(--muted)">${c}</span></div>`).join("");
+const groups=document.getElementById("groups");const svgs=[];
+GROUPS.forEach(g=>{const s=document.createElement("section");
+  s.innerHTML=`<div class="group-head"><span class="eyebrow">${g.id}</span><h2>${g.title}</h2><p class="read">${g.intro}</p></div><div class="cases"></div>`;
+  const box=s.querySelector(".cases");
+  g.cases.forEach(cs=>{const a=document.createElement("article");a.className="case";a.id="case-"+cs.id;
+    const tg=cs.ref?["ref","referencia"]:cs.v?["var","variante"]:["motor","propuesta"];
+    a.innerHTML=`<div class="chead"><span class="cid">${cs.id}</span><span class="ctitle">${cs.t}</span><span class="tag ${tg[0]}">${tg[1]}</span></div>
+      <p class="cwhat">${cs.w}</p><div class="cfacts">${stat(cs)}</div>
+      <div class="roll lanes"><svg role="img" aria-label="Caso ${cs.id}: batería, acentos, acordes, bajo y voz, hoy frente a escucha"></svg></div>
+      <div class="crow"><button class="btn pl" data-m="off" type="button" aria-pressed="false">▶ Hoy</button><button class="btn pl on" data-m="on" type="button" aria-pressed="false">▶ Escucha</button>
+        <input class="nota" id="nota-${cs.id}" type="text" placeholder="Nota (opcional)" aria-label="Nota del caso ${cs.id}">
+        <span class="rate">${["ok","meh","no"].map(r=>`<button class="btn" type="button" data-r="${r}" aria-pressed="false" aria-label="${r}">${SYM[r]}</button>`).join("")}</span></div>`;
+    a.querySelectorAll(".pl").forEach(b=>b.onclick=()=>play(cs,b.dataset.m));
+    const inp=a.querySelector(".nota");inp.value=(notes[cs.id]&&notes[cs.id].t)||"";
+    inp.oninput=()=>{notes[cs.id]={...(notes[cs.id]||{}),t:inp.value};save()};
+    const rb=a.querySelectorAll(".rate .btn");const paint=()=>rb.forEach(b=>b.setAttribute("aria-pressed",String((notes[cs.id]||{}).r===b.dataset.r)));
+    rb.forEach(b=>b.onclick=()=>{const r=notes[cs.id]||{};r.r=r.r===b.dataset.r?null:b.dataset.r;notes[cs.id]=r;paint();save()});paint();
+    box.appendChild(a);svgs.push([cs,a.querySelector("svg")])});
+  groups.appendChild(s)});
+function drawAll(){svgs.forEach(([cs,svg])=>render(cs,svg))}
+drawAll();summary();
+const mq=matchMedia("(prefers-color-scheme: dark)");mq.addEventListener&&mq.addEventListener("change",drawAll);
+new MutationObserver(drawAll).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});
+})();
+</script>
