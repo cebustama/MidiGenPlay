@@ -1,0 +1,115 @@
+using System;
+using UnityEngine;
+
+namespace MidiGenPlay.Composition
+{
+    /// <summary>
+    /// V7 (MGP-MEL-LISTEN-1, D4 = B): the melody's own "listen to the band" block
+    /// on <see cref="MelodyCardConfigSO"/>. Figure mode only (D1 = C). Off (default)
+    /// = byte-identical. The planner is <see cref="MelodyListenPlanner"/>; the
+    /// behaviours are the ones that won the V7 ear page
+    /// (research/2026-11-30-v7-pruebas/resultados-2026-11-30.md).
+    /// Designed so a future coordination <c>level</c> (V8) can fill these knobs
+    /// from a table; <c>level</c> itself is not in V7.
+    /// </summary>
+    [Serializable]
+    public class MelodyListenSettings
+    {
+        public enum ListenMode { Off = 0, On = 1 }
+
+        /// <summary>K/L/M/N of the ear page: 1 = push with the band, 2 = push and
+        /// also go silent on the lead-in and breathe with the band.</summary>
+        public enum PushLevel { Off = 0, Push = 1, PushLeadBreath = 2 }
+
+        [Tooltip("Off (default) = byte-identical. On = the melody listens to the drums " +
+                 "(accents, fills), the chords and bass (their claimed hits) and the " +
+                 "harmonic-rhythm plan, and moves, cuts or holds its own notes. Figure " +
+                 "mode only. With it on, the melody composes after the bass (pass 1c).")]
+        public ListenMode mode = ListenMode.Off;
+
+        [Tooltip("Accent weight (0..1) from which a drum accent counts as strong " +
+                 "(same meaning as Accent Follow). Default 0.6.")]
+        [Range(0.05f, 1f)]
+        public float threshold = 0.6f;
+
+        [Header("Drums")]
+        [Tooltip("Breathe in the fill (d): no note starts inside a drum fill; the one " +
+                 "that crosses it is cut at its start. The fill plays in the singer's breath.")]
+        public bool breatheInFills = true;
+
+        [Tooltip("Chance (0..1) of breathing in each fill. Seeded with the figure seed: " +
+                 "the same song breathes in the same fills. 1 = every fill.")]
+        [Range(0f, 1f)]
+        public float breatheChance = 1f;
+
+        [Tooltip("Land after the fill (e): the note on the crash that closes a fill is " +
+                 "louder (+20) and held two beats. Needs more contrast to be heard (ear page C).")]
+        public bool landAfterFill = false;
+
+        [Tooltip("Magnet (b): an attack within a sixteenth of a strong accent jumps onto it.")]
+        public bool magnet = false;
+
+        [Tooltip("Hold on the crash (c): the note on a strong crash (on 1 or 3) is held " +
+                 "to the next strong beat; the short notes in between go.")]
+        public bool holdOnCrash = false;
+
+        [Tooltip("Anticipate the kick (f): the note on beat 3 with a strong kick moves to " +
+                 "the 'and' of 2. All = every bar; Half = odd bars only (bar 2, 4…).")]
+        public MelodyListenPlanner.KickAnticipation anticipateKick = MelodyListenPlanner.KickAnticipation.Off;
+
+        [Tooltip("Dodge the snare (f′): a long note that falls with a strong snare on 2 " +
+                 "or 4 moves to the 'and'. Off by default (Music Lab advises against it).")]
+        public bool dodgeSnare = false;
+
+        [Tooltip("Reinforce (a): +16 velocity on strong accents, -8 elsewhere (min 50). " +
+                 "Not heard with the synth on the ear page; retest with the singer.")]
+        public bool reinforce = false;
+
+        [Header("Band (chords and bass)")]
+        [Tooltip("Push with the band (needs a harmonic-rhythm plan on the Backing card). " +
+                 "Push = the note on the 1 of a pushed change moves to where the chord " +
+                 "sounds. Push Lead Breath = also silent on the lead-in beat and in the " +
+                 "band's breath. With any level, a note inside a push fits the chord " +
+                 "that already sounds.")]
+        public PushLevel pushWithBand = PushLevel.Push;
+
+        [Tooltip("Where the chords and bass add their own hits (their Accent Follow " +
+                 "claims; off-the-1 only). Avoid = leave a hole (the note moves an " +
+                 "eighth later or goes). Double = hit with them in unison. Double Turn = " +
+                 "unison only in the turn bar (bar 4 of each phrase). Ignore = no change.")]
+        public MelodyListenPlanner.BandHits bandHits = MelodyListenPlanner.BandHits.Avoid;
+
+        [Tooltip("Double / Double Turn: the unison note lasts an eighth, like the chords' stab.")]
+        public bool shortUnison = true;
+
+        [Header("Turns (X, minimal)")]
+        [Tooltip("Voice–bass turns, minimal version: the voice sings bars 1–2 of every " +
+                 "4-bar phrase and is silent in bars 3–4. The bass does not change yet " +
+                 "(it keeps playing); its answer is the next step.")]
+        public bool turnsWithBass = false;
+
+        public bool IsActive => mode == ListenMode.On;
+
+        /// <summary>The planner options for this block (seed = the figure seed).</summary>
+        public MelodyListenPlanner.Options ToOptions(int seed) => new MelodyListenPlanner.Options
+        {
+            thr = threshold,
+            breatheFill = breatheInFills,
+            breatheChance = breatheChance,
+            seed = seed,
+            land = landAfterFill,
+            reinforce = reinforce,
+            magnet = magnet,
+            hold = holdOnCrash,
+            antKick = anticipateKick,
+            dodgeSnare = dodgeSnare,
+            push = pushWithBand >= PushLevel.Push,
+            lead = pushWithBand >= PushLevel.PushLeadBreath,
+            breath = pushWithBand >= PushLevel.PushLeadBreath,
+            fit = true,
+            band = bandHits,
+            stab = shortUnison,
+            turns = turnsWithBass,
+        };
+    }
+}

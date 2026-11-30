@@ -141,3 +141,17 @@ Idea anotada para V8: si C2 también juega su Finisher, solo de batería y solo 
 ## Página de oído
 
 https://claude.ai/artifact/XNBLh82zADCk27ht9r5hJv (fuente `index.html`, construida por `build.py` con `head.part` de WH-1d, `body.part`, `listen.js` (prototipo de `MelodyListenPlanner`), `cases.js`, el Taller de melodías (`motor-canto.js`, `componer`) y los patrones reales en `patterns.json`). 24 casos (A–X); `node dump.js [caso]` vuelca el plan de cada uno. Resultados, cuando lleguen, en `resultados-2026-11-30.md`.
+
+## En código (2026-11-30, sesión 2)
+
+Claudio: «Dentro de V7, versión mínima» para los turnos (X). Lo que entró:
+
+- **`MelodyListenPlanner`** (`Runtime/CoreScripts/Composition/MelodyListenPlanner.cs`): port 1:1 de `listen.js`, puro. **Paridad 690 de 690** (`node parity.js` → `paridad/listen-cases.json`; `cd paridad && dotnet run -c Release`): los 30 casos de la página × las opciones del caso, cada opción sola, todas juntas y respirar al 50 %.
+- **`listen.js` cambió** (la referencia manda; el C# la sigue): `breatheChance` + `seed` (respirar en cada fill con una probabilidad sembrada, FNV-1a de `"seed|lis|i"`; nota de Claudio en A) y el umbral con `− 1e-6`, como `AccentFollowPlanner.IsStrong`. Con `breatheChance = 1` todo es igual que antes (los 30 casos de `dump.js` no cambian).
+- **`MelodyListenSettings`** (D4 = B) en `MelodyCardConfigSO.listen`, Off por defecto. Encendido: respirar en el fill, empujar (nivel 1) y dejar hueco; lo demás, opciones. Empuje por **niveles** (`pushWithBand` Off / Push / PushLeadBreath). D0 en la escucha (`fit`) siempre encendido. **X mínima:** `turnsWithBass` = la voz calla en los compases 3–4 de cada frase; el bajo aún no responde.
+- **D0 = A** en el composer: con un plan que empuja, los lookups de acordes del planificador leen el acorde donde suena (`SoundingBeatLookup`). Sin plan o sin empuje, null: idéntico.
+- **PASS 1c** en el orquestador (los dos caminos): una melodía de figura que escucha compone después del resto de 1b. Apagada, la pasada está vacía.
+- **Tests** `MelodyListenTests` (11): planificador, D0, Off = byte-idéntico, On sin nada que oír = byte-idéntico, pasada 1c, turnos.
+- **ALWTTT:** clave de stems (`|rx:` + `|bx:` para la melodía que escucha, `|hr:` para toda melodía de figura); Card Bench `listen=on` y `lis.<campo>`; batería `juego.json` (15 pruebas, cartas de Zig, de `build_juego.py`).
+
+Fuera, a la cola: el bajo que responde en los compases 3–4 (la otra mitad de X) y qué carta lo activa; «la voz responde al fill» (G ~); escucha en el camino procedural (solos de los Finisher).

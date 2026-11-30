@@ -1,10 +1,17 @@
 # Arranque — V7 (sesión 2c): la melodía escucha a la banda
 
-Prompt de arranque de la fila **V7** de `Sesiones_MidiGenPlay.md` (sesión 2c de «La línea»). Escrito el 2026-11-20 al cerrar V4. Es planificación, no autoridad: manda el SSoT y el código.
+Prompt de arranque de la fila **V7** de `Sesiones_MidiGenPlay.md` (sesión 2c de «La línea»). Escrito el 2026-11-20 al cerrar V4; reescrito el 2026-11-30 al terminar el código. Es planificación, no autoridad: manda el SSoT y el código.
 
 ## Pegar en la sesión nueva
 
-> Lee y sigue `Documentation~/planning/active/ARRANQUE_melodia_escucha.md`. Modo IMPLEMENTATION. **La preparación de V7 está hecha** (2026-11-30): referencias, decisiones D0–D7 aprobadas, página de oído con resultados de Claudio. Esta sesión es **el código**: `MelodyListenPlanner` en C# (port de `research/2026-11-30-v7-pruebas/listen.js`, que es la referencia), los lookups D0 que siguen el plan, los ajustes en `MelodyCardConfigSO`, PASS 1c y pruebas (apagado = byte-idéntico). Lee primero `research/2026-11-30-v7-pruebas/decisiones.md` y `resultados-2026-11-30.md`. Al final, la batería JSON del Card Bench por script (las recetas `melody` ya aceptan `fig.<campo>`, `figseed`, `figvary`, `figbase`; faltan las claves de escucha; las de figura falta compilarlas en Unity). Antes de empezar, decide con Claudio si los turnos voz–bajo (caso X) entran ya. Antes de diseñar pruebas, `D:\Projects\ALWTTT25\Docs\reference\Herramientas_de_prueba.md`.
+> Lee y sigue `Documentation~/planning/active/ARRANQUE_melodia_escucha.md`. Modo IMPLEMENTATION. **El código de V7 está hecho** (2026-11-30, sesión 2): `MelodyListenPlanner` (paridad 690/690 con `listen.js`), `MelodyListenSettings` en `MelodyCardConfigSO.listen`, D0 en los lookups, pasada 1c, `MelodyListenTests` (11), clave de stems y `listen=`/`lis.*` en el Card Bench de ALWTTT, batería `research/2026-11-30-v7-pruebas/juego.json`. Nada se ha compilado: empieza por los resultados de Claudio (compilación, suite, batería con ▶ with voice). Lee `research/2026-11-30-v7-pruebas/decisiones.md` §«En código». Con la batería oída: decidir los valores por defecto, encender la escucha en las cartas de Zig que ganen (vía MUSICA-1, carta a carta) y el SSoT Melody (con OK). Después, V7x: el bajo responde en los turnos.
+
+## Estado al 2026-11-30, sesión 2 (código hecho, sin compilar)
+
+- **Turnos (X):** Claudio eligió «dentro de V7, versión mínima»: `turnsWithBass` hace callar a la voz en los compases 3–4 de cada frase. El bajo que responde es **V7x**.
+- **Hallazgo:** el azar de «respirar al N %» con FNV-1a solo daba todo o nada (la semilla 7 no respiraba en ninguno de 16 fills): FNV apenas mezcla los bits altos cuando solo cambia el último carácter. Se añadió fmix32 (murmur3) en `listen.js` y en el C#.
+- **Por verificar en Unity:** que compile (`MelodyTrackComposer`, `SongOrchestrator`, `CardBenchWindow`, `SongConfigBuilder`), la suite entera (Off = byte-idéntico en todas las demás pruebas) y la batería V7-JUEGO.
+- **Docs pendientes con OK:** SSoT Melody (sección nueva: escucha, D0, 1c), Orquestación §5.7 (pasada 1c) y `CURRENT_STATE.md`.
 
 ## Estado al 2026-11-30 (preparación hecha)
 

@@ -10,6 +10,8 @@ const LS_EPS = 1e-6;
 const LISTEN_DEF = {
   thr: 0.6,          // umbral de acento fuerte (como AccentFollowSettings)
   breatheFill: false,// d · ninguna nota empieza dentro de un fill; la que lo cruza se corta
+  breatheChance: 1,  // d · probabilidad de respirar en cada fill (sembrada: FNV-1a de "seed|lis|i")
+  seed: 0,           // semilla de breatheChance (en el juego, la de la figura)
   land: false,       // e · la nota del crash que cierra el fill: más fuerte y sostenida 2 tiempos
   reinforce: false,  // a · +16 en el acento fuerte, −8 fuera (mín. 50)
   magnet: false,     // b · un ataque a ≤ 1 semicorchea de un acento fuerte salta al acento
@@ -25,6 +27,14 @@ const LISTEN_DEF = {
   turns: false,      // referencia · la voz canta los compases 1–2 de cada frase y calla 3–4
 };
 const lsNear = (a, b) => Math.abs(a - b) < LS_EPS;
+// uniforme [0, 1) sembrada, igual que MelodyListenPlanner.Chance (FNV-1a UTF-16 + fmix32)
+function lsU(seed, i) {
+  const str = seed + "|lis|" + i; let h = 2166136261;
+  for (let k = 0; k < str.length; k++) h = Math.imul(h ^ str.charCodeAt(k), 16777619) >>> 0;
+  // fmix32 (murmur3): FNV-1a apenas mueve los bits altos cuando solo cambia el último carácter
+  h ^= h >>> 16; h = Math.imul(h, 0x85ebca6b) >>> 0; h ^= h >>> 13; h = Math.imul(h, 0xc2b2ae35) >>> 0; h = (h ^ (h >>> 16)) >>> 0;
+  return h / 4294967296;
+}
 
 function listen(notesIn, band, opt) {
   const o = Object.assign({}, LISTEN_DEF, opt);
@@ -32,7 +42,7 @@ function listen(notesIn, band, opt) {
   let N = notesIn.map(n => Object.assign({}, n));
   const sort = () => N.sort((a, b) => a.s - b.s);
   const at = b => N.find(n => lsNear(n.s, b));
-  const strong = (b, f) => band.acc.find(a => lsNear(a.b, b) && a.w >= o.thr && (!f || f(a)));
+  const strong = (b, f) => band.acc.find(a => lsNear(a.b, b) && a.w >= o.thr - LS_EPS && (!f || f(a)));
   const inFill = b => (band.fills || []).some(f => b >= f.s - LS_EPS && b < f.e - LS_EPS);
   // corta lo que suena en `b` (la nota que empezó antes) y quita lo que empieza en [b, e)
   const clear = (b, e, keep) => {
@@ -55,7 +65,7 @@ function listen(notesIn, band, opt) {
   if (o.turns) N = N.filter(n => (n.bar % 4) < 2);
 
   // d · respirar en el fill
-  if (o.breatheFill) for (const f of band.fills || []) clear(f.s, f.e);
+  if (o.breatheFill) (band.fills || []).forEach((f, i) => { if (o.breatheChance >= 1 || lsU(o.seed, i) < o.breatheChance) clear(f.s, f.e); });
 
   // g · empujar con la banda (y g′ preparación, h respiro)
   if (o.push) for (const p of pushed) {
@@ -91,7 +101,7 @@ function listen(notesIn, band, opt) {
   // b · imantar
   if (o.magnet) for (const n of [...N]) {
     if (n.fin || n.firma || lsNear(n.s, Math.round(n.s))) continue;
-    const a = band.acc.filter(a => a.w >= o.thr && !a.fill && Math.abs(a.b - n.s) <= 0.25 + LS_EPS && !lsNear(a.b, n.s))
+    const a = band.acc.filter(a => a.w >= o.thr - LS_EPS && !a.fill && Math.abs(a.b - n.s) <= 0.25 + LS_EPS && !lsNear(a.b, n.s))
       .sort((x, y) => y.w - x.w || x.b - y.b)[0];
     if (!a || at(a.b)) continue;
     moveTo(n, a.b);
@@ -122,7 +132,7 @@ function listen(notesIn, band, opt) {
 
   // c · nota larga en el crash
   if (o.hold) for (const a of band.acc) {
-    if (!a.cr || a.w < o.thr || !lsNear(a.b % 2, 0)) continue;
+    if (!a.cr || a.w < o.thr - LS_EPS || !lsNear(a.b % 2, 0)) continue;
     const n = at(a.b); if (!n || n.fin) continue;
     const until = a.b + 2;
     clear(a.b + LS_EPS * 10, until, n);

@@ -310,12 +310,13 @@ namespace MidiGenPlay.Composition
                     // for the full rationale.
                     var trackFiles = new MidiFile[part.Tracks.Count];
 
-                    void RunPass(Func<TrackRole, bool> rolePredicate)
+                    void RunPass(Func<TrackRole, bool> rolePredicate, bool? pass1c = null)
                     {
                         for (int i = 0; i < part.Tracks.Count; i++)
                         {
                             var cfg = part.Tracks[i];
                             if (!rolePredicate(cfg.Role)) continue;
+                            if (pass1c.HasValue && ComposesInPass1c(cfg) != pass1c.Value) continue;
 
                             // Deterministically seed a RNG for THIS track in
                             // THIS rep (derived from the caller-supplied base
@@ -349,7 +350,10 @@ namespace MidiGenPlay.Composition
                     // PASS 1b: everything except Backing, Rhythm and Harmony.
                     RunPass(role => role != TrackRole.Backing
                                  && role != TrackRole.Rhythm
-                                 && role != TrackRole.Harmony);
+                                 && role != TrackRole.Harmony, pass1c: false);
+                    // V7 (D3): PASS 1c — a melody that listens to the band
+                    // composes after the bass, to hear its claims. Off = empty.
+                    RunPass(role => role == TrackRole.Melody, pass1c: true);
                     // PASS 2: Harmony (reads Melody via the caches).
                     RunPass(role => role == TrackRole.Harmony);
 
@@ -559,12 +563,13 @@ namespace MidiGenPlay.Composition
             var trackFiles = new MidiFile[part.Tracks.Count];
 
             // Local helper: run one generation “pass” controlled by a role predicate
-            void GeneratePass(Func<TrackRole, bool> rolePredicate)
+            void GeneratePass(Func<TrackRole, bool> rolePredicate, bool? pass1c = null)
             {
                 for (int i = 0; i < part.Tracks.Count; i++)
                 {
                     var cfg = part.Tracks[i];
                     if (!rolePredicate(cfg.Role)) continue;
+                    if (pass1c.HasValue && ComposesInPass1c(cfg) != pass1c.Value) continue;
 
                     // MGP-ALWTTT-DBG-1: all per-track lookups keyed on
                     // (musicianId, role) — D-DBG1=A.
@@ -675,7 +680,12 @@ namespace MidiGenPlay.Composition
             // PASS 1b: everything except Backing, Rhythm and Harmony
             GeneratePass(role => role != TrackRole.Backing
                               && role != TrackRole.Rhythm
-                              && role != TrackRole.Harmony);
+                              && role != TrackRole.Harmony, pass1c: false);
+
+            // V7 (D3): PASS 1c — a melody that listens to the band composes
+            // after the bass, to hear its claims. Off = empty pass. Seeds
+            // never depended on compose order (ORDER-1).
+            GeneratePass(role => role == TrackRole.Melody, pass1c: true);
 
             // PASS 2: only Harmony
             GeneratePass(role => role == TrackRole.Harmony);
@@ -1128,6 +1138,13 @@ namespace MidiGenPlay.Composition
                 return;
             }
         }
+
+        /// <summary>V7 (MGP-MEL-LISTEN-1, D3): a figure melody whose card listens to
+        /// the band composes in PASS 1c, after the rest of 1b (the bass), so it hears
+        /// the bass's claims. Everything else stays where it was.</summary>
+        public static bool ComposesInPass1c(SongConfig.PartConfig.TrackConfig cfg) =>
+            cfg != null && cfg.Role == TrackRole.Melody &&
+            cfg.Parameters?.Style is MelodyCardConfigSO card && card.ListensToBand;
 
         public static int ResolveTrackSeedSong(
             int baseSeed, int partIndex, int rep, TrackRole role, string musicianId)

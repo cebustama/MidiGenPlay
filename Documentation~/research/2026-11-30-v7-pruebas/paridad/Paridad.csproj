@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Paridad listen.js = MelodyListenPlanner.cs (el REAL del paquete, puro). node ../parity.js && dotnet run -c Release -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>disable</Nullable>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="Paridad.cs" />
+    <Compile Include="..\..\..\..\Runtime\CoreScripts\Composition\MelodyFigurePlanner.cs" />
+    <Compile Include="..\..\..\..\Runtime\CoreScripts\Composition\MelodyListenPlanner.cs" />
+  </ItemGroup>
+</Project>

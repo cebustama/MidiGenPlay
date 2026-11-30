@@ -10,6 +10,7 @@ using UnityEngine;
 
 using static MidiGenPlay.MusicTheory.MusicTheory;
 using DryWetMidiNote = Melanchall.DryWetMidi.MusicTheory.Note;
+using GeneralMidiPercussion = Melanchall.DryWetMidi.Standards.GeneralMidiPercussion;
 
 namespace MidiGenPlay.Composition
 {
@@ -251,20 +252,47 @@ namespace MidiGenPlay.Composition
 
             int seed = FigureSeed(card.figureSeed, card.figureVaryPerSong, ctx?.trackSeed ?? 0);
             var chordAt = ChordRootLookup(prog, beatsPerBar);
+            var pcsLookup = ChordPcsLookup(prog, scaleNotes.Select(n => n.NoteName).ToArray(), beatsPerBar);   // MGP-MEL-CHORDFIT-1
+            // V7 D0 = A: with a harmonic-rhythm plan that pushes, the planner reads the
+            // chord where it SOUNDS (at), not where it is written. No pushes = null =
+            // the lookups exactly as before.
+            var sounding = SoundingBeatLookup(ctx?.harmonicRhythmPlan);
+            Func<int, double, int> rootFn = sounding == null
+                ? (Func<int, double, int>)((bar, beat) => chordAt(beat))
+                : (bar, beat) => chordAt(sounding(beat));
+            Func<int, double, int[]> pcsFn = sounding == null || pcsLookup == null
+                ? pcsLookup
+                : (bar, beat) => pcsLookup(bar, sounding(beat));
             var planned = MelodyFigurePlanner.Plan(
                 (card.figureSettings ?? new MelodyFigurePlanner.Settings()).Clone(),
-                seed, Mathf.Max(1, part.Measures), intervals, (bar, beat) => chordAt(beat),
-                ChordPcsLookup(prog, scaleNotes.Select(n => n.NoteName).ToArray(), beatsPerBar));   // MGP-MEL-CHORDFIT-1
+                seed, Mathf.Max(1, part.Measures), intervals, rootFn, pcsFn);
 
             int rootOct = ChooseFigureRootOctave(planned, intervals, (int)part.RootNote,
                 instrument.octaveMin, instrument.octaveMax, out bool fits);
             int rootMidi = (rootOct + 1) * 12 + (int)part.RootNote;
 
+            // V7 (MGP-MEL-LISTEN-1): the melody listens to the band. Off = the planned
+            // notes go straight to emission, exactly as before.
+            var emitted = new List<(double beat, double dur, int midi, int vel)>(planned.Count);
+            foreach (var n in planned)
+                emitted.Add((n.beat, n.dur,
+                    Mathf.Clamp(MelodyFigurePlanner.DegreeToMidi(intervals, rootMidi, n.degree) + n.alter, 0, 127),
+                    n.velocity));
+            if (card.ListensToBand)
+            {
+                var tonicPc = (int)scaleNotes[0].NoteName;
+                var listened = ListenToBand(part, ctx, card.listen.ToOptions(seed), planned, emitted,
+                    pcsFn == null ? null : (Func<double, int[]>)(b => pcsFn(0, b)?.Select(pc => (pc + tonicPc) % 12).ToArray()),
+                    beatsPerBar);
+                planned = listened.Select(l => { var p = planned[l.src]; p.beat = l.s; p.dur = l.d; p.velocity = l.v; return p; }).ToList();
+                emitted = listened.Select(l => (l.s, l.d, l.m, l.v)).ToList();
+            }
+
             var auditScaleNames = scaleNotes.Select(n => n.NoteName).ToArray();
             var capturedMelody = new List<MidiGenerator.GuideNote>(planned.Count);
-            foreach (var n in planned)
+            foreach (var n in emitted)
             {
-                int midi = Mathf.Clamp(MelodyFigurePlanner.DegreeToMidi(intervals, rootMidi, n.degree) + n.alter, 0, 127);
+                int midi = n.midi;
                 var note = DryWetMidiNote.Get((SevenBitNumber)midi);
                 double dur = Math.Max(MinNoteBeats, n.dur);
 
@@ -276,7 +304,7 @@ namespace MidiGenPlay.Composition
                     _settings == null || _settings.tonalityAuditShowInfo);
 
                 pb.MoveToTime(BeatsToSpan(n.beat, beatSpan));
-                pb.Note(note, BeatsToSpan(dur, beatSpan), (SevenBitNumber)Mathf.Clamp(n.velocity, 1, 127));
+                pb.Note(note, BeatsToSpan(dur, beatSpan), (SevenBitNumber)Mathf.Clamp(n.vel, 1, 127));
                 capturedMelody.Add(new MidiGenerator.GuideNote { startBeats = n.beat, durBeats = dur, note = note });
             }
 
@@ -294,7 +322,9 @@ namespace MidiGenPlay.Composition
                 var (tracks, notes, lastTick) = Inspect(file);
                 Debug.Log($"[MelodyTrackComposer] (figure) '{card.name}' figure={card.figureSettings?.figure} " +
                           $"seed={seed} (card {card.figureSeed}, varyPerSong={card.figureVaryPerSong}) " +
-                          $"rootOctave={rootOct} notes={notes} lastTick={lastTick} part='{part.Name}'.");
+                          $"rootOctave={rootOct} notes={notes} lastTick={lastTick} part='{part.Name}'" +
+                          (card.ListensToBand ? $" listen=On (planned→heard {emitted.Count})" : "") +
+                          (sounding != null ? " D0=sounding-chord" : "") + ".");
             }
 
             if (ctx != null && ctx.SetMelodyForPartMusician != null)
@@ -307,6 +337,102 @@ namespace MidiGenPlay.Composition
             });
 
             return file;
+        }
+
+        /// <summary>
+        /// V7 D0 = A: maps a beat to the beat the chord lookups should read, so the
+        /// melody hears the chord that SOUNDS. A beat inside a pushed change
+        /// (<c>[at, nominal)</c>) reads the new chord (<c>nominal</c>). Null when the
+        /// plan pushes nothing (no plan, or anticipation off): the lookups stay as they were.
+        /// </summary>
+        public static Func<double, double> SoundingBeatLookup(IReadOnlyList<HarmonicRhythmPlanner.Entry> plan)
+        {
+            if (plan == null) return null;
+            var pushed = plan.Where(p => p != null && p.ant > 0).Select(p => (p.at, p.nominal)).ToArray();
+            if (pushed.Length == 0) return null;
+            return beat =>
+            {
+                foreach (var (at, nominal) in pushed)
+                    if (beat >= at - 1e-9 && beat < nominal - 1e-9) return nominal;
+                return beat;
+            };
+        }
+
+        /// <summary>
+        /// V7 (MGP-MEL-LISTEN-1): what the band published, as <see cref="MelodyListenPlanner.Band"/>,
+        /// and the planner run on the planned notes. Drum accents (with strong kick / snare / crash
+        /// read from the onsets, as the ear page's accents()), fills (a run of fill accents, to the
+        /// end of the bar of its last stroke), the Backing and Bassline claims, the plan.
+        /// Missing sources degrade to "nothing to hear" for that behaviour.
+        /// </summary>
+        static List<MelodyListenPlanner.LNote> ListenToBand(
+            SongConfig.PartConfig part, MidiGenerator.GenContext ctx, MelodyListenPlanner.Options opt,
+            IReadOnlyList<MelodyFigurePlanner.Note> planned,
+            IReadOnlyList<(double beat, double dur, int midi, int vel)> emitted,
+            Func<double, int[]> pcsAt, int bpb)
+        {
+            var band = BandFor(part, ctx, pcsAt, bpb);
+            var notes = new List<MelodyListenPlanner.LNote>(planned.Count);
+            for (int i = 0; i < planned.Count; i++)
+                notes.Add(new MelodyListenPlanner.LNote
+                {
+                    s = emitted[i].beat, d = emitted[i].dur, m = emitted[i].midi, v = emitted[i].vel,
+                    bar = planned[i].bar, fin = planned[i].phraseEnd, firma = planned[i].signature, src = i,
+                });
+            return MelodyListenPlanner.Listen(notes, band, opt);
+        }
+
+        public static MelodyListenPlanner.Band BandFor(
+            SongConfig.PartConfig part, MidiGenerator.GenContext ctx, Func<double, int[]> pcsAt, int bpb)
+        {
+            var band = new MelodyListenPlanner.Band { bpb = bpb, pcsAt = pcsAt };
+            var published = ctx?.GetAccentsForPart?.Invoke(part, TrackRole.Rhythm);
+            var onsets = ctx?.GetRhythmOnsetsForPart?.Invoke(part);
+            if (published != null)
+            {
+                var sorted = published.OrderBy(a => a.beat).ToList();
+                foreach (var a in sorted)
+                {
+                    var acc = new MelodyListenPlanner.Acc { b = a.beat, w = a.weight, fill = a.isFill };
+                    if (onsets != null)
+                        foreach (var o in onsets)
+                        {
+                            if (Math.Abs(o.beat - a.beat) > AccentFollowPlanner.MatchEps) continue;
+                            double v = o.velocity / 127.0;
+                            double w = AccentDeriver.InstrumentWeight(o.instrument) * v * v;
+                            switch (o.instrument)
+                            {
+                                case GeneralMidiPercussion.AcousticBassDrum:
+                                case GeneralMidiPercussion.BassDrum1:
+                                    if (w >= 0.36) acc.k = true; break;
+                                case GeneralMidiPercussion.AcousticSnare:
+                                case GeneralMidiPercussion.ElectricSnare:
+                                    if (w >= 0.36) acc.sn = true; break;
+                                case GeneralMidiPercussion.CrashCymbal1:
+                                case GeneralMidiPercussion.CrashCymbal2:
+                                    acc.cr = true; break;
+                            }
+                        }
+                    band.acc.Add(acc);
+                }
+                var entries = new List<double>();
+                var closes = new List<double>();
+                AccentFollowPlanner.FillEdges(published, entries, closes);
+                for (int i = 0; i < entries.Count && i < closes.Count; i++)
+                    band.fills.Add(new MelodyListenPlanner.Fill
+                    {
+                        s = entries[i],
+                        e = (AccentFollowPlanner.BarOf(closes[i], bpb) + 1) * (double)bpb,
+                    });
+            }
+            band.claims = AccentFollowPlanner.ClaimedBeats(ctx?.GetAccentsForPart, part,
+                TrackRole.Backing, TrackRole.Bassline);
+            var plan = ctx?.harmonicRhythmPlan;
+            if (plan != null)
+                foreach (var p in plan)
+                    if (p != null)
+                        band.plan.Add(new MelodyListenPlanner.Step { nominal = p.nominal, at = p.at, ant = p.ant, breath = p.breath });
+            return band;
         }
 
         /// <summary>D-MELFIG-6=A: the card's seed, or mixed with the track seed (murmur3 fmix).</summary>

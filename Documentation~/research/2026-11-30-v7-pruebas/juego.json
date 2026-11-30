@@ -1,0 +1,153 @@
+{
+ "id": "V7-JUEGO",
+ "title": "V7 · The melody listens to the band (in game)",
+ "setup": [
+  {
+   "label": "Prepare WH-1a test progressions",
+   "menu": "ALWTTT/Sesiones/WH-1a ▸ Preparar pruebas de líneas (7 progresiones)"
+  }
+ ],
+ "before": [
+  "Unity con foco, MidiGenPlay y el Banco compilados (V7). En una carta de melodía hay un bloque «Listen to the band» (Off por defecto); la receta `melody` acepta `listen=on` y `lis.<campo>=<valor>`.",
+  "Las cartas son las reales de Zig (Balada, Blues, Grito, RiseUp, Showtime). A = la carta como está hoy; B = la misma con la escucha. La banda es la misma en A y en B.",
+  "**Escucha cada prueba con ▶ with voice** (Zig cantando): la página de oído usaba un sinte. La 7 (reforzar) solo tiene sentido con la voz.",
+  "En la consola, `[V7-LISTEN] Bench:` dice qué escucha cada render; `[MelodyTrackComposer] (figure)` dice `listen=On` y `D0=sounding-chord` cuando la banda empuja."
+ ],
+ "tests": [
+  {
+   "n": 1,
+   "group": "Respirar en el fill (la prioridad)",
+   "title": "Balada · respirar en cada fill",
+   "case": "A",
+   "listen": "La voz deja el fill a la batería (fill cada 4 compases). Pulsa **▶ with voice** en A y en B: ¿se oye a la banda «contestando» en el hueco?",
+   "a": "clear\nbench seed=7 bpm=84 progression=WH1a_06 pattern=FF_Rock8c\nchords expr=Block push=off lead=off mode=Off\nbass expr=Block tone=RepeatedNote mode=Off hrfollow=on\ndrums kick=off crash=off hat=keep snare=off openhat=off setup=off leadin=off fills=4\nmelody card=zig_balada who=Ziggy\n# V7 prueba 1 · A",
+   "b": "clear\nbench seed=7 bpm=84 progression=WH1a_06 pattern=FF_Rock8c\nchords expr=Block push=off lead=off mode=Off\nbass expr=Block tone=RepeatedNote mode=Off hrfollow=on\ndrums kick=off crash=off hat=keep snare=off openhat=off setup=off leadin=off fills=4\nmelody card=zig_balada who=Ziggy listen=on lis.breatheInFills=1 lis.breatheChance=1 lis.landAfterFill=0 lis.magnet=0 lis.holdOnCrash=0 lis.anticipateKick=Off lis.dodgeSnare=0 lis.reinforce=0 lis.pushWithBand=Off lis.bandHits=Ignore lis.shortUnison=1 lis.turnsWithBass=0\n# V7 prueba 1 · B"
+  },
+  {
+   "n": 2,
+   "group": "Respirar en el fill (la prioridad)",
+   "title": "Blues · respirar al 50 %",
+   "case": "A (nota)",
+   "listen": "Tu nota de A: **con un % configurable**. Fill cada 2 compases y la voz respira en la mitad (sembrado: la misma canción respira en los mismos fills). ¿Suena a decisión o a azar?",
+   "a": "clear\nbench seed=7 bpm=110 progression=WH1a_06 pattern=SP_Funk8c\nchords expr=Block push=off lead=off mode=Off\nbass expr=Block tone=RepeatedNote mode=Off hrfollow=on\ndrums kick=off crash=off hat=keep snare=off openhat=off setup=off leadin=off fills=2\nmelody card=zig_blues who=Ziggy\n# V7 prueba 2 · A",
+   "b": "clear\nbench seed=7 bpm=110 progression=WH1a_06 pattern=SP_Funk8c\nchords expr=Block push=off lead=off mode=Off\nbass expr=Block tone=RepeatedNote mode=Off hrfollow=on\ndrums kick=off crash=off hat=keep snare=off openhat=off setup=off leadin=off fills=2\nmelody card=zig_blues who=Ziggy listen=on lis.breatheInFills=1 lis.breatheChance=0.5 lis.landAfterFill=0 lis.magnet=0 lis.holdOnCrash=0 lis.anticipateKick=Off lis.dodgeSnare=0 lis.reinforce=0 lis.pushWithBand=Off lis.bandHits=Ignore lis.shortUnison=1 lis.turnsWithBass=0\n# V7 prueba 2 · B"
+  },
+  {
+   "n": 3,
+   "group": "Qué hace la voz con la batería",
+   "title": "Grito · imantar (b)",
+   "case": "E",
+   "listen": "Un ataque a una semicorchea de un bombo o caja fuertes salta encima. En la página: «mucho más orgánica».",
+   "a": "clear\nbench seed=7 bpm=100 progression=Prog_Min_ivV_T2_8c pattern=SP_Funk8c\nchords expr=Block push=off lead=off mode=Off\nbass expr=Block tone=RepeatedNote mode=Off hrfollow=on\ndrums kick=off crash=off hat=keep snare=off openhat=off setup=off leadin=off\nmelody card=zig_grito who=Ziggy\n# V7 prueba 3 · A",
+   "b": "clear\nbench seed=7 bpm=100 progression=Prog_Min_ivV_T2_8c pattern=SP_Funk8c\nchords expr=Block push=off lead=off mode=Off\nbass expr=Block tone=RepeatedNote mode=Off hrfollow=on\ndrums kick=off crash=off hat=keep snare=off openhat=off setup=off leadin=off\nmelody card=zig_grito who=Ziggy listen=on lis.breatheInFills=0 lis.breatheChance=1 lis.landAfterFill=0 lis.magnet=1 lis.holdOnCrash=0 lis.anticipateKick=Off lis.dodgeSnare=0 lis.reinforce=0 lis.pushWithBand=Off lis.bandHits=Ignore lis.shortUnison=1 lis.turnsWithBass=0\n# V7 prueba 3 · B"
+  },
+  {
+   "n": 4,
+   "group": "Qué hace la voz con la batería",
+   "title": "Balada · nota larga en el crash (c)",
+   "case": "F",
+   "listen": "La nota del crash se sostiene hasta el siguiente tiempo fuerte. Con el crash en cada cambio para que haya más.",
+   "a": "clear\nbench seed=7 bpm=84 progression=WH1a_06 pattern=FF_Rock8c\nchords expr=Block push=8 lead=off mode=Off\nbass expr=Block tone=RepeatedNote mode=Off hrfollow=on\ndrums kick=add crash=all hat=keep snare=off openhat=off setup=off leadin=off\nmelody card=zig_balada who=Ziggy\n# V7 prueba 4 · A",
+   "b": "clear\nbench seed=7 bpm=84 progression=WH1a_06 pattern=FF_Rock8c\nchords expr=Block push=8 lead=off mode=Off\nbass expr=Block tone=RepeatedNote mode=Off hrfollow=on\ndrums kick=add crash=all hat=keep snare=off openhat=off setup=off leadin=off\nmelody card=zig_balada who=Ziggy listen=on lis.breatheInFills=0 lis.breatheChance=1 lis.landAfterFill=0 lis.magnet=0 lis.holdOnCrash=1 lis.anticipateKick=Off lis.dodgeSnare=0 lis.reinforce=0 lis.pushWithBand=Off lis.bandHits=Ignore lis.shortUnison=1 lis.turnsWithBass=0\n# V7 prueba 4 · B"
+  },
+  {
+   "n": 5,
+   "group": "Qué hace la voz con la batería",
+   "title": "RiseUp · anticipar el bombo, la mitad (f)",
+   "case": "I",
+   "listen": "La nota del 3 pasa al «y» del 2 en un compás de cada dos. En la página: «se nota la diferencia».",
+   "a": "clear\nbench seed=7 bpm=110 progression=WH1a_06 pattern=FF_Rock8c\nchords expr=Block push=off lead=off mode=Off\nbass expr=Block tone=RepeatedNote mode=Off hrfollow=on\ndrums kick=off crash=off hat=keep snare=off openhat=off setup=off leadin=off\nmelody card=starter_rise_up who=Ziggy\n# V7 prueba 5 · A",
+   "b": "clear\nbench seed=7 bpm=110 progression=WH1a_06 pattern=FF_Rock8c\nchords expr=Block push=off lead=off mode=Off\nbass expr=Block tone=RepeatedNote mode=Off hrfollow=on\ndrums kick=off crash=off hat=keep snare=off openhat=off setup=off leadin=off\nmelody card=starter_rise_up who=Ziggy listen=on lis.breatheInFills=0 lis.breatheChance=1 lis.landAfterFill=0 lis.magnet=0 lis.holdOnCrash=0 lis.anticipateKick=Half lis.dodgeSnare=0 lis.reinforce=0 lis.pushWithBand=Off lis.bandHits=Ignore lis.shortUnison=1 lis.turnsWithBass=0\n# V7 prueba 5 · B"
+  },
+  {
+   "n": 6,
+   "group": "Qué hace la voz con la batería",
+   "title": "Showtime · esquivar la caja (f′)",
+   "case": "J",
+   "listen": "La nota larga que cae con la caja del 2 o el 4 pasa al «y». Music Lab la desaconseja; a ti te gustó. ¿Con la voz?",
+   "a": "clear\nbench seed=7 bpm=110 progression=WH1a_06 pattern=FF_Rock8c\nchords expr=Block push=off lead=off mode=Off\nbass expr=Block tone=RepeatedNote mode=Off hrfollow=on\ndrums kick=off crash=off hat=keep snare=off openhat=off setup=off leadin=off\nmelody card=starter_showtime who=Ziggy\n# V7 prueba 6 · A",
+   "b": "clear\nbench seed=7 bpm=110 progression=WH1a_06 pattern=FF_Rock8c\nchords expr=Block push=off lead=off mode=Off\nbass expr=Block tone=RepeatedNote mode=Off hrfollow=on\ndrums kick=off crash=off hat=keep snare=off openhat=off setup=off leadin=off\nmelody card=starter_showtime who=Ziggy listen=on lis.breatheInFills=0 lis.breatheChance=1 lis.landAfterFill=0 lis.magnet=0 lis.holdOnCrash=0 lis.anticipateKick=Off lis.dodgeSnare=1 lis.reinforce=0 lis.pushWithBand=Off lis.bandHits=Ignore lis.shortUnison=1 lis.turnsWithBass=0\n# V7 prueba 6 · B"
+  },
+  {
+   "n": 7,
+   "group": "Qué hace la voz con la batería",
+   "title": "Balada · reforzar (a), con la voz",
+   "case": "D",
+   "listen": "En la página no se oyó con el sinte (D ✗). **Escúchala solo con ▶ with voice**: +16 en los acentos fuertes, −8 en el resto. ¿Ahora se nota? Si no, se borra.",
+   "a": "clear\nbench seed=7 bpm=84 progression=WH1a_06 pattern=FF_Rock8c\nchords expr=Block push=off lead=off mode=Off\nbass expr=Block tone=RepeatedNote mode=Off hrfollow=on\ndrums kick=off crash=off hat=keep snare=off openhat=off setup=off leadin=off\nmelody card=zig_balada who=Ziggy\n# V7 prueba 7 · A",
+   "b": "clear\nbench seed=7 bpm=84 progression=WH1a_06 pattern=FF_Rock8c\nchords expr=Block push=off lead=off mode=Off\nbass expr=Block tone=RepeatedNote mode=Off hrfollow=on\ndrums kick=off crash=off hat=keep snare=off openhat=off setup=off leadin=off\nmelody card=zig_balada who=Ziggy listen=on lis.breatheInFills=0 lis.breatheChance=1 lis.landAfterFill=0 lis.magnet=0 lis.holdOnCrash=0 lis.anticipateKick=Off lis.dodgeSnare=0 lis.reinforce=1 lis.pushWithBand=Off lis.bandHits=Ignore lis.shortUnison=1 lis.turnsWithBass=0\n# V7 prueba 7 · B"
+  },
+  {
+   "n": 8,
+   "group": "Qué hace la voz con la batería",
+   "title": "RiseUp · aterrizar tras el fill (e)",
+   "case": "C",
+   "listen": "La nota del crash que cierra el fill suena más fuerte y dura dos tiempos. En la página no destacaba (C ~): ¿con la voz y los sonidos del juego?",
+   "a": "clear\nbench seed=7 bpm=118 progression=WH1a_06 pattern=FF_DiscoPulse\nchords expr=Block push=off lead=off mode=Off\nbass expr=Block tone=RepeatedNote mode=Off hrfollow=on\ndrums kick=off crash=off hat=keep snare=off openhat=off setup=off leadin=off fills=4\nmelody card=starter_rise_up who=Ziggy\n# V7 prueba 8 · A",
+   "b": "clear\nbench seed=7 bpm=118 progression=WH1a_06 pattern=FF_DiscoPulse\nchords expr=Block push=off lead=off mode=Off\nbass expr=Block tone=RepeatedNote mode=Off hrfollow=on\ndrums kick=off crash=off hat=keep snare=off openhat=off setup=off leadin=off fills=4\nmelody card=starter_rise_up who=Ziggy listen=on lis.breatheInFills=1 lis.breatheChance=1 lis.landAfterFill=1 lis.magnet=0 lis.holdOnCrash=0 lis.anticipateKick=Off lis.dodgeSnare=0 lis.reinforce=0 lis.pushWithBand=Off lis.bandHits=Ignore lis.shortUnison=1 lis.turnsWithBass=0\n# V7 prueba 8 · B"
+  },
+  {
+   "n": 9,
+   "group": "Empujar con la banda (niveles)",
+   "title": "Balada · nivel 1: empujar",
+   "case": "K",
+   "listen": "Acordes y bajo empujan una corchea y el bombo lo marca. A: la voz se queda en el 1 (nivel 0). B: la voz empuja con ellos. En la página: «B suena coordinado».",
+   "a": "clear\nbench seed=7 bpm=84 progression=WH1a_06 pattern=FF_Rock8c\nchords expr=Block push=8 lead=off mode=Off\nbass expr=Block tone=RepeatedNote mode=Off hrfollow=on\ndrums kick=add crash=off hat=keep snare=off openhat=off setup=off leadin=off\nmelody card=zig_balada who=Ziggy\n# V7 prueba 9 · A",
+   "b": "clear\nbench seed=7 bpm=84 progression=WH1a_06 pattern=FF_Rock8c\nchords expr=Block push=8 lead=off mode=Off\nbass expr=Block tone=RepeatedNote mode=Off hrfollow=on\ndrums kick=add crash=off hat=keep snare=off openhat=off setup=off leadin=off\nmelody card=zig_balada who=Ziggy listen=on lis.breatheInFills=0 lis.breatheChance=1 lis.landAfterFill=0 lis.magnet=0 lis.holdOnCrash=0 lis.anticipateKick=Off lis.dodgeSnare=0 lis.reinforce=0 lis.pushWithBand=Push lis.bandHits=Ignore lis.shortUnison=1 lis.turnsWithBass=0\n# V7 prueba 9 · B"
+  },
+  {
+   "n": 10,
+   "group": "Empujar con la banda (niveles)",
+   "title": "Grito · nivel 1 frente a nivel 2",
+   "case": "M / N",
+   "listen": "A = nivel 1 (empujar). B = nivel 2: además calla en la preparación y respira con la banda (la banda respira una corchea y prepara). En la página: «se sienten los espacios».",
+   "a": "clear\nbench seed=7 bpm=100 progression=Prog_Min_ivV_T2_8c pattern=SP_Funk8c\nchords expr=Block push=8 breath=8 lead=b leadevery=1 mode=Off\nbass expr=Block tone=RepeatedNote mode=Off hrfollow=on\ndrums kick=add crash=off hat=keep snare=off openhat=off setup=off leadin=on\nmelody card=zig_grito who=Ziggy listen=on lis.breatheInFills=0 lis.breatheChance=1 lis.landAfterFill=0 lis.magnet=0 lis.holdOnCrash=0 lis.anticipateKick=Off lis.dodgeSnare=0 lis.reinforce=0 lis.pushWithBand=Push lis.bandHits=Ignore lis.shortUnison=1 lis.turnsWithBass=0\n# V7 prueba 10 · A",
+   "b": "clear\nbench seed=7 bpm=100 progression=Prog_Min_ivV_T2_8c pattern=SP_Funk8c\nchords expr=Block push=8 breath=8 lead=b leadevery=1 mode=Off\nbass expr=Block tone=RepeatedNote mode=Off hrfollow=on\ndrums kick=add crash=off hat=keep snare=off openhat=off setup=off leadin=on\nmelody card=zig_grito who=Ziggy listen=on lis.breatheInFills=0 lis.breatheChance=1 lis.landAfterFill=0 lis.magnet=0 lis.holdOnCrash=0 lis.anticipateKick=Off lis.dodgeSnare=0 lis.reinforce=0 lis.pushWithBand=PushLeadBreath lis.bandHits=Ignore lis.shortUnison=1 lis.turnsWithBass=0\n# V7 prueba 10 · B"
+  },
+  {
+   "n": 11,
+   "group": "Hueco o unísono con acordes y bajo",
+   "title": "Grito · dejar hueco",
+   "case": "P / S",
+   "listen": "Los acordes golpean en cada bombo o caja fuerte (Attacks + Gaps, stab de corchea). B: la voz **deja el hueco**. Tu veredicto general: «los huecos añaden mucho a la expresión».",
+   "a": "clear\nbench seed=7 bpm=100 progression=Prog_Min_ivV_T2_8c pattern=SP_Funk8c\nchords expr=Block push=off lead=off mode=AttacksAndGaps stab=0.5\nbass expr=Block tone=RepeatedNote mode=Off hrfollow=on\ndrums kick=off crash=off hat=keep snare=off openhat=off setup=off leadin=off\nmelody card=zig_grito who=Ziggy\n# V7 prueba 11 · A",
+   "b": "clear\nbench seed=7 bpm=100 progression=Prog_Min_ivV_T2_8c pattern=SP_Funk8c\nchords expr=Block push=off lead=off mode=AttacksAndGaps stab=0.5\nbass expr=Block tone=RepeatedNote mode=Off hrfollow=on\ndrums kick=off crash=off hat=keep snare=off openhat=off setup=off leadin=off\nmelody card=zig_grito who=Ziggy listen=on lis.breatheInFills=0 lis.breatheChance=1 lis.landAfterFill=0 lis.magnet=0 lis.holdOnCrash=0 lis.anticipateKick=Off lis.dodgeSnare=0 lis.reinforce=0 lis.pushWithBand=Off lis.bandHits=Avoid lis.shortUnison=1 lis.turnsWithBass=0\n# V7 prueba 11 · B"
+  },
+  {
+   "n": 12,
+   "group": "Hueco o unísono con acordes y bajo",
+   "title": "Grito · unísono corto",
+   "case": "R",
+   "listen": "Lo contrario: la voz golpea **con** los acordes, una corchea. En la página: «me gusta muchísimo».",
+   "a": "clear\nbench seed=7 bpm=100 progression=Prog_Min_ivV_T2_8c pattern=SP_Funk8c\nchords expr=Block push=off lead=off mode=AttacksAndGaps stab=0.5\nbass expr=Block tone=RepeatedNote mode=Off hrfollow=on\ndrums kick=off crash=off hat=keep snare=off openhat=off setup=off leadin=off\nmelody card=zig_grito who=Ziggy\n# V7 prueba 12 · A",
+   "b": "clear\nbench seed=7 bpm=100 progression=Prog_Min_ivV_T2_8c pattern=SP_Funk8c\nchords expr=Block push=off lead=off mode=AttacksAndGaps stab=0.5\nbass expr=Block tone=RepeatedNote mode=Off hrfollow=on\ndrums kick=off crash=off hat=keep snare=off openhat=off setup=off leadin=off\nmelody card=zig_grito who=Ziggy listen=on lis.breatheInFills=0 lis.breatheChance=1 lis.landAfterFill=0 lis.magnet=0 lis.holdOnCrash=0 lis.anticipateKick=Off lis.dodgeSnare=0 lis.reinforce=0 lis.pushWithBand=Off lis.bandHits=Double lis.shortUnison=1 lis.turnsWithBass=0\n# V7 prueba 12 · B"
+  },
+  {
+   "n": 13,
+   "group": "Hueco o unísono con acordes y bajo",
+   "title": "Blues · unísono solo en el compás de giro",
+   "case": "T",
+   "listen": "El unísono como momento: solo en el compás 4 de cada frase. En la página: «suena intencionado».",
+   "a": "clear\nbench seed=7 bpm=110 progression=WH1a_06 pattern=SP_Funk8c\nchords expr=Block push=off lead=off mode=AttacksAndGaps stab=0.5\nbass expr=Block tone=RepeatedNote mode=Off hrfollow=on\ndrums kick=off crash=off hat=keep snare=off openhat=off setup=off leadin=off\nmelody card=zig_blues who=Ziggy\n# V7 prueba 13 · A",
+   "b": "clear\nbench seed=7 bpm=110 progression=WH1a_06 pattern=SP_Funk8c\nchords expr=Block push=off lead=off mode=AttacksAndGaps stab=0.5\nbass expr=Block tone=RepeatedNote mode=Off hrfollow=on\ndrums kick=off crash=off hat=keep snare=off openhat=off setup=off leadin=off\nmelody card=zig_blues who=Ziggy listen=on lis.breatheInFills=0 lis.breatheChance=1 lis.landAfterFill=0 lis.magnet=0 lis.holdOnCrash=0 lis.anticipateKick=Off lis.dodgeSnare=0 lis.reinforce=0 lis.pushWithBand=Off lis.bandHits=DoubleTurn lis.shortUnison=1 lis.turnsWithBass=0\n# V7 prueba 13 · B"
+  },
+  {
+   "n": 14,
+   "group": "Turnos voz–bajo (X, versión mínima)",
+   "title": "Blues · la voz canta 1–2 y calla 3–4",
+   "case": "X",
+   "listen": "**Solo la mitad de X:** la voz calla en los compases 3–4 de cada frase; el bajo todavía no responde (sigue igual). ¿El hueco ya invita a la respuesta? La parte del bajo es el siguiente paso.",
+   "a": "clear\nbench seed=7 bpm=110 progression=WH1a_06 pattern=FF_Rock8c\nchords expr=Block push=off lead=off mode=Off\nbass expr=Block tone=RepeatedNote mode=Off hrfollow=on\ndrums kick=off crash=off hat=keep snare=off openhat=off setup=off leadin=off\nmelody card=zig_blues who=Ziggy\n# V7 prueba 14 · A",
+   "b": "clear\nbench seed=7 bpm=110 progression=WH1a_06 pattern=FF_Rock8c\nchords expr=Block push=off lead=off mode=Off\nbass expr=Block tone=RepeatedNote mode=Off hrfollow=on\ndrums kick=off crash=off hat=keep snare=off openhat=off setup=off leadin=off\nmelody card=zig_blues who=Ziggy listen=on lis.breatheInFills=0 lis.breatheChance=1 lis.landAfterFill=0 lis.magnet=0 lis.holdOnCrash=0 lis.anticipateKick=Off lis.dodgeSnare=0 lis.reinforce=0 lis.pushWithBand=Off lis.bandHits=Ignore lis.shortUnison=1 lis.turnsWithBass=1\n# V7 prueba 14 · B"
+  },
+  {
+   "n": 15,
+   "group": "Todo junto",
+   "title": "RiseUp · respirar + empujar + hueco",
+   "case": "U / V",
+   "listen": "La combinación candidata a valor por defecto de las cartas: respirar en el fill, empujar (nivel 1) y dejar hueco. En la página: «increíble».",
+   "a": "clear\nbench seed=7 bpm=110 progression=WH1a_06 pattern=FF_Rock8c\nchords expr=Block push=8 lead=off mode=AttacksAndGaps stab=0.5\nbass expr=Block tone=RepeatedNote mode=Off hrfollow=on\ndrums kick=add crash=off hat=keep snare=off openhat=off setup=off leadin=off fills=4\nmelody card=starter_rise_up who=Ziggy\n# V7 prueba 15 · A",
+   "b": "clear\nbench seed=7 bpm=110 progression=WH1a_06 pattern=FF_Rock8c\nchords expr=Block push=8 lead=off mode=AttacksAndGaps stab=0.5\nbass expr=Block tone=RepeatedNote mode=Off hrfollow=on\ndrums kick=add crash=off hat=keep snare=off openhat=off setup=off leadin=off fills=4\nmelody card=starter_rise_up who=Ziggy listen=on lis.breatheInFills=1 lis.breatheChance=1 lis.landAfterFill=0 lis.magnet=0 lis.holdOnCrash=0 lis.anticipateKick=Off lis.dodgeSnare=0 lis.reinforce=0 lis.pushWithBand=Push lis.bandHits=Avoid lis.shortUnison=1 lis.turnsWithBass=0\n# V7 prueba 15 · B"
+  }
+ ]
+}

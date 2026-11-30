@@ -49,6 +49,14 @@ namespace MidiGenPlay.Composition
         [Tooltip("Figure mode: mix the track seed into figureSeed, so each song gets its own melody.")]
         public bool figureVaryPerSong = false;
 
+        [Header("Listen to the band (V7, MGP-MEL-LISTEN-1, opt-in)")]
+        [Tooltip("Figure mode only. Off (default) = byte-identical.")]
+        public MelodyListenSettings listen = new MelodyListenSettings();
+
+        /// <summary>V7: true when this card renders by figure and listens (the
+        /// orchestrator then composes it in pass 1c, after the bass).</summary>
+        public bool ListensToBand => melodyMode == MelodyMode.Figure && listen != null && listen.IsActive;
+
         [Header("Progression (optional, D-MELFIG-3b)")]
         [Tooltip("Forces this progression for the part, but only if the part has none yet " +
                  "(the melody renders before the backing). If the backing already set one, it " +
