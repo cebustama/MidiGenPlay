@@ -132,6 +132,9 @@ namespace MidiGenPlay
             // the melody that listens (PASS 1b vs 1c). Null = nobody leaves
             // turns: the bass is byte-identical.
             public BassAnswerPlanner.Turns? melodyTurns;
+            // MGP-BAND-CONNECTION-1: the part's connection level (PartConfig.Connection),
+            // copied by SongOrchestrator next to melodyTurns. ByCards = the cards rule.
+            public BandConnection connection;
             // V7x (echo): what the melody that leaves turns actually sang, in
             // beats, published by MelodyTrackComposer in PASS 1c for a bass
             // whose answer is Echo (it composes in PASS 1d). Null until then.

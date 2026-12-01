@@ -1346,6 +1346,46 @@ has no bass card) and for drums that mark it, `|hr:` + the hashes of the
 Backing tracks with an active plan; "" otherwise, so keys without a plan do
 not change.
 
+### 3.11 Answer the voice (MGP-BASS-ANSWER-1, V7x, 2026-12-01)
+
+When a melody of the part leaves turns (Melody SSoT §7.4, `turnsWithBass`), the bass answers
+in the bars where the voice is silent: bars 3–4 of every 4-bar phrase, 4/4 only.
+`BassAnswerPlanner` is pure, a 1:1 port of `research/2026-12-01-v7x-pruebas/answer.js`
+(JS = C# on 8,100 cases, harness in `…/paridad/`). Decisions in
+`research/2026-12-01-v7x-pruebas/decisiones.md`.
+
+- **Block.** `BasslineCardConfigSO.answer` (`BassAnswerSettings`), `mode` **On by default**: a
+  melody card that turns the turns on is answered by whoever plays the bass. The block is inert
+  without turns.
+- **Fields.** `phrase` Arch (default; eighths root, 3rd, 5th, octave and back) / Walk (quarters
+  with a half-step approach) / Phrases (the card's Phrases mode inside the window, with its
+  `phraseTechnique`, slap included) / Echo; `length` BothBars / FirstBar; `octave` Same / Up /
+  SecondBarUp (bar 3 low, bar 4 an octave above; folded under the instrument's ceiling); `fills`
+  Rest (default: silent inside a drum fill) / Pedal (one held root) / Play; `velocity` 120 (the
+  off-beat and passing notes are 16 lower; in Phrases and Echo what exceeds 100 is added to
+  each note).
+- **Echo.** The answer repeats the rhythm the voice sang in bars 1–2, on chord tones (ladder:
+  5th below, root, 3rd, 5th, octave, 3rd above; one step up or down with the voice; it closes on
+  the root). It reads the voice as it sounds, after the melody's listen pass
+  (`GenContext.melodyCall`), so that bass composes in PASS 1d, after the melody (Orchestration
+  §5.7). With no call it falls back to the arch. On a palette card, one variant with Echo is
+  enough to move the bass to 1d.
+- **How it is applied.** `BassTrackComposer` builds the card's notes as before and then replaces
+  the notes of the window; bars 1–2 are the card's, untouched. Root in the octave each chord
+  drew, instrument floor and ceiling respected, no new rng draw. The answer follows the
+  harmonic-rhythm push (§3.10): its first note lands where the chord sounds.
+- **Connection level.** `PartConfig.Connection` (Orchestration §5.7) can force the block:
+  Conversation = On with the card's phrase (Echo becomes Arch), Echo = On with Echo
+  (`BassAnswerSettings.At`). The card asset is never written.
+- **Guarantees** (`BassAnswerTests`, 16): no melody with turns = byte-identical whatever the
+  block says; turns with the block Off = byte-identical; bars 1–2 intact; deterministic; pedal,
+  split octave and echo behave as above; each connection level renders like the cards that say
+  the same.
+- **Consumer (ALWTTT).** Bass stem key `|mt:1|mtr:` when it answers and `|mte:` when it echoes;
+  Card Bench recipe `bass ans.<field>=<value>`.
+- **Verdict.** Ear page 17 ✓ 3 ~ 1 ✗ and 6 ✓ 1 ~; in-game battery 20 ✓ 2 ~ 5 ✗, every bass
+  case ✓ (`research/2026-12-01-v7x-pruebas/resultados-juego-2026-12-01.md`).
+
 ## 4. MIDI plumbing
 
 Unchanged by CA-F2: channel forcing on all ChannelEvents; bank/patch stamping

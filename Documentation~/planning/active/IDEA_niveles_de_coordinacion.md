@@ -23,6 +23,10 @@ Cada nivel es una combinación de lo que ya existe en `AccentFollowSettings`, sa
 - **El nivel como dato:** un campo de nivel que resuelve las perillas (como Random resuelve desde la semilla), para no exponer trece ajustes en cada bundle (la preocupación de Claudio de la prueba 1).
 - **Reglas de diseño y patrones algorítmicos:** escribir qué gusta y por qué, como reglas (Music Lab), y hacer que los niveles las sigan. Fuentes: los resultados de V4 (A–Z y juego) y las recetas que Claudio apunte con 📋.
 
+## Primera rebanada hecha (2026-12-01)
+
+V7x dejó un nivel como dato para **voz y bajo**: `PartConfig.Connection` (independientes, se escuchan, conversación con frases propias, eco). No toca Accent Follow ni el ritmo armónico: extender el mismo dato a batería, acordes y bajo es lo que queda de esta idea. Claudio añadió una segunda dimensión, el **protagonismo** (nivel de pista), que se cruza con la conexión. Ver `ARRANQUE_niveles_de_conexion.md`.
+
 ## Conexiones
 
 - ALWTTT: el combo **SECCIÓN RÍTMICA** (COMBOS-1) podría subir el nivel de coordinación del bajo y la batería; la química entre personajes, también.

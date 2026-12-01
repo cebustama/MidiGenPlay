@@ -1,5 +1,18 @@
 # changelog-ssot
 
+## 2026-12-01 — V7x: the bass answers the voice (MGP-BASS-ANSWER-1) and the connection level (MGP-BAND-CONNECTION-1)
+
+From `planning/active/ARRANQUE_bajo_responde.md`. Decisions in `research/2026-12-01-v7x-pruebas/decisiones.md`.
+
+- **`BassAnswerPlanner`** (pure, port of `answer.js`, parity 8,100/8,100) and **`BassAnswerSettings`** in `BasslineCardConfigSO.answer`, On by default: phrase Arch / Walk / Phrases / Echo, length, octave (Same / Up / SecondBarUp), fills (Rest / Pedal / Play), velocity 120. Bass SSoT §3.11 (new).
+- **Turns prepass** (`GenContext.melodyTurns`, `SongOrchestrator.MelodyTurnsOf`) and **PASS 1d** for a bass that echoes (`ComposesInPass1d`, `GenContext.melodyCall`). Orchestration §5.7.
+- **Melody.** `pushAttack` and `pushBreath` on the pushed note; `reinforce` removed (`MelodyListenPlanner` parity 1,446/1,446). Melody SSoT §7.4.
+- **`BandConnection`** on `SongConfig.PartConfig.Connection`: ByCards (default) / Independent / Listening / Conversation / Echo, a command over the two cards' blocks (`MelodyCardConfigSO.ListenAt`, `BassAnswerSettings.At`, `BasslineCardConfigSO.EchoesVoice(level)`). Orchestration §5.7.
+- **ALWTTT.** Bass stem key `|mt:1|mtr:` and `|mte:`; Card Bench `bass ans.<field>=` and `bench conn=cards|0|1|2|3`; Zig's five melody cards listen (Blues with turns); batteries `juego.json` (27) and `juego-conexion.json` (4).
+- **Listening.** Ear pages 17 ✓ 3 ~ 1 ✗ and 6 ✓ 1 ~; in-game battery 20 ✓ 2 ~ 5 ✗ (`resultados-juego-2026-12-01.md`).
+- **Tests:** `BassAnswerTests` (16). Suite green on the V7x code (Claudio, 2026-12-01); the two connection tests added afterwards have not run.
+- **Known limits.** 4/4 only; `pushAttack` and `pushBreath` are not heard with ALWTTT's voice (voice-engine limit); the melody of 1c does not hear the claims of an echoing bass; the connection level is not in ALWTTT's stem keys (no game code sets it yet).
+
 ## 2026-12-01 — V7: the melody listens to the band (MGP-MEL-LISTEN-1)
 
 From `planning/active/ARRANQUE_melodia_escucha.md`. Decisions in `research/2026-11-30-v7-pruebas/decisiones.md` (D0 = A, D1 = C, D3 hole by default, D4 = B, D5 = A, D6 salt `"lis"`, D7 stem key). Turns (X) in minimal form, by Claudio.

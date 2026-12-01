@@ -57,6 +57,20 @@ namespace MidiGenPlay.Composition
         /// orchestrator then composes it in pass 1c, after the bass).</summary>
         public bool ListensToBand => melodyMode == MelodyMode.Figure && listen != null && listen.IsActive;
 
+        /// <summary>MGP-BAND-CONNECTION-1: the listen block that rules at this connection
+        /// level, or null when the melody does not listen. ByCards = the card's block if
+        /// it is On (same object). Figure mode only, at every level.</summary>
+        public MelodyListenSettings ListenAt(BandConnection level)
+        {
+            if (melodyMode != MelodyMode.Figure) return null;
+            switch (level)
+            {
+                case BandConnection.ByCards: return listen != null && listen.IsActive ? listen : null;
+                case BandConnection.Independent: return null;
+                default: return (listen ?? new MelodyListenSettings()).Forced(level >= BandConnection.Conversation);
+            }
+        }
+
         [Header("Progression (optional, D-MELFIG-3b)")]
         [Tooltip("Forces this progression for the part, but only if the part has none yet " +
                  "(the melody renders before the backing). If the backing already set one, it " +

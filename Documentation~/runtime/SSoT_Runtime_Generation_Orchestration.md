@@ -365,9 +365,46 @@ track list:
   Backing and Bassline. Both entry points. With no listening melody the pass
   is empty and every render is unchanged (test-pinned). Composer side:
   Melody SSoT §7.4.
+- **PASS 1d — a bass that echoes the voice** (MGP-BASS-ANSWER-1, V7x,
+  2026-12-01; `SongOrchestrator.ComposesInPass1d`: `Bassline` role, a melody
+  of the part leaves turns, and the card or any variant of its palette answers
+  with Echo). It composes after the melody of 1c to read what it sang
+  (`GenContext.melodyCall`). Trade-off: that melody does not hear this bass's
+  claims. Any other bass stays in 1b; with no echo the pass is empty.
+  Composer side: Bass SSoT §3.11.
 - **PASS 2 — `Harmony`.** Reads Melody via the guide-note cache; the cache's
   contract, including which melody is followed and what Harmony writes back,
   is §5.9.
+
+**Turns prepass (MGP-BASS-ANSWER-1).** Before PASS 0, next to the WH-1d
+prepass, the orchestrator publishes `GenContext.melodyTurns`
+(`SongOrchestrator.MelodyTurnsOf(part)`: the first Melody track in list order
+whose card renders by figure, listens and has turns on), because the bass
+composes before the melody that leaves them. Pure: it reads the cards only.
+Null = nobody leaves turns = every bass byte-identical.
+
+**Connection level (MGP-BAND-CONNECTION-1, 2026-12-01).**
+`SongConfig.PartConfig.Connection` (`BandConnection`) is set by the host per
+render and copied to `GenContext.connection`. `ByCards` (default) = the cards
+rule, byte-identical. From `Independent` up it is a command, not a ceiling: it
+overrides what the melody card's listen block and the bass card's answer block
+say about mode, turns and echo, and keeps every other field of those blocks.
+
+| Level | Melody listens | Turns | Bass answer |
+| --- | --- | --- | --- |
+| `ByCards` | the card | the card | the card |
+| `Independent` | no | no | — |
+| `Listening` | yes | no | — |
+| `Conversation` | yes | yes | On, the card's phrase (Echo becomes Arch) |
+| `Echo` | yes | yes | On, Echo (the bass composes in 1d) |
+
+It reaches `MelodyTurnsOf`, `ComposesInPass1c` / `1d`, `MelodyTrackComposer`
+(`MelodyCardConfigSO.ListenAt`) and `BassTrackComposer`
+(`BassAnswerSettings.At`). It does not touch what the bass and the chords hear
+of the drums (Accent Follow), nor procedural melodies. **Host duty:** a host
+that sets a level other than `ByCards` must add it to the cache keys of the
+Melody and Bassline stems; ALWTTT sets it only from the Card Bench today
+(`bench conn=`), which does not cache.
 
 **Accent claims (MGP-COMP-ACCENT-1, D10).** A follower that strikes NEW hits
 on drum accents (Backing, Bassline) publishes the instants it took through the

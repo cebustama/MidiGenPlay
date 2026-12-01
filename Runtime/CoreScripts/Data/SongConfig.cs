@@ -23,6 +23,10 @@ namespace MidiGenPlay
             public string Name;
             public List<TrackConfig> Tracks;
 
+            // MGP-BAND-CONNECTION-1: how much the voice and the bass interact in this
+            // part, set by the host per render. ByCards (default) = the cards rule.
+            public BandConnection Connection = BandConnection.ByCards;
+
             public Tonality Tonality;
             public NoteName RootNote;
 

@@ -694,8 +694,10 @@ namespace MidiGenPlay.Composition
         /// <summary>V7x: true if this card, or any variant of its palette, answers the
         /// voice with Echo (it then composes after the melody that leaves turns, and
         /// hosts key its cache on that melody).</summary>
-        public bool EchoesVoice()
+        public bool EchoesVoice(BandConnection level = BandConnection.ByCards)
         {
+            if (level == BandConnection.Echo) return true;
+            if (level == BandConnection.Conversation) return false;
             if (variants != null && variants.Count > 0)
             {
                 foreach (var v in variants)

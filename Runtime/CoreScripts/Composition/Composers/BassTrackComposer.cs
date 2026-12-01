@@ -523,6 +523,7 @@ namespace MidiGenPlay.Composition
             // byte-identical. Reads no rng; the per-event loop keeps every draw.
             var answerBlock = bassStyle != null ? bassStyle.answer : null;
             if (answerBlock == null) answerBlock = new BassAnswerSettings();
+            if (ctx != null) answerBlock = answerBlock.At(ctx.connection);   // MGP-BAND-CONNECTION-1
             var answerTurns = ctx != null ? ctx.melodyTurns : null;
             bool answerOn = answerTurns.HasValue && answerBlock.IsActive && beatsPerBar == 4;
             var answerOptions = answerOn ? answerBlock.ToOptions(answerTurns.Value) : default;

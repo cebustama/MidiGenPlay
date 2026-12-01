@@ -278,17 +278,19 @@ namespace MidiGenPlay.Composition
                 emitted.Add((n.beat, n.dur,
                     Mathf.Clamp(MelodyFigurePlanner.DegreeToMidi(intervals, rootMidi, n.degree) + n.alter, 0, 127),
                     n.velocity));
-            if (card.ListensToBand)
+            // MGP-BAND-CONNECTION-1: the block that rules at the part's level (ByCards = the card's).
+            var listenBlock = card.ListenAt(part != null ? part.Connection : BandConnection.ByCards);
+            if (listenBlock != null)
             {
                 var tonicPc = (int)scaleNotes[0].NoteName;
-                var listened = ListenToBand(part, ctx, card.listen.ToOptions(seed), planned, emitted,
+                var listened = ListenToBand(part, ctx, listenBlock.ToOptions(seed), planned, emitted,
                     pcsFn == null ? null : (Func<double, int[]>)(b => pcsFn(0, b)?.Select(pc => (pc + tonicPc) % 12).ToArray()),
                     beatsPerBar);
                 planned = listened.Select(l => { var p = planned[l.src]; p.beat = l.s; p.dur = l.d; p.velocity = l.v; return p; }).ToList();
                 emitted = listened.Select(l => (l.s, l.d, l.m, l.v)).ToList();
                 // V7x (echo): the melody that leaves turns publishes what it sang, for a
                 // bass that echoes it (PASS 1d). First melody wins, as MelodyTurnsOf.
-                if (ctx != null && card.listen.turnsWithBass && ctx.melodyCall == null)
+                if (ctx != null && listenBlock.turnsWithBass && ctx.melodyCall == null)
                     ctx.melodyCall = emitted.OrderBy(e => e.Item1)
                         .Select(e => new BassAnswerPlanner.BNote { s = e.Item1, d = e.Item2, m = e.Item3, v = e.Item4 })
                         .ToList();
@@ -329,7 +331,8 @@ namespace MidiGenPlay.Composition
                 Debug.Log($"[MelodyTrackComposer] (figure) '{card.name}' figure={card.figureSettings?.figure} " +
                           $"seed={seed} (card {card.figureSeed}, varyPerSong={card.figureVaryPerSong}) " +
                           $"rootOctave={rootOct} notes={notes} lastTick={lastTick} part='{part.Name}'" +
-                          (card.ListensToBand ? $" listen=On (planned→heard {emitted.Count})" : "") +
+                          (listenBlock != null ? $" listen=On (planned→heard {emitted.Count})" +
+                              (part.Connection != BandConnection.ByCards ? $" connection={part.Connection}" : "") : "") +
                           (sounding != null ? " D0=sounding-chord" : "") + ".");
             }
 

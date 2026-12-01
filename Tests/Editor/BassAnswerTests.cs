@@ -329,6 +329,76 @@ public class BassAnswerTests
         o.pushAttack = 60; o.pushGap = 0;
         Assert.That(L.Listen(notes, band, o).Single(x => System.Math.Abs(x.s - 3.5) < 1e-9).v, Is.EqualTo(127), "capped");
     }
+
+    // ---- MGP-BAND-CONNECTION-1: the part's connection level commands the cards ----
+
+    private static string StemsAt(BandConnection level, MelodyCardConfigSO melody, BasslineCardConfigSO bass)
+    {
+        var part = PartWith(melody, bass);
+        part.Connection = level;
+        var r = Dbg1Fixtures.Render(Dbg1Fixtures.OrchestratorWithRhythm(Dbg1Fixtures.Settings()), part, null, seed: 7);
+        return Dbg1Fixtures.Fnv(BassStem(r)) + "|" +
+               Dbg1Fixtures.Fnv(r.stemsByMusician[new MusicianTrackKey("singer", TrackRole.Melody)]);
+    }
+
+    [Test]
+    public void Connection_ResolvesTheBlocksOfBothCards()
+    {
+        var off = Melody(false, true);
+        Assert.That(off.ListenAt(BandConnection.ByCards), Is.Null);
+        Assert.That(off.ListenAt(BandConnection.Independent), Is.Null);
+        Assert.That(off.ListenAt(BandConnection.Listening).IsActive, Is.True);
+        Assert.That(off.ListenAt(BandConnection.Listening).turnsWithBass, Is.False);
+        Assert.That(off.ListenAt(BandConnection.Conversation).turnsWithBass, Is.True);
+        Assert.That(off.listen.IsActive, Is.False, "the card is never written");
+        var on = Melody(true, true);
+        Assert.That(on.ListenAt(BandConnection.ByCards), Is.SameAs(on.listen));
+        Assert.That(on.ListenAt(BandConnection.Independent), Is.Null);
+        var proc = Melody(true, true); proc.melodyMode = MelodyCardConfigSO.MelodyMode.Procedural;
+        Assert.That(proc.ListenAt(BandConnection.Echo), Is.Null, "figure mode only, at every level");
+
+        var a = new BassAnswerSettings { mode = BassAnswerSettings.AnswerMode.Off, phrase = BA.Phrase.Echo, velocity = 99 };
+        Assert.That(a.At(BandConnection.ByCards), Is.SameAs(a));
+        Assert.That(a.At(BandConnection.Listening), Is.SameAs(a));
+        Assert.That(a.At(BandConnection.Conversation).IsActive, Is.True);
+        Assert.That(a.At(BandConnection.Conversation).phrase, Is.EqualTo(BA.Phrase.Arch), "own phrases: Echo becomes Arch");
+        Assert.That(a.At(BandConnection.Echo).phrase, Is.EqualTo(BA.Phrase.Echo));
+        Assert.That(a.At(BandConnection.Echo).velocity, Is.EqualTo(99), "every other field is the card's");
+        Assert.That(a.IsActive, Is.False, "the card is never written");
+
+        var part = PartWith(Melody(false, false), Bass());
+        Assert.That(SongOrchestrator.MelodyTurnsOf(part), Is.Null);
+        part.Connection = BandConnection.Listening;
+        Assert.That(SongOrchestrator.MelodyTurnsOf(part), Is.Null);
+        Assert.That(SongOrchestrator.ComposesInPass1c(part.Tracks[3], part.Connection), Is.True);
+        part.Connection = BandConnection.Echo;
+        Assert.That(SongOrchestrator.MelodyTurnsOf(part), Is.Not.Null);
+        var ctx = new MidiGenerator.GenContext { connection = part.Connection, melodyTurns = SongOrchestrator.MelodyTurnsOf(part) };
+        Assert.That(SongOrchestrator.ComposesInPass1d(part.Tracks[2], ctx), Is.True, "any bass echoes at the Echo level");
+        ctx.connection = BandConnection.Conversation;
+        Assert.That(SongOrchestrator.ComposesInPass1d(PartWith(Melody(true, true), Bass(x => x.phrase = BA.Phrase.Echo)).Tracks[2], ctx),
+            Is.False, "Conversation = own phrases: the bass stays in 1b");
+    }
+
+    [Test]
+    public void Connection_EachLevelSoundsLikeTheCardsThatSayTheSame()
+    {
+        // the level on plain cards (listen Off, answer = arch) == the cards set by hand
+        Assert.That(StemsAt(BandConnection.ByCards, Melody(true, true), Bass()),
+            Is.EqualTo(StemsAt(BandConnection.Conversation, Melody(true, true), Bass())), "already there: no change");
+        Assert.That(StemsAt(BandConnection.Independent, Melody(true, true), Bass(a => a.phrase = BA.Phrase.Echo)),
+            Is.EqualTo(StemsAt(BandConnection.ByCards, Melody(false, false), Bass())));
+        Assert.That(StemsAt(BandConnection.Listening, Melody(false, false), Bass()),
+            Is.EqualTo(StemsAt(BandConnection.ByCards, Melody(true, false), Bass())));
+        Assert.That(StemsAt(BandConnection.Conversation, Melody(false, false), Bass()),
+            Is.EqualTo(StemsAt(BandConnection.ByCards, Melody(true, true), Bass())));
+        Assert.That(StemsAt(BandConnection.Echo, Melody(false, false), Bass()),
+            Is.EqualTo(StemsAt(BandConnection.ByCards, Melody(true, true), Bass(a => a.phrase = BA.Phrase.Echo))));
+        // and the levels that change the turns are different songs on the same cards
+        var three = new[] { BandConnection.Independent, BandConnection.Conversation, BandConnection.Echo }
+            .Select(l => StemsAt(l, Melody(false, false), Bass())).Distinct().Count();
+        Assert.That(three, Is.EqualTo(3));
+    }
 }
 }
 #endif

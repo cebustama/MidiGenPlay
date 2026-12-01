@@ -276,10 +276,19 @@ Decisions in `research/2026-11-30-v7-pruebas/decisiones.md`.
 - **Defaults when On:** breathe in fills (`breatheInFills`, with `breatheChance`, seeded per fill
   with salt `"lis"`: FNV-1a + murmur3 fmix32), push with the band (`pushWithBand = Push`, level 1)
   and leave a hole on the band's hits (`bandHits = Avoid`). Options: `landAfterFill`, `magnet`,
-  `holdOnCrash`, `anticipateKick` Off / All / Half, `dodgeSnare`, `reinforce`, level 2
+  `holdOnCrash`, `anticipateKick` Off / All / Half, `dodgeSnare`, level 2
   (`PushLeadBreath`: also silent in the lead-in and breathes with the band), `bandHits` Double /
-  DoubleTurn with `shortUnison`, and `turnsWithBass` (X minimal: the voice is silent in bars 3–4
-  of each 4-bar phrase; the bass answering is V7x). Fit to the sounding chord is always on.
+  DoubleTurn with `shortUnison`, and `turnsWithBass` (the voice is silent in bars 3–4 of each
+  4-bar phrase and the bass answers there: Bass SSoT §3.11). Fit to the sounding chord is
+  always on.
+- **V7x (2026-12-01).** `reinforce` was removed. The pushed note takes `pushAttack` (velocity
+  added, 12 by default) and, with `pushBreath` (off by default), the previous note is cut a
+  sixteenth earlier. A melody that leaves turns publishes what it sang
+  (`GenContext.melodyCall`, first melody wins) for a bass that echoes it.
+- **Connection level.** `PartConfig.Connection` (Orchestration §5.7) can force the block:
+  `MelodyCardConfigSO.ListenAt(level)` returns the block that rules. Independent = no
+  listening; Listening = mode On, no turns; Conversation and Echo = mode On with turns. Every
+  other field is the card's; the asset is never written; figure mode only at every level.
 - **D0 = A, sounding chord.** With a plan that pushes, the planner's chord lookups read the chord
   where it sounds (`SoundingBeatLookup`: beats in `[at, nominal)` of a pushed entry map to the
   nominal beat). No plan or no push = null = lookups as before. Applies whether or not the melody
@@ -296,6 +305,10 @@ Decisions in `research/2026-11-30-v7-pruebas/decisiones.md`.
   push (levels 1 and 2), hole, short unison, turns. Not heard with the voice: hold on crash,
   dodge snare, reinforce (also ✗ on the ear page: candidate for removal). Detail in
   `research/2026-11-30-v7-pruebas/resultados-juego-2026-12-01.md`.
+- **V7x in-game verdict (2026-12-01).** Turns, breathing and holes ✓. `pushAttack` and
+  `pushBreath` are **not heard with the voice** (5 ✗): the singer maps +12 of velocity to about
+  0.9 dB and takes about 210 ms to fall silent. It is a consumer-side limit (ALWTTT voice
+  engine); cause in `research/2026-12-01-v7x-pruebas/resultados-juego-2026-12-01.md`.
 
 ### Degree → pitch resolution (D-MEL4.2)
 

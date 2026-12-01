@@ -12,6 +12,28 @@ namespace MidiGenPlay.Composition
     /// Designed so a future coordination <c>level</c> (V8) can fill these knobs
     /// from a table; <c>level</c> itself is not in V7.
     /// </summary>
+    /// <summary>
+    /// MGP-BAND-CONNECTION-1: how much the voice and the bass interact in ONE part
+    /// (<c>SongConfig.PartConfig.Connection</c>), set by the host per render. It is a
+    /// command, not a ceiling: from Independent up it overrides what the melody card's
+    /// listen block and the bass card's answer block say about mode, turns and echo;
+    /// every other field of those blocks is kept. ByCards (default) = the cards rule,
+    /// byte-identical. It does not touch what the bass and the chords hear of the drums.
+    /// </summary>
+    public enum BandConnection
+    {
+        /// <summary>The cards decide (default, byte-identical).</summary>
+        ByCards = 0,
+        /// <summary>The melody does not listen; nobody leaves turns.</summary>
+        Independent = 1,
+        /// <summary>The melody listens (its block's fields, mode forced On), no turns.</summary>
+        Listening = 2,
+        /// <summary>Turns: the bass answers with its card's phrase (Echo becomes Arch).</summary>
+        Conversation = 3,
+        /// <summary>Turns: the bass answers echoing the voice.</summary>
+        Echo = 4,
+    }
+
     [Serializable]
     public class MelodyListenSettings
     {
@@ -94,6 +116,16 @@ namespace MidiGenPlay.Composition
         public bool turnsWithBass = false;
 
         public bool IsActive => mode == ListenMode.On;
+
+        /// <summary>MGP-BAND-CONNECTION-1: a copy of this block with the mode On and the
+        /// turns as given; every other field as the card has it.</summary>
+        public MelodyListenSettings Forced(bool turns)
+        {
+            var c = (MelodyListenSettings)MemberwiseClone();
+            c.mode = ListenMode.On;
+            c.turnsWithBass = turns;
+            return c;
+        }
 
         /// <summary>The planner options for this block (seed = the figure seed).</summary>
         public MelodyListenPlanner.Options ToOptions(int seed) => new MelodyListenPlanner.Options

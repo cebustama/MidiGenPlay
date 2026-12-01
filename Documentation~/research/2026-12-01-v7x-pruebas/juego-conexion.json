@@ -1,0 +1,47 @@
+{
+ "id": "V7X-CONEXION",
+ "title": "Connection levels · the same cards, four ways of playing together",
+ "before": [
+  "Unity con foco, MidiGenPlay y el Banco compilados (MGP-BAND-CONNECTION-1). La columna tiene un desplegable «Connection» y la receta `bench` acepta `conn=cards|0|1|2|3`.",
+  "A y B llevan **las mismas cartas**; solo cambia el nivel. 0 = independientes, 1 = se escuchan, 2 = pregunta y respuesta con frases propias, 3 = eco.",
+  "Escucha con **▶ with voice**. En la consola, `[CardBench] A: connection=…` dice el nivel de cada render."
+ ],
+ "tests": [
+  {
+   "n": 1,
+   "group": "Connection levels",
+   "title": "RiseUp · independent vs listening",
+   "case": "0 → 1",
+   "listen": "A (nivel 0): cada uno a lo suyo. B (nivel 1): **la voz escucha a la batería** (respira en el fill, aterriza después). ¿Se nota que B está más unida?",
+   "a": "clear\nbench seed=7 bpm=118 progression=WH1a_06 pattern=FF_DiscoPulse conn=0\nchords expr=Block push=off lead=off mode=Off\nbass expr=Block tone=RepeatedNote mode=Off hrfollow=on\ndrums kick=off crash=off hat=keep snare=off openhat=off setup=off leadin=off fills=4\nmelody card=starter_rise_up who=Ziggy\n# Conexión prueba 1 · A · nivel 0",
+   "b": "clear\nbench seed=7 bpm=118 progression=WH1a_06 pattern=FF_DiscoPulse conn=1\nchords expr=Block push=off lead=off mode=Off\nbass expr=Block tone=RepeatedNote mode=Off hrfollow=on\ndrums kick=off crash=off hat=keep snare=off openhat=off setup=off leadin=off fills=4\nmelody card=starter_rise_up who=Ziggy\n# Conexión prueba 1 · B · nivel 1"
+  },
+  {
+   "n": 2,
+   "group": "Connection levels",
+   "title": "Blues · listening vs conversation",
+   "case": "1 → 2",
+   "listen": "A (nivel 1): la voz escucha pero canta los cuatro compases. B (nivel 2): **la voz calla en 3–4 y el bajo contesta** con su propia frase.",
+   "a": "clear\nbench seed=7 bpm=110 progression=WH1a_06 pattern=FF_Rock8c conn=1\nchords expr=Block push=off lead=off mode=Off\nbass expr=Block tone=RepeatedNote mode=Off hrfollow=on\ndrums kick=off crash=off hat=keep snare=off openhat=off setup=off leadin=off fills=4\nmelody card=zig_blues who=Ziggy\n# Conexión prueba 2 · A · nivel 1",
+   "b": "clear\nbench seed=7 bpm=110 progression=WH1a_06 pattern=FF_Rock8c conn=2\nchords expr=Block push=off lead=off mode=Off\nbass expr=Block tone=RepeatedNote mode=Off hrfollow=on\ndrums kick=off crash=off hat=keep snare=off openhat=off setup=off leadin=off fills=4\nmelody card=zig_blues who=Ziggy\n# Conexión prueba 2 · B · nivel 2"
+  },
+  {
+   "n": 3,
+   "group": "Connection levels",
+   "title": "Blues · own phrases vs echo",
+   "case": "2 → 3",
+   "listen": "A (nivel 2): el bajo contesta con su frase. B (nivel 3): **el bajo contesta con el ritmo que cantó la voz**. ¿Se oye el salto de nivel?",
+   "a": "clear\nbench seed=7 bpm=110 progression=WH1a_06 pattern=FF_Rock8c conn=2\nchords expr=Block push=off lead=off mode=Off\nbass expr=Block tone=RepeatedNote mode=Off hrfollow=on\ndrums kick=off crash=off hat=keep snare=off openhat=off setup=off leadin=off fills=4\nmelody card=zig_blues who=Ziggy\n# Conexión prueba 3 · A · nivel 2",
+   "b": "clear\nbench seed=7 bpm=110 progression=WH1a_06 pattern=FF_Rock8c conn=3\nchords expr=Block push=off lead=off mode=Off\nbass expr=Block tone=RepeatedNote mode=Off hrfollow=on\ndrums kick=off crash=off hat=keep snare=off openhat=off setup=off leadin=off fills=4\nmelody card=zig_blues who=Ziggy\n# Conexión prueba 3 · B · nivel 3"
+  },
+  {
+   "n": 4,
+   "group": "Connection levels",
+   "title": "Grito · funk · the whole range",
+   "case": "0 → 3",
+   "listen": "Los dos extremos sobre las mismas cartas. A (nivel 0): independientes. B (nivel 3): eco. ¿Suena a la misma banda con más relación?",
+   "a": "clear\nbench seed=7 bpm=100 progression=Prog_Min_ivV_T2_8c pattern=SP_Funk8c conn=0\nchords expr=Block push=off lead=off mode=Off\nbass expr=Block tone=RepeatedNote mode=Off hrfollow=on pstyle=Funk\ndrums kick=off crash=off hat=keep snare=off openhat=off setup=off leadin=off fills=4\nmelody card=zig_grito who=Ziggy\n# Conexión prueba 4 · A · nivel 0",
+   "b": "clear\nbench seed=7 bpm=100 progression=Prog_Min_ivV_T2_8c pattern=SP_Funk8c conn=3\nchords expr=Block push=off lead=off mode=Off\nbass expr=Block tone=RepeatedNote mode=Off hrfollow=on pstyle=Funk\ndrums kick=off crash=off hat=keep snare=off openhat=off setup=off leadin=off fills=4\nmelody card=zig_grito who=Ziggy\n# Conexión prueba 4 · B · nivel 3"
+  }
+ ]
+}

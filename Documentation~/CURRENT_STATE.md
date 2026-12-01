@@ -70,6 +70,26 @@
 
 ## Just completed
 
+- **V7x — the bass answers the voice (MGP-BASS-ANSWER-1) and the connection level
+  (MGP-BAND-CONNECTION-1), 2026-12-01.** When a melody leaves turns, the bass answers in bars
+  3–4 of each phrase (`BassAnswerPlanner`, port of `answer.js`, parity 8,100/8,100). Block
+  `BasslineCardConfigSO.answer`, On by default: arch, walk, the card's phrases (slap included)
+  or an **echo** of what the voice sang; rest, pedal or play under the drum fill; split octave;
+  velocity 120. An echoing bass composes in a new PASS 1d, after the melody.
+  - The pushed note of the melody takes an attack (`pushAttack`, `pushBreath`); `reinforce`
+    removed. Neither is heard with ALWTTT's voice (consumer-side limit, cause documented).
+  - `PartConfig.Connection` (`BandConnection`): the host sets how much voice and bass interact
+    per render (independent, listening, conversation, echo) over whatever the cards say.
+    `ByCards` by default, byte-identical. Wired to the Card Bench only (`bench conn=`).
+  - No turns, or the block Off, is byte-identical (`BassAnswerTests`, 16). Suite green on the
+    V7x code (Claudio, 2026-12-01); **the two connection tests and the Bench key have not run
+    in Unity yet.**
+  - ALWTTT: Zig's five melody cards now listen; Blues leaves turns (the bass answers).
+    In-game battery: 20 ✓ 2 ~ 5 ✗.
+  - Detail: Bass SSoT §3.11, Melody §7.4, Orchestration §5.7,
+    `research/2026-12-01-v7x-pruebas/`. Next: listen to the four connection levels in the
+    Bench, then hook the level to ALWTTT's combos.
+
 - **V7 — the melody listens to the band (MGP-MEL-LISTEN-1, 2026-11-30 / 12-01).** A pure
   post-process (`MelodyListenPlanner`, port of `listen.js`, parity 690/690) over the figure
   planner's notes, opt-in in the melody card (`listen`, Off by default). On: breathe in fills
@@ -78,10 +98,9 @@
   the chord where it sounds when the band pushes. A listening melody composes in a new PASS 1c.
   - Off and On-with-nothing-to-hear are byte-identical (11 tests). Code `ab54289`.
   - ALWTTT: stem key `|rx:`/`|bx:`/`|hr:` for the melody; Card Bench `listen=` and `lis.*`.
-  - In-game battery with Zig's voice: 10 ✓ 5 ~ 0 ✗. Suite green (Claudio, 2026-12-01). Not on in any
-    game card yet.
+  - In-game battery with Zig's voice: 10 ✓ 5 ~ 0 ✗. Suite green (Claudio, 2026-12-01). On in Zig's
+    five cards since V7x.
   - Detail: Melody SSoT §7.4, Orchestration §5.7, `research/2026-11-30-v7-pruebas/`.
-    Next: V7x (the bass answers in bars 3–4).
 
 - **WH-1d — the drums mark the push (2026-11-30).** A side-effect-free prepass in the
   orchestrator resolves the first plan-carrying Backing's progression before PASS 0 and stores the

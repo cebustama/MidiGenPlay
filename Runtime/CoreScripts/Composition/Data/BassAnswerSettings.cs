@@ -57,6 +57,19 @@ namespace MidiGenPlay.Composition
         /// (SongOrchestrator PASS 1d) when a melody leaves turns.</summary>
         public bool EchoesVoice => IsActive && phrase == BassAnswerPlanner.Phrase.Echo;
 
+        /// <summary>MGP-BAND-CONNECTION-1: the block that rules at this connection level.
+        /// Conversation = On with the card's phrase (Echo becomes Arch); Echo = On with
+        /// Echo; any other level = this block (same object).</summary>
+        public BassAnswerSettings At(BandConnection level)
+        {
+            if (level != BandConnection.Conversation && level != BandConnection.Echo) return this;
+            var c = (BassAnswerSettings)MemberwiseClone();
+            c.mode = AnswerMode.On;
+            c.phrase = level == BandConnection.Echo ? BassAnswerPlanner.Phrase.Echo
+                     : phrase == BassAnswerPlanner.Phrase.Echo ? BassAnswerPlanner.Phrase.Arch : phrase;
+            return c;
+        }
+
         /// <summary>The planner options for this block and the melody's turns.</summary>
         public BassAnswerPlanner.Options ToOptions(BassAnswerPlanner.Turns turns) => new BassAnswerPlanner.Options
         {
