@@ -1,12 +1,6 @@
 {
  "id": "V7-JUEGO",
  "title": "V7 · The melody listens to the band (in game)",
- "setup": [
-  {
-   "label": "Prepare WH-1a test progressions",
-   "menu": "ALWTTT/Sesiones/WH-1a ▸ Preparar pruebas de líneas (7 progresiones)"
-  }
- ],
  "before": [
   "Unity con foco, MidiGenPlay y el Banco compilados (V7). En una carta de melodía hay un bloque «Listen to the band» (Off por defecto); la receta `melody` acepta `listen=on` y `lis.<campo>=<valor>`.",
   "Las cartas son las reales de Zig (Balada, Blues, Grito, RiseUp, Showtime). A = la carta como está hoy; B = la misma con la escucha. La banda es la misma en A y en B.",

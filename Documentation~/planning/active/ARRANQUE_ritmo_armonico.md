@@ -19,7 +19,7 @@ Prompt de arranque de la fase **WH-1b** de `Sesiones_MidiGenPlay.md`. Lo escrib�
 ## Antes de empezar: ¿toca?
 
 - **La regla de la semana** (`Sesiones_MidiGenPlay.md`, «La regla»): comprobar que se cumplieron las sesiones de ALWTTT del plan DEMO-1211. La demo es el 11-dic.
-- **El orden:** la cola decía WH-1a → V7 → WH-1b. Claudio pidió este arranque al cerrar WH-1a, así que hay que confirmar con él si WH-1b va antes que V7 (la melodía escucha a la banda, `ARRANQUE_melodia_escucha.md`). Las dos comparten datos: la melodía también querrá saber dónde caen los cambios.
+- **El orden:** la cola decía WH-1a → V7 → WH-1b. Claudio pidió este arranque al cerrar WH-1a, así que hay que confirmar con él si WH-1b va antes que V7 (la melodía escucha a la banda, `archive/ARRANQUE_melodia_escucha.md`). Las dos comparten datos: la melodía también querrá saber dónde caen los cambios.
 
 ## Qué es, en una frase
 

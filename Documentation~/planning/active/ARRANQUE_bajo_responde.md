@@ -1,0 +1,37 @@
+# Arranque — V7x: el bajo responde en los turnos
+
+Prompt de arranque de la fila **V7x** de `Sesiones_MidiGenPlay.md`. Escrito el 2026-12-01 al cerrar V7. Es planificación, no autoridad: manda el SSoT y el código.
+
+## Pegar en la sesión nueva
+
+> Lee y sigue `Documentation~/planning/active/ARRANQUE_bajo_responde.md`. Modo IMPLEMENTATION. V7 está cerrada (la melodía escucha a la banda; Melody SSoT §7.4). Esta sesión: el bajo toma los compases 3–4 cuando la voz calla (`turnsWithBass`), más tres cosas pequeñas de la batería de V7: ataque en los empujes, borrar `reinforce` y proponer qué cartas de Zig encienden la escucha. Antes de decidir, `research/2026-11-30-v7-pruebas/resultados-juego-2026-12-01.md`. Primero la página de oído (A/B por casos), luego el código.
+
+## Qué es, en una frase
+
+Cuando la voz calla en los compases 3–4 de cada frase, el bajo contesta con una frase propia: el *call and response* que Claudio pidió para la demo («esto TIENE que estar en el demo»; prueba 14 de la batería: «invita la respuesta»).
+
+## Lo que hay
+
+- **La voz ya calla:** `MelodyListenSettings.turnsWithBass` (Melody SSoT §7.4). Compone en PASS 1c, **después** del bajo (Orquestación §5.7).
+- **La referencia del bajo:** `research/2026-11-30-v7-pruebas/cases.js`, `bassTurns`: compases 1–2 redonda en la fundamental; 3–4 corcheas fundamental, 3.ª, 5.ª, octava, 5.ª, 3.ª, fundamental, 5.ª abajo (velocidad 100/84). Caso X de la página de V7.
+- **El plan compartido** ya viaja antes de PASS 0 (`GenContext.harmonicRhythmPlan`, prepass de WH-1d): el mismo patrón sirve para los turnos.
+
+## Decisiones (proponer opciones con recomendación)
+
+1. **Cómo se entera el bajo.** El bajo compone antes que la melodía. Opciones: (A, recomendada) un prepass publica en `GenContext` los compases de turno de la melodía que escucha (como `harmonicRhythmPlan`); (B) el bajo lee la carta de melodía del part; (C) los turnos los decide un dato compartido de la canción, que leen los dos.
+2. **Qué carta lo activa.** Opción en la carta de bajo (`answerTurns`), la escucha de la melodía basta, o un combo en ALWTTT. Recomendar una.
+3. **La frase del bajo.** La de la referencia, o reutilizar `Phrases` / el walking que ya existen (más variedad, mismo determinismo).
+4. **Ataque en los empujes** (prueba 15: «no sé si podría aumentar el ataque»): velocidad extra en la nota que empuja (¿+12?), por defecto o como opción.
+5. **Borrar `reinforce`** (✗ en la página, ~ con la voz): JS, C#, paridad, tests y la clave `lis.reinforce`. Salvo que Claudio lo quiera conservar.
+6. **Cartas de Zig:** cuáles encienden la escucha y con qué valores. Entra al juego por MUSICA-1 de ALWTTT, carta a carta.
+
+## Pruebas
+
+- Apagado = byte-idéntico (sin turnos, el bajo no cambia).
+- Página A–Z con el caso X y variantes; luego batería en el juego por script (`build_juego.py` como plantilla), cartas de Zig y ▶ with voice.
+
+## Después
+
+- **FIG-VAR:** más figuras para la melodía (una que baje, solo corcheas…), petición de la prueba 8.
+- **V7c:** la voz responde al fill.
+- En ALWTTT, media sesión de **perfiles de voz** (Grito: `Paleta_Grito`, `VoiceStylePaletteSO`).

@@ -357,7 +357,14 @@ track list:
   harmony consumer, so the resolved / TS-normalized / re-qualified progression
   is published before any consumer composes. It also publishes its accent
   claims (role `Backing`) for the bass (§5.7 «Accent claims» below).
-- **PASS 1b — everything except `Backing`, `Rhythm` and `Harmony`.**
+- **PASS 1b — everything except `Backing`, `Rhythm` and `Harmony`**, and
+  except a melody that listens (PASS 1c).
+- **PASS 1c — a listening figure melody** (MGP-MEL-LISTEN-1, V7, 2026-11-30;
+  `SongOrchestrator.ComposesInPass1c`: `Melody` role, figure mode,
+  `listen.mode = On`). It composes after the bass so it can hear the claims of
+  Backing and Bassline. Both entry points. With no listening melody the pass
+  is empty and every render is unchanged (test-pinned). Composer side:
+  Melody SSoT §7.4.
 - **PASS 2 — `Harmony`.** Reads Melody via the guide-note cache; the cache's
   contract, including which melody is followed and what Harmony writes back,
   is §5.9.

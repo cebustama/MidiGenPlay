@@ -1,0 +1,80 @@
+{
+    "id": "V7-JUEGO",
+    "items": [
+        {
+            "n": 1,
+            "v": "~",
+            "note": "Es sutil la diferencia en este caso"
+        },
+        {
+            "n": 2,
+            "v": "✓",
+            "note": "Si, me gusta."
+        },
+        {
+            "n": 3,
+            "v": "✓",
+            "note": "Muy bien, suena más orgánica. Suena gracioso Grito. Podríamos hacer una media sesión revisando la configuración de cada perfil de voz, para ajustar por ejemplo Gritos y probar las diferencias."
+        },
+        {
+            "n": 4,
+            "v": "~",
+            "note": "No noto la diferencia."
+        },
+        {
+            "n": 5,
+            "v": "✓",
+            "note": "me gusta más B"
+        },
+        {
+            "n": 6,
+            "v": "~",
+            "note": "No note la diferencia"
+        },
+        {
+            "n": 7,
+            "v": "~",
+            "note": "No lo noto"
+        },
+        {
+            "n": 8,
+            "v": "✓",
+            "note": "Me gusta. Como bonus, nos hemos dado cuenta en el testing que si bien las melodías de Ziggy varían, los patrones se repiten. Podríamos agrgar uno que sea lo opuesto de Rise Up (que baje), otro que siga solo corcheas, etc. Variación."
+        },
+        {
+            "n": 9,
+            "v": "✓",
+            "note": "PASS"
+        },
+        {
+            "n": 10,
+            "v": "✓",
+            "note": "OK. Con el efecto grito se distingue menos. Es posible configurar Grito? Ajustar algunas variables pero que siga sonando parecido?"
+        },
+        {
+            "n": 11,
+            "v": "✓",
+            "note": "Genial. Aquí se notan mucho, me gusta."
+        },
+        {
+            "n": 12,
+            "v": "✓",
+            "note": "cool"
+        },
+        {
+            "n": 13,
+            "v": "~",
+            "note": "No noté mucho la diferencia pero suenan bien."
+        },
+        {
+            "n": 14,
+            "v": "✓",
+            "note": "Me gusta mucho que deje tanto espacio. Invita la respuesta."
+        },
+        {
+            "n": 15,
+            "v": "✓",
+            "note": "Se nota un poco menos con la voz de Zig. No se si podría aumentar el ataque en los empujes"
+        }
+    ]
+}

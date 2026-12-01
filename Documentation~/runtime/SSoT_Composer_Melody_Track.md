@@ -260,6 +260,43 @@ Taller de melodías composer (ALWTTT `Docs/reference/taller-melodia/motor-canto.
 - **Authoring.** *MidiGenPlay > Melody > Import Melody Workshop Version...* (TM1 code, «Copiar para
   la carta» JSON or raw JSON -> preview in degrees -> apply, undoable; see the authoring SSoT 4b).
 
+### 7.4 The melody listens to the band (MGP-MEL-LISTEN-1, V7, 2026-11-30)
+
+A figure melody can follow the band after it is planned. `MelodyListenPlanner` is a pure
+post-process over the planned notes, a 1:1 port of the reference
+`research/2026-11-30-v7-pruebas/listen.js` (JS = C# on 690 cases, harness in `…/paridad/`).
+Decisions in `research/2026-11-30-v7-pruebas/decisiones.md`.
+
+- **Opt-in.** `MelodyCardConfigSO.listen` (`MelodyListenSettings`), `mode` Off by default.
+  `ListensToBand` = figure mode + block present + On. Procedural melodies never listen (D1 = C).
+- **What it hears** (`MelodyTrackComposer.BandFor`): the drum accents
+  (`GetAccentsForPart(part, Rhythm)`), strong kick / snare onsets and crashes, the fill spans
+  (`AccentFollowPlanner.FillEdges`), the claims of Backing and Bassline
+  (`AccentFollowPlanner.ClaimedBeats`) and the shared harmonic-rhythm plan (WH-1b).
+- **Defaults when On:** breathe in fills (`breatheInFills`, with `breatheChance`, seeded per fill
+  with salt `"lis"`: FNV-1a + murmur3 fmix32), push with the band (`pushWithBand = Push`, level 1)
+  and leave a hole on the band's hits (`bandHits = Avoid`). Options: `landAfterFill`, `magnet`,
+  `holdOnCrash`, `anticipateKick` Off / All / Half, `dodgeSnare`, `reinforce`, level 2
+  (`PushLeadBreath`: also silent in the lead-in and breathes with the band), `bandHits` Double /
+  DoubleTurn with `shortUnison`, and `turnsWithBass` (X minimal: the voice is silent in bars 3–4
+  of each 4-bar phrase; the bass answering is V7x). Fit to the sounding chord is always on.
+- **D0 = A, sounding chord.** With a plan that pushes, the planner's chord lookups read the chord
+  where it sounds (`SoundingBeatLookup`: beats in `[at, nominal)` of a pushed entry map to the
+  nominal beat). No plan or no push = null = lookups as before. Applies whether or not the melody
+  listens.
+- **Order.** A listening melody composes in PASS 1c (Orchestration §5.7). Harmony follows it
+  through the guide-note cache (D5 = A).
+- **Guarantees** (`MelodyListenTests`, 11): Off is byte-identical (no block, or knobs set while
+  Off); On with nothing to hear is byte-identical; deterministic; no note starts inside a
+  breathed fill; turns leave bars 3–4 silent.
+- **Consumer (ALWTTT).** The melody stem key gains `|rx:` + `|bx:` when it listens and `|hr:` for
+  every figure melody; Card Bench recipe `melody listen=on lis.<field>=<value>`.
+- **In-game verdict (2026-12-01, battery `juego.json`, Zig's cards with the voice):**
+  10 ✓ 5 ~ 0 ✗. Clear: breathe at 50 %, magnet, anticipate kick (half), land after the fill,
+  push (levels 1 and 2), hole, short unison, turns. Not heard with the voice: hold on crash,
+  dodge snare, reinforce (also ✗ on the ear page: candidate for removal). Detail in
+  `research/2026-11-30-v7-pruebas/resultados-juego-2026-12-01.md`.
+
 ### Degree → pitch resolution (D-MEL4.2)
 
 `ComposeFromPattern` does **not** use the chord progression. Each note's

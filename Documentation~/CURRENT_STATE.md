@@ -70,6 +70,18 @@
 
 ## Just completed
 
+- **V7 — the melody listens to the band (MGP-MEL-LISTEN-1, 2026-11-30 / 12-01).** A pure
+  post-process (`MelodyListenPlanner`, port of `listen.js`, parity 690/690) over the figure
+  planner's notes, opt-in in the melody card (`listen`, Off by default). On: breathe in fills
+  (seeded %), push with the band (levels), leave a hole on the band's hits; more as options;
+  turns with the bass in minimal form (the voice is silent in bars 3–4). D0: the planner reads
+  the chord where it sounds when the band pushes. A listening melody composes in a new PASS 1c.
+  - Off and On-with-nothing-to-hear are byte-identical (11 tests). Code `ab54289`.
+  - ALWTTT: stem key `|rx:`/`|bx:`/`|hr:` for the melody; Card Bench `listen=` and `lis.*`.
+  - In-game battery with Zig's voice: 10 ✓ 5 ~ 0 ✗. Not on in any game card yet.
+  - Detail: Melody SSoT §7.4, Orchestration §5.7, `research/2026-11-30-v7-pruebas/`.
+    Next: V7x (the bass answers in bars 3–4).
+
 - **WH-1d — the drums mark the push (2026-11-30).** A side-effect-free prepass in the
   orchestrator resolves the first plan-carrying Backing's progression before PASS 0 and stores the
   plan in `GenContext.harmonicRhythmPlan`. The drum card (`RhythmCardConfigSO.harmonicRhythmMark`)

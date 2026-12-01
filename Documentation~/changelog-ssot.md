@@ -1,5 +1,17 @@
 # changelog-ssot
 
+## 2026-12-01 — V7: the melody listens to the band (MGP-MEL-LISTEN-1)
+
+From `planning/active/ARRANQUE_melodia_escucha.md`. Decisions in `research/2026-11-30-v7-pruebas/decisiones.md` (D0 = A, D1 = C, D3 hole by default, D4 = B, D5 = A, D6 salt `"lis"`, D7 stem key). Turns (X) in minimal form, by Claudio.
+
+- **`MelodyListenPlanner`** (pure, port of `listen.js`, parity 690/690) and **`MelodyListenSettings`** in `MelodyCardConfigSO.listen`, Off by default. Melody SSoT §7.4.
+- **D0.** `MelodyTrackComposer.SoundingBeatLookup`: with a pushing plan the planner reads the sounding chord. Melody SSoT §7.4.
+- **PASS 1c** for a listening figure melody (`SongOrchestrator.ComposesInPass1c`). Orchestration §5.7.
+- **ALWTTT.** Melody stem key `|rx:` + `|bx:` (listening) and `|hr:` (figure); Card Bench `listen=` / `lis.<field>=`; battery `juego.json`.
+- **Listening.** Ear page 21 ✓ 2 ~ 1 ✗; in-game battery with Zig's voice 10 ✓ 5 ~ 0 ✗ (`resultados-juego-2026-12-01.md`).
+- **Tests:** `MelodyListenTests` (11).
+- **Known limits.** The bass does not answer in bars 3–4 yet (V7x); procedural melodies (Finisher solos) do not listen; `reinforce`, `holdOnCrash` and `dodgeSnare` are not heard with the voice.
+
 ## 2026-11-30 — WH-1d: the drums mark the harmonic-rhythm push
 
 From `planning/archive/ARRANQUE_bateria_lee_el_plan.md`. Decisions D1–D9 in `research/2026-11-28-wh1d-pruebas/decisiones.md` (D1 = A′, D2 = A + C by ear, D4 = B; D3, D5 and D7 by ear after two Music Lab consults). Suite green (Claudio).
