@@ -2,7 +2,7 @@
 // V7x (MGP-BASS-ANSWER-1) — the bass answers the voice
 // (Documentation~/research/2026-12-01-v7x-pruebas/decisiones.md).
 //   1. Pure planner (BassAnswerPlanner, port of answer.js; the full parity is the
-//      dotnet harness in …/2026-12-01-v7x-pruebas/paridad/, 3,780 cases).
+//      dotnet harness in …/2026-12-01-v7x-pruebas/paridad/, 8,100 cases).
 //   2. The prepass: which melody cards leave turns.
 //   3. Orchestrator: no turns = the bass is byte-identical whatever its block says;
 //      turns + block Off = byte-identical; turns + block On = the bass answers in
@@ -59,7 +59,7 @@ public class BassAnswerTests
         Assert.That(ans.Take(8).Select(n => n.m), Is.EqualTo(new[] { 36, 40, 43, 48, 43, 40, 36, 31 }));
         // bar 4 (A minor, root 45): the minor third
         Assert.That(ans.Skip(8).Take(8).Select(n => n.m), Is.EqualTo(new[] { 45, 48, 52, 57, 52, 48, 45, 40 }));
-        Assert.That(ans.Take(2).Select(n => n.v), Is.EqualTo(new[] { 100, 84 }), "on the beat / off the beat");
+        Assert.That(ans.Take(2).Select(n => n.v), Is.EqualTo(new[] { 110, 94 }), "on the beat / off the beat");
     }
 
     [Test]
@@ -95,12 +95,45 @@ public class BassAnswerTests
         Assert.That(r.Where(n => n.ans).All(n => n.s >= 8 && n.s < 12), Is.True, "only bar 3");
         Assert.That(r.Any(n => !n.ans && n.s == 12), Is.True, "bar 4 is the card's again");
 
-        o = BA.Options.Default; o.yieldFill = true;
+        o = BA.Options.Default; o.fill = BA.FillMode.Rest;
         ctx.fills.Add(new BA.Fill { s = 14, e = 16 });
         Assert.That(BA.Answer(notes, ctx, o).Any(n => n.s >= 14), Is.False, "silent inside the fill");
 
+        o.fill = BA.FillMode.Pedal;
+        var pedal = BA.Answer(notes, ctx, o).Where(n => n.s >= 14).ToList();
+        Assert.That(pedal.Count, Is.EqualTo(1), "one fixed note under the fill");
+        Assert.That((pedal[0].s, pedal[0].d, pedal[0].m, pedal[0].v), Is.EqualTo((14.0, 2.0, 45, 94)), "the root of bar 4 (A), off-beat velocity");
+
+        ctx.fills.Clear();
         o = BA.Options.Default; o.octave = 12;
         Assert.That(BA.Answer(notes, ctx, o).First(n => n.ans).m, Is.EqualTo(48));
+
+        o.octaveFrom = 1;
+        var split = BA.Answer(notes, ctx, o).Where(n => n.ans).ToList();
+        Assert.That(split.First().m, Is.EqualTo(36), "bar 3 stays low");
+        Assert.That(split.First(n => n.s >= 12).m, Is.EqualTo(57), "bar 4 goes an octave up");
+    }
+
+    [Test]
+    public void Echo_RepeatsTheRhythmOfTheCall_OnChordTones_AndFallsBackToTheArch()
+    {
+        var (notes, ctx) = WholeNotes(4);
+        var o = BA.Options.Default; o.phrase = BA.Phrase.Echo;
+        Assert.That(BA.Answer(notes, ctx, o).Count(n => n.ans), Is.EqualTo(16), "no call = the arch");
+
+        // the voice in bars 1–2: up, up, down, and a last note
+        ctx.call.Add(new BA.BNote { s = 0, d = 1, m = 60, v = 90 });
+        ctx.call.Add(new BA.BNote { s = 1.5, d = 0.5, m = 62, v = 120 });
+        ctx.call.Add(new BA.BNote { s = 2, d = 2, m = 64, v = 60 });
+        ctx.call.Add(new BA.BNote { s = 5, d = 1, m = 62, v = 90 });
+        ctx.call.Add(new BA.BNote { s = 7, d = 3, m = 60, v = 90 });
+        ctx.call.Add(new BA.BNote { s = 9, d = 1, m = 60, v = 90 });   // the voice in bar 3: not part of the call
+        var ans = BA.Answer(notes, ctx, o).Where(n => n.ans).ToList();
+        Assert.That(ans.Select(n => n.s), Is.EqualTo(new[] { 8, 9.5, 10, 13, 15 }), "the call's rhythm, two bars later");
+        // bar 3 = C (36): root, 3rd, 5th; bar 4 = Am (45): down a step = the minor 3rd; the last closes on the root
+        Assert.That(ans.Select(n => n.m), Is.EqualTo(new[] { 36, 40, 43, 48, 45 }));
+        Assert.That(ans.Select(n => n.v), Is.EqualTo(new[] { 100, 120, 80, 100, 100 }), "the call's velocity (70..110) plus the gain");
+        Assert.That(ans.Last().d, Is.EqualTo(1).Within(1e-9), "cut at the end of the window");
     }
 
     [Test]
@@ -147,6 +180,7 @@ public class BassAnswerTests
     private static BasslineCardConfigSO Bass(System.Action<BassAnswerSettings> tweak = null)
     {
         var c = ScriptableObject.CreateInstance<BasslineCardConfigSO>();
+        c.answer.fills = BA.FillMode.Play;   // these tests count notes: no dependence on the fixture's fills
         tweak?.Invoke(c.answer);
         return c;
     }
@@ -205,7 +239,7 @@ public class BassAnswerTests
     {
         var plain = Dbg1Fixtures.Fnv(BassStem(Render(Melody(false, false), Bass())));
         Assert.That(Dbg1Fixtures.Fnv(BassStem(Render(Melody(false, false), Bass(a => a.mode = BassAnswerSettings.AnswerMode.Off)))), Is.EqualTo(plain));
-        Assert.That(Dbg1Fixtures.Fnv(BassStem(Render(Melody(false, false), Bass(a => { a.phrase = BA.Phrase.Walk; a.octaveUp = true; })))), Is.EqualTo(plain));
+        Assert.That(Dbg1Fixtures.Fnv(BassStem(Render(Melody(false, false), Bass(a => { a.phrase = BA.Phrase.Walk; a.octave = BassAnswerSettings.AnswerOctave.Up; })))), Is.EqualTo(plain));
         Assert.That(Dbg1Fixtures.Fnv(BassStem(Render(Melody(true, false), Bass()))), Is.EqualTo(plain), "a melody that listens without turns");
         Assert.That(Dbg1Fixtures.Fnv(BassStem(Render(Melody(false, true), Bass()))), Is.EqualTo(plain), "turns while the melody's mode is Off");
     }
@@ -230,6 +264,32 @@ public class BassAnswerTests
         Assert.That(inWindow.Count, Is.EqualTo(32), "the arch: eight eighths in each of the four answer bars");
         Assert.That(inWindow.Select(n => n.s), Is.EqualTo(Enumerable.Range(0, 32).Select(i => (i < 16 ? 8 : 24) + (i % 16) * 0.5)));
         Assert.That(Dbg1Fixtures.Fnv(BassStem(Render(Melody(true, true), Bass()))), Is.EqualTo(Dbg1Fixtures.Fnv(BassStem(r))), "determinism");
+    }
+
+    [Test]
+    public void Echo_TheBassComposesAfterTheVoice_AndEchoesItsRhythm()
+    {
+        var echo = Bass(a => a.phrase = BA.Phrase.Echo);
+        var part = PartWith(Melody(true, true), echo);
+        var ctx = new MidiGenerator.GenContext { melodyTurns = SongOrchestrator.MelodyTurnsOf(part) };
+        Assert.That(SongOrchestrator.ComposesInPass1d(part.Tracks[2], ctx), Is.True);
+        Assert.That(SongOrchestrator.ComposesInPass1d(PartWith(Melody(true, true), Bass()).Tracks[2], ctx), Is.False, "the arch stays in 1b");
+        Assert.That(SongOrchestrator.ComposesInPass1d(part.Tracks[2], new MidiGenerator.GenContext()), Is.False, "no turns = 1b");
+
+        var card = BassNotes(Render(Melody(false, false), Bass()));
+        var r = Render(Melody(true, true), echo);
+        var ans = BassNotes(r);
+        Assert.That(ans.Where(n => BarInPhrase(n.s) < 2), Is.EqualTo(card.Where(n => BarInPhrase(n.s) < 2)),
+            "bars 1–2 of each phrase keep the card's notes");
+        // the voice, as it sounds: its onsets in bars 1–2, two bars later, are the answer's onsets
+        var voice = r.stemsByMusician[new MusicianTrackKey("singer", TrackRole.Melody)];
+        double tpq = ((TicksPerQuarterNoteTimeDivision)voice.TimeDivision).TicksPerQuarterNote;
+        var call = voice.GetNotes().Select(n => n.Time / tpq).Where(s => BarInPhrase(s) < 2).OrderBy(s => s).Select(s => s + 8).ToList();
+        Assert.That(call.Count, Is.GreaterThan(0));
+        var onsets = ans.Where(n => BarInPhrase(n.s) >= 2).Select(n => n.s).ToList();
+        Assert.That(onsets.Count, Is.EqualTo(call.Count));
+        for (int i = 0; i < call.Count; i++) Assert.That(onsets[i], Is.EqualTo(call[i]).Within(0.01));
+        Assert.That(Dbg1Fixtures.Fnv(BassStem(Render(Melody(true, true), echo))), Is.EqualTo(Dbg1Fixtures.Fnv(BassStem(r))), "determinism");
     }
 
     [Test]

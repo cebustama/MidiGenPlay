@@ -691,6 +691,20 @@ namespace MidiGenPlay.Composition
             return false;
         }
 
+        /// <summary>V7x: true if this card, or any variant of its palette, answers the
+        /// voice with Echo (it then composes after the melody that leaves turns, and
+        /// hosts key its cache on that melody).</summary>
+        public bool EchoesVoice()
+        {
+            if (variants != null && variants.Count > 0)
+            {
+                foreach (var v in variants)
+                    if (v?.config != null && v.config.answer != null && v.config.answer.EchoesVoice) return true;
+                return false;
+            }
+            return answer != null && answer.EchoesVoice;
+        }
+
         private static bool ConfigListens(BasslineCardConfigSO b) =>
             b.pocketMode == PocketCouplingMode.SlapPocket ||
             b.accentFollow != AccentFollowMode.Off;

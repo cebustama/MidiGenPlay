@@ -310,13 +310,14 @@ namespace MidiGenPlay.Composition
                     // for the full rationale.
                     var trackFiles = new MidiFile[part.Tracks.Count];
 
-                    void RunPass(Func<TrackRole, bool> rolePredicate, bool? pass1c = null)
+                    void RunPass(Func<TrackRole, bool> rolePredicate, bool? pass1c = null, bool? pass1d = null)
                     {
                         for (int i = 0; i < part.Tracks.Count; i++)
                         {
                             var cfg = part.Tracks[i];
                             if (!rolePredicate(cfg.Role)) continue;
                             if (pass1c.HasValue && ComposesInPass1c(cfg) != pass1c.Value) continue;
+                            if (pass1d.HasValue && ComposesInPass1d(cfg, ctx) != pass1d.Value) continue;
 
                             // Deterministically seed a RNG for THIS track in
                             // THIS rep (derived from the caller-supplied base
@@ -345,17 +346,20 @@ namespace MidiGenPlay.Composition
                         c => ResolveTrackSeedSong(baseSeed, entry.PartIndex, rep, c.Role, c.MusicianId),
                         c => null);
                     // V7x (D1 = A): the melody's turns, for the bass that answers.
-                    if (ctx != null) ctx.melodyTurns = MelodyTurnsOf(part);
+                    if (ctx != null) { ctx.melodyTurns = MelodyTurnsOf(part); ctx.melodyCall = null; }
                     RunPass(role => role == TrackRole.Rhythm);
                     // PASS 0b: Backing — the shared-harmony publisher.
                     RunPass(role => role == TrackRole.Backing);
                     // PASS 1b: everything except Backing, Rhythm and Harmony.
                     RunPass(role => role != TrackRole.Backing
                                  && role != TrackRole.Rhythm
-                                 && role != TrackRole.Harmony, pass1c: false);
+                                 && role != TrackRole.Harmony, pass1c: false, pass1d: false);
                     // V7 (D3): PASS 1c — a melody that listens to the band
                     // composes after the bass, to hear its claims. Off = empty.
                     RunPass(role => role == TrackRole.Melody, pass1c: true);
+                    // V7x (echo): PASS 1d — a bass that echoes the voice
+                    // composes after it. Off = empty.
+                    RunPass(role => role == TrackRole.Bassline, pass1d: true);
                     // PASS 2: Harmony (reads Melody via the caches).
                     RunPass(role => role == TrackRole.Harmony);
 
@@ -565,13 +569,14 @@ namespace MidiGenPlay.Composition
             var trackFiles = new MidiFile[part.Tracks.Count];
 
             // Local helper: run one generation “pass” controlled by a role predicate
-            void GeneratePass(Func<TrackRole, bool> rolePredicate, bool? pass1c = null)
+            void GeneratePass(Func<TrackRole, bool> rolePredicate, bool? pass1c = null, bool? pass1d = null)
             {
                 for (int i = 0; i < part.Tracks.Count; i++)
                 {
                     var cfg = part.Tracks[i];
                     if (!rolePredicate(cfg.Role)) continue;
                     if (pass1c.HasValue && ComposesInPass1c(cfg) != pass1c.Value) continue;
+                    if (pass1d.HasValue && ComposesInPass1d(cfg, ctx) != pass1d.Value) continue;
 
                     // MGP-ALWTTT-DBG-1: all per-track lookups keyed on
                     // (musicianId, role) — D-DBG1=A.
@@ -674,7 +679,7 @@ namespace MidiGenPlay.Composition
                      patternOverrides.TryGetValue(new MusicianTrackKey(c.MusicianId, c.Role), out var hrPo)
                      ? hrPo : null);
             // V7x (D1 = A): the melody's turns, for the bass that answers.
-            if (ctx != null) ctx.melodyTurns = MelodyTurnsOf(part);
+            if (ctx != null) { ctx.melodyTurns = MelodyTurnsOf(part); ctx.melodyCall = null; }
 
             GeneratePass(role => role == TrackRole.Rhythm);
 
@@ -684,12 +689,16 @@ namespace MidiGenPlay.Composition
             // PASS 1b: everything except Backing, Rhythm and Harmony
             GeneratePass(role => role != TrackRole.Backing
                               && role != TrackRole.Rhythm
-                              && role != TrackRole.Harmony, pass1c: false);
+                              && role != TrackRole.Harmony, pass1c: false, pass1d: false);
 
             // V7 (D3): PASS 1c — a melody that listens to the band composes
             // after the bass, to hear its claims. Off = empty pass. Seeds
             // never depended on compose order (ORDER-1).
             GeneratePass(role => role == TrackRole.Melody, pass1c: true);
+
+            // V7x (echo): PASS 1d — a bass that echoes the voice composes
+            // after it, to read what it sang (ctx.melodyCall). Off = empty.
+            GeneratePass(role => role == TrackRole.Bassline, pass1d: true);
 
             // PASS 2: only Harmony
             GeneratePass(role => role == TrackRole.Harmony);
@@ -1167,6 +1176,15 @@ namespace MidiGenPlay.Composition
         public static bool ComposesInPass1c(SongConfig.PartConfig.TrackConfig cfg) =>
             cfg != null && cfg.Role == TrackRole.Melody &&
             cfg.Parameters?.Style is MelodyCardConfigSO card && card.ListensToBand;
+
+        /// <summary>V7x (echo): a bass whose answer echoes the voice composes in PASS 1d,
+        /// after the melody that leaves turns, to read what it sang. Only when a melody
+        /// leaves turns AND the card (or any variant of its palette: the variant is drawn
+        /// inside the composer) has Echo on. Trade-off: the melody of 1c does not hear
+        /// this bass's claims. Everything else stays in 1b, byte-identical.</summary>
+        public static bool ComposesInPass1d(SongConfig.PartConfig.TrackConfig cfg, MidiGenerator.GenContext ctx) =>
+            cfg != null && cfg.Role == TrackRole.Bassline && ctx != null && ctx.melodyTurns.HasValue &&
+            cfg.Parameters?.Style is BasslineCardConfigSO card && card.EchoesVoice();
 
         public static int ResolveTrackSeedSong(
             int baseSeed, int partIndex, int rep, TrackRole role, string musicianId)

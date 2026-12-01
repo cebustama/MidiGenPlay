@@ -59,6 +59,21 @@ Ojo: empujar y el hueco solo hacen algo si la carta de acordes de Sibi tiene rit
 - **ALWTTT:** receta `bass ans.<campo>=<valor>` en el Banco, clave de stems `|mt:1|mtr:` para un bajo que contesta, batería `juego.json` (18 pruebas, de `build_juego.py`).
 - **Compilado fuera de Unity** con los csproj de ALWTTT (paquete, tests, juego y editor: 0 errores). **La suite de EditMode no se ha corrido**: falta Unity.
 
+## Tanda 2 (2026-12-01, tras los resultados de la página)
+
+Resultados de la primera tanda en `resultados-2026-12-01.md` (17 ✓ · 3 ~ · 1 ✗). Claudio eligió meterlo todo antes del build del viernes 4. En código, a la espera de su oído en la página nueva (7 casos, clave `V7X-PRUEBAS-2`):
+
+- **Eco (`Phrase.Echo`), pedido expreso.** El bajo contesta con el ritmo que la voz cantó en los compases 1–2, con notas del acorde (escalera 5.ª abajo, fundamental, 3.ª, 5.ª, octava, 3.ª arriba; sube o baja un peldaño con la voz; cierra en la fundamental). Oye la voz **tal como suena** (tras la escucha). Para eso la voz publica lo que cantó (`GenContext.melodyCall`) y un bajo con eco compone en una **pasada nueva, la 1d**, después de la melodía (`SongOrchestrator.ComposesInPass1d`). Coste: la melodía de la 1c no oye los golpes (claims) de ese bajo. Sin llamada, el eco cae al arco. Con paleta, basta que una variante tenga eco para que el bajo pase a la 1d.
+- **Fill (`fills`): `Rest` por defecto** (era `yieldToFills`, apagado), `Pedal` = una nota fija, la fundamental, bajo el fill (idea del caso I), `Play` = sigue tocando.
+- **Octava (`octave`): `Same`, `Up`, `SecondBarUp`** = el compás 3 abajo y el 4 arriba (idea del caso G). Era `octaveUp`.
+- **Volumen: `velocity` 110 por defecto** (era 100). En `Phrases` y en el eco, lo que pasa de 100 se suma a cada nota (antes no les afectaba; nota del caso D).
+- **Slap:** si la carta de bajo tiene `phraseTechnique = Slap`, la respuesta en `Phrases` también lo lleva (`RealizeSlapPhrase`). Solo se prueba en el juego.
+- **Descartado:** simplificar el bajo bajo la voz (caso J).
+- **Sin cambios:** `pushAttack` +12, `pushBreath` apagado (a 118 BPM una semicorchea son 127 ms y no se oye; a 84 BPM, 179 ms).
+- **Cartas de Zig (D6): aprobadas.** Blues con walking o con eco, según el caso U.
+
+Paridad nueva: **8.100 de 8.100** (bajo) y 1.446 de 1.446 (escucha). Tests: `BassAnswerTests` pasa a 14. Compilado fuera de Unity (0 errores). **La suite sigue sin correr.**
+
 ## Página de oído
 
-https://claude.ai/artifact/9rr5evRK8amWUoqn9t9p1w (21 casos). Fuente `index.html`, de `build.py` (`body.part`, `answer.js`, `listen.js`, `cases.js`, el motor de frases del Taller de bajo y los patrones y cartas de la página de V7). `node dump.js [caso]` vuelca cada caso; `node smoke.js` arranca la página con un DOM falso. Resultados, cuando lleguen, en `resultados-<fecha>.md`.
+https://claude.ai/artifact/9rr5evRK8amWUoqn9t9p1w (desde la tanda 2 muestra sus 7 casos; los 21 de la primera siguen en `cases.js` para el volcado y la paridad). Fuente `index.html`, de `build.py` (`body.part`, `answer.js`, `listen.js`, `cases.js`, el motor de frases del Taller de bajo y los patrones y cartas de la página de V7). `node dump.js [caso]` vuelca cada caso; `node smoke.js` arranca la página con un DOM falso. Resultados, cuando lleguen, en `resultados-<fecha>.md`.

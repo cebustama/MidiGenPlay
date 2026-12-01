@@ -24,9 +24,9 @@
 </style>
 <main>
 <header class="hero">
-  <span class="eyebrow">MidiGenPlay · V7x · el bajo responde · 2026-12-01</span>
-  <h1>El bajo responde</h1>
-  <p class="read">En V7 la voz aprendió a callar en los compases 3–4 de cada frase (los turnos). Ahora el bajo contesta en ese hueco: pregunta y respuesta. Cada caso tiene dos botones, <b>A</b> y <b>B</b>; lo que cambia entre ellos lo dice el caso. Además: el <b>ataque en los empujes</b> (tu nota de la prueba 15) y la <b>propuesta de escucha de cada carta de Zig</b>.</p>
+  <span class="eyebrow">MidiGenPlay · V7x · el bajo responde · tanda 2 · 2026-12-01</span>
+  <h1>El bajo responde: tanda 2</h1>
+  <p class="read">La primera tanda salió con 17 ✓ de 21. Aquí están solo las <b>ideas que dejaste en tus notas</b> y el <b>eco</b>, que pediste incluir: siete casos. Cada caso tiene dos botones, <b>A</b> y <b>B</b>; lo que cambia entre ellos lo dice el caso. En todos, la voz canta los compases 1–2 y calla en los 3–4.</p>
   <div class="facts">
     <span>Melodía: <b>el planificador real del Taller</b> o, con el selector «Melodía», <b>una carta del juego</b> compuesta por el C# real</span>
     <span>Batería: <b>patrones reales</b> FF_Rock8c, SP_Funk8c, FF_DiscoPulse</span>
@@ -229,12 +229,12 @@ function stat(cs){const a=compute(cs,"off"),b=compute(cs,"on");
   return `<span>${PAT[cs.d]} · <b>${bpmOf(cs)}</b> BPM</span><span>${PROG[cs.p].n}</span>${a.plan?"<span>empuje de <b>corchea</b></span>":""}${cs.fill?"<span><b>fill</b> en los compases 4 y 8</span>":""}${cs.stabs?`<span>acordes con <b>${a.claims.length}</b> golpes en los acentos</span>`:""}<span>${voz}</span>${bajo?`<span>${bajo}</span>`:""}`}
 
 // ---------------- notas ----------------
-const KEY="v7x-pruebas";let notes={};try{notes=JSON.parse(localStorage.getItem(KEY)||"{}")||{}}catch(e){notes={}}
+const KEY="v7x-pruebas-2";let notes={};try{notes=JSON.parse(localStorage.getItem(KEY)||"{}")||{}}catch(e){notes={}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(notes))}catch(e){}summary()}
 const SYM={ok:"✓",meh:"~",no:"✗"};
 function summary(){const lines=[];let done=0;
   CASES.forEach(cs=>{const r=notes[cs.id];if(!r||(!r.r&&!r.t))return;done++;lines.push(`${cs.id} ${r.r?SYM[r.r]:"·"} ${cs.t}${r.t?" — "+r.t:""}`)});
-  document.getElementById("result").textContent=lines.length?"V7X-PRUEBAS\n"+lines.join("\n"):"Aún sin notas.";
+  document.getElementById("result").textContent=lines.length?"V7X-PRUEBAS-2\n"+lines.join("\n"):"Aún sin notas.";
   document.getElementById("count").textContent=`${done} de ${CASES.length} con nota`}
 document.getElementById("copy").onclick=()=>{const txt=document.getElementById("result").textContent;const m=document.getElementById("copied");
   const sel=()=>{const r=document.createRange();r.selectNodeContents(document.getElementById("result"));const s=getSelection();s.removeAllRanges();s.addRange(r);m.textContent="Seleccionado: copia con Ctrl+C"};
@@ -242,10 +242,10 @@ document.getElementById("copy").onclick=()=>{const txt=document.getElementById("
 
 // ---------------- página ----------------
 document.getElementById("dec").innerHTML=[
- ["D3 · frase","¿con qué frase contesta el bajo?","A arco · B walking · C, D frases de Music Lab · E arco en funk · F eco (variante)"],
- ["D3 · cómo","¿registro, largo, fills, empuje?","G octava arriba · H solo el compás 3 · I calla en el fill · J simplifica bajo la voz · K con empuje"],
- ["D4","¿cuánto ataque en los empujes?","L +12 · M +24 · N, O +12 y un respiro antes"],
- ["D6","¿qué enciende cada carta de Zig?","Ba Balada · Bl, Bw Blues con turnos · Gr Grito · Ru RiseUp · Sh Showtime"]
+ ["Fill","¿calla o deja una nota fija?","P"],
+ ["Octava","¿el compás 4 una octava arriba?","Q"],
+ ["Volumen","¿el bajo más fuerte en su parte?","R"],
+ ["Eco","¿en qué cartas contesta con eco?","S voz ocupada · T con empuje · U la carta de Blues · W todo junto"]
 ].map(([id,t,c])=>`<div><b>${id}</b> · ${t}<br><span class="mono" style="color:var(--muted)">${c}</span></div>`).join("");
 const groups=document.getElementById("groups");const svgs=[];
 GROUPS.forEach(g=>{const s=document.createElement("section");

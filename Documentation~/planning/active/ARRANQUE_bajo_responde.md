@@ -6,9 +6,11 @@ Prompt de arranque de la fila **V7x** de `Sesiones_MidiGenPlay.md`. Escrito el 2
 
 Hecho: **página de oído** (https://claude.ai/artifact/9rr5evRK8amWUoqn9t9p1w, 21 casos) y **código** con las recomendaciones (`research/2026-12-01-v7x-pruebas/decisiones.md`). Compila fuera de Unity (paquete, tests, ALWTTT); paridad JS = C# completa. **Sin verificar:** la suite de EditMode y cualquier render en Unity.
 
+**Tanda 2 (misma sesión, 2026-12-01).** Claudio juzgó la página (17 ✓ · 3 ~ · 1 ✗; `resultados-2026-12-01.md`) y pidió meterlo todo antes del build del viernes 4. Hecho en código y en la página (misma URL, 7 casos nuevos, clave `V7X-PRUEBAS-2`): el eco (el bajo compone en la pasada 1d, tras la voz), la nota fija bajo el fill, la octava partida, más volumen y slap en la respuesta. Detalle en `decisiones.md`, «Tanda 2». Paridad 8.100/8.100, compila fuera de Unity; **suite sin correr**. La batería `juego.json` tiene ahora 27 pruebas (19–27 = tanda 2).
+
 Para seguir, pegar:
 
-> Lee `Documentation~/planning/active/ARRANQUE_bajo_responde.md` y `research/2026-12-01-v7x-pruebas/decisiones.md`. V7x, sesión 2: (1) pego los resultados de la página de oído (`V7X-PRUEBAS`): guárdalos en `resultados-<fecha>.md` y ajusta los valores por defecto (frase del bajo, `pushAttack`, `pushBreath`, `yieldToFills`); (2) corro la suite en Unity y te digo qué falla; (3) batería en el juego (`research/2026-12-01-v7x-pruebas/juego.json`, 18 pruebas); (4) SSoT (Bass, Melody §7.4, Orquestación §5.7), `CURRENT_STATE.md` y las cartas de Zig por MUSICA-1.
+> Lee `Documentation~/planning/active/ARRANQUE_bajo_responde.md` y `research/2026-12-01-v7x-pruebas/decisiones.md`. V7x, sesión 2: (1) pego los resultados de la tanda 2 de la página (`V7X-PRUEBAS-2`): guárdalos en `resultados-<fecha>.md` y ajusta los valores por defecto (`fills`, `octave`, `velocity`, qué cartas llevan eco); (2) corro la suite en Unity y te digo qué falla; (3) batería en el juego (`research/2026-12-01-v7x-pruebas/juego.json`, 27 pruebas); (4) SSoT (Bass, Melody §7.4, Orquestación §5.7), `CURRENT_STATE.md` y las cartas de Zig por MUSICA-1.
 
 Lo que Claudio tiene que hacer antes:
 

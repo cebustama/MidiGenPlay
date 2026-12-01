@@ -61,10 +61,11 @@ static class P
         {
             var o = c.GetProperty("opt");
             var opt = BA.Options.Default;
-            opt.phrase = S(o, "phrase") switch { "walk" => BA.Phrase.Walk, "phrases" => BA.Phrase.Phrases, _ => BA.Phrase.Arch };
+            opt.phrase = S(o, "phrase") switch { "walk" => BA.Phrase.Walk, "phrases" => BA.Phrase.Phrases, "echo" => BA.Phrase.Echo, _ => BA.Phrase.Arch };
             opt.phraseBars = (int)D(o, "phraseBars", 4); opt.from = (int)D(o, "from", 2); opt.bars = (int)D(o, "bars", 2);
-            opt.octave = (int)D(o, "octave", 0); opt.yieldFill = B(o, "yieldFill");
-            opt.vel = (int)D(o, "vel", 100); opt.velOff = (int)D(o, "velOff", 84);
+            opt.octave = (int)D(o, "octave", 0); opt.octaveFrom = (int)D(o, "octaveFrom", 0);
+            opt.fill = S(o, "fill") switch { "rest" => BA.FillMode.Rest, "pedal" => BA.FillMode.Pedal, _ => BA.FillMode.Play };
+            opt.vel = (int)D(o, "vel", 110); opt.velOff = (int)D(o, "velOff", 94);
 
             var bas = c.GetProperty("base").EnumerateArray().Select(n => new BA.BNote {
                 s = n.GetProperty("s").GetDouble(), d = n.GetProperty("d").GetDouble(), m = n.GetProperty("m").GetInt32(),
@@ -79,6 +80,8 @@ static class P
                 ctx.fills.Add(new BA.Fill { s = f.GetProperty("s").GetDouble(), e = f.GetProperty("e").GetDouble() });
             foreach (var n in x.GetProperty("phr").EnumerateArray())
                 ctx.phr.Add(new BA.BNote { s = n.GetProperty("s").GetDouble(), d = n.GetProperty("d").GetDouble(), m = n.GetProperty("m").GetInt32(), v = n.GetProperty("v").GetInt32(), dead = B(n, "dead") });
+            foreach (var n in x.GetProperty("call").EnumerateArray())
+                ctx.call.Add(new BA.BNote { s = n.GetProperty("s").GetDouble(), d = n.GetProperty("d").GetDouble(), m = n.GetProperty("m").GetInt32(), v = n.GetProperty("v").GetInt32() });
 
             var got = BA.Answer(bas, ctx, opt);
             var gs = string.Join(" ", got.Select(n => F(n.s, n.d, n.m, n.v) + (n.ans ? "~" : "")));

@@ -26,7 +26,7 @@ const ZIG = {
   RiseUp: { breatheFill: true, land: true, antKick: "half", push: true, fit: true, pushAttack: 12, band: "avoid" },
   Showtime: { breatheFill: true, push: true, fit: true, band: "avoid" },
 };
-const GROUPS = [
+const GROUPS1 = [
   { id: "D3 · La frase", title: "Con qué frase contesta el bajo", intro: "La voz canta los compases 1–2 de cada frase y calla en los 3–4 (la prueba 14 de la batería: «invita a la respuesta»). <b>Hoy:</b> el bajo sigue con su nota larga. <b>Responde:</b> en los compases 3–4 el bajo deja su nota y contesta. La voz y la batería son las mismas en los dos botones. A, B, C y F comparten todo salvo la frase.", cases: [
     { id: "A", p: "POP", d: "Rock", mel: { semilla: 7 }, la: TURNS, lb: TURNS, ab: { phrase: "arch" }, t: "Rock · arco en corcheas (la referencia X)", w: "Fundamental, 3.ª, 5.ª, octava y vuelta, en corcheas, sobre el acorde de cada compás. Es la que ya oíste en la X de V7." },
     { id: "B", p: "POP", d: "Rock", mel: { semilla: 7 }, la: TURNS, lb: TURNS, ab: { phrase: "walk" }, t: "Rock · walking en negras", w: "Fundamental, 3.ª, 5.ª y una nota de paso a medio tono de la fundamental siguiente. Más tranquila que A: ¿contesta o solo acompaña?" },
@@ -35,11 +35,10 @@ const GROUPS = [
     { id: "E", p: "MIN", d: "Funk", mel: { semilla: 11, ...BUSY }, la: TURNS, lb: TURNS, ab: { phrase: "arch" }, t: "Funk · menor · arco en corcheas", w: "El arco de A sobre el funk. Compárala con D: ¿cuál contesta mejor a una voz ocupada?" },
     { id: "F", p: "POP", d: "Rock", v: 1, mel: { semilla: 7 }, la: TURNS, lb: TURNS, ab: { phrase: "echo" }, t: "Rock · eco: el bajo repite el ritmo de la voz", w: "<b>Variante</b> (pide planear la melodía antes que el bajo): el bajo contesta con el ritmo que la voz acaba de cantar en los compases 1–2, con notas del acorde, y cierra en la fundamental. ¿Vale el trabajo extra?" },
   ] },
-  { id: "D3 · Cómo contesta", title: "Registro, largo, fills y empuje", intro: "Con el arco de A como frase, cuatro ajustes. En I y J los dos botones llevan respuesta: lo que cambia es el ajuste.", cases: [
+  { id: "D3 · Cómo contesta", title: "Registro, largo, fills y empuje", intro: "Con el arco de A como frase, cuatro ajustes. En G, H e I los dos botones llevan respuesta: lo que cambia es el ajuste.", cases: [
     { id: "G", p: "MIN", d: "Disco", mel: { semilla: 3 }, la: TURNS, lb: TURNS, aa: { phrase: "arch" }, ab: { phrase: "arch", octave: 12 }, ta: "En su registro", tb: "Octava arriba", t: "Disco · la respuesta una octava arriba", w: "El bajo sale de su registro para «cantar» la respuesta y vuelve abajo en el compás 1. ¿Se distingue mejor como voz que contesta, o pierde el suelo?" },
     { id: "H", p: "POP", d: "Rock", mel: { semilla: 9, densidad: .6 }, la: TURNS, lb: TURNS, aa: { phrase: "arch" }, ab: { phrase: "arch", bars: 1 }, ta: "Compases 3 y 4", tb: "Solo el 3", t: "Rock · contestar solo en el compás 3", w: "La respuesta dura un compás y en el 4 el bajo vuelve a su nota larga: queda un compás de aire antes de que la voz entre otra vez." },
-    { id: "I", p: "POP", d: "Rock", fill: 1, mel: { semilla: 7 }, la: TURNS, lb: TURNS, aa: { phrase: "arch" }, ab: { phrase: "arch", yieldFill: true }, ta: "Toca en el fill", tb: "Calla en el fill", t: "Rock · la respuesta deja el fill a la batería", w: "La batería hace su fill en la segunda mitad del compás 4. <b>A:</b> el bajo sigue contestando encima. <b>B:</b> el bajo calla ahí: voz, bajo y batería se turnan." },
-    { id: "J", p: "MIN", d: "Funk", v: 1, pulse: 1, mel: { semilla: 5, ...BUSY }, la: TURNS, lb: TURNS, aa: { phrase: "arch" }, ab: { phrase: "arch", simplify: true }, ta: "Corcheas bajo la voz", tb: "Nota larga bajo la voz", t: "Funk · el bajo se simplifica mientras la voz canta", w: "<b>Variante.</b> Con una carta de bajo en corcheas, la respuesta contrasta poco. <b>B:</b> bajo la voz, el bajo se queda en la nota de cada acorde y guarda el movimiento para su turno. Music Lab: respaldo débil." },
+    { id: "I", p: "POP", d: "Rock", fill: 1, mel: { semilla: 7 }, la: TURNS, lb: TURNS, aa: { phrase: "arch" }, ab: { phrase: "arch", fill: "rest" }, ta: "Toca en el fill", tb: "Calla en el fill", t: "Rock · la respuesta deja el fill a la batería", w: "La batería hace su fill en la segunda mitad del compás 4. <b>A:</b> el bajo sigue contestando encima. <b>B:</b> el bajo calla ahí: voz, bajo y batería se turnan." },
     { id: "K", p: "POP", d: "Rock", hr: E8, mel: { semilla: 7 }, la: { ...TURNS, ...PUSH }, lb: { ...TURNS, ...PUSH }, ab: { phrase: "arch" }, t: "Rock · con empuje: la respuesta empuja con la banda", w: "Acordes y bajo empujan una corchea (WH-1b). La respuesta respeta el plan: la nota del 1 de cada cambio se adelanta al «y» del 4, y el compás 1 siguiente entra empujado, como siempre." },
   ] },
   { id: "D4 · Ataque", title: "Que el empuje se oiga con la voz", intro: "Tu nota de la prueba 15: con la voz de Zig el empuje se nota menos. <b>Escucha estos casos con una voz de Zig</b> (selector «Voz»). <b>A:</b> el empuje de V7. <b>B:</b> la nota empujada con más ataque. En la voz de Zig la velocidad sube el volumen y la tensión de la nota.", cases: [
@@ -50,14 +49,30 @@ const GROUPS = [
   ] },
   { id: "D6 · Cartas", title: "Las cartas de Zig con su propuesta de escucha", intro: "Qué encendería cada carta según la batería del 2026-12-01. <b>A:</b> la carta como está hoy (no escucha). <b>B:</b> la propuesta. La banda empuja, hace fills cada cuatro compases y los acordes golpean en los acentos, para que todo tenga algo que oír. Solo el Blues lleva turnos, y ahí el bajo contesta.", cases: [
     { id: "Ba", p: "POP", d: "Rock", bpm: 84, fill: 1, hr: E8, stabs: 1, carta: "Balada", la: null, lb: ZIG.Balada, ta: "Hoy", tb: "Propuesta", t: "Balada · respirar y empujar con ataque", w: "Respira en el fill y empuja con la banda (+12). Sin hueco ni turnos: la balada conserva sus notas largas." },
-    { id: "Bl", p: "POP", d: "Funk", fill: 1, hr: E8, stabs: 1, carta: "Blues", la: null, lb: ZIG.Blues, ab: { phrase: "arch", yieldFill: true }, ta: "Hoy", tb: "Propuesta", t: "Blues · turnos con el bajo (arco), respirar al 50 % y hueco", w: "La carta de la pregunta y respuesta: la voz canta 1–2, el bajo contesta 3–4 con el arco y deja el fill a la batería." },
-    { id: "Bw", p: "POP", d: "Funk", fill: 1, hr: E8, stabs: 1, carta: "Blues", la: null, lb: ZIG.Blues, ab: { phrase: "walk", yieldFill: true }, ta: "Hoy", tb: "Propuesta", t: "Blues · lo mismo con el walking", w: "Como Bl, con la respuesta en negras (B). En un blues, ¿el walking es más de la casa?" },
+    { id: "Bl", p: "POP", d: "Funk", fill: 1, hr: E8, stabs: 1, carta: "Blues", la: null, lb: ZIG.Blues, ab: { phrase: "arch", fill: "rest" }, ta: "Hoy", tb: "Propuesta", t: "Blues · turnos con el bajo (arco), respirar al 50 % y hueco", w: "La carta de la pregunta y respuesta: la voz canta 1–2, el bajo contesta 3–4 con el arco y deja el fill a la batería." },
+    { id: "Bw", p: "POP", d: "Funk", fill: 1, hr: E8, stabs: 1, carta: "Blues", la: null, lb: ZIG.Blues, ab: { phrase: "walk", fill: "rest" }, ta: "Hoy", tb: "Propuesta", t: "Blues · lo mismo con el walking", w: "Como Bl, con la respuesta en negras (B). En un blues, ¿el walking es más de la casa?" },
     { id: "Gr", p: "MIN", d: "Rock", fill: 1, stabs: 1, carta: "Grito", la: null, lb: ZIG.Grito, ta: "Hoy", tb: "Propuesta", t: "Grito · respirar, imantar y hueco", w: "Tus tres ✓ del Grito juntos: se pega al bombo y a la caja (3), deja hueco a los acordes (11) y respira en el fill." },
     { id: "Ru", p: "POP", d: "Disco", fill: 1, hr: E8, stabs: 1, carta: "RiseUp", la: null, lb: ZIG.RiseUp, ta: "Hoy", tb: "Propuesta", t: "RiseUp · respirar, aterrizar, anticipar, empujar con ataque y hueco", w: "La carta que más escucha: la combinación de la prueba 15, más anticipar el bombo en la mitad de los compases (5) y aterrizar tras el fill (8)." },
     { id: "Sh", p: "MIN", d: "Funk", fill: 1, hr: E8, stabs: 1, carta: "Showtime", la: null, lb: ZIG.Showtime, ta: "Hoy", tb: "Propuesta", t: "Showtime · los valores por defecto", w: "Respirar, empujar y hueco, sin nada más (esquivar la caja no se oyó con la voz)." },
   ] },
 ];
+const GROUPS2 = [
+  { id: "Tanda 2 · Ideas tuyas", title: "La nota fija en el fill, la octava partida y el volumen", intro: "Tres ideas de tus notas de la primera tanda. En los tres casos los dos botones llevan respuesta del bajo: lo que cambia es el ajuste.", cases: [
+    { id: "P", p: "POP", d: "Rock", fill: 1, mel: { semilla: 7 }, la: TURNS, lb: TURNS, aa: { phrase: "arch", fill: "rest" }, ab: { phrase: "arch", fill: "pedal" }, ta: "Calla en el fill", tb: "Nota fija en el fill", t: "Rock · una nota fija del bajo durante el fill", w: "Tu nota del caso I. <b>A:</b> el bajo calla en el fill (lo que te gustó). <b>B:</b> en el fill el bajo deja su frase y sostiene la fundamental: la batería tiene suelo." },
+    { id: "Q", p: "MIN", d: "Disco", mel: { semilla: 3 }, la: TURNS, lb: TURNS, aa: { phrase: "arch" }, ab: { phrase: "arch", octave: 12, octaveFrom: 1 }, ta: "En su registro", tb: "Compás 3 abajo, 4 arriba", t: "Disco · la octava partida", w: "Tu nota del caso G: el primer compás de la respuesta en el registro del bajo y el segundo una octava arriba." },
+    { id: "R", p: "MIN", d: "Funk", mel: { semilla: 11, ...BUSY }, la: TURNS, lb: TURNS, aa: { phrase: "phrases", style: "funk", seed: 11, vel: 100 }, ab: { phrase: "phrases", style: "funk", seed: 11, vel: 115 }, ta: "Como en la tanda 1", tb: "El bajo más fuerte", t: "Funk · el bajo sube en su parte", w: "Tu nota del caso D. <b>B:</b> las notas de la respuesta suben 15 de velocidad (el valor nuevo por defecto sube 10). El slap se prueba en el juego: en el sinte del navegador no se distingue." },
+  ] },
+  { id: "Tanda 2 · Eco", title: "El eco, que entra", intro: "El bajo contesta con el ritmo que la voz acaba de cantar en los compases 1–2. Ahora oye la voz <b>tal como suena</b> (con sus empujes y respiros), no el plan. <b>A:</b> el arco. <b>B:</b> el eco.", cases: [
+    { id: "S", p: "MIN", d: "Funk", mel: { semilla: 11, ...BUSY }, la: TURNS, lb: TURNS, aa: { phrase: "arch" }, ab: { phrase: "echo" }, ta: "Arco", tb: "Eco", t: "Funk · menor · eco de una voz ocupada", w: "La voz canta muchas notas y con síncopa: el eco hereda ese ritmo. ¿Sigue sonando a conversación o se enreda?" },
+    { id: "T", p: "POP", d: "Rock", hr: E8, mel: { semilla: 7 }, la: { ...TURNS, ...PUSH }, lb: { ...TURNS, ...PUSH }, aa: { phrase: "arch" }, ab: { phrase: "echo" }, ta: "Arco", tb: "Eco", t: "Rock · eco con empuje", w: "La banda empuja una corchea y la voz empuja con ella. El eco repite el ritmo ya empujado." },
+    { id: "U", p: "POP", d: "Funk", fill: 1, hr: E8, stabs: 1, carta: "Blues", la: ZIG.Blues, lb: ZIG.Blues, aa: { phrase: "walk", fill: "rest" }, ab: { phrase: "echo", fill: "rest" }, ta: "Walking", tb: "Eco", t: "Blues (la carta real) · walking o eco", w: "La carta de Blues con su propuesta de escucha. <b>A:</b> la respuesta en walking (tu Bw). <b>B:</b> el eco de lo que Zig cantó. ¿Cuál se queda en la carta?" },
+    { id: "W", p: "POP", d: "Rock", fill: 1, mel: { semilla: 7 }, la: TURNS, lb: TURNS, aa: { phrase: "arch", fill: "rest" }, ab: { phrase: "echo", fill: "pedal", octave: 12, octaveFrom: 1 }, ta: "Tanda 1: arco, calla en el fill", tb: "Todo junto", t: "Rock · todo junto: eco, octava partida y nota fija", w: "Las tres ideas a la vez sobre el caso I: el eco en el compás 3, una octava arriba en el 4 y la nota fija bajo el fill. ¿Suma o es demasiado?" },
+  ] },
+];
+// la página muestra la tanda 2; la tanda 1 (ya juzgada) sigue para el volcado y la paridad
+const GROUPS = GROUPS2;
 const CASES = GROUPS.flatMap(g => g.cases);
+const ALLCASES = GROUPS2.concat(GROUPS1).flatMap(g => g.cases);
 // Fuente de la melodía de los casos sin carta: null = el Taller (Zig-zag); o el nombre de una carta.
 let MELSRC = null;
 const CARTA_IDS = ["Balada", "Blues", "Grito", "RiseUp", "Showtime"];
@@ -171,7 +186,7 @@ function compute(cs, mode) {
   const lo = mode === "on" ? cs.lb : cs.la, ao = mode === "on" ? cs.ab : cs.aa;
   const mel = lo ? listen(mel0, band, lo) : mel0.map(n => Object.assign({}, n));
   const bass0 = baseBass(cs, R, pr);
-  const bass = ao ? bassAnswer(bass0, answerCtx(cs, R, pr, T, drums, acc, mel0, ao), ao) : bass0;
+  const bass = ao ? bassAnswer(bass0, answerCtx(cs, R, pr, T, drums, acc, mel, ao), ao) : bass0;
   return { R, drums, acc, fills: T.fills, chords, bass, bass0, mel, mel0, claims, len: R.len, plan: R.plan };
 }
-if (typeof module !== "undefined") module.exports = { GROUPS, CASES, PROG, PAT, compute, setMelSrc: v => { MELSRC = v; } };
+if (typeof module !== "undefined") module.exports = { GROUPS, CASES, ALLCASES, PROG, PAT, compute, setMelSrc: v => { MELSRC = v; } };

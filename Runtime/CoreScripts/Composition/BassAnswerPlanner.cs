@@ -12,8 +12,7 @@ namespace MidiGenPlay.Composition
     /// A pure post-process over the notes the bass already composed. No Unity, no rng.
     ///
     /// Port 1:1 of <c>Documentation~/research/2026-12-01-v7x-pruebas/answer.js</c>,
-    /// the reference: same order of steps, same list order, stable sorts. The
-    /// page-only variants ("echo", "simplify") are not ported. Parity harness:
+    /// the reference: same order of steps, same list order, stable sorts. Parity harness:
     /// <c>…/2026-12-01-v7x-pruebas/paridad/</c>.
     /// </summary>
     public static class BassAnswerPlanner
@@ -23,8 +22,13 @@ namespace MidiGenPlay.Composition
         /// <summary>Arch = eighths root, 3rd, 5th, octave and back (the reference, ear
         /// page X of V7). Walk = quarters root, 3rd, 5th and a half-step approach to
         /// the next root. Phrases = the card's Phrases mode (BassPhrasePlanner) inside
-        /// the window.</summary>
-        public enum Phrase { Arch = 0, Walk = 1, Phrases = 2 }
+        /// the window. Echo = the rhythm the voice just sang in its bars, on chord
+        /// tones (needs <see cref="Context.call"/>; without a call, the arch).</summary>
+        public enum Phrase { Arch = 0, Walk = 1, Phrases = 2, Echo = 3 }
+
+        /// <summary>Inside a drum fill the answer keeps playing, goes silent, or holds
+        /// one fixed note (the root).</summary>
+        public enum FillMode { Play = 0, Rest = 1, Pedal = 2 }
 
         /// <summary>A bass note in beats and MIDI.</summary>
         public sealed class BNote
@@ -34,6 +38,8 @@ namespace MidiGenPlay.Composition
             public bool dead, push;
             // marks: part of the answer / cut by a window
             public bool ans, cut;
+            /// <summary>Bar of the note inside its window (answer notes only).</summary>
+            public int wb;
             /// <summary>C# only: index of the composed note this came from (-1 = new).</summary>
             public int src = -1;
             public BNote Clone() => (BNote)MemberwiseClone();
@@ -58,6 +64,8 @@ namespace MidiGenPlay.Composition
             public List<Fill> fills = new List<Fill>();
             /// <summary>Phrase.Phrases: BassPhrasePlanner's notes for the whole part.</summary>
             public List<BNote> phr = new List<BNote>();
+            /// <summary>Phrase.Echo: the voice as it sounds, in time order.</summary>
+            public List<BNote> call = new List<BNote>();
         }
 
         /// <summary>The resolved options (answer.js ANSWER_DEF).</summary>
@@ -69,12 +77,16 @@ namespace MidiGenPlay.Composition
             public int phraseBars, from, bars;
             /// <summary>Semitones added to the answer (12 = an octave up).</summary>
             public int octave;
-            /// <summary>The answer is silent inside a drum fill.</summary>
-            public bool yieldFill;
+            /// <summary>The bar of the window from which the octave applies (0 = all of it;
+            /// 1 = bar 3 low, bar 4 high).</summary>
+            public int octaveFrom;
+            public FillMode fill;
+            /// <summary>Velocity on the beat; what exceeds 100 is added to Phrases and Echo.
+            /// velOff = off-beat (arch), passing notes and the fill's fixed note.</summary>
             public int vel, velOff;
 
             public static Options Default => new Options
-            { phrase = Phrase.Arch, phraseBars = 4, from = 2, bars = 2, vel = 100, velOff = 84 };
+            { phrase = Phrase.Arch, phraseBars = 4, from = 2, bars = 2, vel = 110, velOff = 94 };
         }
 
         /// <summary>The turns a melody leaves, published before any track composes
@@ -115,6 +127,8 @@ namespace MidiGenPlay.Composition
                 return c;
             }
             var pushed = (ctx.plan ?? new List<Step>()).Where(p => p.ant > 0).ToList();
+            int gain = o.vel - 100;
+            int Vcl(int v) => Math.Max(1, Math.Min(127, v));
             // windows: [ws, we) in whole bars; with a push each edge moves to where the change sounds
             var wins = new List<Win>();
             foreach (var (ws, we) in Windows(bpb, len, o))
@@ -134,14 +148,46 @@ namespace MidiGenPlay.Composition
                 bas = bas.Where(n => !(n.cut && n.d < 0.125 - Eps)).ToList();
 
                 var A = new List<BNote>();
+                int Wb(double s) => (int)Math.Floor((s - w.ws) / bpb + Eps);   // bar inside the window
                 void Add(double s, double d, int off, int v)
-                    => A.Add(new BNote { s = s, d = d, m = ChordAt(s).root + off, v = v, ans = true });
+                    => A.Add(new BNote { s = s, d = d, m = ChordAt(s).root + off, v = v, ans = true, wb = Wb(s) });
 
-                if (o.phrase == Phrase.Phrases)
+                // echo: the rhythm of the call (the voice's bars, `from` bars earlier; the note the
+                // voice pushed to the moved edge counts). No call = the arch.
+                double sh = o.from * (double)bpb;
+                var call = o.phrase == Phrase.Echo
+                    ? (ctx.call ?? new List<BNote>()).Where(n => n.s + sh >= w.s - Eps && n.s + sh < w.we - Eps).ToList()
+                    : new List<BNote>();
+                // the chord that SOUNDS at s: inside [at, nominal) of a pushed change it is the new one
+                Chord Sounding(double s)
+                {
+                    foreach (var p in pushed) if (s >= p.at - Eps && s < p.nominal - Eps) return ChordAt(p.nominal);
+                    return ChordAt(s);
+                }
+                var ph = o.phrase == Phrase.Echo && call.Count == 0 ? Phrase.Arch : o.phrase;
+
+                if (ph == Phrase.Phrases)
                 {
                     foreach (var n in ctx.phr ?? new List<BNote>())
                         if (n.s >= w.ws - Eps && n.s < w.we - Eps)
-                            A.Add(new BNote { s = n.s, d = Math.Min(n.d, w.we - n.s), m = n.m, v = n.v, ans = true, dead = n.dead });
+                            A.Add(new BNote { s = n.s, d = Math.Min(n.d, w.we - n.s), m = n.m, v = Vcl(n.v + gain), ans = true, dead = n.dead, wb = Wb(n.s) });
+                }
+                else if (ph == Phrase.Echo)
+                {
+                    // chord tones as a ladder: 5th below, root, 3rd, 5th, octave, 3rd above; one step
+                    // up or down with the voice, closing on the root
+                    int idx = 1;
+                    for (int i = 0; i < call.Count; i++)
+                    {
+                        var n = call[i];
+                        if (i > 0) idx = Math.Max(0, Math.Min(5, idx + Math.Sign(n.m - call[i - 1].m)));
+                        if (i == call.Count - 1) idx = 1;
+                        double s = n.s + sh;
+                        var c = Sounding(s);
+                        var L = new[] { -5, 0, c.third, c.fifth, 12, 12 + c.third };
+                        A.Add(new BNote { s = s, d = Math.Min(n.d, w.we - s), m = c.root + L[idx],
+                                          v = Vcl(Math.Max(70, Math.Min(110, n.v)) + gain), ans = true, wb = Wb(s) });
+                    }
                 }
                 else
                 {
@@ -149,7 +195,7 @@ namespace MidiGenPlay.Composition
                     {
                         double t0 = bar * (double)bpb;
                         var c = ChordAt(t0);
-                        if (o.phrase == Phrase.Walk)
+                        if (ph == Phrase.Walk)
                         {
                             // quarters: root, 3rd, 5th and an approach a half step below the next root
                             var nx = ChordAt(((bar + 1) * (double)bpb) % len);
@@ -186,13 +232,20 @@ namespace MidiGenPlay.Composition
                 // the moved end edge: the card's pushed note (the 1 of the next bar) rules
                 A = A.Where(x => x.s < w.e - Eps).ToList();
                 foreach (var x in A) if (x.s + x.d > w.e + Eps) x.d = w.e - x.s;
-                if (o.yieldFill)
+                if (o.octave != 0) foreach (var x in A) if (x.wb >= o.octaveFrom) x.m += o.octave;
+                // the drum fill: the answer goes silent (Rest) or holds one fixed note, the root (Pedal)
+                if (o.fill != FillMode.Play)
                     foreach (var f in ctx.fills ?? new List<Fill>())
                     {
                         A = A.Where(x => !(x.s >= f.s - Eps && x.s < f.e - Eps)).ToList();
                         foreach (var x in A) if (x.s < f.s - Eps && x.s + x.d > f.s + Eps) x.d = f.s - x.s;
+                        if (o.fill == FillMode.Pedal)
+                        {
+                            double ps = Math.Max(f.s, w.s), pe = Math.Min(f.e, w.e);
+                            if (pe - ps >= 0.25 - Eps)
+                                A.Add(new BNote { s = ps, d = pe - ps, m = ChordAt(ps).root, v = o.velOff, ans = true });
+                        }
                     }
-                if (o.octave != 0) foreach (var x in A) x.m += o.octave;
                 A = A.Where(x => x.d >= 0.05 - Eps).ToList();
                 outNotes.AddRange(A);
             }

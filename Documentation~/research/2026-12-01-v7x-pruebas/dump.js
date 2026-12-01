@@ -11,7 +11,7 @@ const tb = fs.readFileSync("D:/Projects/ALWTTT25/Docs/reference/taller-bajo/temp
 const phr = tb.slice(tb.indexOf("const PHR = (() => {"), tb.indexOf("/*/ENGINE*/"));
 const src = [R + "2026-11-26-wh1a-pruebas/planner.js", R + "2026-11-28-wh1b-pruebas/hrplan.js", R + "2026-11-28-wh1d-pruebas/drumplan.js", path.join(__dirname, "listen.js"), path.join(__dirname, "answer.js"), path.join(__dirname, "cases.js")]
   .map(f => fs.readFileSync(f, "utf8").replace(/if \(typeof module[^\n]*\n?/g, "")).join("\n;\n");
-vm.runInContext(phr + "\n;" + src + "\n;this.__C={CASES,compute,PROG};", ctx);
+vm.runInContext(phr + "\n;" + src + "\n;this.__C={CASES:ALLCASES,compute,PROG};", ctx);
 const { CASES, compute } = ctx.__C;
 const NN = ["C","Db","D","Eb","E","F","Gb","G","Ab","A","Bb","B"];
 const fm = ns => ns.map(n => `${+n.s.toFixed(2)}${NN[n.m%12]}${Math.floor(n.m/12)-1}/${+n.d.toFixed(2)}${n.mv?"*":""}${n.atk?">":""}${n.ans?"~":""}${n.dead?"x":""}@${n.v}`).join(" ");

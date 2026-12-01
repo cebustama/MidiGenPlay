@@ -1350,7 +1350,9 @@ namespace MidiGenPlay.Composition
                         if (p != null)
                             ansCtx.plan.Add(new BassAnswerPlanner.Step { nominal = p.nominal, at = p.at, ant = p.ant });
                 var ansAccents = ctx?.GetAccentsForPart?.Invoke(part, TrackRole.Rhythm);
-                if (answerOptions.yieldFill && ansAccents != null)
+                if (answerOptions.phrase == BassAnswerPlanner.Phrase.Echo && ctx?.melodyCall != null)
+                    ansCtx.call.AddRange(ctx.melodyCall);   // none (the bass composed first) = the arch
+                if (answerOptions.fill != BassAnswerPlanner.FillMode.Play && ansAccents != null)
                 {
                     // a fill = from its first stroke to the end of the bar of its last (as the melody hears it)
                     var fillIn = new List<double>();
@@ -1382,8 +1384,13 @@ namespace MidiGenPlay.Composition
                         anticipation = bassStyle != null && bassStyle.phraseAnticipation,
                         floorMidi = phraseFloor,
                     };
-                    foreach (var n in BassPhrasePlanner.Render(ansOnsets, ansAccents, answerPhraseEvents,
-                                 ansPs, beatsPerBar, ansLen, out _))
+                    var ansPlanned = BassPhrasePlanner.Render(ansOnsets, ansAccents, answerPhraseEvents,
+                                 ansPs, beatsPerBar, ansLen, out _);
+                    // the card's phrase technique reaches the answer too (slap: pops and ghosts)
+                    if (bassStyle != null && bassStyle.phraseTechnique == BasslineCardConfigSO.PhraseTechnique.Slap)
+                        ansPlanned = RealizeSlapPhrase(ansPlanned, ansPs.seed, SelfPocketTuning.FromCard(bassStyle),
+                            bassStyle.pocketSlapBoost, bassStyle.pocketPopBoost, out _, out _);
+                    foreach (var n in ansPlanned)
                         ansCtx.phr.Add(new BassAnswerPlanner.BNote
                         { s = n.start, d = n.dur, m = n.midi, v = n.velocity, dead = n.dead });
                 }
@@ -1438,7 +1445,8 @@ namespace MidiGenPlay.Composition
                 if (_settings?.logGenerator == true)
                     Debug.Log($"<color=#c9f>[BassTrackComposer]</color> V7x answers the voice: " +
                               $"phrase={answerOptions.phrase} windows={answerWindows} notes={answerNotes} " +
-                              $"bars={answerOptions.bars} octave={answerOptions.octave} yieldFill={answerOptions.yieldFill} " +
+                              $"bars={answerOptions.bars} octave={answerOptions.octave}@{answerOptions.octaveFrom} fill={answerOptions.fill} " +
+                              $"call={ansCtx.call.Count} " +
                               $"part='{part?.Name}'");
             }
 

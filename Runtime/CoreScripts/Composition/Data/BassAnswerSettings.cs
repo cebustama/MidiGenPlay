@@ -15,6 +15,7 @@ namespace MidiGenPlay.Composition
     {
         public enum AnswerMode { Off = 0, On = 1 }
         public enum AnswerLength { BothBars = 0, FirstBar = 1 }
+        public enum AnswerOctave { Same = 0, Up = 1, SecondBarUp = 2 }
 
         [Tooltip("On (default) = when the melody leaves turns (its card: Listen to the " +
                  "band > Turns with bass), the bass answers in bars 3–4 of each phrase. " +
@@ -25,26 +26,36 @@ namespace MidiGenPlay.Composition
         [Tooltip("Arch = eighths root, 3rd, 5th, octave and back. Walk = quarters root, " +
                  "3rd, 5th and a half-step approach to the next root. Phrases = this " +
                  "card's Phrases mode (Music Lab's phrases, anchored on the drums, with " +
-                 "the phrase style below) inside the window.")]
+                 "the phrase style and technique below) inside the window. Echo = the " +
+                 "rhythm the voice just sang in bars 1–2, on chord tones; the bass then " +
+                 "composes after the voice.")]
         public BassAnswerPlanner.Phrase phrase = BassAnswerPlanner.Phrase.Arch;
 
         [Tooltip("Both Bars = the answer fills bars 3 and 4. First Bar = only bar 3; in " +
                  "bar 4 the bass goes back to its card.")]
         public AnswerLength length = AnswerLength.BothBars;
 
-        [Tooltip("The answer plays an octave above the card's register (folded under " +
-                 "the instrument's ceiling).")]
-        public bool octaveUp = false;
+        [Tooltip("Same = the card's register. Up = the answer an octave above (folded " +
+                 "under the instrument's ceiling). Second Bar Up = bar 3 low, bar 4 an " +
+                 "octave above.")]
+        public AnswerOctave octave = AnswerOctave.Same;
 
-        [Tooltip("The answer goes silent inside a drum fill: voice, bass and drums take turns.")]
-        public bool yieldToFills = false;
+        [Tooltip("Inside a drum fill. Rest (default) = the answer goes silent: voice, " +
+                 "bass and drums take turns. Pedal = it holds one fixed note, the root. " +
+                 "Play = it keeps answering over the fill.")]
+        public BassAnswerPlanner.FillMode fills = BassAnswerPlanner.FillMode.Rest;
 
         [Tooltip("Velocity of the answer's notes on the beat (the off-beat and passing " +
-                 "notes are 16 lower).")]
+                 "notes are 16 lower). In Phrases and Echo, what exceeds 100 is added " +
+                 "to each note.")]
         [Range(40, 127)]
-        public int velocity = 100;
+        public int velocity = 110;
 
         public bool IsActive => mode == AnswerMode.On;
+
+        /// <summary>The answer echoes the voice, so this bass composes AFTER the melody
+        /// (SongOrchestrator PASS 1d) when a melody leaves turns.</summary>
+        public bool EchoesVoice => IsActive && phrase == BassAnswerPlanner.Phrase.Echo;
 
         /// <summary>The planner options for this block and the melody's turns.</summary>
         public BassAnswerPlanner.Options ToOptions(BassAnswerPlanner.Turns turns) => new BassAnswerPlanner.Options
@@ -53,8 +64,9 @@ namespace MidiGenPlay.Composition
             phraseBars = turns.phraseBars,
             from = turns.from,
             bars = length == AnswerLength.FirstBar ? Math.Min(1, turns.bars) : turns.bars,
-            octave = octaveUp ? 12 : 0,
-            yieldFill = yieldToFills,
+            octave = octave == AnswerOctave.Same ? 0 : 12,
+            octaveFrom = octave == AnswerOctave.SecondBarUp ? 1 : 0,
+            fill = fills,
             vel = velocity,
             velOff = Math.Max(1, velocity - 16),
         };

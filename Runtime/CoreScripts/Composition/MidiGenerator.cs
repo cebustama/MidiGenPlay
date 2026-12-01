@@ -132,6 +132,10 @@ namespace MidiGenPlay
             // the melody that listens (PASS 1b vs 1c). Null = nobody leaves
             // turns: the bass is byte-identical.
             public BassAnswerPlanner.Turns? melodyTurns;
+            // V7x (echo): what the melody that leaves turns actually sang, in
+            // beats, published by MelodyTrackComposer in PASS 1c for a bass
+            // whose answer is Echo (it composes in PASS 1d). Null until then.
+            public List<BassAnswerPlanner.BNote> melodyCall;
             public IChordVoicer ChordVoicer;
             public VoiceLeadingConfig chordVoicingPreset;
             public MIDIInstrumentSO DefaultMelodicInstrument;

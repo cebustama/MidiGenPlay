@@ -286,6 +286,12 @@ namespace MidiGenPlay.Composition
                     beatsPerBar);
                 planned = listened.Select(l => { var p = planned[l.src]; p.beat = l.s; p.dur = l.d; p.velocity = l.v; return p; }).ToList();
                 emitted = listened.Select(l => (l.s, l.d, l.m, l.v)).ToList();
+                // V7x (echo): the melody that leaves turns publishes what it sang, for a
+                // bass that echoes it (PASS 1d). First melody wins, as MelodyTurnsOf.
+                if (ctx != null && card.listen.turnsWithBass && ctx.melodyCall == null)
+                    ctx.melodyCall = emitted.OrderBy(e => e.Item1)
+                        .Select(e => new BassAnswerPlanner.BNote { s = e.Item1, d = e.Item2, m = e.Item3, v = e.Item4 })
+                        .ToList();
             }
 
             var auditScaleNames = scaleNotes.Select(n => n.NoteName).ToArray();

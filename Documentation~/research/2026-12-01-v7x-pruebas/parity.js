@@ -1,6 +1,6 @@
 // node parity.js : vuelca entradas y salidas de listen() y bassAnswer() para la paridad con
 // MelodyListenPlanner.cs y BassAnswerPlanner.cs. Escribe paridad/listen-cases.json y paridad/answer-cases.json.
-// El C# (paridad/, `dotnet run -c Release`) las compara. Las variantes solo de página (echo, simplify) no entran.
+// El C# (paridad/, `dotnet run -c Release`) las compara.
 const fs = require("fs"), vm = require("vm"), path = require("path");
 const R = "D:/Projects/MidiGenPlay/MidiGenPlay/Documentation~/research/", V7 = R + "2026-11-30-v7-pruebas/";
 const ctx = { console, Math, JSON, Object, Array, Map, Set, Number, String };
@@ -29,7 +29,7 @@ const extra = [
   "  const mel0 = melody(c2);",
   "  return { band, mel0, bass: f => baseBass(Object.assign({}, c2, f), R, pr), actx: o => answerCtx(c2, R, pr, T, drums, acc, mel0, o) };",
   "}",
-  "this.__C = { CASES, partsOf, listen, bassAnswer };",
+  "this.__C = { CASES: ALLCASES, partsOf, listen, bassAnswer };",
 ].join("\n");
 vm.runInContext(phr + "\n;" + src + "\n;" + extra, ctx);
 const { CASES, partsOf, listen, bassAnswer } = ctx.__C;
@@ -71,7 +71,10 @@ fs.writeFileSync(path.join(__dirname, "paridad", "listen-cases.json"), JSON.stri
 const AOPT = [
   { phrase: "arch" }, { phrase: "walk" }, { phrase: "phrases", style: "rock", seed: 7 }, { phrase: "phrases", style: "funk", seed: 11 },
   { phrase: "phrases", style: "ballad", seed: 3 }, { phrase: "arch", octave: 12 }, { phrase: "arch", bars: 1 }, { phrase: "walk", bars: 1 },
-  { phrase: "arch", yieldFill: true }, { phrase: "walk", yieldFill: true, octave: 12 }, { phrase: "phrases", style: "pop", seed: 5, yieldFill: true },
+  { phrase: "arch", fill: "rest" }, { phrase: "walk", fill: "rest", octave: 12 }, { phrase: "phrases", style: "pop", seed: 5, fill: "rest" },
+  { phrase: "arch", fill: "pedal" }, { phrase: "walk", fill: "pedal", octave: 12, octaveFrom: 1 }, { phrase: "phrases", style: "funk", seed: 5, fill: "pedal", vel: 120 },
+  { phrase: "arch", octave: 12, octaveFrom: 1 }, { phrase: "echo" }, { phrase: "echo", fill: "pedal", octave: 12, octaveFrom: 1 }, { phrase: "echo", bars: 1, vel: 100 },
+  { phrase: "echo", fill: "rest", vel: 127 }, { phrase: "echo", from: 1, bars: 1, phraseBars: 2 }, { phrase: "phrases", style: "rock", seed: 7, vel: 100 },
   { phrase: "arch", from: 3, bars: 1 }, { phrase: "walk", from: 0, bars: 4 }, { phrase: "arch", phraseBars: 2, from: 1, bars: 1 },
   { phrase: "arch", vel: 110, velOff: 70 },
 ];
@@ -85,7 +88,8 @@ for (const cs of CASES) for (const hr of [false, true]) for (const fill of [fals
       base: base.map(n => ({ s: n.s, d: n.d, m: n.m, v: n.v, dead: !!n.dead, push: !!n.push })),
       ctx: { bpb: c.bpb, len: c.len, chords: c.chords, fills: c.fills,
         plan: (c.plan || []).map(p => ({ nominal: p.nominal, at: p.at, ant: p.ant })),
-        phr: (c.phr || []).map(n => ({ s: n.s, d: n.d, m: n.m, v: n.v, dead: !!n.dead })) },
+        phr: (c.phr || []).map(n => ({ s: n.s, d: n.d, m: n.m, v: n.v, dead: !!n.dead })),
+        call: o.phrase === "echo" ? (c.call || []).map(n => ({ s: n.s, d: n.d, m: n.m, v: n.v })) : [] },
       out: res.map(n => ({ s: r9(n.s), d: r9(n.d), m: n.m, v: n.v, ans: !!n.ans })),
     });
   }
