@@ -61,10 +61,6 @@ namespace MidiGenPlay.Composition
                  "or 4 moves to the 'and'. Off by default (Music Lab advises against it).")]
         public bool dodgeSnare = false;
 
-        [Tooltip("Reinforce (a): +16 velocity on strong accents, -8 elsewhere (min 50). " +
-                 "Not heard with the synth on the ear page; retest with the singer.")]
-        public bool reinforce = false;
-
         [Header("Band (chords and bass)")]
         [Tooltip("Push with the band (needs a harmonic-rhythm plan on the Backing card). " +
                  "Push = the note on the 1 of a pushed change moves to where the chord " +
@@ -72,6 +68,15 @@ namespace MidiGenPlay.Composition
                  "band's breath. With any level, a note inside a push fits the chord " +
                  "that already sounds.")]
         public PushLevel pushWithBand = PushLevel.Push;
+
+        [Tooltip("V7x: velocity added to the note that pushes, so the push is heard with " +
+                 "the singer (louder and tenser). 0 = none.")]
+        [Range(0, 40)]
+        public int pushAttack = 12;
+
+        [Tooltip("V7x: a sixteenth of silence right before the pushed note (the previous " +
+                 "note is cut), so its attack comes in clean.")]
+        public bool pushBreath = false;
 
         [Tooltip("Where the chords and bass add their own hits (their Accent Follow " +
                  "claims; off-the-1 only). Avoid = leave a hole (the note moves an " +
@@ -82,10 +87,10 @@ namespace MidiGenPlay.Composition
         [Tooltip("Double / Double Turn: the unison note lasts an eighth, like the chords' stab.")]
         public bool shortUnison = true;
 
-        [Header("Turns (X, minimal)")]
-        [Tooltip("Voice–bass turns, minimal version: the voice sings bars 1–2 of every " +
-                 "4-bar phrase and is silent in bars 3–4. The bass does not change yet " +
-                 "(it keeps playing); its answer is the next step.")]
+        [Header("Turns (call and response with the bass)")]
+        [Tooltip("Voice–bass turns: the voice sings bars 1–2 of every 4-bar phrase and " +
+                 "is silent in bars 3–4. A bass card whose 'Answer the voice' block is " +
+                 "on (the default) answers there with a phrase of its own (V7x).")]
         public bool turnsWithBass = false;
 
         public bool IsActive => mode == ListenMode.On;
@@ -98,12 +103,13 @@ namespace MidiGenPlay.Composition
             breatheChance = breatheChance,
             seed = seed,
             land = landAfterFill,
-            reinforce = reinforce,
             magnet = magnet,
             hold = holdOnCrash,
             antKick = anticipateKick,
             dodgeSnare = dodgeSnare,
             push = pushWithBand >= PushLevel.Push,
+            pushAttack = pushAttack,
+            pushGap = pushBreath ? 0.25 : 0,
             lead = pushWithBand >= PushLevel.PushLeadBreath,
             breath = pushWithBand >= PushLevel.PushLeadBreath,
             fit = true,

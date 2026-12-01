@@ -635,6 +635,13 @@ namespace MidiGenPlay.Composition
                  "walks do not read it yet.")]
         public bool followHarmonicRhythm = true;
 
+        [Header("Answer the voice (V7x)")]
+        [Tooltip("V7x (MGP-BASS-ANSWER-1): when the melody leaves turns (it sings bars " +
+                 "1–2 of each phrase and is silent in 3–4), the bass answers there " +
+                 "with a phrase of its own. Inert unless a melody of the part has " +
+                 "'Turns with bass' on.")]
+        public BassAnswerSettings answer = new BassAnswerSettings();
+
         [Header("Jazz walk (MGP-BASS-JAZZ-1, Improvised Walk only)")]
         [Tooltip("Off (default) = the plain Improvised Walk, byte-identical. On = " +
                  "passing tones, more approaches, skips, jazz dynamics, contour, a " +

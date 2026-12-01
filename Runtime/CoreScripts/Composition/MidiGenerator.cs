@@ -126,6 +126,12 @@ namespace MidiGenPlay
             // bass still compute their own (same function, same inputs; a test
             // pins equality). Null = no plan (card off, or procedural harmony).
             public List<HarmonicRhythmPlanner.Entry> harmonicRhythmPlan;
+            // V7x (MGP-BASS-ANSWER-1, D1 = A): the turns a melody of the part
+            // leaves (MelodyListenSettings.turnsWithBass), published by
+            // SongOrchestrator before PASS 0 because the bass composes BEFORE
+            // the melody that listens (PASS 1b vs 1c). Null = nobody leaves
+            // turns: the bass is byte-identical.
+            public BassAnswerPlanner.Turns? melodyTurns;
             public IChordVoicer ChordVoicer;
             public VoiceLeadingConfig chordVoicingPreset;
             public MIDIInstrumentSO DefaultMelodicInstrument;

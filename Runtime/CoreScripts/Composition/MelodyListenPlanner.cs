@@ -12,9 +12,11 @@ namespace MidiGenPlay.Composition
     /// no rng: the only chance (breathe in a fill) is a hash of the figure seed
     /// with the salt "lis" (D6).
     ///
-    /// Port 1:1 of <c>Documentation~/research/2026-11-30-v7-pruebas/listen.js</c>,
+    /// Port 1:1 of <c>Documentation~/research/2026-12-01-v7x-pruebas/listen.js</c>,
     /// the reference: same order of steps, same list order, same tie-breaks
-    /// (stable sorts). Parity harness: <c>…/v7-pruebas/paridad/</c>.
+    /// (stable sorts). Parity harness: <c>…/2026-12-01-v7x-pruebas/paridad/</c>.
+    /// V7x: "reinforce" (a) is gone (not heard on the ear page nor with the
+    /// singer); the pushed note can take an attack (<c>pushAttack</c>, <c>pushGap</c>).
     /// </summary>
     public static class MelodyListenPlanner
     {
@@ -27,8 +29,8 @@ namespace MidiGenPlay.Composition
             public double s, d;
             public int m, v, bar, src;
             public bool fin, firma;
-            // marks (diagnostics / the ear page): moved, held, pushed, unison, fitted, reinforced
-            public bool mv, hl, push, uni, fit, rf;
+            // marks (diagnostics / the ear page): moved, held, pushed, unison, fitted, attacked
+            public bool mv, hl, push, uni, fit, atk;
             public LNote Clone() => (LNote)MemberwiseClone();
         }
 
@@ -67,9 +69,13 @@ namespace MidiGenPlay.Composition
             public bool breatheFill;
             public double breatheChance;
             public int seed;
-            public bool land, reinforce, magnet, hold;
+            public bool land, magnet, hold;
             public KickAnticipation antKick;
             public bool dodgeSnare, push, lead, breath, fit;
+            /// <summary>V7x: velocity added to the pushed note (0 = none).</summary>
+            public int pushAttack;
+            /// <summary>V7x: silence, in beats, right before the pushed note (0 = none).</summary>
+            public double pushGap;
             public BandHits band;
             public bool stab, turns;
 
@@ -142,6 +148,9 @@ namespace MidiGenPlay.Composition
                     foreach (var x in N) if (Near(x.s, p.nominal) && !x.firma) { n = x; break; }
                     if (n == null) continue;
                     MoveTo(n, p.at); n.push = true;
+                    if (!N.Contains(n)) continue;
+                    if (o.pushAttack != 0) { n.v = Math.Min(127, n.v + o.pushAttack); n.atk = true; }
+                    if (o.pushGap > 0) Clear(p.at - o.pushGap, p.at, n);
                 }
             if (o.lead)
                 foreach (var p in pushed)
@@ -259,14 +268,6 @@ namespace MidiGenPlay.Composition
                             if (dd < bd || (dd == bd && cand < best)) { bd = dd; best = cand; }
                         }
                     if (bd <= 2) { n.m = best; n.fit = true; }
-                }
-
-            // a · reinforce
-            if (o.reinforce)
-                foreach (var n in N)
-                {
-                    if (Strong(n.s, a => !a.fill)) { n.v = Math.Min(127, n.v + 16); n.rf = true; }
-                    else n.v = Math.Max(50, n.v - 8);
                 }
 
             Sort();

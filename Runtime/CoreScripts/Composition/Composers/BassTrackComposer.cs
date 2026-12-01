@@ -516,6 +516,22 @@ namespace MidiGenPlay.Composition
             var tsInfo = GetTimeSignatureDetails(part.TimeSignature, bpm);
             int beatsPerBar = tsInfo.BeatsPerMeasure;
 
+            // V7x (MGP-BASS-ANSWER-1): the bass answers the voice. Resolved ONCE
+            // at entry; `answerChords != null` is the sole gate. No melody that
+            // leaves turns (ctx.melodyTurns null), the block Off or a meter other
+            // than 4/4 keep it null and everything below is the previous code,
+            // byte-identical. Reads no rng; the per-event loop keeps every draw.
+            var answerBlock = bassStyle != null ? bassStyle.answer : null;
+            if (answerBlock == null) answerBlock = new BassAnswerSettings();
+            var answerTurns = ctx != null ? ctx.melodyTurns : null;
+            bool answerOn = answerTurns.HasValue && answerBlock.IsActive && beatsPerBar == 4;
+            var answerOptions = answerOn ? answerBlock.ToOptions(answerTurns.Value) : default;
+            if (answerOn && phrasesMode && answerOptions.phrase == BassAnswerPlanner.Phrase.Phrases)
+                answerOn = false;   // the card already plays Phrases everywhere
+            var answerChords = answerOn ? new List<BassAnswerPlanner.Chord>() : null;
+            var answerPhraseEvents = answerOn && answerOptions.phrase == BassAnswerPlanner.Phrase.Phrases
+                ? new List<BassPhrasePlanner.ChordEv>() : null;
+
             // PHRASE-1 (D-PH-INDEX=A): non-divisor advisory — a pattern
             // whose length does not divide the bar's grid steps restarts
             // mid-cycle every bar under the within-bar law. Legal (the
@@ -688,6 +704,8 @@ namespace MidiGenPlay.Composition
             int[] phraseScale = phrasesMode
                 ? scaleNames.Select(n => (int)n).Distinct().ToArray() : null;
             double phraseEnd = 0;
+            int[] answerScale = answerPhraseEvents != null
+                ? scaleNames.Select(n => (int)n).Distinct().ToArray() : null;
             int walkSeed = SongOrchestrator.ResolveWalkSeed(trackSeed);
 
             for (int eventIndex = 0; eventIndex < orderedEvents.Count; eventIndex++)
@@ -716,6 +734,36 @@ namespace MidiGenPlay.Composition
                 // timings
                 double startBeats = ce.startStep / (double)stepsPerBeat;
                 double lenBeats = Math.Max(1, ce.lengthSteps) / (double)stepsPerBeat;
+
+                // V7x: the chord as the answer reads it — where it is written, its
+                // root in the octave this event drew (Phrases: the phrase floor),
+                // third and fifth as semitones. Collection only; no rng.
+                if (answerChords != null)
+                {
+                    int ansRootPc = (int)chordPcs[0];
+                    int ansFloorRoot = phraseFloor + ((ansRootPc - phraseFloor % 12) % 12 + 12) % 12;
+                    answerChords.Add(new BassAnswerPlanner.Chord
+                    {
+                        start = startBeats,
+                        root = phrasesMode ? ansFloorRoot : (int)NoteTheory.Get(chordPcs[0], oct).NoteNumber,
+                        third = chordPcs.Length > 1 ? (((int)chordPcs[1] - ansRootPc) % 12 + 12) % 12 : 4,
+                        fifth = chordPcs.Length > 2 ? (((int)chordPcs[2] - ansRootPc) % 12 + 12) % 12 : 7,
+                        pc = ansRootPc,
+                    });
+                    if (answerPhraseEvents != null)
+                    {
+                        var hrAns = HarmonicRhythmPlanner.Find(hrIndex, startBeats);
+                        answerPhraseEvents.Add(new BassPhrasePlanner.ChordEv
+                        {
+                            start = hrAns != null ? hrAns.at : startBeats,
+                            planned = hrAns != null && hrAns.ant > 0,
+                            velocity = ce.velocity,
+                            rootMidi = ansFloorRoot,
+                            quality = (int)ce.quality,
+                            scale = answerScale,
+                        });
+                    }
+                }
 
                 // CA-F2: the bass's single emission site — one unconditional
                 // articulator call (same anti-divergence discipline as the two
@@ -1286,6 +1334,113 @@ namespace MidiGenPlay.Composition
                     cfg.MusicianId, AccentFollowPlanner.ClaimsOf(accentClaims, followAccents));
 
             var file = pb.Build().ToFile(tempoMap);
+
+            // V7x (MGP-BASS-ANSWER-1): the answer, as post-build surgery over the
+            // notes the card composed (BassAnswerPlanner, pure). Not entered when
+            // nobody leaves turns: the file above is the file of before.
+            int answerNotes = 0, answerWindows = 0;
+            if (answerChords != null && answerChords.Count > 0)
+            {
+                double ansLen = part.Measures > 0
+                    ? part.Measures * (double)beatsPerBar
+                    : orderedEvents.Max(e => (e.startStep + Math.Max(1, e.lengthSteps)) / (double)stepsPerBeat);
+                var ansCtx = new BassAnswerPlanner.Context { bpb = beatsPerBar, len = ansLen, chords = answerChords };
+                if (hrPlanList != null)
+                    foreach (var p in hrPlanList)
+                        if (p != null)
+                            ansCtx.plan.Add(new BassAnswerPlanner.Step { nominal = p.nominal, at = p.at, ant = p.ant });
+                var ansAccents = ctx?.GetAccentsForPart?.Invoke(part, TrackRole.Rhythm);
+                if (answerOptions.yieldFill && ansAccents != null)
+                {
+                    // a fill = from its first stroke to the end of the bar of its last (as the melody hears it)
+                    var fillIn = new List<double>();
+                    var fillOut = new List<double>();
+                    AccentFollowPlanner.FillEdges(ansAccents, fillIn, fillOut);
+                    for (int i = 0; i < fillIn.Count && i < fillOut.Count; i++)
+                        ansCtx.fills.Add(new BassAnswerPlanner.Fill
+                        {
+                            s = fillIn[i],
+                            e = (AccentFollowPlanner.BarOf(fillOut[i], beatsPerBar) + 1) * (double)beatsPerBar,
+                        });
+                }
+                if (answerPhraseEvents != null)
+                {
+                    var ansOnsets = new List<BassPhrasePlanner.DrumOnset>();
+                    var pubOnsets = ctx?.GetRhythmOnsetsForPart?.Invoke(part);
+                    if (pubOnsets != null)
+                        foreach (var o in pubOnsets)
+                            ansOnsets.Add(new BassPhrasePlanner.DrumOnset
+                            { beat = o.beat, gm = (int)o.instrument, velocity = o.velocity });
+                    var ansPs = new BassPhrasePlanner.Settings
+                    {
+                        style = bassStyle != null ? bassStyle.phraseStyle : PhraseStyle.Rock,
+                        seed = BassPhrasePlanner.ResolveSeed(trackSeed, bassStyle != null ? bassStyle.phraseSeed : 0),
+                        threshold = bassStyle != null ? bassStyle.accentThreshold : 0.6f,
+                        fillMode = bassStyle != null ? bassStyle.accentFillMode : AccentFillMode.Gap,
+                        followSnare = bassStyle != null && bassStyle.phraseFollowSnare,
+                        deadNotes = bassStyle != null && bassStyle.phraseDeadNotes == PhraseDeadNotes.Snare,
+                        anticipation = bassStyle != null && bassStyle.phraseAnticipation,
+                        floorMidi = phraseFloor,
+                    };
+                    foreach (var n in BassPhrasePlanner.Render(ansOnsets, ansAccents, answerPhraseEvents,
+                                 ansPs, beatsPerBar, ansLen, out _))
+                        ansCtx.phr.Add(new BassAnswerPlanner.BNote
+                        { s = n.start, d = n.dur, m = n.midi, v = n.velocity, dead = n.dead });
+                }
+
+                var ansWindows = BassAnswerPlanner.Windows(beatsPerBar, ansLen, answerOptions);
+                answerWindows = ansWindows.Count;
+                double ticksPerBeat = BeatsToTicks(1.0);
+                var ansChunk = file.GetTrackChunks().FirstOrDefault();
+                if (ansChunk != null && ticksPerBeat > 0)
+                {
+                    using (var ansNotes = ansChunk.ManageNotes())
+                    {
+                        var composed = ansNotes.Objects.OrderBy(n => n.Time).ToList();
+                        var baseNotes = new List<BassAnswerPlanner.BNote>(composed.Count);
+                        for (int i = 0; i < composed.Count; i++)
+                            baseNotes.Add(new BassAnswerPlanner.BNote
+                            {
+                                s = composed[i].Time / ticksPerBeat, d = composed[i].Length / ticksPerBeat,
+                                m = composed[i].NoteNumber, v = composed[i].Velocity, src = i,
+                            });
+                        var answered = BassAnswerPlanner.Answer(baseNotes, ansCtx, answerOptions);
+                        // the card's notes: the ones the window took go, the cut ones get their new length
+                        var kept = new HashSet<int>();
+                        foreach (var n in answered)
+                        {
+                            if (n.src < 0) continue;
+                            kept.Add(n.src);
+                            if (n.cut) composed[n.src].Length = Math.Max(1L, (long)Math.Round(n.d * ticksPerBeat));
+                        }
+                        for (int i = 0; i < composed.Count; i++)
+                            if (!kept.Contains(i)) ansNotes.Objects.Remove(composed[i]);
+                        // the answer: folded under the register ceiling, lifted to the instrument floor
+                        foreach (var n in answered)
+                        {
+                            if (n.src >= 0) continue;
+                            int midi = Mathf.Clamp(n.m, 0, 127);
+                            while (midi > registerCeiling && midi - 12 >= 0) midi -= 12;
+                            var lifted = NoteTheory.Get((SevenBitNumber)midi);
+                            if (playableFloor > 0) lifted = LiftToPlayable(lifted, playableFloor, registerCeiling);
+                            ansNotes.Objects.Add(new Melanchall.DryWetMidi.Interaction.Note(
+                                lifted.NoteNumber,
+                                Math.Max(1L, (long)Math.Round(n.d * ticksPerBeat)),
+                                (long)Math.Round(n.s * ticksPerBeat))
+                            { Velocity = (SevenBitNumber)Mathf.Clamp(n.v, 1, 127) });
+                            answerNotes++;
+                        }
+                    }
+                    // no legato gesture of the card survives inside a window
+                    legatoGestures.RemoveAll(g => ansWindows.Any(w =>
+                        g.bendTick >= w.start * ticksPerBeat - 0.5 && g.bendTick < w.end * ticksPerBeat - 0.5));
+                }
+                if (_settings?.logGenerator == true)
+                    Debug.Log($"<color=#c9f>[BassTrackComposer]</color> V7x answers the voice: " +
+                              $"phrase={answerOptions.phrase} windows={answerWindows} notes={answerNotes} " +
+                              $"bars={answerOptions.bars} octave={answerOptions.octave} yieldFill={answerOptions.yieldFill} " +
+                              $"part='{part?.Name}'");
+            }
 
             // BEND-1 (D-BEND-EMIT=B): apply the planned legato gestures as
             // post-build surgery -- BEFORE ForceAllChannel (which stamps the

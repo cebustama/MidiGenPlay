@@ -344,6 +344,8 @@ namespace MidiGenPlay.Composition
                     PrepassHarmonicRhythm(part, ctx,
                         c => ResolveTrackSeedSong(baseSeed, entry.PartIndex, rep, c.Role, c.MusicianId),
                         c => null);
+                    // V7x (D1 = A): the melody's turns, for the bass that answers.
+                    if (ctx != null) ctx.melodyTurns = MelodyTurnsOf(part);
                     RunPass(role => role == TrackRole.Rhythm);
                     // PASS 0b: Backing — the shared-harmony publisher.
                     RunPass(role => role == TrackRole.Backing);
@@ -671,6 +673,8 @@ namespace MidiGenPlay.Composition
                 c => patternOverrides != null &&
                      patternOverrides.TryGetValue(new MusicianTrackKey(c.MusicianId, c.Role), out var hrPo)
                      ? hrPo : null);
+            // V7x (D1 = A): the melody's turns, for the bass that answers.
+            if (ctx != null) ctx.melodyTurns = MelodyTurnsOf(part);
 
             GeneratePass(role => role == TrackRole.Rhythm);
 
@@ -1137,6 +1141,24 @@ namespace MidiGenPlay.Composition
                                               $"leads={plan.Count(p => p.HasLead)}"));
                 return;
             }
+        }
+
+        /// <summary>
+        /// V7x (MGP-BASS-ANSWER-1, D1 = A): the turns the part's melody leaves, or null.
+        /// First Melody track in LIST order whose card renders by figure, listens to the
+        /// band and has <c>turnsWithBass</c> on. Pure: reads the cards only, so it can run
+        /// before any track composes (the bass composes before the melody that listens).
+        /// The window is the planner's: bars 3–4 of every 4-bar phrase (4/4 only).
+        /// </summary>
+        public static BassAnswerPlanner.Turns? MelodyTurnsOf(SongConfig.PartConfig part)
+        {
+            if (part?.Tracks == null) return null;
+            foreach (var cfg in part.Tracks)
+                if (cfg != null && cfg.Role == TrackRole.Melody &&
+                    cfg.Parameters?.Style is MelodyCardConfigSO card &&
+                    card.ListensToBand && card.listen.turnsWithBass)
+                    return new BassAnswerPlanner.Turns { phraseBars = 4, from = 2, bars = 2 };
+            return null;
         }
 
         /// <summary>V7 (MGP-MEL-LISTEN-1, D3): a figure melody whose card listens to

@@ -1,0 +1,273 @@
+#if UNITY_EDITOR
+// V7x (MGP-BASS-ANSWER-1) — the bass answers the voice
+// (Documentation~/research/2026-12-01-v7x-pruebas/decisiones.md).
+//   1. Pure planner (BassAnswerPlanner, port of answer.js; the full parity is the
+//      dotnet harness in …/2026-12-01-v7x-pruebas/paridad/, 3,780 cases).
+//   2. The prepass: which melody cards leave turns.
+//   3. Orchestrator: no turns = the bass is byte-identical whatever its block says;
+//      turns + block Off = byte-identical; turns + block On = the bass answers in
+//      bars 3–4 of each phrase and bars 1–2 keep the card's notes. Deterministic.
+//   4. V7x on the melody side: the pushed note takes its attack.
+
+using System.Collections.Generic;
+using System.Linq;
+using Melanchall.DryWetMidi.Core;
+using Melanchall.DryWetMidi.Interaction;
+using MidiGenPlay;
+using MidiGenPlay.Composition;
+using NUnit.Framework;
+using UnityEngine;
+using static MidiGenPlay.MusicTheory.MusicTheory;
+using BA = MidiGenPlay.Composition.BassAnswerPlanner;
+using L = MidiGenPlay.Composition.MelodyListenPlanner;
+
+namespace MidiGenPlay.Tests.Editor
+{
+public class BassAnswerTests
+{
+    // ------------------------------------------------------------------
+    // 1. planner
+    // ------------------------------------------------------------------
+
+    /// <summary>One whole note per bar on the root (C2 = 36), C major / A minor alternating.</summary>
+    private static (List<BA.BNote> notes, BA.Context ctx) WholeNotes(int bars)
+    {
+        var notes = new List<BA.BNote>();
+        var ctx = new BA.Context { bpb = 4, len = bars * 4 };
+        for (int b = 0; b < bars; b++)
+        {
+            bool minor = b % 2 == 1;
+            int root = minor ? 45 : 36;
+            notes.Add(new BA.BNote { s = b * 4, d = 4, m = root, v = 96, src = b });
+            ctx.chords.Add(new BA.Chord { start = b * 4, root = root, third = minor ? 3 : 4, fifth = 7, pc = root % 12 });
+        }
+        return (notes, ctx);
+    }
+
+    [Test]
+    public void Arch_AnswersInBarsThreeAndFour_AndLeavesTheRest()
+    {
+        var (notes, ctx) = WholeNotes(8);
+        var r = BA.Answer(notes, ctx, BA.Options.Default);
+        var card = r.Where(n => !n.ans).ToList();
+        var ans = r.Where(n => n.ans).ToList();
+        Assert.That(card.Select(n => n.s), Is.EqualTo(new double[] { 0, 4, 16, 20 }), "bars 1–2 of each phrase keep the card's note");
+        Assert.That(card.All(n => n.d == 4 && n.v == 96), Is.True);
+        Assert.That(ans.Count, Is.EqualTo(32), "eight eighths in each of the four answer bars");
+        Assert.That(ans.All(n => (int)System.Math.Floor(n.s / 4 + 1e-9) % 4 >= 2), Is.True);
+        // bar 3 (C major, root 36): root, 3rd, 5th, octave, 5th, 3rd, root, 5th below
+        Assert.That(ans.Take(8).Select(n => n.m), Is.EqualTo(new[] { 36, 40, 43, 48, 43, 40, 36, 31 }));
+        // bar 4 (A minor, root 45): the minor third
+        Assert.That(ans.Skip(8).Take(8).Select(n => n.m), Is.EqualTo(new[] { 45, 48, 52, 57, 52, 48, 45, 40 }));
+        Assert.That(ans.Take(2).Select(n => n.v), Is.EqualTo(new[] { 100, 84 }), "on the beat / off the beat");
+    }
+
+    [Test]
+    public void Walk_ApproachesTheNextRootByAHalfStep()
+    {
+        var (notes, ctx) = WholeNotes(8);
+        var o = BA.Options.Default; o.phrase = BA.Phrase.Walk;
+        var ans = BA.Answer(notes, ctx, o).Where(n => n.ans).ToList();
+        Assert.That(ans.Count, Is.EqualTo(16), "quarters");
+        // bar 3 (C, 36) walks to A (45 folds to 33): root, 3rd, 5th, then a half step below A1
+        Assert.That(ans.Take(4).Select(n => n.m), Is.EqualTo(new[] { 36, 40, 43, 32 }));
+    }
+
+    [Test]
+    public void ACardNoteThatCrossesTheWindowIsCut()
+    {
+        var ctx = new BA.Context { bpb = 4, len = 16 };
+        ctx.chords.Add(new BA.Chord { start = 0, root = 36, third = 4, fifth = 7, pc = 0 });
+        var notes = new List<BA.BNote> { new BA.BNote { s = 0, d = 16, m = 36, v = 96, src = 0 } };
+        var r = BA.Answer(notes, ctx, BA.Options.Default);
+        var card = r.Single(n => !n.ans);
+        Assert.That(card.d, Is.EqualTo(8).Within(1e-9));
+        Assert.That(card.cut, Is.True);
+        Assert.That(r.Count(n => n.ans), Is.EqualTo(16));
+    }
+
+    [Test]
+    public void FirstBarOnly_YieldToFill_AndOctave()
+    {
+        var (notes, ctx) = WholeNotes(4);
+        var o = BA.Options.Default; o.bars = 1;
+        var r = BA.Answer(notes, ctx, o);
+        Assert.That(r.Where(n => n.ans).All(n => n.s >= 8 && n.s < 12), Is.True, "only bar 3");
+        Assert.That(r.Any(n => !n.ans && n.s == 12), Is.True, "bar 4 is the card's again");
+
+        o = BA.Options.Default; o.yieldFill = true;
+        ctx.fills.Add(new BA.Fill { s = 14, e = 16 });
+        Assert.That(BA.Answer(notes, ctx, o).Any(n => n.s >= 14), Is.False, "silent inside the fill");
+
+        o = BA.Options.Default; o.octave = 12;
+        Assert.That(BA.Answer(notes, ctx, o).First(n => n.ans).m, Is.EqualTo(48));
+    }
+
+    [Test]
+    public void WithAPush_TheAnswerPushesToo_AndTheCardsPushedNoteRules()
+    {
+        var (_, ctx) = WholeNotes(8);
+        // every change is pushed an eighth, except the first chord (as HarmonicRhythmPlanner)
+        for (int b = 1; b < 8; b++) ctx.plan.Add(new BA.Step { nominal = b * 4, at = b * 4 - 0.5, ant = 0.5 });
+        var notes = new List<BA.BNote>();
+        for (int b = 0; b < 8; b++)
+            notes.Add(new BA.BNote { s = b == 0 ? 0 : b * 4 - 0.5, d = 4, m = b % 2 == 1 ? 45 : 36, v = 96, src = b });
+        var r = BA.Answer(notes, ctx, BA.Options.Default);
+        var ans = r.Where(n => n.ans).ToList();
+        Assert.That(ans[0].s, Is.EqualTo(7.5).Within(1e-9), "the answer starts on the pushed change");
+        Assert.That(ans[0].push, Is.True);
+        Assert.That(ans.Any(n => System.Math.Abs(n.s - 8) < 1e-9), Is.False, "nothing re-strikes the 1");
+        Assert.That(ans.Any(n => n.s >= 15.5 - 1e-9 && n.s < 16), Is.False, "the window ends where the next chord sounds");
+        Assert.That(r.Any(n => !n.ans && System.Math.Abs(n.s - 15.5) < 1e-9), Is.True, "the card's pushed note into bar 5 stays");
+    }
+
+    [Test]
+    public void NotFourFour_ReturnsTheSameNotes()
+    {
+        var (notes, ctx) = WholeNotes(8);
+        ctx.bpb = 3;
+        var r = BA.Answer(notes, ctx, BA.Options.Default);
+        Assert.That(r.Select(n => (n.s, n.d, n.m, n.v)), Is.EqualTo(notes.Select(n => (n.s, n.d, n.m, n.v))));
+    }
+
+    // ------------------------------------------------------------------
+    // 2. the prepass
+    // ------------------------------------------------------------------
+
+    private static MelodyCardConfigSO Melody(bool listen, bool turns)
+    {
+        var c = ScriptableObject.CreateInstance<MelodyCardConfigSO>();
+        c.melodyMode = MelodyCardConfigSO.MelodyMode.Figure;
+        c.figureSeed = 7;
+        c.listen.mode = listen ? MelodyListenSettings.ListenMode.On : MelodyListenSettings.ListenMode.Off;
+        c.listen.turnsWithBass = turns;
+        return c;
+    }
+
+    private static BasslineCardConfigSO Bass(System.Action<BassAnswerSettings> tweak = null)
+    {
+        var c = ScriptableObject.CreateInstance<BasslineCardConfigSO>();
+        tweak?.Invoke(c.answer);
+        return c;
+    }
+
+    private static SongConfig.PartConfig PartWith(MelodyCardConfigSO melody, BasslineCardConfigSO bass)
+    {
+        var inst = Dbg1Fixtures.Instrument();
+        var prog = Dbg1Fixtures.Progression("V7xProg",
+            (ScaleDegree.Tonic, ChordQuality.Major), (ScaleDegree.Subdominant, ChordQuality.Major));
+        var part = Dbg1Fixtures.Part(
+            new SongConfig.PartConfig.TrackConfig
+            {
+                Role = TrackRole.Rhythm, MusicianId = "drummer", PercussionInstrument = Dbg1Fixtures.Kit(),
+                Parameters = new TrackParameters { Pattern = Dbg1Fixtures.DrumPattern("V7xDrums") },
+            },
+            Dbg1Fixtures.Track(TrackRole.Backing, inst, pattern: prog),
+            Dbg1Fixtures.Track(TrackRole.Bassline, inst, pattern: prog, style: bass, musicianId: "bassist"),
+            Dbg1Fixtures.Track(TrackRole.Melody, inst, style: melody, musicianId: "singer"));
+        part.Measures = 8;
+        return part;
+    }
+
+    [Test]
+    public void MelodyTurnsOf_OnlyAListeningFigureMelodyWithTurns()
+    {
+        Assert.That(SongOrchestrator.MelodyTurnsOf(PartWith(Melody(false, false), Bass())), Is.Null);
+        Assert.That(SongOrchestrator.MelodyTurnsOf(PartWith(Melody(true, false), Bass())), Is.Null);
+        Assert.That(SongOrchestrator.MelodyTurnsOf(PartWith(Melody(false, true), Bass())), Is.Null, "turns are inert while the mode is Off");
+        var proc = Melody(true, true); proc.melodyMode = MelodyCardConfigSO.MelodyMode.Procedural;
+        Assert.That(SongOrchestrator.MelodyTurnsOf(PartWith(proc, Bass())), Is.Null, "figure mode only");
+        var t = SongOrchestrator.MelodyTurnsOf(PartWith(Melody(true, true), Bass()));
+        Assert.That(t.HasValue, Is.True);
+        Assert.That((t.Value.phraseBars, t.Value.from, t.Value.bars), Is.EqualTo((4, 2, 2)));
+    }
+
+    // ------------------------------------------------------------------
+    // 3. orchestrator
+    // ------------------------------------------------------------------
+
+    private static PartRender Render(MelodyCardConfigSO melody, BasslineCardConfigSO bass)
+        => Dbg1Fixtures.Render(Dbg1Fixtures.OrchestratorWithRhythm(Dbg1Fixtures.Settings()), PartWith(melody, bass), null, seed: 7);
+
+    private static MidiFile BassStem(PartRender r) => r.stemsByMusician[new MusicianTrackKey("bassist", TrackRole.Bassline)];
+
+    private static List<(double s, double d, int m)> BassNotes(PartRender r)
+    {
+        var f = BassStem(r);
+        double tpq = ((TicksPerQuarterNoteTimeDivision)f.TimeDivision).TicksPerQuarterNote;
+        return f.GetNotes().OrderBy(n => n.Time).Select(n => (n.Time / tpq, n.Length / tpq, (int)n.NoteNumber)).ToList();
+    }
+
+    private static int BarInPhrase(double beat) => (int)System.Math.Floor(beat / 4 + 1e-9) % 4;
+
+    [Test]
+    public void NoTurns_TheBassIsByteIdentical_WhateverItsBlockSays()
+    {
+        var plain = Dbg1Fixtures.Fnv(BassStem(Render(Melody(false, false), Bass())));
+        Assert.That(Dbg1Fixtures.Fnv(BassStem(Render(Melody(false, false), Bass(a => a.mode = BassAnswerSettings.AnswerMode.Off)))), Is.EqualTo(plain));
+        Assert.That(Dbg1Fixtures.Fnv(BassStem(Render(Melody(false, false), Bass(a => { a.phrase = BA.Phrase.Walk; a.octaveUp = true; })))), Is.EqualTo(plain));
+        Assert.That(Dbg1Fixtures.Fnv(BassStem(Render(Melody(true, false), Bass()))), Is.EqualTo(plain), "a melody that listens without turns");
+        Assert.That(Dbg1Fixtures.Fnv(BassStem(Render(Melody(false, true), Bass()))), Is.EqualTo(plain), "turns while the melody's mode is Off");
+    }
+
+    [Test]
+    public void Turns_WithTheBlockOff_TheBassIsByteIdentical()
+    {
+        var plain = Dbg1Fixtures.Fnv(BassStem(Render(Melody(false, false), Bass())));
+        var off = Render(Melody(true, true), Bass(a => a.mode = BassAnswerSettings.AnswerMode.Off));
+        Assert.That(Dbg1Fixtures.Fnv(BassStem(off)), Is.EqualTo(plain));
+    }
+
+    [Test]
+    public void Turns_TheBassAnswersInBarsThreeAndFour_Deterministic()
+    {
+        var card = BassNotes(Render(Melody(false, false), Bass()));
+        var r = Render(Melody(true, true), Bass());
+        var ans = BassNotes(r);
+        Assert.That(ans.Where(n => BarInPhrase(n.s) < 2), Is.EqualTo(card.Where(n => BarInPhrase(n.s) < 2)),
+            "bars 1–2 of each phrase keep the card's notes");
+        var inWindow = ans.Where(n => BarInPhrase(n.s) >= 2).ToList();
+        Assert.That(inWindow.Count, Is.EqualTo(32), "the arch: eight eighths in each of the four answer bars");
+        Assert.That(inWindow.Select(n => n.s), Is.EqualTo(Enumerable.Range(0, 32).Select(i => (i < 16 ? 8 : 24) + (i % 16) * 0.5)));
+        Assert.That(Dbg1Fixtures.Fnv(BassStem(Render(Melody(true, true), Bass()))), Is.EqualTo(Dbg1Fixtures.Fnv(BassStem(r))), "determinism");
+    }
+
+    [Test]
+    public void Turns_WalkAndFirstBarOnly()
+    {
+        var walk = BassNotes(Render(Melody(true, true), Bass(a => a.phrase = BA.Phrase.Walk)));
+        Assert.That(walk.Count(n => BarInPhrase(n.s) >= 2), Is.EqualTo(16), "quarters in bars 3–4");
+        var card = BassNotes(Render(Melody(false, false), Bass()));
+        var first = BassNotes(Render(Melody(true, true), Bass(a => a.length = BassAnswerSettings.AnswerLength.FirstBar)));
+        Assert.That(first.Count(n => BarInPhrase(n.s) == 2), Is.EqualTo(16), "the arch in bar 3 of both phrases");
+        Assert.That(first.Where(n => BarInPhrase(n.s) == 3), Is.EqualTo(card.Where(n => BarInPhrase(n.s) == 3)), "bar 4 is the card's");
+    }
+
+    // ------------------------------------------------------------------
+    // 4. the attack on the pushes (melody side of V7x)
+    // ------------------------------------------------------------------
+
+    [Test]
+    public void PushAttack_RaisesThePushedNote_AndTheGapCutsThePrevious()
+    {
+        var notes = new List<L.LNote>();
+        for (int i = 0; i < 8; i++) notes.Add(new L.LNote { s = i, d = 1, m = 60 + i % 5, v = 90, bar = i / 4, src = i });
+        var band = new L.Band { plan = { new L.Step { nominal = 4, at = 3.5, ant = 0.5 } } };
+        var o = L.Options.Default; o.push = true; o.pushAttack = 12;
+        var r = L.Listen(notes, band, o);
+        var pushed = r.Single(x => System.Math.Abs(x.s - 3.5) < 1e-9);
+        Assert.That(pushed.v, Is.EqualTo(102));
+        Assert.That(pushed.atk, Is.True);
+        Assert.That(r.Where(x => x != pushed).All(x => x.v == 90), Is.True, "only the pushed note");
+        Assert.That(r.Single(x => x.s == 3).d, Is.EqualTo(0.5).Within(1e-9));
+
+        o.pushGap = 0.25;
+        r = L.Listen(notes, band, o);
+        Assert.That(r.Single(x => x.s == 3).d, Is.EqualTo(0.25).Within(1e-9), "a sixteenth of silence before the push");
+
+        o.pushAttack = 60; o.pushGap = 0;
+        Assert.That(L.Listen(notes, band, o).Single(x => System.Math.Abs(x.s - 3.5) < 1e-9).v, Is.EqualTo(127), "capped");
+    }
+}
+}
+#endif

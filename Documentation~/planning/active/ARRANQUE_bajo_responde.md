@@ -2,7 +2,21 @@
 
 Prompt de arranque de la fila **V7x** de `Sesiones_MidiGenPlay.md`. Escrito el 2026-12-01 al cerrar V7. Es planificación, no autoridad: manda el SSoT y el código.
 
-## Pegar en la sesión nueva
+## Estado (2026-12-01, sesión 1)
+
+Hecho: **página de oído** (https://claude.ai/artifact/9rr5evRK8amWUoqn9t9p1w, 21 casos) y **código** con las recomendaciones (`research/2026-12-01-v7x-pruebas/decisiones.md`). Compila fuera de Unity (paquete, tests, ALWTTT); paridad JS = C# completa. **Sin verificar:** la suite de EditMode y cualquier render en Unity.
+
+Para seguir, pegar:
+
+> Lee `Documentation~/planning/active/ARRANQUE_bajo_responde.md` y `research/2026-12-01-v7x-pruebas/decisiones.md`. V7x, sesión 2: (1) pego los resultados de la página de oído (`V7X-PRUEBAS`): guárdalos en `resultados-<fecha>.md` y ajusta los valores por defecto (frase del bajo, `pushAttack`, `pushBreath`, `yieldToFills`); (2) corro la suite en Unity y te digo qué falla; (3) batería en el juego (`research/2026-12-01-v7x-pruebas/juego.json`, 18 pruebas); (4) SSoT (Bass, Melody §7.4, Orquestación §5.7), `CURRENT_STATE.md` y las cartas de Zig por MUSICA-1.
+
+Lo que Claudio tiene que hacer antes:
+
+1. Oír la página (con una voz de Zig en los casos L–O y en las cartas) y pulsar «Copiar resultados».
+2. En Unity (ALWTTT): dejar que compile y correr la suite de EditMode (`BassAnswerTests`, `MelodyListenTests` y el resto).
+3. Banco de cartas ▸ Test battery ▸ Load battery… → `juego.json` de la carpeta de V7x.
+
+## Pegar en la sesión nueva (texto original, sesión 1)
 
 > Lee y sigue `Documentation~/planning/active/ARRANQUE_bajo_responde.md`. Modo IMPLEMENTATION. V7 está cerrada (la melodía escucha a la banda; Melody SSoT §7.4). Esta sesión: el bajo toma los compases 3–4 cuando la voz calla (`turnsWithBass`), más tres cosas pequeñas de la batería de V7: ataque en los empujes, borrar `reinforce` y proponer qué cartas de Zig encienden la escucha. Antes de decidir, `research/2026-11-30-v7-pruebas/resultados-juego-2026-12-01.md`. Primero la página de oído (A/B por casos), luego el código.
 
