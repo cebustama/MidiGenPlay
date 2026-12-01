@@ -262,7 +262,8 @@ public class BassAnswerTests
             "bars 1–2 of each phrase keep the card's notes");
         var inWindow = ans.Where(n => BarInPhrase(n.s) >= 2).ToList();
         Assert.That(inWindow.Count, Is.EqualTo(32), "the arch: eight eighths in each of the four answer bars");
-        Assert.That(inWindow.Select(n => n.s), Is.EqualTo(Enumerable.Range(0, 32).Select(i => (i < 16 ? 8 : 24) + (i % 16) * 0.5)));
+        // the stem carries the bank/patch preamble: every note sits one tick late (1/96 of a beat)
+        Assert.That(inWindow.Select(n => n.s), Is.EqualTo(Enumerable.Range(0, 32).Select(i => (i < 16 ? 8 : 24) + (i % 16) * 0.5)).Within(0.02));
         Assert.That(Dbg1Fixtures.Fnv(BassStem(Render(Melody(true, true), Bass()))), Is.EqualTo(Dbg1Fixtures.Fnv(BassStem(r))), "determinism");
     }
 

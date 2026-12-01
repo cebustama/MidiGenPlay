@@ -49,7 +49,7 @@ namespace MidiGenPlay.Composition
                  "notes are 16 lower). In Phrases and Echo, what exceeds 100 is added " +
                  "to each note.")]
         [Range(40, 127)]
-        public int velocity = 110;
+        public int velocity = 120;
 
         public bool IsActive => mode == AnswerMode.On;
 

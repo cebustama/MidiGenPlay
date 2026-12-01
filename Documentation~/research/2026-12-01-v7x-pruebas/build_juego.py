@@ -10,7 +10,7 @@ LIS_OFF = {
     "anticipateKick": "Off", "dodgeSnare": "0", "pushWithBand": "Off", "pushAttack": "0", "pushBreath": "0",
     "bandHits": "Ignore", "shortUnison": "1", "turnsWithBass": "0",
 }
-ANS_OFF = {"mode": "Off", "phrase": "Arch", "length": "BothBars", "octave": "Same", "fills": "Play", "velocity": "110"}
+ANS_OFF = {"mode": "Off", "phrase": "Arch", "length": "BothBars", "octave": "Same", "fills": "Play", "velocity": "120"}
 
 def lis(tokens):
     d = dict(LIS_OFF)
