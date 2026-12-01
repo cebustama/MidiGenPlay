@@ -6,6 +6,12 @@ Prompt de arranque de la fila **V7x** de `Sesiones_MidiGenPlay.md`. Escrito el 2
 
 > Lee y sigue `Documentation~/planning/active/ARRANQUE_bajo_responde.md`. Modo IMPLEMENTATION. V7 está cerrada (la melodía escucha a la banda; Melody SSoT §7.4). Esta sesión: el bajo toma los compases 3–4 cuando la voz calla (`turnsWithBass`), más tres cosas pequeñas de la batería de V7: ataque en los empujes, borrar `reinforce` y proponer qué cartas de Zig encienden la escucha. Antes de decidir, `research/2026-11-30-v7-pruebas/resultados-juego-2026-12-01.md`. Primero la página de oído (A/B por casos), luego el código.
 
+## Cuándo (propuesta del 2026-12-01, la decide Claudio)
+
+- **V7x: mié 2 o jue 3-dic**, como sesión extra junto a COMBOS-VER-1, para que la escucha y los turnos entren en el **build 0.11.2 del vie 4** y Matías los oiga. Congelación el mar 8 (S12): después, nada nuevo hasta la prueba del 11.
+- **Entrar al juego:** en la misma sesión, el lado de ALWTTT (encender `listen` en las cartas de Zig que ganen y, si toca, la opción del bajo en las de Conito), con un smoke en el gig. Si no cabe antes del vie 4, V7x espera a después del 18-dic.
+- **FIG-VAR y V7c:** después de la apertura suave del 18-dic.
+
 ## Qué es, en una frase
 
 Cuando la voz calla en los compases 3–4 de cada frase, el bajo contesta con una frase propia: el *call and response* que Claudio pidió para la demo («esto TIENE que estar en el demo»; prueba 14 de la batería: «invita la respuesta»).

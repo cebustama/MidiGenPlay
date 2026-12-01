@@ -78,7 +78,8 @@
   the chord where it sounds when the band pushes. A listening melody composes in a new PASS 1c.
   - Off and On-with-nothing-to-hear are byte-identical (11 tests). Code `ab54289`.
   - ALWTTT: stem key `|rx:`/`|bx:`/`|hr:` for the melody; Card Bench `listen=` and `lis.*`.
-  - In-game battery with Zig's voice: 10 ✓ 5 ~ 0 ✗. Not on in any game card yet.
+  - In-game battery with Zig's voice: 10 ✓ 5 ~ 0 ✗. Suite green (Claudio, 2026-12-01). Not on in any
+    game card yet.
   - Detail: Melody SSoT §7.4, Orchestration §5.7, `research/2026-11-30-v7-pruebas/`.
     Next: V7x (the bass answers in bars 3–4).
 

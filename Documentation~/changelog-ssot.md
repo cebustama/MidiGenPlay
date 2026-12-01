@@ -9,7 +9,7 @@ From `planning/active/ARRANQUE_melodia_escucha.md`. Decisions in `research/2026-
 - **PASS 1c** for a listening figure melody (`SongOrchestrator.ComposesInPass1c`). Orchestration §5.7.
 - **ALWTTT.** Melody stem key `|rx:` + `|bx:` (listening) and `|hr:` (figure); Card Bench `listen=` / `lis.<field>=`; battery `juego.json`.
 - **Listening.** Ear page 21 ✓ 2 ~ 1 ✗; in-game battery with Zig's voice 10 ✓ 5 ~ 0 ✗ (`resultados-juego-2026-12-01.md`).
-- **Tests:** `MelodyListenTests` (11).
+- **Tests:** `MelodyListenTests` (11). Suite green (Claudio, 2026-12-01).
 - **Known limits.** The bass does not answer in bars 3–4 yet (V7x); procedural melodies (Finisher solos) do not listen; `reinforce`, `holdOnCrash` and `dodgeSnare` are not heard with the voice.
 
 ## 2026-11-30 — WH-1d: the drums mark the harmonic-rhythm push
