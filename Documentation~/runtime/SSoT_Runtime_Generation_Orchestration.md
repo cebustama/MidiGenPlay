@@ -396,15 +396,34 @@ say about mode, turns and echo, and keeps every other field of those blocks.
 | `Independent` | no | no | — |
 | `Listening` | yes | no | — |
 | `Conversation` | yes | yes | On, the card's phrase (Echo becomes Arch) |
-| `Echo` | yes | yes | On, Echo (the bass composes in 1d) |
+| `Echo` | yes | yes | On, a whole Echo (the bass composes in 1d) |
+
+**Floors (MGP-BAND-CONNECTION-2, 2026-12-02).** `AtLeastListening`,
+`AtLeastConversation` and `AtLeastEcho` are the same three steps as a floor: the
+level only adds to what the cards already do. A card that listens, leaves turns
+or echoes keeps doing it under a lower floor (the block is returned as it is, same
+object); a card that does not is raised to the step. `Independent` has no floor
+(it would be `ByCards`). A game sends floors, so a card the player earned never
+plays worse; benches and tests use the commands. `BandConnectionLevels.Floor(step)`
+maps 1..3 to the floors and `IsFloor()` tells them apart.
+
+**The level's echo is whole.** At `Echo`, and at `AtLeastEcho` when the card does
+not echo by itself, the answer block is forced to both bars and to play over the
+drum fill (`length = BothBars`, `fills = Play`): an echo cut by the fill does not
+read as an echo (heard in a gig, 2026-12-02). A card that echoes on its own
+(`ByCards`, or under a floor) keeps its own `length` and `fills`.
 
 It reaches `MelodyTurnsOf`, `ComposesInPass1c` / `1d`, `MelodyTrackComposer`
 (`MelodyCardConfigSO.ListenAt`) and `BassTrackComposer`
 (`BassAnswerSettings.At`). It does not touch what the bass and the chords hear
 of the drums (Accent Follow), nor procedural melodies. **Host duty:** a host
 that sets a level other than `ByCards` must add it to the cache keys of the
-Melody and Bassline stems; ALWTTT sets it only from the Card Bench today
-(`bench conn=`), which does not cache.
+Melody and Bassline stems, and recompose a part whose level changed even when
+its cards did not. ALWTTT does both since CONEXION-1 (2026-12-02):
+`SongConfigBuilder.ConnectionLevel()` is its single decision point (today only
+the F5 override `conexion.nivel`; the hand → floor rule will land there), the
+stems carry `|cx:N`, and `CompositionSession` invalidates the stored loop when
+the level moved. The Card Bench always renders with its own column's level.
 
 **Accent claims (MGP-COMP-ACCENT-1, D10).** A follower that strikes NEW hits
 on drum accents (Backing, Bassline) publishes the instants it took through the

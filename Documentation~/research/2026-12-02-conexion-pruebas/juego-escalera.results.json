@@ -1,0 +1,65 @@
+{
+    "id": "CONEXION-ESCALERA",
+    "items": [
+        {
+            "n": 1,
+            "v": "~",
+            "note": "No se notan los respiros"
+        },
+        {
+            "n": 2,
+            "v": "✓",
+            "note": "Maravilloso. Más de esto."
+        },
+        {
+            "n": 3,
+            "v": "✓",
+            "note": "Si, creo que funciona como peldaño de conexión"
+        },
+        {
+            "n": 4,
+            "v": "✓",
+            "note": "Me gusta más, pero la diferencia es sutil. Me parece importante estudiar cómo podemos mejorar la voz de Ziggy con los parámetros de Pink Trombone."
+        },
+        {
+            "n": 5,
+            "v": "✓",
+            "note": "De esto se trata. Más de esto."
+        },
+        {
+            "n": 6,
+            "v": "✗",
+            "note": "En este caso no siento que suba, siento que baja, porque la melodía es plana y por lo tanto el bajo también"
+        },
+        {
+            "n": 7,
+            "v": "✓",
+            "note": "100% B"
+        },
+        {
+            "n": 8,
+            "v": "✓",
+            "note": "B all the way"
+        },
+        {
+            "n": 9,
+            "v": "~",
+            "note": "Si funciona, pero creo que así de lento es mejor no callar para los fills, o se siente mucho el silencio"
+        },
+        {
+            "n": 10,
+            "v": "✓",
+            "note": "Si. Más de esto."
+        },
+        {
+            "n": 11,
+            "v": "✓",
+            "note": "YEAH"
+        },
+        {
+            "n": 12,
+            "v": "✓",
+            "note": "Suena un poco a enredo, pero no está mal. El grito no me convence, me gustaría mejorar los perfiles de Zig"
+        }
+    ]
+}

@@ -32,6 +32,31 @@ namespace MidiGenPlay.Composition
         Conversation = 3,
         /// <summary>Turns: the bass answers echoing the voice.</summary>
         Echo = 4,
+
+        // MGP-BAND-CONNECTION-2 (CONEXION-1, D3 = floor). The same three steps as a FLOOR
+        // instead of a command: the level only adds to what the cards already do. A card
+        // that listens, leaves turns or echoes keeps doing it at a lower floor; a card
+        // that does not is raised to the step. What a game should send (a card the player
+        // earned never plays worse); the command levels above are for benches and tests.
+        /// <summary>Floor: the melody listens (its card's turns are kept).</summary>
+        AtLeastListening = 5,
+        /// <summary>Floor: turns, and the bass answers (a card that echoes keeps its echo).</summary>
+        AtLeastConversation = 6,
+        /// <summary>Floor: turns, and the bass answers echoing the voice (same as Echo).</summary>
+        AtLeastEcho = 7,
+    }
+
+    public static class BandConnectionLevels
+    {
+        /// <summary>True for the floor levels (AtLeast…): the cards are never lowered.</summary>
+        public static bool IsFloor(this BandConnection level) => level >= BandConnection.AtLeastListening;
+
+        /// <summary>The floor that matches a step 1..3 (Listening, Conversation, Echo);
+        /// anything else = ByCards.</summary>
+        public static BandConnection Floor(int step) =>
+            step == 1 ? BandConnection.AtLeastListening :
+            step == 2 ? BandConnection.AtLeastConversation :
+            step >= 3 ? BandConnection.AtLeastEcho : BandConnection.ByCards;
     }
 
     [Serializable]

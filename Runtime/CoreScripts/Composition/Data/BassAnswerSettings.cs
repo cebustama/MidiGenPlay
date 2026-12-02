@@ -59,13 +59,23 @@ namespace MidiGenPlay.Composition
 
         /// <summary>MGP-BAND-CONNECTION-1: the block that rules at this connection level.
         /// Conversation = On with the card's phrase (Echo becomes Arch); Echo = On with
-        /// Echo; any other level = this block (same object).</summary>
+        /// a WHOLE Echo (both bars, playing over the fill); any other level = this block
+        /// (same object).</summary>
         public BassAnswerSettings At(BandConnection level)
         {
-            if (level != BandConnection.Conversation && level != BandConnection.Echo) return this;
+            // MGP-BAND-CONNECTION-2: a floor never lowers the card. An answer that is
+            // already On stays as it is under AtLeastConversation (its Echo included).
+            if (level == BandConnection.AtLeastConversation && IsActive) return this;
+            bool echo = level == BandConnection.Echo || level == BandConnection.AtLeastEcho;
+            if (!echo && level != BandConnection.Conversation && level != BandConnection.AtLeastConversation) return this;
+            // a floor keeps a card that already echoes exactly as it is.
+            if (level == BandConnection.AtLeastEcho && IsActive && phrase == BassAnswerPlanner.Phrase.Echo) return this;
             var c = (BassAnswerSettings)MemberwiseClone();
             c.mode = AnswerMode.On;
-            c.phrase = level == BandConnection.Echo ? BassAnswerPlanner.Phrase.Echo
+            // CONEXION-1 (gig, 2026-12-02): an echo cut by the fill does not read as an
+            // echo. When the LEVEL asks for it, the echo is whole: both bars, over the fill.
+            if (echo) { c.fills = BassAnswerPlanner.FillMode.Play; c.length = AnswerLength.BothBars; }
+            c.phrase = echo ? BassAnswerPlanner.Phrase.Echo
                      : phrase == BassAnswerPlanner.Phrase.Echo ? BassAnswerPlanner.Phrase.Arch : phrase;
             return c;
         }

@@ -27,6 +27,25 @@ Cada nivel es una combinación de lo que ya existe en `AccentFollowSettings`, sa
 
 V7x dejó un nivel como dato para **voz y bajo**: `PartConfig.Connection` (independientes, se escuchan, conversación con frases propias, eco). No toca Accent Follow ni el ritmo armónico: extender el mismo dato a batería, acordes y bajo es lo que queda de esta idea. Claudio añadió una segunda dimensión, el **protagonismo** (nivel de pista), que se cruza con la conexión. Ver `ARRANQUE_niveles_de_conexion.md`.
 
+## Las tres dimensiones de la composición (Claudio, 2026-12-02)
+
+«Es importante tener en mira el objetivo desde el comienzo del diseño.»
+
+| Dimensión | De quién es | Qué mueve en la música | Estado |
+| --- | --- | --- | --- |
+| **Protagonismo** | De cada músico (nivel 1–3, ALWTTT NIVELES-1) | Cuánto destaca su parte: densidad, registro, volumen, fills, solos | Existe en el juego; aún no cambia la música |
+| **Conexión** | Del combo activado (la mano: la combinación exacta de roles que suena) | Cuánto se escuchan: acentos, empujes, turnos, eco | Voz y bajo hechos; el resto, rebanada 3 (`ARRANQUE_conexion_rebanada3.md`) |
+| **Estilo** | De la canción (jazz, funk, rock, bossa…) | El vocabulario: patrones, frases, swing, figuras | Implícito en cada carta; no es un dato (I1 de la cola) |
+
+Consecuencias de diseño (lectura del agente, aceptada como dirección):
+
+- **El protagonismo le da dirección a la conexión:** pregunta quien más protagonismo tiene. El eco pide las dos altas: con una melodía plana el eco baja (prueba 6 de `CONEXION-ESCALERA`, ✗).
+- **El estilo pone el vocabulario y el nivel elige cuánto se usa.** Por eso el nivel resuelve una tabla que un estilo podrá sustituir, no valores fijos en el código; y por eso el juego manda pisos (la carta, que hoy lleva el estilo, nunca empeora).
+- **Las pruebas no se multiplican:** cada eje toca ajustes distintos; se prueba cada uno por separado y unas pocas esquinas.
+- Una sola cifra por loop basta para la conexión, porque la mano es exacta: cada músico presente la traduce a sus propios ajustes.
+
+Resultados de oído de la escalera para toda la banda: `research/2026-12-02-conexion-pruebas/resultados-2026-12-02.md`.
+
 ## Conexiones
 
 - ALWTTT: el combo **SECCIÓN RÍTMICA** (COMBOS-1) podría subir el nivel de coordinación del bajo y la batería; la química entre personajes, también.

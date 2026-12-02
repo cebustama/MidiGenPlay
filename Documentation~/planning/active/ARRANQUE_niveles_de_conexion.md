@@ -1,5 +1,7 @@
 # ARRANQUE · CONEXION-1: los niveles de conexión llegan al juego
 
+> **Hecho (2026-12-02).** D1–D5 decididas y las rebanadas 1 y 2 cerradas. Lo que sigue está en [`ARRANQUE_conexion_rebanada3.md`](ARRANQUE_conexion_rebanada3.md). Este archivo queda como registro de las decisiones de partida.
+
 Planificación, no autoridad. Escrito el 2026-12-01 al cerrar V7x. Sesión entre proyectos: el paquete (MidiGenPlay) ya tiene el parámetro; falta oírlo y que ALWTTT lo fije.
 
 ## De dónde viene

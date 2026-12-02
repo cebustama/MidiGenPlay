@@ -364,6 +364,10 @@ public class BassAnswerTests
         Assert.That(a.At(BandConnection.Conversation).phrase, Is.EqualTo(BA.Phrase.Arch), "own phrases: Echo becomes Arch");
         Assert.That(a.At(BandConnection.Echo).phrase, Is.EqualTo(BA.Phrase.Echo));
         Assert.That(a.At(BandConnection.Echo).velocity, Is.EqualTo(99), "every other field is the card's");
+        var cut = new BassAnswerSettings { fills = BA.FillMode.Rest, length = BassAnswerSettings.AnswerLength.FirstBar };
+        Assert.That(cut.At(BandConnection.Echo).fills, Is.EqualTo(BA.FillMode.Play), "the level's echo is whole");
+        Assert.That(cut.At(BandConnection.AtLeastEcho).length, Is.EqualTo(BassAnswerSettings.AnswerLength.BothBars));
+        Assert.That(cut.At(BandConnection.Conversation).fills, Is.EqualTo(BA.FillMode.Rest), "own phrases keep the card's fill");
         Assert.That(a.IsActive, Is.False, "the card is never written");
 
         var part = PartWith(Melody(false, false), Bass());
@@ -393,11 +397,65 @@ public class BassAnswerTests
         Assert.That(StemsAt(BandConnection.Conversation, Melody(false, false), Bass()),
             Is.EqualTo(StemsAt(BandConnection.ByCards, Melody(true, true), Bass())));
         Assert.That(StemsAt(BandConnection.Echo, Melody(false, false), Bass()),
-            Is.EqualTo(StemsAt(BandConnection.ByCards, Melody(true, true), Bass(a => a.phrase = BA.Phrase.Echo))));
+            Is.EqualTo(StemsAt(BandConnection.ByCards, Melody(true, true), Bass(a =>
+            {   // the level's echo is whole: both bars, over the fill
+                a.phrase = BA.Phrase.Echo; a.fills = BA.FillMode.Play; a.length = BassAnswerSettings.AnswerLength.BothBars;
+            }))));
         // and the levels that change the turns are different songs on the same cards
         var three = new[] { BandConnection.Independent, BandConnection.Conversation, BandConnection.Echo }
             .Select(l => StemsAt(l, Melody(false, false), Bass())).Distinct().Count();
         Assert.That(three, Is.EqualTo(3));
+    }
+
+    // MGP-BAND-CONNECTION-2 (CONEXION-1, D3 = floor): the AtLeast… levels only add.
+    [Test]
+    public void Connection_FloorsOnlyAdd()
+    {
+        var turns = Melody(true, true);
+        Assert.That(turns.ListenAt(BandConnection.AtLeastListening), Is.SameAs(turns.listen), "a card with turns keeps them");
+        Assert.That(turns.ListenAt(BandConnection.AtLeastConversation), Is.SameAs(turns.listen));
+        var listens = Melody(true, false);
+        Assert.That(listens.ListenAt(BandConnection.AtLeastListening), Is.SameAs(listens.listen));
+        Assert.That(listens.ListenAt(BandConnection.AtLeastConversation).turnsWithBass, Is.True);
+        Assert.That(listens.listen.turnsWithBass, Is.False, "the card is never written");
+        var off = Melody(false, true);
+        Assert.That(off.ListenAt(BandConnection.AtLeastListening).IsActive, Is.True);
+        Assert.That(off.ListenAt(BandConnection.AtLeastListening).turnsWithBass, Is.False, "turns of a block that is Off do not count");
+        Assert.That(off.ListenAt(BandConnection.AtLeastEcho).turnsWithBass, Is.True);
+
+        var echo = new BassAnswerSettings { phrase = BA.Phrase.Echo };
+        Assert.That(echo.At(BandConnection.AtLeastListening), Is.SameAs(echo));
+        Assert.That(echo.At(BandConnection.AtLeastConversation), Is.SameAs(echo), "a card that echoes keeps its echo");
+        Assert.That(echo.At(BandConnection.Conversation).phrase, Is.EqualTo(BA.Phrase.Arch), "the command still lowers it");
+        var mute = new BassAnswerSettings { mode = BassAnswerSettings.AnswerMode.Off, phrase = BA.Phrase.Walk };
+        Assert.That(mute.At(BandConnection.AtLeastConversation).IsActive, Is.True);
+        Assert.That(mute.At(BandConnection.AtLeastConversation).phrase, Is.EqualTo(BA.Phrase.Walk));
+        Assert.That(mute.At(BandConnection.AtLeastEcho).phrase, Is.EqualTo(BA.Phrase.Echo));
+        Assert.That(mute.IsActive, Is.False, "the card is never written");
+
+        Assert.That(BandConnection.AtLeastEcho.IsFloor(), Is.True);
+        Assert.That(BandConnection.Echo.IsFloor(), Is.False);
+        Assert.That(BandConnectionLevels.Floor(0), Is.EqualTo(BandConnection.ByCards));
+        Assert.That(BandConnectionLevels.Floor(2), Is.EqualTo(BandConnection.AtLeastConversation));
+    }
+
+    [Test]
+    public void Connection_AFloorNeverLowersTheCards()
+    {
+        // cards that already converse with an echo: every floor is the cards
+        var byCards = StemsAt(BandConnection.ByCards, Melody(true, true), Bass(a => a.phrase = BA.Phrase.Echo));
+        foreach (var f in new[] { BandConnection.AtLeastListening, BandConnection.AtLeastConversation, BandConnection.AtLeastEcho })
+            Assert.That(StemsAt(f, Melody(true, true), Bass(a => a.phrase = BA.Phrase.Echo)), Is.EqualTo(byCards), f.ToString());
+        // plain cards: each floor is its command
+        Assert.That(StemsAt(BandConnection.AtLeastListening, Melody(false, false), Bass()),
+            Is.EqualTo(StemsAt(BandConnection.Listening, Melody(false, false), Bass())));
+        Assert.That(StemsAt(BandConnection.AtLeastConversation, Melody(false, false), Bass()),
+            Is.EqualTo(StemsAt(BandConnection.Conversation, Melody(false, false), Bass())));
+        Assert.That(StemsAt(BandConnection.AtLeastEcho, Melody(false, false), Bass()),
+            Is.EqualTo(StemsAt(BandConnection.Echo, Melody(false, false), Bass())));
+        // where command and floor part: the command takes the turns away, the floor keeps them
+        Assert.That(StemsAt(BandConnection.AtLeastListening, Melody(true, true), Bass()),
+            Is.Not.EqualTo(StemsAt(BandConnection.Listening, Melody(true, true), Bass())));
     }
 }
 }

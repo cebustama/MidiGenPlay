@@ -67,6 +67,14 @@ namespace MidiGenPlay.Composition
             {
                 case BandConnection.ByCards: return listen != null && listen.IsActive ? listen : null;
                 case BandConnection.Independent: return null;
+                // MGP-BAND-CONNECTION-2: floors only add. A card that already listens
+                // keeps its block (same object) unless the floor asks for turns it lacks.
+                case BandConnection.AtLeastListening:
+                    return listen != null && listen.IsActive ? listen : (listen ?? new MelodyListenSettings()).Forced(false);
+                case BandConnection.AtLeastConversation:
+                case BandConnection.AtLeastEcho:
+                    return listen != null && listen.IsActive && listen.turnsWithBass
+                        ? listen : (listen ?? new MelodyListenSettings()).Forced(true);
                 default: return (listen ?? new MelodyListenSettings()).Forced(level >= BandConnection.Conversation);
             }
         }

@@ -70,6 +70,24 @@
 
 ## Just completed
 
+- **CONEXION-1, slices 1 and 2: connection floors and the ladder for the whole band
+  (MGP-BAND-CONNECTION-2), 2026-12-02.** Suite green (Claudio) before the last two changes
+  below; heard in the Card Bench and in a real gig.
+  - **Floors.** `BandConnection.AtLeastListening / AtLeastConversation / AtLeastEcho`: the level
+    only adds to what the cards do (`MelodyCardConfigSO.ListenAt`, `BassAnswerSettings.At`,
+    `BasslineCardConfigSO.EchoesVoice`). Commands (0-3) unchanged. `BandConnectionLevels.Floor`
+    / `IsFloor`. Tests `Connection_FloorsOnlyAdd`, `Connection_AFloorNeverLowersTheCards`.
+  - **The level's echo is whole:** both bars, over the drum fill. A card that echoes on its own
+    keeps its settings. Authority: Orchestration §5.7. Heard in a gig; **suite not re-run after
+    this change.**
+  - **Host (ALWTTT).** F5 `conexion.nivel`, stem keys with `|cx:N`, the stored loop is
+    recomposed when the level changes. Host duty of §5.7 fulfilled.
+  - **By ear.** `research/2026-12-02-conexion-pruebas/`: `CONEXION-ESCALERA` (voice + bass,
+    9 ok, 2 so-so, 1 no) and `CONEXION-BANDA` (bass, chords and drums set by hand, 9 ok, 2 so-so,
+    1 no). The push ladder works as designed; "reinforce" is not an audible step; level 3 of
+    accents needs new engine (exact unison, drum fill in the turn).
+  - **Not built:** the level still rules only voice and bass. Next: slice 3,
+    `planning/active/ARRANQUE_conexion_rebanada3.md`.
 - **V7x — the bass answers the voice (MGP-BASS-ANSWER-1) and the connection level
   (MGP-BAND-CONNECTION-1), 2026-12-01.** When a melody leaves turns, the bass answers in bars
   3–4 of each phrase (`BassAnswerPlanner`, port of `answer.js`, parity 8,100/8,100). Block

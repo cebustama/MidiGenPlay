@@ -1,0 +1,65 @@
+{
+    "id": "CONEXION-BANDA",
+    "items": [
+        {
+            "n": 1,
+            "v": "✗",
+            "note": "Hay diferencia pero demasiado, demasiado sutil. La noto pero porque se que existe, si no, no se nota."
+        },
+        {
+            "n": 2,
+            "v": "✓",
+            "note": "Si, aquí si se nota la diferencia y suena muy bien B."
+        },
+        {
+            "n": 3,
+            "v": "~",
+            "note": "No se nota mucho la diferencia"
+        },
+        {
+            "n": 4,
+            "v": "✓",
+            "note": "Muy muy bien. Más de esto."
+        },
+        {
+            "n": 5,
+            "v": "✓",
+            "note": "Maravilloso. Más de esto. Esto está muy bien. Por cierto, me gusta mucho la progresión."
+        },
+        {
+            "n": 6,
+            "v": "✓",
+            "note": "Está perfecto. La batería si suena protagonista, pero es la idea. Con más protagonismo, que destaque más."
+        },
+        {
+            "n": 7,
+            "v": "✓",
+            "note": "B es mejor. Nada muy especial."
+        },
+        {
+            "n": 8,
+            "v": "✓",
+            "note": "Si, se entiende. Muy bien, más de esto. Se nota conexión y protagonismo."
+        },
+        {
+            "n": 9,
+            "v": "~",
+            "note": "Suma, no satura, pero no se nota suficiente \"avance\" entre ellos."
+        },
+        {
+            "n": 10,
+            "v": "✓",
+            "note": "Si, excelente! Más de esto."
+        },
+        {
+            "n": 11,
+            "v": "✓",
+            "note": "Muy bien, me gusta mucho."
+        },
+        {
+            "n": 12,
+            "v": "✓",
+            "note": "Si, se siente como salto y está muy bien"
+        }
+    ]
+}

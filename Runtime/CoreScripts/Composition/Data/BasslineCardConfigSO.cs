@@ -696,8 +696,9 @@ namespace MidiGenPlay.Composition
         /// hosts key its cache on that melody).</summary>
         public bool EchoesVoice(BandConnection level = BandConnection.ByCards)
         {
-            if (level == BandConnection.Echo) return true;
+            if (level == BandConnection.Echo || level == BandConnection.AtLeastEcho) return true;
             if (level == BandConnection.Conversation) return false;
+            // the other floors (MGP-BAND-CONNECTION-2) fall through: the card decides.
             if (variants != null && variants.Count > 0)
             {
                 foreach (var v in variants)

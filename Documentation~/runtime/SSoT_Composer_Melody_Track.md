@@ -287,8 +287,9 @@ Decisions in `research/2026-11-30-v7-pruebas/decisiones.md`.
   (`GenContext.melodyCall`, first melody wins) for a bass that echoes it.
 - **Connection level.** `PartConfig.Connection` (Orchestration §5.7) can force the block:
   `MelodyCardConfigSO.ListenAt(level)` returns the block that rules. Independent = no
-  listening; Listening = mode On, no turns; Conversation and Echo = mode On with turns. Every
-  other field is the card's; the asset is never written; figure mode only at every level.
+  listening; Listening = mode On, no turns; Conversation and Echo = mode On with turns. The
+  floors (`AtLeast…`) only add: a card that already listens (or already leaves turns) keeps its
+  block, same object. Every other field is the card's; the asset is never written; figure mode only at every level.
 - **D0 = A, sounding chord.** With a plan that pushes, the planner's chord lookups read the chord
   where it sounds (`SoundingBeatLookup`: beats in `[at, nominal)` of a pushed entry map to the
   nominal beat). No plan or no push = null = lookups as before. Applies whether or not the melody

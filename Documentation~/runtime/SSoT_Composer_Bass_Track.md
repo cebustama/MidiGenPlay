@@ -1375,8 +1375,10 @@ in the bars where the voice is silent: bars 3–4 of every 4-bar phrase, 4/4 onl
   drew, instrument floor and ceiling respected, no new rng draw. The answer follows the
   harmonic-rhythm push (§3.10): its first note lands where the chord sounds.
 - **Connection level.** `PartConfig.Connection` (Orchestration §5.7) can force the block:
-  Conversation = On with the card's phrase (Echo becomes Arch), Echo = On with Echo
-  (`BassAnswerSettings.At`). The card asset is never written.
+  Conversation = On with the card's phrase (Echo becomes Arch), Echo = On with a whole Echo
+  (both bars, playing over the fill) (`BassAnswerSettings.At`). The floors `AtLeastConversation`
+  and `AtLeastEcho` only add: a block that is already On (or already echoes) is returned as it
+  is. The card asset is never written.
 - **Guarantees** (`BassAnswerTests`, 16): no melody with turns = byte-identical whatever the
   block says; turns with the block Off = byte-identical; bars 1–2 intact; deterministic; pedal,
   split octave and echo behave as above; each connection level renders like the cards that say
