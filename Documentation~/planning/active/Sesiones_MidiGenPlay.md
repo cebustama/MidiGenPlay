@@ -62,6 +62,7 @@ Opciones (**propuesta, por decidir: D-MGP-1**). Ejes: V = variedad, I = identida
 - **Extra 1:** V1 + P1. Primero poder oír lo mismo dos veces y comparar.
 - **Extra 2:** V2, la melodía.
 - **Siguientes:** ~~WH-1a~~ (hecha el 2026-11-27) → ~~WH-1b~~ (cerrada el 2026-11-28, suite en verde) → ~~WH-1d~~ (cerrada el 2026-11-30, suite en verde) → ~~V7~~ (cerrada el 2026-12-01, suite en verde) → ~~V7x~~ (cerrada el 2026-12-01, suite en verde) → **CONEXION-1** (rebanadas 1–3 cerradas el 2-dic y el 3-dic; sigue la **rebanada 4**, `ARRANQUE_conexion_rebanada4.md`) → sesión de voz en ALWTTT (catálogo de Pink Trombone, acento y respiro) → V8 (toda la banda), FIG-VAR, V7c, SOLO-1. **Pedido de Claudio (2026-12-01): baterías de pruebas más cortas (8–12).**
+- **Propuesta del agente (2026-12-03, sin decidir):** adelantar SOLO-1 (con el arreglo del solo de Sibi fuera de tempo) y MGP-METER-1 (3/4 y 6/8) detrás de la rebanada 4. Vista completa, con solos, progresiones y compases: `planning/horizonte-motor-2026-12-03.html` (https://claude.ai/artifact/PBnJPa2umyGR9UMnaHyrWb).
 - **Antes del 27-nov:** MUSICA-1 en ALWTTT enciende lo que esté listo: fills, acentos, bajo por frases y, si llega, V2.
 
 ## Cola
