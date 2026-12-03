@@ -83,7 +83,7 @@ Mazo: Default Mode, Root Line, Wormus Major, Rise Up (×4). Cuatro gigs.
 
 # Rebanada 3 (2026-12-03): el nivel mueve a toda la banda
 
-Código: `BandConnectionTable` (Orquestación §5.7). Oído sobre ALWTTT `d8559f2` con los cambios de la rebanada sin commitear; el commit del paquete y el de ALWTTT de esta rebanada son los que llevan este mismo apartado. Suite EditMode en verde (Claudio, 2026-12-03), con los 17 tests de `BandConnectionTableTests`.
+Código: `BandConnectionTable` (Orquestación §5.7). Oído sobre ALWTTT `d8559f2` con los cambios de la rebanada sin commitear; commits de la rebanada: paquete `81ec809`, ALWTTT `55be469`. Suite EditMode en verde (Claudio, 2026-12-03), con los 17 tests de `BandConnectionTableTests`.
 
 ## 1. Banco (`juego-r3.json`, CONEXION-R3; recetas solo con estilo y `bench conn=`)
 
