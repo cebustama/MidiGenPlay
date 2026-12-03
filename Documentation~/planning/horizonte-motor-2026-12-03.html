@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Horizonte del motor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: un documento de planificación para un músico-ingeniero, denso y ordenado
+   IDEA una hoja de ruta de gira: el motor como banda que avanza hacia el horizonte, con compases en la partitura
+   PICTURE la franja de las cinco sesiones sobre el eje de fechas (11-dic, 18-dic) y, abajo, la rejilla pistas × compases
+   COLOUR mar profundo #0a2540 de fondo en ambos temas, cielo #8fd3ff, blanco, rosa señal #ff5c8a para lo que falta
+   TYPE Hanken Grotesk 300 muy grande para títulos + Hanken Grotesk de texto
+   LAYOUT título y conclusión arriba, la franja de sesiones a todo el ancho; luego bandas: solos, progresiones, compases, ejes; en móvil todo en una columna */
+:root{color-scheme:dark;--bg:#0a2540;--bg2:#0f3157;--ink:#f2f7fb;--mute:#b7cbe0;--sky:#8fd3ff;--pink:#ff5c8a;--ok:#7be0b0;--mid:#ffd27a;--line:rgba(143,211,255,.25)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:16px/1.55 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.alt{background:var(--bg2)}
+h1{font-weight:300;font-size:clamp(34px,5vw,52px);line-height:1.05;letter-spacing:-.02em;margin:0 0 14px;text-wrap:balance}
+h2{font-weight:300;font-size:clamp(28px,3.4vw,38px);line-height:1.08;letter-spacing:-.02em;margin:0 0 12px;text-wrap:balance}
+h3{font-size:18px;font-weight:700;margin:0 0 6px}
+p{margin:0 0 12px;max-width:72ch}
+.lede{font-size:18px;color:var(--mute);max-width:80ch}
+.lede b{color:var(--ink)}
+.nav{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:18px}
+.nav a{color:var(--sky);text-decoration:none;border-bottom:1px solid var(--line);padding-bottom:2px}
+code{font-size:.92em;color:var(--sky);overflow-wrap:anywhere}
+/* la franja */
+.rail{position:relative;margin:30px 0 10px;height:46px}
+.rail .axis{position:absolute;left:0;right:0;top:22px;height:2px;background:var(--line)}
+.rail .mk{position:absolute;top:0;transform:translateX(-50%);font-size:13px;color:var(--mute);white-space:nowrap;text-align:center}
+.rail .mk i{display:block;width:12px;height:12px;border-radius:50%;margin:5px auto 0;background:var(--sky)}
+.rail .mk.big i{background:var(--pink)}
+.sessions{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.s{background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:16px;display:flex;flex-direction:column;gap:8px}
+.s .who{font-size:13px;color:var(--mute)}
+.s .tag{align-self:flex-start;font-size:13px;padding:2px 8px;border-radius:99px;border:1px solid var(--line);color:var(--sky)}
+.s .tag.p{color:var(--pink);border-color:color-mix(in srgb,var(--pink) 50%,transparent)}
+.s ul{margin:0;padding-left:18px;font-size:15px}
+.s .why{font-size:14px;color:var(--mute);margin-top:auto}
+.after{margin-top:14px;font-size:15px;color:var(--mute)}
+.after b{color:var(--ink)}
+/* tablas */
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid var(--line)}
+th{font-weight:600;color:var(--mute);font-size:14px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px}
+.pill{display:inline-block;font-size:13px;padding:1px 8px;border-radius:99px;white-space:nowrap}
+.y{background:color-mix(in srgb,var(--ok) 22%,transparent);color:var(--ok)}
+.m{background:color-mix(in srgb,var(--mid) 22%,transparent);color:var(--mid)}
+.n{background:color-mix(in srgb,var(--pink) 22%,transparent);color:var(--pink)}
+.card{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:18px}
+.alt .card{background:var(--bg)}
+.card p:last-child,.card ul:last-child{margin-bottom:0}
+ul.tight{margin:0 0 12px;padding-left:18px}
+ul.tight li{margin-bottom:4px}
+/* rejilla de compases */
+.grid{border-collapse:separate;border-spacing:4px;min-width:820px}
+.grid th,.grid td{border:0;padding:8px 6px;text-align:center}
+.grid th:first-child,.grid td:first-child{text-align:left;color:var(--ink);font-weight:600;white-space:nowrap}
+.grid td.c{border-radius:6px;font-size:14px;font-weight:600}
+.grid td.y{background:color-mix(in srgb,var(--ok) 28%,var(--bg))}
+.grid td.m{background:color-mix(in srgb,var(--mid) 26%,var(--bg))}
+.grid td.n{background:color-mix(in srgb,var(--pink) 30%,var(--bg))}
+.grid td.x{background:rgba(255,255,255,.05);color:var(--mute)}
+.legend{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:14px;color:var(--mute);margin:10px 0 18px}
+.meters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:22px}
+.meters .card h3{font-size:17px}
+.steps{counter-reset:k;list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.steps li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:start}
+.steps li span.k{font-weight:700;color:var(--sky);white-space:nowrap}
+.foot{font-size:14px;color:var(--mute)}
+@media(max-width:1000px){.sessions{grid-template-columns:repeat(2,minmax(0,1fr))}.meters{grid-template-columns:minmax(0,1fr)}.rail{display:none}}
+@media(max-width:700px){.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.sessions{grid-template-columns:minmax(0,1fr)}table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{border:0;display:block;padding:3px 0}.stack td::before{content:attr(data-l);display:block;color:var(--mute);font-size:12px}}
+</style>
+</head>
+<body>
+
+<header class="band">
+<div class="wrap">
+<h1>El horizonte del motor: cinco sesiones, dos solos sin fecha y unos compases a medio camino</h1>
+<p class="lede">Estado al 3 de diciembre de 2026, con CONEXION-1 rebanada 3 recién cerrada. <b>Las dos próximas sesiones son de ALWTTT y ya tocan la música</b> (estilo y variedad). En MidiGenPlay, la rebanada 4 es la única con arranque escrito. <b>Los solos de Sibi están en la cola, pero sin sesión; el solo de bajo es solo una idea.</b> Las progresiones cubren lo típico del pop y lo modal, pero no el jazz. Y <b>fuera del 4/4 el motor funciona a medias</b>: el 3/4 suena, el 6/8 tiene un fallo conocido en la melodía, y los compases de amalgama no se pueden ni escribir.</p>
+<nav class="nav"><a href="#sesiones">Las 5 sesiones</a><a href="#solos">Solos</a><a href="#progresiones">Progresiones y jazz</a><a href="#compases">Compases</a><a href="#ejes">Los tres ejes</a></nav>
+
+<div id="sesiones" class="rail" aria-hidden="true">
+<div class="axis"></div>
+<div class="mk" style="left:9%">esta semana<i></i></div>
+<div class="mk" style="left:30%">9–10 dic · PRUEBA-PREP<i></i></div>
+<div class="mk big" style="left:42%">11 dic · prueba cerrada<i></i></div>
+<div class="mk big" style="left:62%">18 dic · apertura suave<i></i></div>
+<div class="mk" style="left:88%">después<i></i></div>
+</div>
+
+<div class="sessions">
+<article class="s">
+<span class="tag">ALWTTT · arranque listo</span>
+<h3>ESTILOS-Y-GUSTOS-1</h3>
+<div class="who">antes del 11-dic</div>
+<ul><li>Un género por carta de composición, con su color</li><li>Gustos del público por género</li><li>Faros sobre los músicos (protagonismo y género)</li></ul>
+<p class="why">Para el motor: es el primer «estilo como dato». Sitio natural para que cada género traiga su <code>BandConnectionTable</code>.</p>
+</article>
+<article class="s">
+<span class="tag">ALWTTT · arranque listo</span>
+<h3>COMPOSICION-1</h3>
+<div class="who">antes del 11-dic</div>
+<ul><li>2.ª batería inicial con «Syncopated Pocket»</li><li>Tempo ligado a la carta de batería</li><li>3–4 timbres más para Sibi; Wormus Modal</li><li><b>Waltz Protocol (3/4)</b> en las recompensas</li></ul>
+<p class="why">La variedad que falta «la decide el mazo, no el motor» (informe del 3-dic). Será la primera prueba seria del 3/4 en el juego.</p>
+</article>
+<article class="s">
+<span class="tag">MidiGenPlay · arranque listo</span>
+<h3>CONEXION-1 · rebanada 4</h3>
+<div class="who">cuando la semana de ALWTTT esté cumplida</div>
+<ul><li>Unísono exacto entre seguidores</li><li>El fill de la batería en el turno del bajo</li><li>Eco solo si la melodía tiene variedad</li><li>Respuesta en tempos lentos</li></ul>
+<p class="why">Página de oído antes de programar. Las variantes B y C del nivel 1 sirven para cruzar conexión y protagonismo.</p>
+</article>
+<article class="s">
+<span class="tag p">MidiGenPlay + ALWTTT · propuesta</span>
+<h3>SOLO-1 · el solo de Sibi</h3>
+<div class="who">tras la prueba del 11-dic</div>
+<ul><li>Arreglar el solo fuera de tempo (pista sin carta)</li><li>Solo por figura, que escucha a la banda</li><li>Forma en arco, escala «hipnótica»</li><li>Deja el molde para el solo de bajo</li></ul>
+<p class="why">En la cola como SOLO-1, sin arranque. Propongo adelantarlo: el fallo ya se oye en el playtest.</p>
+</article>
+<article class="s">
+<span class="tag p">MidiGenPlay · propuesta</span>
+<h3>METER-1 · 3/4 y 6/8 de verdad</h3>
+<div class="who">antes de la apertura, si da tiempo</div>
+<ul><li>Auditoría pista a pista en cada compás</li><li>El fallo de la melodía en 6/8 (desde el 1-sep)</li><li>Pulso compuesto: el 6/8 en dos, no en seis</li><li>Celdas de figura en 3/4 y 6/8</li></ul>
+<p class="why">Es lo único de la lista de pendientes con alguien esperando. Abre la puerta a la agrupación (5/4, 7/8, amalgamas).</p>
+</article>
+</div>
+<p class="after"><b>Por la cola, después:</b> la sesión de voz (ALWTTT), V3 (niveles armónicos) junto con JAZZ-1, FIG-VAR, V7c, la rebanada 5 (de la mano al nivel) y METRICA-1 (los compases con grupos). Las sesiones 4 y 5 son mi propuesta: hoy la cola pone SOLO-1 detrás de V8, FIG-VAR y V7c, y METER-1 no tiene fecha. Decides tú.</p>
+</div>
+</header>
+
+<section id="solos" class="band alt">
+<div class="wrap">
+<h2>Los solos: Sibi está en la cola sin sesión; el bajo, ni eso</h2>
+<div class="two">
+<div class="card">
+<h3>El solo de Sibi <span class="pill m">parcial</span></h3>
+<p><b>Hoy:</b> el Finisher inyecta una pista de melodía procedural sin carta (<code>TryInjectBonusSoloTrack</code>). No escucha a la banda y en el playtest sonó fuera de tempo. La escala es la de la parte, con pasos cortos.</p>
+<p><b>Ya en la cola, sin arranque:</b></p>
+<ul class="tight">
+<li><b>SOLO-1:</b> que el solo lleve una carta de melodía en modo figura, para heredar la escucha y, con V8, el cuatro y cuatro.</li>
+<li><b>Escala «hipnótica»:</b> tonos enteros o frigio dominante, solo para el solo. Va con «Tonalidades nuevas».</li>
+<li><b>El solista suena a guitarra</b> (Paul Davids): bends y vibrato con el <code>PitchBendWriter</code> del bajo, forma en arco, caracteres de solista (B.B. King, Gilmour, chimurenga, chicha…).</li>
+<li><b>SOLOS-ARMONIZADOS</b> (ALWTTT B9): con dos Finisher, el segundo armoniza al primero.</li>
+</ul>
+<p>Propuesta: juntar SOLO-1 y el arreglo del tempo en una sesión, y dejar los caracteres para otra.</p>
+</div>
+<div class="card">
+<h3>Un solo de bajo <span class="pill n">no planificado</span></h3>
+<p><b>Hoy:</b> no existe. Solo una idea tuya del 23-nov (ALWTTT B14): «el walking doble sonaría cuando no hay tantas otras pistas, o ninguna otra está destacando. Podría ser una especie de solo».</p>
+<p><b>Las piezas ya están en el motor:</b></p>
+<ul class="tight">
+<li>El walking de jazz (<code>JazzWalkPlanner</code>) y el walking doble.</li>
+<li>Las frases en acentos (<code>BassPhrasePlanner</code>, también en slap).</li>
+<li>La respuesta y el eco a la voz (<code>BassAnswerPlanner</code>).</li>
+</ul>
+<p><b>Lo que falta:</b> quién lo dispara (protagonismo 3 del bajo, o la banda en pocas pistas), una forma de solo (arco, clímax) y un registro más alto. Es el primer caso claro donde el <b>protagonismo cambiaría la música</b>. Sale casi gratis si SOLO-1 deja el molde.</p>
+</div>
+</div>
+</div>
+</section>
+
+<section id="progresiones" class="band">
+<div class="wrap">
+<h2>Progresiones: lo típico del pop y lo modal está; el jazz, todavía no</h2>
+<div class="two">
+<div>
+<p><b>29 progresiones reales</b> en el juego: 12 mayores, 8 menores, 7 modales, más Pachelbel y una menor en giro, sin contar tres secciones de <i>Georgia</i> ni las de prueba. <b>Han sonado 22. Siete nunca</b>: cinco modales, una menor en 3/4 y una que no está en ninguna paleta. Además, la paleta por defecto (cuando no hay teclado) <b>solo tiene progresiones mayores</b>.</p>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Familia</th><th>Está</th><th>Falta (lo más típico)</th></tr></thead>
+<tbody>
+<tr><td data-l="Familia">Pop y rock</td><td data-l="Está">Axis (I–V–vi–IV) y su rotación, años 50, Creep, período IV–V, «vieja escuela»</td><td data-l="Falta">I–IV–V de rock, la «Royal Road» (IV–V–iii–vi), ♭VI–♭VII–I</td></tr>
+<tr><td data-l="Familia">Préstamos y color</td><td data-l="Está">Puerta trasera ♭VII, préstamo ♭III, ♭VI, napolitana, dominantes secundarias (ragtime)</td><td data-l="Falta">iv menor en mayor como «IV → iv» (va en JAZZ-1)</td></tr>
+<tr><td data-l="Familia">Menor y flamenco</td><td data-l="Está">Andaluza, iiø7–V7, ♭VI–iv–V, rotación en VII</td><td data-l="Falta">La cadencia frigia larga de la soleá y la bulería</td></tr>
+<tr><td data-l="Familia">Blues</td><td data-l="Está">Blues de 8 compases, blues soul menor</td><td data-l="Falta">El blues de 12 compases y el blues de jazz (Billie's Bounce)</td></tr>
+<tr><td data-l="Familia">Modal</td><td data-l="Está">Dórico, eólico, frigio, lidio, mixolidio</td><td data-l="Falta">Cinco de ellos nunca han sonado en el juego</td></tr>
+<tr><td data-l="Familia">Jazz</td><td data-l="Está">Solo iiø7–V7 menor; el walking de jazz sí existe</td><td data-l="Falta">ii–V–I mayor, cadenas de ii–V, círculo vi–ii–V–I, rhythm changes, sustituto tritonal</td></tr>
+</tbody></table></div>
+<p class="foot">«Falta» está deducido de los nombres de las progresiones, no de abrir cada una. Las cifras salen de <code>musica-wrapped/informe.md</code> (3-dic).</p>
+</div>
+<div class="card">
+<h3>Cómo ganar variedad, de lo más barato a lo más hondo</h3>
+<ol class="steps">
+<li><span class="k">Usar lo que hay</span><span>Meter en las paletas las 7 que nunca suenan y dar menores y modales a la paleta por defecto. Son datos; encaja en COMPOSICION-1 o ESTILOS-Y-GUSTOS-1.</span></li>
+<li><span class="k">Por estilo</span><span>Que cada género de ESTILOS-Y-GUSTOS-1 traiga su paleta de progresiones, y después el asset Estilo (I1).</span></li>
+<li><span class="k">V3</span><span>Niveles armónicos: el <code>arrange()</code> del taller en C#. La misma progresión, reharmonizada según el nivel de la carta. Los oros ya existen (792 y 2.112 casos), así que el riesgo es bajo.</span></li>
+<li><span class="k">JAZZ-1</span><span>Reglas opt-in que reescriben la progresión: ii–V a cualquier grado, backdoor, IV → iv, disminuido de paso, tritono, rhythm changes. Arranque ya escrito.</span></li>
+<li><span class="k">Alfabeto</span><span>Hoy no hay 7♭9, 7♯9, 7alt, m(maj7) ni maj7♯11. El jazz los pide.</span></li>
+<li><span class="k">Costuras</span><span>Transiciones entre pistas (2 bis): dominante, ii–V o pivote hacia la progresión siguiente.</span></li>
+</ol>
+</div>
+</div>
+<div class="card" style="margin-top:18px">
+<h3>Los standards de jazz</h3>
+<p>En Music Lab hay <b>20 fichas de jazz verificadas</b> en la Biblioteca (All of Me, Misty, So What, Solar, Footprints, Blue in Green…; lote J1 hecho) y un triaje de 34 temas que dio el catálogo de reglas de JAZZ-1. En el juego <b>no hay ninguno</b>, salvo tres secciones de <i>Georgia</i>. Para llegar:</p>
+<ul class="tight">
+<li><b>Importarlos:</b> la skill <code>chord-progression-importer</code> ya formatea una progresión dada; falta pasar las fichas y el alfabeto ampliado.</li>
+<li><b>La forma:</b> un standard dura 32 compases en AABA y un loop dura de 2 a 8. Hay que pensar las secciones como cartas o partes (está en la cola: «Banco para partes > A» y el narrador musical).</li>
+<li><b>Generar al estilo, no copiar:</b> JAZZ-1 más V3. Los temas del examen del agente de armonía son solo pruebas de oído, nunca oro escrito.</li>
+</ul>
+</div>
+</div>
+</section>
+
+<section id="compases" class="band alt">
+<div class="wrap">
+<h2>Compases: el 4/4 está completo, el 3/4 suena a medias y las amalgamas no se pueden escribir</h2>
+<p>Hoy el motor conoce ocho compases cerrados: 4/4, 3/4, 2/4, 6/8, 9/8, 12/8, 5/4 y 7/8. Hay patrones de batería en 3/4, 5/4 y 6/8 (cinco de cada uno) y una carta, Waltz Protocol, en 3/4. <b>Cada parte tiene un solo compás</b>, y <b>ningún compás dice cómo se agrupa</b>.</p>
+<div class="legend"><span class="pill y">funciona</span><span class="pill m">genérico: suena, sin el carácter del compás</span><span class="pill n">roto o desactivado</span><span class="pill" style="background:rgba(255,255,255,.08)">no existe</span></div>
+<div class="scroll"><table class="grid" id="meter"></table></div>
+<p class="foot">Sale de leer el código (guardas de compás en cada planificador) y de la lista de pendientes, no de oírlo. Lo oído a fondo es el 4/4; el 3/4 sonó en junio con Waltz Protocol y volverá a sonar en COMPOSICION-1.</p>
+
+<div class="meters">
+<div class="card">
+<h3>3/4 y 6/8: por qué fallan</h3>
+<ul class="tight">
+<li><b>Todo lo nuevo se hizo en 4/4.</b> La melodía por figura, la escucha, los turnos, la respuesta y el eco se apagan fuera de él (<code>bpb != 4</code>). En 3/4 la melodía cae a la procedural de siempre.</li>
+<li><b>El 6/8 se cuenta como seis corcheas, no como dos pulsos.</b> El empuje, las curvas de dinámica y los acentos tratan cada corchea como un tiempo, así que no suena «en dos». La duración del tiempo se arregló en julio (MEL-BEATUNIT-1); cuántos tiempos tiene el compás, no.</li>
+<li><b>El fallo conocido</b> (MGP-METER-1, pedido desde ALWTTT el 1-sep): en 6/8 la melodía procedural se acaba antes que la parte, y la armonía, que la sigue, también.</li>
+</ul>
+</div>
+<div class="card">
+<h3>5/4, 7/8, 7/4 y 8 agrupado</h3>
+<ul class="tight">
+<li><b>5/4</b> existe y tiene patrones, pero el motor no sabe si es 3+2 o 2+3: lo trata como cinco tiempos iguales. Suena, con el carácter que el patrón de batería ponga a mano.</li>
+<li><b>7/8</b> existe en el enum, pero no hay patrones en su carpeta.</li>
+<li><b>7/4</b> no existe. Un <b>8 agrupado 3+3+2</b> solo se puede imitar con un 4/4 cuyos golpes caigan ahí; nadie más lo «siente».</li>
+<li>Falta el dato <code>grouping</code>: así bajo, acordes y melodía, que ya siguen acentos, seguirían los grupos sin trabajo extra.</li>
+</ul>
+</div>
+<div class="card">
+<h3>El 12/8 flamenco (3 3 2 2 2)</h3>
+<p>El 12/8 existe, pero como cuatro grupos de tres (blues lento, shuffle). La soleá y la bulería acentúan en <b>3, 6, 8, 10 y 12</b>: es una amalgama de 6/8 y 3/4, la hemiola. Faltan tres cosas:</p>
+<ul class="tight">
+<li>la agrupación 3+3+2+2+2;</li>
+<li>que el ciclo empiece desplazado (la bulería se cuenta desde el 12);</li>
+<li>la cadencia frigia en los acentos. La andaluza y el frigio ya están.</li>
+</ul>
+<p>La misma sesquiáltera de 6/8 y 3/4 vive en la cueca, el joropo y el son jarocho. Si entra el flamenco, entra el árbol que te interesa, de España a Latinoamérica.</p>
+</div>
+</div>
+
+<div class="card" style="margin-top:18px">
+<h3>Qué falta, por fases</h3>
+<ol class="steps">
+<li><span class="k">1 · METER-1</span><span>Auditoría pista a pista (bien, degradado o roto en compases simples, irregulares y compuestos) y arreglo del 6/8. Criterio del pedido: «cualquier carta con cualquier otra tiene que sonar correcta, aunque sea excéntrica; nunca a fallo del sistema».</span></li>
+<li><span class="k">2 · Pulso</span><span>Separar el tiempo (la corchea del 6/8) del pulso (la negra con puntillo), y que el empuje, las curvas y los acentos lean el pulso.</span></li>
+<li><span class="k">3 · Grupos</span><span>El dato <code>grouping</code> (vacío = el del compás, así nada cambia apagado) y acentos al inicio de cada grupo. Primero en el Taller de batería, con el metrónomo de compases irregulares como prototipo.</span></li>
+<li><span class="k">4 · Compases</span><span>Añadir al final del enum 5/8, 7/4, 10/8 y 11/8 (está en assets serializados), y el 12/8 con grupos y desplazamiento de inicio para el flamenco.</span></li>
+<li><span class="k">5 · Melodía</span><span>Celdas de figura en 3/4 y 6/8 (D-MELFIG-5), luego por grupos. La ventana de turnos y respuesta pasa a ser «los compases 3–4 de la frase» en cualquier compás.</span></li>
+<li><span class="k">6 · Juego</span><span>METRICA-1 en ALWTTT: cartas o locales que cambian la agrupación («cojea»).</span></li>
+</ol>
+</div>
+</div>
+</section>
+
+<section id="ejes" class="band">
+<div class="wrap">
+<h2>Los tres ejes, cada uno con su próximo paso</h2>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Eje</th><th>Hoy</th><th>Siguiente</th><th>Más lejos</th></tr></thead>
+<tbody>
+<tr><td data-l="Eje"><b>Conexión</b> (del combo)</td><td data-l="Hoy">Mueve a toda la banda: <code>BandConnectionTable</code>, rebanadas 1–3, oída y en un gig</td><td data-l="Siguiente">Rebanada 4: unísono, fill en el turno, eco condicionado</td><td data-l="Más lejos">Rebanada 5: de la mano al nivel en el juego (tras ECON-3b)</td></tr>
+<tr><td data-l="Eje"><b>Protagonismo</b> (de cada músico)</td><td data-l="Hoy">Existe en el juego (NIVELES-1); aún no cambia la música</td><td data-l="Siguiente">Faros en ESTILOS-Y-GUSTOS-1 (se ve, no se oye)</td><td data-l="Más lejos">Que se oiga: solo de bajo, crash en cada cambio, las variantes B y C del nivel 1</td></tr>
+<tr><td data-l="Eje"><b>Estilo</b> (de la canción)</td><td data-l="Hoy">Implícito en cada carta</td><td data-l="Siguiente">Un género por carta (ESTILOS-Y-GUSTOS-1)</td><td data-l="Más lejos">El asset Estilo (I1): paleta, tabla de conexión, progresiones y compás por estilo</td></tr>
+</tbody></table></div>
+<p class="foot">Fuentes: <code>Sesiones_MidiGenPlay.md</code>, <code>ALWTTT25/Docs/planning/active/POST-DEMO_Plan_de_Sesiones.md</code>, los arranques de ESTILOS-Y-GUSTOS-1 y COMPOSICION-1, <code>Backlog_Pending_Batches.md</code> (MGP-METER-1), <code>IDEA_agrupacion_metrica.md</code>, <code>ARRANQUE_reglas_de_jazz.md</code>, la Biblioteca de Music Lab y el código del paquete al 3-dic.</p>
+</div>
+</section>
+
+<script>
+{
+const cols=["4/4","3/4","6/8","5/4","7/8","7/4 · 8 (3+3+2)","12/8 (3 3 2 2 2)"];
+// y funciona · m genérico · n roto o desactivado · x no existe
+const rows=[
+["Batería: patrones","y","y","y","y","x","x","x"],
+["Batería: fills","y","y","y","m","m","x","x"],
+["Acordes y empuje","y","m","n?","m","m","x","x"],
+["Bajo: modos y frases","y","m","m","m","m","x","x"],
+["Bajo: responde y eco","y","n","n","n","n","x","x"],
+["Melodía procedural","y","m","n","m","m","x","x"],
+["Melodía por figura","y","n","n","n","n","x","x"],
+["Melodía que escucha","y","n","n","n","n","x","x"],
+["Nivel de conexión","y","m","m","m","m","x","x"]
+];
+const word={y:"sí",m:"a medias",n:"no","n?":"probablemente no",x:"—"};
+const t=document.getElementById("meter");
+t.innerHTML="<thead><tr><th></th>"+cols.map(c=>"<th>"+c+"</th>").join("")+"</tr></thead><tbody>"+
+rows.map(r=>"<tr><td>"+r[0]+"</td>"+r.slice(1).map(v=>{const k=v.replace("?","");return '<td class="c '+k+'">'+word[v]+"</td>"}).join("")+"</tr>").join("")+"</tbody>";
+}
+</script>
+</body>
+</html>
