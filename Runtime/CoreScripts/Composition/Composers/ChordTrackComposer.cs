@@ -319,7 +319,13 @@ namespace MidiGenPlay.Composition
             var card = cfg?.Parameters?.Style as BackingCardConfigSO;
             // MGP-COMP-ACCENT-2 (D11=A): Random resolves here from the track
             // seed (hash, no rng draw); any other mode is the card block itself.
-            var block = AccentFollowPlanner.ResolveRandom(card?.accentFollowSettings,
+            // MGP-BAND-CONNECTION-3: the block the part's connection level rules, only
+            // for the Backing (Lead / Harmony have no hand). ByCards = the card's block.
+            var cardBlock = card?.accentFollowSettings;
+            if (ctx != null && cfg != null && cfg.Role == TrackRole.Backing)
+                cardBlock = BandConnectionTable.AccentAt(cardBlock, false, ctx.connection, ctx.connectionTable);
+            bool fromLevel = cardBlock != null && !ReferenceEquals(cardBlock, card?.accentFollowSettings);
+            var block = AccentFollowPlanner.ResolveRandom(cardBlock,
                 ctx != null ? ctx.trackSeed : 0, out bool fromRandom);
             if (block == null) return null;
             var m = block.mode;
@@ -339,6 +345,7 @@ namespace MidiGenPlay.Composition
             var published = ctx?.GetAccentsForPart?.Invoke(part, TrackRole.Rhythm);
             if (published == null || published.Count == 0)
             {
+                if (!fromLevel)   // a level asking a part without drums is not a card error
                 Debug.LogWarning(
                     $"[ChordTrackComposer] accentFollow={m} but no accents are " +
                     $"published for part '{part?.Name}'. Causes: no Rhythm track in " +

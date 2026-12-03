@@ -46,6 +46,14 @@ Consecuencias de diseño (lectura del agente, aceptada como dirección):
 
 Resultados de oído de la escalera para toda la banda: `research/2026-12-02-conexion-pruebas/resultados-2026-12-02.md`.
 
+Rebanada 3 (cerrada el 2026-12-03: suite en verde, `CONEXION-R3` 6 de 6 ✓, gig PASS): la tabla es un dato, `BandConnectionTable` (R1 = B), con un hueco en `PartConfig.ConnectionTable` para que un estilo traiga la suya. **Apuntes para los otros dos ejes:**
+
+- **R4 · crash en cada cambio:** Claudio lo oye como protagonismo de la batería. Se queda en conexión 3 hasta que el protagonismo cambie la música; entonces es el primer candidato a moverse de eje.
+- **R6 · `Phrases`, `Random` y `SlapPocket` son estilo:** el nivel no los toca. Cuando el estilo sea un dato, son lo primero que pasa a él.
+- **Misma conexión, distinto protagonismo (Claudio, 2026-12-03, prueba 7 de `CONEXION-R3`):** el candidato B del nivel 1 (umbral 0.9, tope 2) «es más simple, notas más planas, pero se nota que se escuchan; en A el bajo se luce más». Primer ejemplo oído de cruzar los dos ejes: el mismo peldaño de conexión, con el protagonismo del bajo bajo (B) o alto (A). C (solo en los platos) queda por debajo de A.
+- **El estilo trae su tabla:** ALWTTT ESTILOS-Y-GUSTOS-1 (`ALWTTT25/Docs/planning/active/ARRANQUE_ESTILOS-Y-GUSTOS-1.md`) pondrá un género por carta de composición. Es el sitio natural para llenar `PartConfig.ConnectionTable` por estilo (funk, rock…). Sin implementar.
+- **Comparabilidad:** COMPOSICION-1 de ALWTTT cambiará el mazo inicial y ligará el tempo a la carta de batería. Las pruebas de oído con semilla fija y el mazo `conexion1-smoke` hay que fecharlas con el commit de ALWTTT y el del paquete con los que se oyeron (la rebanada 3 se oye sobre ALWTTT `d8559f2` y los cambios de la rebanada sin commitear).
+
 ## Conexiones
 
 - ALWTTT: el combo **SECCIÓN RÍTMICA** (COMBOS-1) podría subir el nivel de coordinación del bajo y la batería; la química entre personajes, también.

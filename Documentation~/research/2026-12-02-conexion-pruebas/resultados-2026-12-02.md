@@ -78,3 +78,32 @@ Mazo: Default Mode, Root Line, Wormus Major, Rise Up (×4). Cuatro gigs.
 
 - El eco entero y la recomposición del loop: oídos por Claudio en el gig, pero la suite no se corrió después de esos dos cambios (tests tocados: `Connection_ResolvesTheBlocksOfBothCards`, `Connection_EachLevelSoundsLikeTheCardsThatSayTheSame`).
 - El botón «Quitar KO» (F12 ▸ Stats) y el texto flotante del nombre de la carta apagado.
+
+---
+
+# Rebanada 3 (2026-12-03): el nivel mueve a toda la banda
+
+Código: `BandConnectionTable` (Orquestación §5.7). Oído sobre ALWTTT `d8559f2` con los cambios de la rebanada sin commitear; el commit del paquete y el de ALWTTT de esta rebanada son los que llevan este mismo apartado. Suite EditMode en verde (Claudio, 2026-12-03), con los 17 tests de `BandConnectionTableTests`.
+
+## 1. Banco (`juego-r3.json`, CONEXION-R3; recetas solo con estilo y `bench conn=`)
+
+| # | Res. | Prueba | Nota de Claudio |
+| --- | --- | --- | --- |
+| 1 | ✓ | Funk · 0 → 1 | |
+| 2 | ✓ | Funk · 1 → 2 | |
+| 3 | ✓ | Funk · 2 → 3 | |
+| 4 | ✓ | Rock · 0 → 1 (el empuje) | «Me gusta más B.» |
+| 5 | ✓ | Rock · 1 → 2 | «Sí se nota la preparación.» |
+| 6 | ✓ | Rock · 2 → 3 | |
+| 7 | ~ | Funk · nivel 1: A (uno por compás) vs B (umbral 0.9, tope 2) | «Son muy diferentes. El B es más simple, notas más planas, pero se nota que se escuchan. A también se nota, pero el bajo se luce más. ¿Podría ser misma conexión, diferente protagonismo?» |
+| 8 | ~ | Funk · nivel 1: A vs C (solo en los platos) | «A para un nivel superior a C.» |
+
+## 2. Gig (mazo fijo `conexion1-smoke`, semilla al azar 402766959, F5 Piso 1 → 2 → 3)
+
+PASS. «Nivel 1 es "normal", nivel 2 el bajo destaca más y se nota que se escuchan, nivel 3 el bajo responde de verdad, como una conversación.» El log confirma la recomposición en cada salto (`[CONEXION-1] Parte 0: … se recompone este loop`).
+
+## Lectura y decisiones
+
+- **La escalera funciona para toda la banda** solo con el nivel, sin claves a mano: los seis peldaños ✓ en Funk y Rock. El «reforzar» de CONEXION-BANDA 1 (✗) queda resuelto con el nivel 1 de golpes nuevos.
+- **R3 se queda en A** (la tabla no cambia). B y C no pierden: B suena como el mismo nivel con **menos protagonismo** del bajo, y C como un peldaño por debajo de A. Los dos son material para cruzar conexión y protagonismo (rebanada 4 o el eje de protagonismo), no para sustituir a A.
+- El nivel 3 de acentos, que en CONEXION-BANDA 3 era ~, ahora se oye como peldaño (3 ✓; en el gig, «el bajo responde de verdad»).

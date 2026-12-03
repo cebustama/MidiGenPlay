@@ -1180,6 +1180,17 @@ striking).
 Listening tests (cases A–Z and in-game tests 1–8, all approved by Claudio):
 `research/v4-comping-pruebas/`.
 
+**Connection level (MGP-BAND-CONNECTION-3, 2026-12-03).** For a Backing row,
+`ChordTrackComposer.BuildAccentRun` resolves the card's block with
+`BandConnectionTable.AccentAt(card, false, ctx.connection, ctx.connectionTable)`:
+`ByCards` = the card's block (same object, byte-identical), a command = the step's
+row, a floor raises a striking card field by field and gives the step's row to one
+that does not strike. `Phrases` and `Random` are never touched. When the block comes
+from the level, the "no accents" warning is not emitted. Steps: 1 = AttacksAndGaps on
+the snare, ≤ 1 new hit per bar; 2 = ≤ 2; 3 = snare + cymbals, entry, close and full
+chord. Table and rules: Orchestration §5.7. ALWTTT keys the Backing stem with `|cx:N`
+and `SongConfigBuilder.Follows` reads the resolved block.
+
 ## 8.9 Harmonic rhythm (WH-1b, 2026-11-28)
 
 A shared plan of WHEN each chord change sounds (D-WH-1 = A), read by the

@@ -326,6 +326,10 @@ namespace MidiGenPlay.Composition
             // Applied to the surface, so the MIDI and the published onsets /
             // accents agree (the bass Pocket and the V4 chords hear the push).
             var markCfg = cardCfg?.harmonicRhythmMark;
+            // MGP-BAND-CONNECTION-3: the marks the part's connection level rules
+            // (ByCards = the card's block, same object = byte-identical).
+            if (ctx != null)
+                markCfg = BandConnectionTable.DrumMarksAt(markCfg, ctx.connection, ctx.connectionTable);
             var hrPlan = ctx?.harmonicRhythmPlan;
             if (hasGrid && hrPlan != null && markCfg != null && markCfg.Marks &&
                 cfg.Parameters?.DrumSolo == null)

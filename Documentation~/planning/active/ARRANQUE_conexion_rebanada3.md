@@ -1,6 +1,6 @@
 # ARRANQUE · CONEXION-1, rebanada 3: el nivel mueve a toda la banda
 
-Planificación, no autoridad. Escrito el 2026-12-02 al cerrar las rebanadas 1 y 2. Sesión entre proyectos (MidiGenPlay + ALWTTT), con el peso en el paquete.
+**Hecha el 2026-12-03** (suite en verde, gig PASS); sigue `ARRANQUE_conexion_rebanada4.md`. Planificación, no autoridad. Escrito el 2026-12-02 al cerrar las rebanadas 1 y 2. Sesión entre proyectos (MidiGenPlay + ALWTTT), con el peso en el paquete.
 
 ## El objetivo
 

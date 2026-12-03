@@ -27,6 +27,11 @@ namespace MidiGenPlay
             // part, set by the host per render. ByCards (default) = the cards rule.
             public BandConnection Connection = BandConnection.ByCards;
 
+            // MGP-BAND-CONNECTION-3: what each step means for the chords, the bass and
+            // the drums. Null (default) = BandConnectionTable.Default. A style may ship
+            // its own later. Inert with Connection = ByCards.
+            [System.NonSerialized] public BandConnectionTable ConnectionTable;
+
             public Tonality Tonality;
             public NoteName RootNote;
 

@@ -453,6 +453,14 @@ hat, ghost kick, identity, and the orchestrator tests). Suite green (Claudio,
 (`resultados-2026-11-28.md`); in-game battery 19 ✓, 2 ~, 0 ✗
 (`resultados-juego-2026-11-30.md`).
 
+**Connection level (MGP-BAND-CONNECTION-3, 2026-12-03).** `RhythmTrackComposer`
+resolves the card's block with `BandConnectionTable.DrumMarksAt(card, ctx.connection,
+ctx.connectionTable)` before reading it: `ByCards` = the card's block (byte-identical),
+a command = the step's row, a floor raises field by field (kick `Off` rises, `Move` is
+kept; crash by rank; booleans by OR). Step 1 adds the kick on the push, step 2 crash on
+alternate changes and the lead-in, step 3 crash on every change, open hat and setup
+snare. Table and rules: Orchestration §5.7. ALWTTT keys the Rhythm stem with `|cx:N`.
+
 ## 4. Determinism contract
 
 Rhythm generation must be deterministic under the orchestration seed/RNG context.

@@ -346,7 +346,7 @@ namespace MidiGenPlay.Composition
                         c => ResolveTrackSeedSong(baseSeed, entry.PartIndex, rep, c.Role, c.MusicianId),
                         c => null);
                     // V7x (D1 = A): the melody's turns, for the bass that answers.
-                    if (ctx != null) { ctx.connection = part.Connection; ctx.melodyTurns = MelodyTurnsOf(part); ctx.melodyCall = null; }
+                    if (ctx != null) { ctx.connection = part.Connection; ctx.connectionTable = part.ConnectionTable; ctx.melodyTurns = MelodyTurnsOf(part); ctx.melodyCall = null; }
                     RunPass(role => role == TrackRole.Rhythm);
                     // PASS 0b: Backing — the shared-harmony publisher.
                     RunPass(role => role == TrackRole.Backing);
@@ -679,7 +679,7 @@ namespace MidiGenPlay.Composition
                      patternOverrides.TryGetValue(new MusicianTrackKey(c.MusicianId, c.Role), out var hrPo)
                      ? hrPo : null);
             // V7x (D1 = A): the melody's turns, for the bass that answers.
-            if (ctx != null) { ctx.connection = part.Connection; ctx.melodyTurns = MelodyTurnsOf(part); ctx.melodyCall = null; }
+            if (ctx != null) { ctx.connection = part.Connection; ctx.connectionTable = part.ConnectionTable; ctx.melodyTurns = MelodyTurnsOf(part); ctx.melodyCall = null; }
 
             GeneratePass(role => role == TrackRole.Rhythm);
 

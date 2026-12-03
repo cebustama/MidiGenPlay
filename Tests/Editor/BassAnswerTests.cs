@@ -332,10 +332,27 @@ public class BassAnswerTests
 
     // ---- MGP-BAND-CONNECTION-1: the part's connection level commands the cards ----
 
+    // MGP-BAND-CONNECTION-3: since slice 3 the level also moves the chords, the bass's
+    // Accent Follow and the drums. These tests are about the voice and the bass's
+    // answer, so they render with a table whose band rows are neutral at every step
+    // (nobody follows the drums, the bass follows the push as the card does by default).
+    private static readonly BandConnectionTable VoiceOnly = new BandConnectionTable
+    {
+        steps = Enumerable.Range(0, 4).Select(_ => new BandConnectionTable.Step
+        {
+            bassFollowsPush = true,
+            drums = new HarmonicRhythmMarkSettings
+            {
+                kick = HarmonicRhythmMarkSettings.Kick.Off, crash = HarmonicRhythmMarkSettings.Crash.Off, leadIn = false,
+            },
+        }).ToArray(),
+    };
+
     private static string StemsAt(BandConnection level, MelodyCardConfigSO melody, BasslineCardConfigSO bass)
     {
         var part = PartWith(melody, bass);
         part.Connection = level;
+        part.ConnectionTable = VoiceOnly;
         var r = Dbg1Fixtures.Render(Dbg1Fixtures.OrchestratorWithRhythm(Dbg1Fixtures.Settings()), part, null, seed: 7);
         return Dbg1Fixtures.Fnv(BassStem(r)) + "|" +
                Dbg1Fixtures.Fnv(r.stemsByMusician[new MusicianTrackKey("singer", TrackRole.Melody)]);

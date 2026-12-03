@@ -135,6 +135,9 @@ namespace MidiGenPlay
             // MGP-BAND-CONNECTION-1: the part's connection level (PartConfig.Connection),
             // copied by SongOrchestrator next to melodyTurns. ByCards = the cards rule.
             public BandConnection connection;
+            // MGP-BAND-CONNECTION-3: the part's table (PartConfig.ConnectionTable);
+            // null = BandConnectionTable.Default.
+            public BandConnectionTable connectionTable;
             // V7x (echo): what the melody that leaves turns actually sang, in
             // beats, published by MelodyTrackComposer in PASS 1c for a bass
             // whose answer is Echo (it composes in PASS 1d). Null until then.

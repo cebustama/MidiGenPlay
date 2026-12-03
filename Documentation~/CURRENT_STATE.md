@@ -70,6 +70,24 @@
 
 ## Just completed
 
+- **CONEXION-1, slice 3: the level moves the whole band (MGP-BAND-CONNECTION-3),
+  2026-12-03.** Suite green (Claudio), with the 17 tests of `BandConnectionTableTests`.
+  - **The ladder is data:** `BandConnectionTable` (`Runtime/CoreScripts/Composition/Data`),
+    four steps with the chords' and the bass's Accent Follow, the bass's push and the drums'
+    harmonic-rhythm marks. `PartConfig.ConnectionTable` (null = `Default`) lets a style bring
+    its own. Resolved by `AccentAt`, `BassFollowsPushAt` and `DrumMarksAt` in
+    `BassTrackComposer`, `ChordTrackComposer` (Backing) and `RhythmTrackComposer`.
+    `ByCards` is byte-identical; commands set the row; floors never lower a card.
+    `Phrases` / `Random` / `SlapPocket` are style and are not touched. Authority:
+    Orchestration §5.7.
+  - **Host (ALWTTT).** `|cx:N` now also on the Backing and Rhythm stems; the listening
+    segments and `Follows` read the resolved blocks; Card Bench `conn=` rules the whole band
+    (`conn=cards` for hand setups).
+  - **By ear.** `CONEXION-R3`: the ladder 6 of 6 ok in Funk and Rock; level 1 stays "one new
+    hit per bar" (A). In a gig: PASS. B and C are kept as material for crossing connection
+    with protagonism.
+  - **Next:** slice 4 (exact unison, drum fill in the turn, conditioned echo),
+    `planning/active/ARRANQUE_conexion_rebanada4.md`.
 - **CONEXION-1, slices 1 and 2: connection floors and the ladder for the whole band
   (MGP-BAND-CONNECTION-2), 2026-12-02.** Suite green (Claudio) before the last two changes
   below; heard in the Card Bench and in a real gig.

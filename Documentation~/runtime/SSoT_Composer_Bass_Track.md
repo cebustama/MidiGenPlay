@@ -1388,6 +1388,16 @@ in the bars where the voice is silent: bars 3–4 of every 4-bar phrase, 4/4 onl
 - **Verdict.** Ear page 17 ✓ 3 ~ 1 ✗ and 6 ✓ 1 ~; in-game battery 20 ✓ 2 ~ 5 ✗, every bass
   case ✓ (`research/2026-12-01-v7x-pruebas/resultados-juego-2026-12-01.md`).
 
+### 3.12 Connection level for the whole band (MGP-BAND-CONNECTION-3, 2026-12-03)
+
+The level (Orchestration §5.7) also resolves the bass's Accent Follow and the push:
+`BandConnectionTable.AccentAt(card, true, …)` feeds `BassAccentFollow.Settings.FromBlock`
+when the block comes from the level, and `BassFollowsPushAt` ORs
+`followHarmonicRhythm` with the step (steps 1–3 follow the push). Steps: 1 = Attacks on
+the kick, ≤ 1 new hit per bar; 2 = ≤ 4; 3 = kick + toms, entry and close. `ByCards` is
+byte-identical; `Phrases`, `Random` and `SlapPocket` are never touched. Tests that pin
+only voice and bass (`BassAnswerTests`) give the part a neutral table.
+
 ## 4. MIDI plumbing
 
 Unchanged by CA-F2: channel forcing on all ChannelEvents; bank/patch stamping

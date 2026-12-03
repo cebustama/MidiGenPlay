@@ -433,10 +433,17 @@ namespace MidiGenPlay.Composition
             // published accents, keep it null and the per-event body is the
             // pre-batch body verbatim (byte-identity). Reads no rng.
             var accentSettings = BassAccentFollow.Settings.FromCard(bassStyle);
+            // MGP-BAND-CONNECTION-3: the block the part's connection level rules
+            // (ByCards = the card's own block, same object = byte-identical).
+            var accentLevelBlock = ctx != null
+                ? BandConnectionTable.AccentAt(bassStyle?.accentFollowSettings, true, ctx.connection, ctx.connectionTable)
+                : bassStyle?.accentFollowSettings;
+            bool accentFromLevel = accentLevelBlock != null && !ReferenceEquals(accentLevelBlock, bassStyle?.accentFollowSettings);
+            if (accentFromLevel) accentSettings = BassAccentFollow.Settings.FromBlock(accentLevelBlock);
             // MGP-COMP-ACCENT-2 (D11=A): Random resolves from the track seed
             // (hash, no rng draw); any other mode keeps the card block itself.
             var accentCardBlock = AccentFollowPlanner.ResolveRandom(
-                bassStyle?.accentFollowSettings, trackSeed, out bool accentFromRandom);
+                accentLevelBlock, trackSeed, out bool accentFromRandom);
             if (accentFromRandom) accentSettings.mode = accentCardBlock.mode;
             List<MidiGenerator.AccentPoint> followAccents = null;
 
@@ -474,6 +481,8 @@ namespace MidiGenPlay.Composition
                 if (followAccents == null || followAccents.Count == 0)
                 {
                     followAccents = null;
+                    // a level that asks a part without drums to follow them is not a card error.
+                    if (!accentFromLevel)
                     Debug.LogWarning(
                         $"[BassTrackComposer] accentFollow={accentSettings.mode} but no " +
                         $"accents are published for part '{part?.Name}'. Causes: no " +
@@ -673,8 +682,10 @@ namespace MidiGenPlay.Composition
             // every path below is the previous code, byte-identical.
             Dictionary<long, HarmonicRhythmPlanner.Entry> hrIndex = null;
             List<HarmonicRhythmPlanner.Entry> hrPlanList = null; // WH-1d: lead-ins
-            var hrOptions = (bassStyle == null || bassStyle.followHarmonicRhythm)
-                ? ctx?.harmonicRhythm : null;
+            bool followsPush = bassStyle == null || bassStyle.followHarmonicRhythm;
+            if (ctx != null)   // MGP-BAND-CONNECTION-3 (ByCards = the card)
+                followsPush = BandConnectionTable.BassFollowsPushAt(followsPush, ctx.connection, ctx.connectionTable);
+            var hrOptions = followsPush ? ctx?.harmonicRhythm : null;
             if (hrOptions != null && prog.events.Count > 0)
             {
                 var hrEvents = HarmonicRhythmPlanner.BuildEvents(

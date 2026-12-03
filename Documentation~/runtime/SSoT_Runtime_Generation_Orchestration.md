@@ -415,11 +415,46 @@ read as an echo (heard in a gig, 2026-12-02). A card that echoes on its own
 
 It reaches `MelodyTurnsOf`, `ComposesInPass1c` / `1d`, `MelodyTrackComposer`
 (`MelodyCardConfigSO.ListenAt`) and `BassTrackComposer`
-(`BassAnswerSettings.At`). It does not touch what the bass and the chords hear
-of the drums (Accent Follow), nor procedural melodies. **Host duty:** a host
+(`BassAnswerSettings.At`). It does not touch procedural melodies.
+
+**The whole band (MGP-BAND-CONNECTION-3, 2026-12-03).** The level also resolves
+what the bass and the chords hear of the drums and how the drums mark the
+harmonic rhythm. The ladder is data: `BandConnectionTable` (Runtime,
+`Composition/Data`), one `Step` per level 0–3 with the chords' and the bass's
+`AccentFollowSettings`, `bassFollowsPush` and the drums'
+`HarmonicRhythmMarkSettings`. `PartConfig.ConnectionTable` (non-serialized,
+copied to `GenContext.connectionTable`) lets a host or a style bring its own;
+null = `BandConnectionTable.Default`, and a missing step falls back to it.
+
+| Step | Chords (Backing) | Bass | Bass follows the push | Drums |
+| --- | --- | --- | --- | --- |
+| 0 | Off | Off | no | no kick, no crash, no lead-in |
+| 1 | AttacksAndGaps, Snare, ≤ 1 new hit per bar | Attacks, Kick, ≤ 1 | yes | kick on the push |
+| 2 | same, ≤ 2 | Attacks, Kick, ≤ 4 | yes | + crash on alternate changes, lead-in |
+| 3 | Snare + Cymbals, ≤ 2, enters and closes the fill, full chord on the accent | Kick + Toms, ≤ 4, enters and closes the fill | yes | + crash on every change, open hat, setup snare |
+
+Rules (`AccentAt`, `BassFollowsPushAt`, `DrumMarksAt`):
+
+- `ByCards` returns the card's own block (same object): byte-identical.
+- A **command** returns the step's row whole, also downwards.
+- A **floor** never makes the card worse. A card that does not strike
+  (Off / Reinforce) takes the step's row unless the step asks for no more than
+  the card. A card that strikes is raised field by field: mode by rank
+  (Off < Reinforce < Attacks < AttacksAndGaps), max hits per bar by max, lanes by
+  union, entry / close / full chord by OR, the rest stays the card's. The push is
+  an OR. Drums: a kick `Off` rises (`Move` is kept), crash by rank
+  (Off < PhraseStart < Alternate < Every), booleans by OR, hat-on-one the card's.
+- `Phrases`, `Random` and `SlapPocket` are style: the level never touches them.
+- Only Backing chords are resolved; drums compose first (PASS 0) and are
+  resolved with the same level.
+
+Heard in the Card Bench (CONEXION-R3, 6 of 6 ✓) and in a gig (PASS):
+`research/2026-12-02-conexion-pruebas/resultados-2026-12-02.md`.
+
+**Host duty:** a host
 that sets a level other than `ByCards` must add it to the cache keys of the
-Melody and Bassline stems, and recompose a part whose level changed even when
-its cards did not. ALWTTT does both since CONEXION-1 (2026-12-02):
+Melody, Bassline, Backing and Rhythm stems, and recompose a part whose level changed even when
+its cards did not. ALWTTT does both since CONEXION-1 (2026-12-02; Backing and Rhythm since 2026-12-03):
 `SongConfigBuilder.ConnectionLevel()` is its single decision point (today only
 the F5 override `conexion.nivel`; the hand → floor rule will land there), the
 stems carry `|cx:N`, and `CompositionSession` invalidates the stored loop when

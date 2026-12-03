@@ -61,7 +61,13 @@ namespace MidiGenPlay.Composition
                     mode = AccentFollowMode.Off, threshold = AccentDeriver.StrongThreshold,
                     maxAttacksPerBar = 4, boost = 16, offCut = 8, fillMode = AccentFillMode.Gap,
                 };
-                var b = card.accentFollowSettings ?? new AccentFollowSettings();
+                return FromBlock(card.accentFollowSettings ?? new AccentFollowSettings());
+            }
+
+            /// <summary>MGP-BAND-CONNECTION-3: the same, from a block the connection
+            /// level resolved.</summary>
+            public static Settings FromBlock(AccentFollowSettings b)
+            {
                 return new Settings
                 {
                     mode = b.mode,
