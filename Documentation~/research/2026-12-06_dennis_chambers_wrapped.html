@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>El groove que no se escribe</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter+Tight:ital,wght@0,400;0,500;0,700;1,400&display=swap">
+<style>
+/* VOICE: un batería de funk que enseña sin hablar mucho; el wrapped dice lo que el video muestra y lo cruza con MidiGenPlay, ALWTTT y la banda de Clara.
+   IDEA: lo que hace funk al funk no está en la partitura: notas fantasma y pocket.
+   PICTURE: fotogramas del kit (vista cenital con cencerro, pedales).
+   COLOUR and TYPE: misma paleta de la serie de batería (azul marino, papel, rojo); Fraunces e Inter Tight.
+   LAYOUT: baraja horizontal; arriba la fuente, abajo «En tus proyectos». */
+:root{color-scheme:light dark;
+  --bg:light-dark(#e3e8f0,#0b1020); --card:light-dark(#ffffff,#121a30); --card2:light-dark(#eef1f6,#1a2440);
+  --line:light-dark(#bcc6d6,#2c3a5c); --ink:light-dark(#10162a,#e4e9f4); --muted:light-dark(#4c5873,#9ca9c6);
+  --acc:light-dark(#c0262d,#ff6b6b); --acc-ink:light-dark(#fff,#2a0505); --sky:light-dark(#2d4f8f,#8db0f0);
+  --grass:light-dark(#3f7a2a,#8fd06f); --note:light-dark(#eef2fa,#18213a);
+  --title:"Fraunces",Georgia,serif; --body:"Inter Tight",system-ui,"Segoe UI",sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 var(--body);overflow-x:clip}
+.wrap{max-width:900px;margin:0 auto;padding-block:20px 28px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.src{font-size:14px;color:var(--muted);flex:1 1 240px}
+.nav{display:flex;align-items:center;gap:8px}
+.nav button{font:700 16px var(--body);color:var(--ink);background:var(--card2);border:1px solid var(--line);
+  border-radius:999px;min-width:44px;min-height:44px;cursor:pointer}
+.nav button:hover{border-color:var(--acc)} .nav button:disabled{opacity:.4;cursor:default}
+button:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.count{font:600 15px var(--title);color:var(--muted);min-width:60px;text-align:center}
+.deck{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:16px;align-items:flex-start;scrollbar-width:thin}
+.card{flex:0 0 100%;scroll-snap-align:start;background:var(--card);border:1px solid var(--line);
+  border-radius:10px;padding:clamp(18px,4vw,34px);display:flex;flex-direction:column;gap:15px}
+.lbl{font-size:14px;color:var(--acc);font-weight:700;display:flex;gap:10px;flex-wrap:wrap}
+.lbl .min{color:var(--muted);font-weight:400}
+h1,h2{font-family:var(--title);font-weight:700;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(38px,7vw,54px)} h2{font-size:clamp(27px,4.6vw,38px)}
+p{margin:0;max-width:66ch} .lead{font-size:1.1em}
+ul{margin:0;padding-left:1.15em;display:flex;flex-direction:column;gap:7px;max-width:66ch}
+figure{margin:0;border-radius:6px;overflow:hidden;background:#000;border:1px solid var(--line)}
+figure img{display:block;width:100%;height:auto;max-height:440px;object-fit:contain}
+figcaption{font-size:13.5px;color:var(--muted);background:var(--card2);padding:6px 10px}
+.yours{background:var(--note);border-left:3px solid var(--sky);border-radius:4px;padding:14px 16px;display:flex;flex-direction:column;gap:9px}
+.yours h3{font:700 18px var(--title);color:var(--sky);margin:0}
+.tag{font:700 12.5px var(--body);border-radius:3px;padding:1px 7px;margin-right:6px;white-space:nowrap}
+.tag.ok{background:var(--grass);color:var(--card)} .tag.idea{background:var(--acc);color:var(--acc-ink)}
+.tag.warn{border:1.5px solid var(--acc);color:var(--acc)}
+.note{font-size:14px;color:var(--muted)} code{font-size:13px;overflow-wrap:anywhere}
+.hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:22px;align-items:center}
+@media(max-width:640px){.hero{grid-template-columns:1fr}}
+svg{max-width:100%;height:auto;display:block}
+.cap{font:600 13px var(--body);fill:var(--muted)} .capa{font:700 13px var(--body);fill:var(--acc)}
+@media (prefers-reduced-motion:no-preference){.rise{animation:rise 6s ease-in-out infinite alternate}@keyframes rise{from{transform:translateY(14px)}to{transform:translateY(0)}}}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
+.gal figcaption{font-size:13px;line-height:1.35}
+.gal figure img{height:110px;object-fit:cover}
+.gal b{color:var(--acc)} .d-out{color:var(--muted)} .d-gen{color:var(--grass);font-weight:700} .d-alw{color:var(--sky);font-weight:700}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:8px 9px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--muted);font-weight:700}
+.dots{display:flex;gap:6px;justify-content:center;margin-top:14px;flex-wrap:wrap}
+.dots button{width:22px;height:10px;border-radius:5px;border:0;background:var(--line);cursor:pointer;padding:0}
+.dots button[aria-current="true"]{background:var(--acc)}
+a{color:var(--sky)}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--muted)}.stack td:empty{display:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="bar">
+    <div class="src">Drumeo, «Funk Drumming Masterclass | Dennis Chambers», con Brandon Toews (41:12, 22-jul-2022, <a href="https://youtu.be/0I6AbzdyLds">video</a>)</div>
+    <div class="nav">
+      <button id="prev" type="button" aria-label="Tarjeta anterior">←</button>
+      <span class="count" id="count">1 / 11</span>
+      <button id="next" type="button" aria-label="Tarjeta siguiente">→</button>
+    </div>
+  </div>
+  <div class="deck" id="deck">
+
+    <section class="card">
+      <div class="hero">
+        <div style="display:flex;flex-direction:column;gap:14px">
+          <div class="lbl">Captura · 2026-12-06</div>
+          <h1>El groove que no se escribe</h1>
+          <p class="lead">Dennis Chambers toca funk durante cuarenta minutos. Lo que lo hace funk no está en la partitura: son las notas que casi no suenan y el sitio exacto donde cae cada golpe.</p>
+          <p class="note"><strong>Sin subtítulos:</strong> el video no tiene ninguna pista de texto. Esto sale de la descripción, los capítulos y la imagen; lo que interpreto sin haber oído a Chambers va marcado como lectura del agente. Contrastado con Music Lab, el código de MidiGenPlay y ALWTTT, y fuentes (estado a 2026-12-06).</p>
+        </div>
+        <figure><img src="img/0130.jpg" alt="Dennis Chambers tocando con gorra y camisa de cuadros"><figcaption>1:30 · Chambers en «(Not Just) Knee Deep»</figcaption></figure>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="lbl">1 · Quién es <span class="min">3:06–7:58</span></div>
+      <h2>De Parliament-Funkadelic a los 18 a John Scofield</h2>
+      <ul>
+        <li>Entró en Parliament-Funkadelic en 1978, con 18 años, y estuvo hasta 1985. Después: Scofield (<em>Blue Matter</em>, <em>Pick Hits Live</em>), los Brecker Brothers, Steely Dan, Santana.</li>
+        <li><strong>Corrección:</strong> la descripción dice que trabajó con James Brown. No es así: Brown lo invitó a su banda con 13 años y su madre dijo que no. Él mismo lo agradece en una entrevista de 2019 (MusicRadar).</li>
+        <li>En 2014 estuvo en cuidados intensivos por el hígado. El trasplante y el incendio que cita Drumeo no los he podido confirmar.</li>
+      </ul>
+      <div class="yours"><h3>En tus proyectos</h3>
+        <p><span class="tag ok">comprobado</span>«Funk» es el cuarto tag de tu Last.fm y tu bajo es un Sire Marcus Miller (<code>Music Lab/gear_inventory.md</code>). Pero en Music Lab no hay ni una ficha de funk: el único análisis cercano es <em>Departamento</em>, y es de guitarra.</p></div>
+    </section>
+
+    <section class="card">
+      <div class="lbl">2 · Los temas <span class="min">0:00, 32:47</span></div>
+      <h2>Versiones, no las grabaciones originales</h2>
+      <figure><img src="img/0030.jpg" alt="Rótulo de (Not Just) Knee Deep de Funkadelic sobre Chambers tocando"><figcaption>0:30 · «(Not Just) Knee Deep», Funkadelic (1979)</figcaption></figure>
+      <ul>
+        <li>Toca cinco temas: dos de Funkadelic, dos de Scofield y uno de James Brown.</li>
+        <li>En «Knee Deep» la batería original es de <strong>Bootsy Collins</strong>; en «One Nation Under A Groove» (1978), de <strong>Jerome Brailey</strong>. Chambers entró justo después. Los de Scofield sí son suyos.</li>
+      </ul>
+      <div class="yours"><h3>En tus proyectos</h3>
+        <p><span class="tag warn">aviso</span>Si alguna vez usas estos temas como referencia de batería, cita al batería original, no al del video.</p></div>
+    </section>
+
+    <section class="card">
+      <div class="lbl">3 · El cencerro <span class="min">12:22–13:50</span></div>
+      <h2>Un instrumento latino en medio del kit</h2>
+      <figure><img src="img/1240.jpg" alt="Vista cenital del kit con un cencerro montado en el centro, sobre el bombo"><figcaption>12:40 · El cencerro, montado en el centro del kit</figcaption></figure>
+      <ul>
+        <li>Desglosa el groove de cencerro de «So You Say» (Scofield). Desde arriba se ve dónde está: en el centro, a mano de las dos baquetas.</li>
+        <li><em>Lectura del agente:</em> sin audio transcrito no sé qué figura toca; la imagen solo muestra el golpe.</li>
+      </ul>
+      <div class="yours"><h3>En tus proyectos</h3>
+        <p><span class="tag ok">comprobado</span>MidiGenPlay ya tiene el cencerro (<code>CB</code> en el DSL), pero <strong>solo lo usa un patrón, y es latino</strong> (<code>FF_LatinSon32_8c</code>). Ningún patrón funk lo toca.</p>
+        <p><span class="tag idea">propuesta</span>Un patrón funk con cencerro en la paleta de funk: barato, es solo un asset.</p></div>
+    </section>
+
+    <section class="card">
+      <div class="lbl">4 · El fatback <span class="min">17:35–24:10</span></div>
+      <h2>El groove de la era James Brown</h2>
+      <figure><img src="img/1740.jpg" alt="Vista cenital del kit con un recuadro de los pies sobre los pedales"><figcaption>17:40 · El fatback, con los pedales en recuadro</figcaption></figure>
+      <ul>
+        <li>Es lo primero que aprendió Chambers: un groove de finales de los 60 con bombo sincopado y caja en 2 y 4. Después toca «I Got The Feeling» (1968) como ejemplo.</li>
+        <li>De dónde viene el nombre no está claro: Drumeo dice que era el sonido que pedía Brown; la Fatback Band (1970) lo tomó de un ritmo de jazz de Nueva Orleans.</li>
+      </ul>
+      <div class="yours"><h3>En tus proyectos</h3>
+        <p><span class="tag ok">comprobado</span>ALWTTT tiene 5 patrones funk (<code>SP_Funk8c</code>, «Syncopated Pocket», un shuffle en 6/8, uno en 5/4 y un vals). Los dos de 4/4 están en la paleta <code>SyncopatedPocket</code>, pero <strong>ninguna carta del catálogo la usa</strong>: el 77,5 % de las canciones suenan en «Default Mode» (informe de música).</p>
+        <p><span class="tag warn">revisar</span>El bundle <code>cmp_flow_rhythm</code> sí apunta a esa paleta: hay que ver por qué no llega a sonar.</p></div>
+    </section>
+
+    <section class="card">
+      <div class="lbl">5 · Lo que no se escribe <span class="min">todo el video</span></div>
+      <h2>Notas fantasma y pocket</h2>
+      <figure><img src="img/0830.jpg" alt="Chambers tocando, con un recuadro de los pedales"><figcaption>8:30 · «So You Say»</figcaption></figure>
+      <ul>
+        <li>En el funk la caja tiene golpes muy suaves entre los acentos (notas fantasma), y el groove se sienta un pelo antes o después del pulso (<em>pocket</em>).</li>
+        <li><em>Lectura del agente:</em> es teoría general del funk; sin subtítulos no puedo decir cuánto lo explica Chambers.</li>
+      </ul>
+      <div class="yours"><h3>En tus proyectos</h3>
+        <p><span class="tag ok">comprobado</span><strong>Notas fantasma:</strong> solo escritas a mano (<code>o</code> = velocidad 50 en el DSL). El motor no las genera: <code>snareGhostNoteChance</code> está oculto y vale 0 (<code>RhythmCardConfigSO.cs:70</code>). Es la fila <strong>V5</strong> de la cola.</p>
+        <p><span class="tag warn">falta</span><strong>Pocket:</strong> no hay microtiming en la batería. Ni swing, ni humanize, ni desplazamiento por nota. Lo único parecido es el swing de la melodía. Es lo que más separa tu motor del sonido de Chambers.</p></div>
+    </section>
+
+    <section class="card">
+      <div class="lbl">6 · Bajo y bombo <span class="min">lectura del agente</span></div>
+      <h2>El bajo que cae con el bombo</h2>
+      <figure><img src="img/2440.jpg" alt="Chambers tocando I Got The Feeling, con el recuadro del pie en el pedal del bombo"><figcaption>24:40 · «I Got The Feeling»: el pie del bombo, en recuadro</figcaption></figure>
+      <ul>
+        <li>En el funk el bajo y el bombo suelen golpear juntos. El recuadro de los pedales, que Drumeo deja casi todo el video, enseña justo eso: dónde pisa el bombo.</li>
+      </ul>
+      <div class="yours"><h3>En tus proyectos</h3>
+        <p><span class="tag ok">comprobado</span>Esto MidiGenPlay <strong>sí lo hace</strong>: <code>BandConnectionTable</code> pone el bajo a seguir los ataques del bombo (<code>:78, 92, 108</code>).</p>
+        <p><span class="tag idea">propuesta</span>Clara Incendio: en la prueba A/B con Javi que ya está apuntada (<code>recursos-de-arreglo.md</code>), una tercera toma con tu bajo pegado al bombo de Javi.</p></div>
+    </section>
+
+    <section class="card">
+      <div class="lbl">7 · ¿Qué es el funk? <span class="min">30:00–32:47</span></div>
+      <h2>«Una forma de vivir»</h2>
+      <figure><img src="img/2730.jpg" alt="Plano general del estudio: Chambers en su kit Pearl morado y el presentador en una mesa"><figcaption>27:30 · Chambers y Toews en el estudio de Drumeo</figcaption></figure>
+      <ul>
+        <li>La descripción cita su respuesta: el funk es una actitud, una forma de vivir, de andar y de hablar; es <em>soul</em>.</li>
+        <li><em>Lectura del agente:</em> encaja con el árbol de la evolución de la música que quieres armar: del gospel y el soul al funk de Brown y P-Funk.</li>
+      </ul>
+      <div class="yours"><h3>En tus proyectos</h3>
+        <p><span class="tag idea">propuesta</span>Un nodo «funk» en el árbol evolutivo (<code>Music Lab/Repertorio/2026-11-15-idea-arbol-evolutivo-musica.md</code>), con Brown y P-Funk como raíz.</p></div>
+    </section>
+
+    <section class="card">
+      <div class="lbl">Galería · 20 fotogramas</div>
+      <h2>Todos los fotogramas, con su destino propuesto</h2>
+      <p class="note">El video es casi todo un hombre tocando en el mismo estudio: pocos fotogramas sirven como referencia. «ALWTTT» va a su colección; «General», a las referencias visuales; «fuera» se queda en <code>_bandeja</code>.</p>
+      <div class="gal" id="gal"></div>
+    </section>
+
+    <section class="card">
+      <div class="lbl">Comprobación · MidiGenPlay y ALWTTT</div>
+      <h2>Qué hay hoy en el código</h2>
+      <div class="scroll"><table class="stack">
+        <thead><tr><th>Idea del video</th><th>Estado</th><th>Dónde</th></tr></thead>
+        <tbody>
+          <tr><td data-l="Idea">Notas fantasma en la caja</td><td data-l="Estado">⚠️</td><td data-l="Dónde">Solo escritas a mano (<code>o</code> = 50); <code>snareGhostNoteChance</code> oculto (V5)</td></tr>
+          <tr><td data-l="Idea">Pocket, tocar detrás del pulso</td><td data-l="Estado">❌</td><td data-l="Dónde">Sin microtiming en batería</td></tr>
+          <tr><td data-l="Idea">Acento en el uno (Brown)</td><td data-l="Estado">⚠️</td><td data-l="Dónde">Acento por posición solo en acordes; en batería, solo <code>X</code> escrito</td></tr>
+          <tr><td data-l="Idea">Groove de cencerro</td><td data-l="Estado">⚠️</td><td data-l="Dónde">Instrumento en el DSL; solo un patrón latino lo usa</td></tr>
+          <tr><td data-l="Idea">Patrones funk</td><td data-l="Estado">✅/⚠️</td><td data-l="Dónde">5 en ALWTTT; su paleta no la usa ninguna carta</td></tr>
+          <tr><td data-l="Idea">Bajo pegado al bombo</td><td data-l="Estado">✅</td><td data-l="Dónde"><code>BandConnectionTable</code>, <code>AccentFollowPlanner</code></td></tr>
+          <tr><td data-l="Idea">Groove lineal, charles abierto</td><td data-l="Estado">⚠️</td><td data-l="Dónde">Un fill lineal y charles abierto antes del empuje</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card">
+      <div class="lbl">Cierre</div>
+      <h2>Te cuestiono</h2>
+      <ul>
+        <li><strong>Tu motor ya tiene funk escrito, pero no suena.</strong> Antes de pedir pocket o microtiming, haz que la paleta funk llegue a una carta: es un cambio de datos, no de código.</li>
+        <li><strong>El pocket es caro y fácil de hacer mal.</strong> Un desplazamiento al azar suena a batería torpe, no a Chambers. Si se hace, que sea por estilo y fijo por semilla, y probado de oído.</li>
+        <li><strong>Es un anuncio de un curso de Drumeo</strong> y su descripción se equivoca en lo de James Brown. Para aprender, mejor las grabaciones con Scofield.</li>
+      </ul>
+      <div class="yours"><h3>Foco</h3>
+        <p>La prueba cerrada de ALWTTT es el 11-dic. Lo de la paleta funk sin cartas es lo único que podría tocar la demo; lo demás, después del 18-dic.</p></div>
+      <div class="yours"><h3>Para profundizar</h3>
+        <p>John Scofield, <em>Blue Matter</em> (1986) y <em>Pick Hits Live</em> (1987). Funkadelic, <em>Uncle Jam Wants You</em> (1979). Anne Danielsen, <em>Presence and Pleasure: The Funk Grooves of James Brown and Parliament</em> (2006), sobre el pocket y el uno.</p></div>
+    </section>
+
+  </div>
+  <div class="dots" id="dots" aria-label="Ir a una tarjeta"></div>
+</div>
+<script>
+{
+  const G=[
+    ['0030','Rótulo: «(Not Just) Knee Deep», Funkadelic','out','fuera (rótulo del canal)'],
+    ['0130','Chambers tocando «Knee Deep»','gen','General · People · i 3287 ✓'],
+    ['0230','El kit visto desde detrás del batería','alw','ALWTTT · Characters · i 363 ✓'],
+    ['0320','Brandon Toews, el presentador','out','fuera (retrato)'],
+    ['0530','Chambers en la entrevista','out','fuera (retrato)'],
+    ['0830','«So You Say», con los pedales en recuadro','out','fuera (repite el plano de 17:40)'],
+    ['1030','Vista cenital con los pedales','out','fuera (repite 17:40)'],
+    ['1240','Vista cenital: el cencerro en el centro del kit','alw','ALWTTT · Characters · i 364 ✓'],
+    ['1320','Vista cenital, otro golpe','out','fuera (repite 12:40)'],
+    ['1430','«Pick Hits», plano medio','out','fuera (sin detalle)'],
+    ['1740','Fatback: cenital con los pedales en recuadro','gen','General · Music theory · i 3288 ✓'],
+    ['1830','Chambers explica','out','fuera (retrato)'],
+    ['1930','Chambers explica (otro)','out','fuera (retrato)'],
+    ['2130','Chambers en la entrevista (otro)','out','fuera (retrato)'],
+    ['2440','«I Got The Feeling», con los pedales','out','fuera (repite 17:40)'],
+    ['2730','Plano general del estudio: kit y presentador','out','fuera (estudio de Drumeo)'],
+    ['3000','Plano general (otro)','out','fuera (repite 27:30)'],
+    ['3330','«One Nation Under A Groove», desde atrás','out','fuera (repite 2:30)'],
+    ['3700','Contrapicado desde la caja','out','fuera (retrato)'],
+    ['3930','Cierre del último tema','out','fuera (retrato)']
+  ];
+  const mm=k=>(k[0]==='0'?k.slice(1,2):k.slice(0,2))+':'+k.slice(2);
+  const cls={gen:'d-gen',out:'d-out',alw:'d-alw'};
+  document.getElementById('gal').innerHTML=G.map(([m,t,c,d])=>
+    `<figure><img loading="lazy" src="g/${m}.jpg" alt="${t}"><figcaption><b>${mm(m)}</b> · ${t}<br><span class="${cls[c]}">→ ${d}</span></figcaption></figure>`).join('');
+
+  const deck=document.getElementById('deck'), cards=[...deck.children];
+  const prev=document.getElementById('prev'), next=document.getElementById('next');
+  const count=document.getElementById('count'), dots=document.getElementById('dots'); let i=0;
+  cards.forEach((c,n)=>{const b=document.createElement('button');b.type='button';
+    b.setAttribute('aria-label','Tarjeta '+(n+1));b.addEventListener('click',()=>go(n));dots.appendChild(b)});
+  function paint(){count.textContent=(i+1)+' / '+cards.length;prev.disabled=i===0;next.disabled=i===cards.length-1;
+    [...dots.children].forEach((d,n)=>d.setAttribute('aria-current',n===i?'true':'false'))}
+  function go(n){i=Math.max(0,Math.min(cards.length-1,n));
+    const smooth=!matchMedia('(prefers-reduced-motion: reduce)').matches;
+    deck.scrollTo({left:cards[i].offsetLeft-deck.offsetLeft,behavior:smooth?'smooth':'auto'});paint()}
+  prev.addEventListener('click',()=>go(i-1)); next.addEventListener('click',()=>go(i+1));
+  document.addEventListener('keydown',e=>{if(e.key==='ArrowRight'){e.preventDefault();go(i+1)}if(e.key==='ArrowLeft'){e.preventDefault();go(i-1)}});
+  let t; deck.addEventListener('scroll',()=>{clearTimeout(t);t=setTimeout(()=>{let best=0,d=1e9;
+    cards.forEach((c,n)=>{const x=Math.abs(c.offsetLeft-deck.offsetLeft-deck.scrollLeft);if(x<d){d=x;best=n}});i=best;paint()},90)});
+  paint();
+}
+</script>
+</body>
+</html>

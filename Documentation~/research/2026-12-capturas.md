@@ -2,6 +2,45 @@
 
 Research, no autoridad. Entradas de `/capturar` cuyo destino principal es MidiGenPlay.
 
+## 2026-12-06 · Batería MIDI que suena real: velocidad por vuelta y energía por timbres
+
+- **Tipo y origen:** video de You Suck at Producing, «Writing MIDI Drums that sound REAL (Jazz, Rock, Funk) | You Suck at Drums #6» (10:56, 29-jul-2021, https://youtu.be/ZdYDlzXym7Q). Capturado con `/capturar` (sin wrapped). Es una parodia (un falso profesor de jazz) con una receta de principiante debajo.
+- **En sencillo:** kit con varias muestras por velocidad (3:36); velocidad al azar con un rango, distinta en cada vuelta (4:30, 7:30); cuatro clips por energía: intro con aro, A con caja y charles abierto, B con ride, crash, pandereta y fill de toms, salida con menos bombo (5:37–9:19); el bombo donde quieras mientras no choque con la caja (6:15).
+- **Consulta cruzada (código, 2026-12-06):**
+  - **Velocidad de la batería:** se copia del patrón (`RhythmTrackComposer.cs:715, 766, 870`); el jitter con semilla existe en acordes (`ChordArticulator.cs:32, 666`) y bajo (`BassTrackComposer.cs:278`), no en la batería. `accentContrast` (`RhythmCardConfigSO.cs:52-55`) es fijo.
+  - **Energía por sección:** nada cambia aro/caja, charles/ride ni añade percusión; solo tablas de respaldo (`PercussionFallbackTable.cs`). El crash va tras un fill o en el empuje (`DrumPushPlanner.cs:9-15`).
+  - **Capas de velocidad del SoundFont:** sin pruebas en ALWTTT (MPTK, `MidiToolkitAdapter.cs:11, 47`); F-METAL-1 ya vio el crash embarrado.
+- **Planes de mejora:** `VEL-BATERIA-1` y `ENERGIA-BATERIA-1` en la cola, dentro del frente «batería con vida».
+- **Te cuestiono (✦ IA):** el azar puro choca con «previsto = real»: variación con semilla, no ruido. Lo valioso del video es cambiar timbres por sección.
+- **Conecta con:** Music Lab, plantilla de Ableton (`ARRANQUE_plantilla_ableton.md`, receta para demos sin Javi); ALWTTT, la energía del público (`Docs/reference/ideas/2026-12-capturas.md`).
+- **Estado:** semilla.
+
+## 2026-12-06 · Dennis Chambers: el groove que no se escribe
+
+- **Tipo y origen:** video de Drumeo, «Funk Drumming Masterclass | Dennis Chambers», con Brandon Toews (41:12, 22-jul-2022, https://youtu.be/0I6AbzdyLds). Capturado con `/capturar -full`. **Sin subtítulos:** todo sale de la descripción, los capítulos y la imagen.
+- **Wrapped:** «El groove que no se escribe», https://claude.ai/artifact/4AdSnf7yEjH85qGnrfwsyc (fuente: [`2026-12-06_dennis_chambers_wrapped.html`](2026-12-06_dennis_chambers_wrapped.html)).
+- **Qué es:** Chambers toca cinco temas (Funkadelic, Scofield, James Brown) y explica el groove de cencerro de «So You Say» (12:22), el fatback (17:35), lo que aprendió con P-Funk (26:50) y qué es el funk (30:00: «una forma de vivir»).
+- **Contraste con el campo (estado a 2026-12-06):**
+  - ⚖️ «Trabajó con James Brown» (descripción): no; Brown lo invitó a los 13 y su madre dijo que no ([MusicRadar, 2019](https://www.musicradar.com/news/dennis-chambers-sugar-hill-and-parliament-funkadelic-drum-legend-james-brown-would-probably-have-ruined-my-life)).
+  - ✅ P-Funk en 1978, con 18 años; Scofield (*Blue Matter*, *Pick Hits Live*), Brecker, Steely Dan, Santana, Wooten. The Jacksons: ❓.
+  - ⚖️ «Knee Deep» y «One Nation» son versiones: en el original tocan Bootsy Collins (según el sencillo) y Jerome Brailey.
+  - ❓ Trasplante e incendio: solo consta la hospitalización de 2014 por el hígado.
+  - ⚖️ Etimología de «fatback»: sin fuente firme (Brown o un ritmo de Nueva Orleans).
+  - **Lo nuevo:** sigue en activo; toca con la Mike Stern Band en Baltimore el 11-dic-2026.
+- **Consulta cruzada (código, 2026-12-06):**
+  - **Notas fantasma:** solo escritas (`o` = 50, `Editor/DrumPatternTextParser.cs:16-18`); `snareGhostNoteChance` oculto y en 0 (`RhythmCardConfigSO.cs:70`), fila V5.
+  - **Pocket:** no hay microtiming en batería.
+  - **Acento en el uno:** por posición solo en acordes (`ChordArticulator.cs:95-97`).
+  - **Cencerro:** alias `CB` (`Editor/LaneShortNames.cs:69`); solo lo usa `FF_LatinSon32_8c` en ALWTTT.
+  - **Patrones funk:** 5 en ALWTTT; su paleta no la usa ninguna carta (informe de música, 77,5 % en «Default Mode»).
+  - **Bajo con el bombo:** ✅ `BandConnectionTable.cs:78, 92, 108`.
+  - **Music Lab:** nada de funk de batería; el único análisis cercano es *Departamento* (ghost notes de guitarra).
+- **Planes de mejora:** `MICROTIMING-1` en la cola, dentro del frente «batería con vida»; la paleta funk sin cartas, como idea en ALWTTT.
+- **Te cuestiono (✦ IA):** antes del pocket, que suene el funk que ya está escrito. Un desplazamiento al azar suena torpe: por estilo y con semilla.
+- **Conecta con:** ALWTTT (`Docs/reference/ideas/2026-12-capturas.md`, fotogramas i 363–364); Music Lab (③ «bajo y bombo encajados» en `recursos-de-arreglo.md`, nodo funk del árbol de la música); referencias visuales i 3287–3288.
+- **Para profundizar:** Scofield, *Blue Matter* (1986) y *Pick Hits Live* (1987); Funkadelic, *Uncle Jam Wants You* (1979); Anne Danielsen, *Presence and Pleasure: The Funk Grooves of James Brown and Parliament* (2006).
+- **Estado:** semilla.
+
 ## 2026-12-06 · Keith Moon: el batería que no llevaba el tiempo
 
 - **Tipo y origen:** video de Drumeo, «The Genius Of Keith Moon», presentado por Brandon Toews (28:16, de hace unos 3 años, https://youtu.be/UAQQX_SrLq0). Capturado con `/capturar -full`.
