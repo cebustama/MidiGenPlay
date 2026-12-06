@@ -33,6 +33,8 @@ Es distinta de la **hoja de oído a ciegas** de ALWTTT, que sirve para elegir en
 - **Varía los acordes entre casos** cuando lo que se prueba es un intervalo: transporta (Cm↔D♭m, Em↔Fm, A♭m↔Am…) para que no suenen siempre los mismos (Claudio, 2026-11-26).
 - **Sintetizador simple con Web Audio** (kit de batería, teclado, bajo). Juzga el ritmo y la dinámica, no el timbre: dilo en la página.
 - **Antes de publicar, vuelca el plan de cada caso con node** (extraer el `<script>`, simular el DOM con un `Proxy`, llamar a la función que calcula el plan). Comprueba que cada caso hace lo que su texto dice, que dos casos no suenan igual sin querer y que ningún umbral deja un caso mudo (en V4: la bossa no llegaba a 0,6 y se le puso 0,35, dicho en el texto).
+- **Pruebas de finales y de bucle en dos vueltas** (Claudio, 2026-12-06, ronda 2 de «No llegar»: «el loop por sí solo no me convence, porque no resuelve nunca»). Cuando lo que se prueba es cómo termina o cómo cierra el bucle, B dura dos vueltas: la 1.ª con la variante y la 2.ª con el comportamiento de siempre (A). A son dos vueltas de A. «Final» toca el final de la 1.ª vuelta y entra en la 2.ª. Ejemplo: `research/2026-12-06-no-llegar/build3.py` (campo `bars: 16` de la plantilla).
+- **Las cartas que dependen de la voz real** (el Grito de Ziggy) no se juzgan con el sintetizador de la página: van directas al Banco de cartas (2026-12-06).
 - Mismo estilo visual que el wrapped de la sesión; artefacto privado; fuente en `Documentation~/research/<sesion>-pruebas/` (o en `ALWTTT25/Docs/reference/` si la prueba es del juego).
 
 ## Después

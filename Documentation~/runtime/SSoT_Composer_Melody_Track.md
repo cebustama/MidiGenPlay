@@ -241,12 +241,30 @@ Taller de melodías composer (ALWTTT `Docs/reference/taller-melodia/motor-canto.
   - Resolve ends — MGP-MEL-RESOLVE-1 (needs `chordPcsAt`): every phrase end is a chord tone; the
     final note is the tonic if the final chord holds it, else a tone shared with the home triad,
     else the nearest chord tone; with climax or rise it never drops more than 2 semitones.
+  - `ending` (enum, appended) — MGP-MEL-OPEN-1 (2026-12-06, from the Ōdō shinkō IV–V–iii–vi:
+    «conservar el no llegar»): where the LAST note lands. `Home = 0` is Resolve ends above
+    (byte-identical, the default). `Open` = a chord tone that is not the tonic (the home triad's
+    3rd/5th first); `ChordRoot` = the sounding chord's root (chromatic chord → its first tone);
+    `Hanging` = the scale's 2nd over any chord; `Door = 4` = the 7th, with the note before it
+    falling into it from two steps above. The last phrase's cadence aims at the same goal
+    (`EndGoal`; no random draw when last). With climax or rise an open ending may drop up to a
+    major 3rd (Home keeps 2 semitones). Riff: its own «last goes home» only with Home.
+  - Levers — MGP-MEL-OPEN-2 (ronda 2, Claudio: «Más de esto»), all off by default, combinable
+    with `ending`, applied after Resolve ends in `ApplyLevers` (figures and Riff): `restless`
+    (every other phrase end on a scale tone outside its chord), `avoidTonic` (no tonic pitch
+    class anywhere: → 7th or 2nd), `questionRise` (the last three notes climb by step into the
+    ending note), `anticipate` (the last note on the «and» of 4 of the last bar, on the root of
+    the chord at bar 0, the loop's return), `cutEnd` (silent from beat 3 of the last bar).
+    Signatures follow moved phrase ends (restless / avoidTonic); questionRise and anticipate
+    drop the last bar's signature. `endingChance` (default 1; salt "end"): the chance that the
+    ending and the levers apply in a render — otherwise the render is exactly Home.
+    Research and ear pages: `research/2026-12-06-no-llegar/`.
   - `Figure.Riff` (appended = 7, salt "riff") — MGP-MEL-RIFF-1: its own generator (`PlanRiff`),
     then chord fit and resolve ends. The chord root as a low pedal in one-bar cells on the 8th grid
     with holes (sung 16ths fell behind the beat), notes at 70 % of their slot, accents on strong
     beats, ♭2/♭3/♭5 colour (`blue`, kept) on weak beats at the bar's end; AA′ ends on the 5th /
     root, the last on the tonic, held. No holds, slides, signature, rise or climax.
-  - Tests: `MelodyFigurePlannerTests` (FORM, CHORDFIT, RESOLVE, RISE, HOLD, BLUES, RIFF; rules
+  - Tests: `MelodyFigurePlannerTests` (FORM, CHORDFIT, RESOLVE, OPEN-1, OPEN-2, RISE, HOLD, BLUES, RIFF; rules
     for singing figures iterate `Melodic`, every figure but Riff).
 - **Signature** (D-MELFIG-12 = A, fixed in JS and C#): the note before each signature is trimmed
   exactly to it, so they never overlap (`Signature_IsNeverOverlappedByThePreviousNote`).

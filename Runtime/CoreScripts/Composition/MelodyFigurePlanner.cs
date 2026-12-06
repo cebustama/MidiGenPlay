@@ -41,6 +41,19 @@ namespace MidiGenPlay.Composition
         /// </summary>
         public enum Form { Free = 0, QuestionAnswer = 1, AAB = 2 }
 
+        /// <summary>
+        /// MGP-MEL-OPEN-1 (Claudio, 2026-12-06, from the Ōdō shinkō IV–V–iii–vi: «conservar el
+        /// no llegar»): where the part's LAST note goes. Home = the tonic when its chord holds it
+        /// (MGP-MEL-RESOLVE-1, byte-identical). Open = a tone of its chord that is not the tonic,
+        /// preferring the home triad's 3rd or 5th (at rest, but not home). ChordRoot = the root of
+        /// the chord under it (over vi it settles on the relative minor, «another home»). Hanging =
+        /// the scale's 2nd, whatever the chord (the line stops in mid-air). Only the last note
+        /// changes; the other phrase ends keep their cadences. Append-only.
+        /// </summary>
+        /// <remarks>Door (ronda 2, C ✓): the scale's 7th, the leading tone that pulls home and
+        /// stays at the door; the note before it falls into it from two steps above.</remarks>
+        public enum Ending { Home = 0, Open = 1, ChordRoot = 2, Hanging = 3, Door = 4 }
+
         /// <summary>The workshop's «Melodía nueva» controls (MEL_DEF defaults).</summary>
         [Serializable]
         public class Settings
@@ -86,6 +99,18 @@ namespace MidiGenPlay.Composition
             // MGP-MEL-RISE-1 (MUSICA-1c, Rise Up must rise): degrees the line climbs across the
             // part, phrase by phrase (0 = off), and the last note is the melody's peak.
             public int rise = 0;
+            // MGP-MEL-OPEN-1: where the last note lands (Home = as before).
+            public Ending ending = Ending.Home;
+            // MGP-MEL-OPEN-2 (ronda 2, Claudio: «Más de esto… hace que las melodías sean más
+            // impredecibles»). Levers that combine with the ending; all off = byte-identical.
+            public bool restless = false;      // every other phrase end on a scale tone outside its chord (an unresolved suspension)
+            public bool avoidTonic = false;    // the tonic never sounds: each tonic moves to the 7th or the 2nd
+            public bool questionRise = false;  // the last three notes climb by step into the ending note
+            public bool anticipate = false;    // the last note jumps to the «and» of 4, on the root of the loop's first chord
+            public bool cutEnd = false;        // the voice falls silent from beat 3 of the last bar
+            // «mientras también tenga chance de salir A»: chance (own salt "end") that the ending and
+            // the levers above apply in this render; otherwise the melody lands home as before.
+            public double endingChance = 1;
 
             public Settings Clone() => (Settings)MemberwiseClone();
         }
@@ -243,6 +268,13 @@ namespace MidiGenPlay.Composition
                                       Func<int, double, int[]> chordPcsAt = null)
         {
             if (p == null) throw new ArgumentNullException(nameof(p));
+            // MGP-MEL-OPEN-2: roll once (own salt) whether this render does not arrive; when it
+            // does arrive, it is exactly the Home melody.
+            if (HasOpenEnding(p) && p.endingChance < 1 && !(RngOf(seed, "end").Next() < p.endingChance))
+            {
+                p = p.Clone(); p.ending = Ending.Home;
+                p.restless = p.avoidTonic = p.questionRise = p.anticipate = p.cutEnd = false;
+            }
             int L = scale.Count;
             var r = RngOf(seed, "mel");
             var rr = RngOf(seed, "rit");
@@ -264,9 +296,9 @@ namespace MidiGenPlay.Composition
                 if (chordPcsAt != null)
                 {
                     riff = FitToChords(riff, scale, chordPcsAt);
-                    riff = ResolveEnds(riff, scale, chordPcsAt, false);
+                    riff = ResolveEnds(riff, scale, chordPcsAt, false, p.ending, chordRootDegreeAt);
                 }
-                return riff;
+                return ApplyLevers(p, riff, bars, scale, chordRootDegreeAt, chordPcsAt);
             }
 
             var rhythm = Rhythm(p, bars, rr);
@@ -363,7 +395,10 @@ namespace MidiGenPlay.Composition
                 if (p.cadence && rt.phraseEnd)
                 {
                     bool last = rt.bar == bars - 1;
-                    int goal = last ? 0 : (r.Next() < 0.6 ? Math.Min(4, L - 1) : 1);
+                    // MGP-MEL-OPEN-1: the last phrase aims at its ending (Home = the tonic); no draw
+                    // is taken when last, so the other endings leave the random stream untouched.
+                    int goal = last ? EndGoal(p.ending, L, chordRootDegreeAt(rt.bar, rt.beat))
+                                    : (r.Next() < 0.6 ? Math.Min(4, L - 1) : 1);
                     int best = ng, bd = 99;
                     for (int o = -2; o <= 2; o++) { int cand = goal + o * L; int d = Math.Abs(cand - ng); if (d < bd) { bd = d; best = cand; } }
                     ng = best;
@@ -408,8 +443,176 @@ namespace MidiGenPlay.Composition
             }
             if (p.blueNotes > 0) notes = ApplyBlues(p, notes, seed, scale, chordRootDegreeAt);
             if (chordPcsAt != null) notes = FitToChords(notes, scale, chordPcsAt);
-            if (chordPcsAt != null) notes = ResolveEnds(notes, scale, chordPcsAt, p.climax || p.rise > 0);
+            if (chordPcsAt != null) notes = ResolveEnds(notes, scale, chordPcsAt, p.climax || p.rise > 0, p.ending, chordRootDegreeAt);
+            return ApplyLevers(p, notes, bars, scale, chordRootDegreeAt, chordPcsAt);
+        }
+
+        static bool HasOpenEnding(Settings p) =>
+            p.ending != Ending.Home || p.restless || p.avoidTonic || p.questionRise || p.anticipate || p.cutEnd;
+
+        // ------------------------------------------------------------- no llegar (OPEN-2)
+        static int ScalePc(IReadOnlyList<int> scale, int i) => ((scale[((i % scale.Count) + scale.Count) % scale.Count] % 12) + 12) % 12;
+
+        /// <summary>Writes semitone <paramref name="t"/> as degree + alter, searching wide (the levers
+        /// can move a note further than <see cref="SetSemis"/>'s ±3 degrees).</summary>
+        static void SetSemisWide(IReadOnlyList<int> scale, ref Note n, int t)
+        {
+            int best = n.degree, bd = int.MaxValue;
+            int L = Math.Max(1, scale.Count), around = FloorDiv(t, 12) * L;   // the octave of t, in degrees
+            for (int d = around - L - 2; d <= around + 2 * L + 2; d++)
+            {
+                int diff = Math.Abs(t - DegreeToMidi(scale, 0, d));
+                if (diff < bd || (diff == bd && Math.Abs(d - n.degree) < Math.Abs(best - n.degree))) { bd = diff; best = d; }
+            }
+            n.degree = best; n.alter = t - DegreeToMidi(scale, 0, best);
+        }
+
+        /// <summary>The semitone nearest to <paramref name="from"/> whose pitch class is in <paramref name="pcs"/>.</summary>
+        static int NearestPc(int from, IEnumerable<int> pcs, bool preferUp = true)
+        {
+            var set = new HashSet<int>(pcs.Select(c => ((c % 12) + 12) % 12));
+            int best = from, bd = int.MaxValue;
+            for (int c = from - 12; c <= from + 12; c++)
+                if (set.Contains(((c % 12) + 12) % 12))
+                {
+                    int d = Math.Abs(c - from);
+                    if (d < bd || (d == bd && (preferUp ? c > best : c < best))) { bd = d; best = c; }
+                }
+            return bd == int.MaxValue ? from : best;
+        }
+
+        /// <summary>
+        /// MGP-MEL-OPEN-2: the ronda-2 levers, ported from the prototypes (research/2026-12-06-no-llegar,
+        /// ronda2/Ronda2.cs) and applied after the ending. Order: restless, avoidTonic, questionRise,
+        /// anticipate, cutEnd. Each signature (the upper neighbour before a phrase end) follows its end.
+        /// </summary>
+        static List<Note> ApplyLevers(Settings p, List<Note> notes, int bars, IReadOnlyList<int> scale,
+                                      Func<int, double, int> chordRootDegreeAt, Func<int, double, int[]> chordPcsAt)
+        {
+            if (!(p.restless || p.avoidTonic || p.questionRise || p.anticipate || p.cutEnd || p.ending == Ending.Door) || notes.Count == 0) return notes;
+            int L = scale.Count;
+            var scalePcs = Enumerable.Range(0, L).Select(i => ScalePc(scale, i)).ToArray();
+            int lastBar = bars - 1;
+            double endBeat = bars * (double)BeatsPerBar;
+            int[] PcsAt(Note n) => chordPcsAt?.Invoke(n.bar, n.beat)
+                ?? ChordInDegrees(scale, chordRootDegreeAt(n.bar, n.beat)).Select(a => ScalePc(scale, a)).ToArray();
+            int LastReal() { for (int i = notes.Count - 1; i >= 0; i--) if (!notes[i].signature) return i; return -1; }
+
+            if (p.ending == Ending.Door && !p.questionRise)
+            {
+                // En la puerta: the note before the last falls into it from two steps above (Re → Si)
+                notes = notes.Where(n => !(n.signature && n.bar == lastBar)).ToList();
+                int li = LastReal(), pi = -1;
+                for (int i = li - 1; i >= 0; i--) if (!notes[i].signature) { pi = i; break; }
+                if (li >= 0 && pi >= 0)
+                {
+                    var prev = notes[pi]; prev.degree = notes[li].degree + 2; prev.alter = 0; prev.blue = false; prev.slur = false; notes[pi] = prev;
+                }
+            }
+
+            if (p.restless)
+            {
+                int li = LastReal();
+                for (int i = 0; i < notes.Count; i++)
+                {
+                    var n = notes[i];
+                    if (!n.phraseEnd || n.signature || i == li) continue;
+                    var chord = PcsAt(n);
+                    var outside = scalePcs.Where(c => !chord.Contains(c)).ToArray();
+                    if (outside.Length == 0) continue;
+                    SetSemisWide(scale, ref n, NearestPc(Semis(scale, n), outside)); n.blue = false; notes[i] = n;
+                }
+            }
+            if (p.avoidTonic)
+            {
+                int seventh = ScalePc(scale, L - 1), second = ScalePc(scale, 1);
+                for (int i = 0; i < notes.Count; i++)
+                {
+                    var n = notes[i];
+                    if (n.signature) continue;
+                    int s = Semis(scale, n);
+                    if (((s % 12) + 12) % 12 != 0) continue;
+                    SetSemisWide(scale, ref n, NearestPc(s, new[] { seventh, second })); n.blue = false; notes[i] = n;
+                }
+            }
+            // signatures follow their (maybe moved) phrase end: one scale step above it
+            for (int i = 0; i < notes.Count && (p.restless || p.avoidTonic); i++)
+            {
+                if (!notes[i].signature) continue;
+                int j = -1; for (int k = i + 1; k < notes.Count; k++) if (!notes[k].signature) { j = k; break; }
+                if (j < 0) continue;
+                var sg = notes[i]; sg.degree = notes[j].degree + 1; sg.alter = 0; notes[i] = sg;
+            }
+            if (p.questionRise || p.anticipate)
+            {
+                // the closing gesture replaces the last bar's signature
+                notes = notes.Where(n => !(n.signature && n.bar == lastBar)).ToList();
+            }
+            if (p.questionRise)
+            {
+                var idx = Enumerable.Range(0, notes.Count).Where(i => !notes[i].signature).ToList();
+                if (idx.Count >= 3)
+                {
+                    int a = idx[idx.Count - 3], b = idx[idx.Count - 2], c = idx[idx.Count - 1];
+                    var last = notes[c];
+                    int targetPc = ((Semis(scale, last) % 12) + 12) % 12;
+                    int floor = Math.Max(Semis(scale, notes[a]), Semis(scale, notes[b])) + 1;
+                    int t = floor; while (((t % 12) + 12) % 12 != targetPc) t++;
+                    SetSemisWide(scale, ref last, t); notes[c] = last;
+                    var nb = notes[b]; nb.degree = notes[c].degree - 1; nb.alter = 0; nb.blue = false; nb.slur = false; notes[b] = nb;
+                    var na = notes[a]; na.degree = notes[c].degree - 2; na.alter = 0; na.blue = false; na.slur = false; notes[a] = na;
+                }
+            }
+            if (p.anticipate)
+            {
+                double at = endBeat - 0.5;
+                int li = LastReal();
+                if (li >= 0)
+                {
+                    var last = notes[li];
+                    int nextRootPc = ScalePc(scale, chordRootDegreeAt(0, 0));
+                    int t = NearestPc(Semis(scale, last), new[] { nextRootPc });
+                    if (last.beat >= at) { last.beat = at; last.dur = 0.5; SetSemisWide(scale, ref last, t); last.phraseEnd = true; notes[li] = last; }
+                    else
+                    {
+                        last.dur = Math.Max(0.25, at - last.beat); last.phraseEnd = false; notes[li] = last;
+                        var push = new Note { beat = at, dur = 0.5, degree = last.degree, velocity = Math.Min(127, last.velocity + 8), bar = lastBar, phraseEnd = true };
+                        SetSemisWide(scale, ref push, t);
+                        notes.Add(push);
+                    }
+                    notes = notes.OrderBy(n => n.beat).ToList();
+                }
+            }
+            if (p.cutEnd)
+            {
+                double silence = lastBar * (double)BeatsPerBar + 2;
+                var kept = notes.Where(n => n.beat < silence).ToList();
+                if (kept.Count > 0)
+                {
+                    int li = -1; for (int i = kept.Count - 1; i >= 0; i--) if (!kept[i].signature) { li = i; break; }
+                    if (li >= 0)
+                    {
+                        var n = kept[li]; n.dur = Math.Min(n.dur, Math.Max(0.25, Math.Min(0.5, silence - n.beat)));
+                        n.velocity = Math.Min(127, n.velocity + 12); n.phraseEnd = true; kept[li] = n;
+                    }
+                    kept = kept.Where((n, i) => !(n.signature && i > li)).ToList();
+                    notes = kept;
+                }
+            }
             return notes;
+        }
+
+        /// <summary>MGP-MEL-OPEN-1: the scale degree the last phrase's cadence aims at.</summary>
+        static int EndGoal(Ending e, int L, int chordRootDegree)
+        {
+            switch (e)
+            {
+                case Ending.Open: return Math.Min(2, L - 1);                    // the 3rd of the key
+                case Ending.ChordRoot: return ((chordRootDegree % L) + L) % L;  // the chord's own root
+                case Ending.Hanging: return Math.Min(1, L - 1);                 // the 2nd
+                case Ending.Door: return -1;                                    // the 7th, just below home
+                default: return 0;                                              // home
+            }
         }
 
         // ------------------------------------------------------------- holds and slides (D15)
@@ -599,7 +802,11 @@ namespace MidiGenPlay.Composition
         /// shares, else the nearest chord tone. With <paramref name="keepPeak"/> the last note
         /// only moves up (or at most a tone down), so a climax stays the climax.
         /// </summary>
-        static List<Note> ResolveEnds(List<Note> notes, IReadOnlyList<int> scale, Func<int, double, int[]> chordPcsAt, bool keepPeak)
+        /// <remarks>MGP-MEL-OPEN-1: <paramref name="ending"/> other than Home changes only the last
+        /// note's pool (Open: a chord tone that is not the tonic, the home triad's first;
+        /// ChordRoot: the chord's root; Hanging: the scale's 2nd, over any chord).</remarks>
+        static List<Note> ResolveEnds(List<Note> notes, IReadOnlyList<int> scale, Func<int, double, int[]> chordPcsAt, bool keepPeak,
+                                      Ending ending = Ending.Home, Func<int, double, int> chordRootDegreeAt = null)
         {
             var home = new[] { 0, scale.Count > 2 ? scale[2] % 12 : 4, scale.Count > 4 ? scale[4] % 12 : 7 };
             int lastIdx = -1;
@@ -613,7 +820,28 @@ namespace MidiGenPlay.Composition
                 if (pcs == null || pcs.Length == 0) continue;
                 int s = Semis(scale, n), pc = ((s % 12) + 12) % 12;
                 int[] pool;
-                if (final)
+                if (final && ending == Ending.Open)
+                {
+                    var away = pcs.Where(c => ((c % 12) + 12) % 12 != 0).ToArray();
+                    var shared = away.Where(c => home.Contains(((c % 12) + 12) % 12)).ToArray();
+                    pool = shared.Length > 0 ? shared : (away.Length > 0 ? away : pcs);
+                }
+                else if (final && ending == Ending.ChordRoot)
+                {
+                    int rootPc = -1;
+                    if (chordRootDegreeAt != null && scale.Count > 0)
+                    {
+                        int d = chordRootDegreeAt(n.bar, n.beat), L = scale.Count;
+                        rootPc = ((scale[((d % L) + L) % L] % 12) + 12) % 12;
+                    }
+                    // a chromatic chord's root is not the scale degree's: fall back to its first tone
+                    pool = pcs.Any(c => ((c % 12) + 12) % 12 == rootPc) ? new[] { rootPc } : new[] { pcs[0] };
+                }
+                else if (final && ending == Ending.Hanging)
+                    pool = new[] { scale.Count > 1 ? ((scale[1] % 12) + 12) % 12 : 2 };
+                else if (final && ending == Ending.Door)
+                    pool = new[] { ((scale[scale.Count - 1] % 12) + 12) % 12 };   // the 7th (B in C major)
+                else if (final)
                 {
                     if (pcs.Contains(0)) pool = new[] { 0 };
                     else { var shared = pcs.Where(c => home.Contains(((c % 12) + 12) % 12)).ToArray(); pool = shared.Length > 0 ? shared : pcs; }
@@ -625,7 +853,9 @@ namespace MidiGenPlay.Composition
                     for (int o = -1; o <= 1; o++)
                     {
                         int cand = s - pc + c + 12 * o, d = Math.Abs(cand - s);
-                        if (final && keepPeak && cand < s - 2) continue;
+                        // MGP-MEL-OPEN-1: an open ending may fall up to a major 3rd from the peak
+                        // (otherwise ChordRoot over vi leaps a 6th up); Home keeps «at most a tone»
+                        if (final && keepPeak && cand < s - (ending == Ending.Home ? 2 : 4)) continue;
                         if (d < bd || (d == bd && cand > t)) { bd = d; t = cand; }
                     }
                 if (bd == int.MaxValue) continue;
@@ -718,7 +948,8 @@ namespace MidiGenPlay.Composition
                     var n = bar[hits - 1];
                     n.degree = question ? pedal + fifth : pedal;
                     // the last one goes home when its chord holds the tonic (ResolveEnds' rule)
-                    if (lastBar && ChordInDegrees(scale, root).Any(a => ((a % L) + L) % L == 0)) n.degree = Nearest(0, pedal, L);
+                    // (MGP-MEL-OPEN-1: only with the Home ending; the others are placed by ResolveEnds)
+                    if (lastBar && p.ending == Ending.Home && ChordInDegrees(scale, root).Any(a => ((a % L) + L) % L == 0)) n.degree = Nearest(0, pedal, L);
                     n.alter = 0; n.blue = false;
                     n.phraseEnd = true; n.velocity = Math.Min(127, n.velocity + 8);
                     if (lastBar) n.dur = bars * (double)BeatsPerBar - n.beat;   // the last shout is held

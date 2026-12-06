@@ -70,6 +70,13 @@
 
 ## Just completed
 
+- **«No llegar»: open endings and levers (MGP-MEL-OPEN-1 / OPEN-2), 2026-12-06.**
+  - **What.** `MelodyFigurePlanner.Settings` gains `ending` (Home / Open / ChordRoot / Hanging / Door), the levers `restless`, `avoidTonic`, `questionRise`, `anticipate` and `cutEnd`, and `endingChance`. All default to today's behaviour: Home is byte-identical to `HEAD` (dotnet, 15 of 15). The melody card exposes them through `figureSettings`, and the Card Bench through `melody fig.<field>=`.
+  - **Verification.** Suite green with OPEN-1 (Claudio). OPEN-2 is checked only in dotnet: test logic 789 / 0 and 1,136 / 0; the suite has not run with it.
+  - **Listening.** Rondas 1 and 2 heard; ronda 3 (the real engine, two laps) is pending.
+  - **Where.** Melody SSoT (Resolve ends bullets); `research/2026-12-06-no-llegar/`.
+  - **Next.** BASS-PUSH-1 and an in-game test with Ziggy's voice.
+
 - **CONEXION-1, slice 3: the level moves the whole band (MGP-BAND-CONNECTION-3),
   2026-12-03.** Suite green (Claudio), with the 17 tests of `BandConnectionTableTests`.
   - **The ladder is data:** `BandConnectionTable` (`Runtime/CoreScripts/Composition/Data`),

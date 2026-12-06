@@ -227,6 +227,90 @@ namespace MidiGenPlay.Tests.Editor
                 }
         }
 
+        // ---- MGP-MEL-OPEN-1 («conservar el no llegar», Ōdō shinkō IV–V–iii–vi) ----
+        [Test]
+        public void Ending_Home_IsTheDefault_AndOthersOnlyMoveTheLastNote()
+        {
+            Assert.AreEqual(P.Ending.Home, new P.Settings().ending, "Home by default: the tonic as before");
+            // IV–V–iii–vi in C: the last bar is vi (A C E), which holds the tonic
+            int[][] chords = { new[] { 5, 9, 0 }, new[] { 7, 11, 2 }, new[] { 4, 7, 11 }, new[] { 9, 0, 4 } };
+            int[] roots = { 3, 4, 2, 5 };
+            foreach (P.Figure f in System.Enum.GetValues(typeof(P.Figure)))
+                for (int seed = 1; seed <= 10; seed++)
+                {
+                    var s = new P.Settings { figure = f, form = seed % 3 == 0 ? P.Form.Free : P.Form.QuestionAnswer };
+                    var home = P.Plan(s.Clone(), seed, 8, Major, (bar, beat) => roots[bar % 4], (bar, beat) => chords[bar % 4]);
+                    Assert.AreEqual(0, PcOf(Semi(Major, home.Last(x => !x.signature))), $"{f}/{seed}: Home lands on the tonic over vi");
+                    foreach (P.Ending e in new[] { P.Ending.Open, P.Ending.ChordRoot, P.Ending.Hanging })
+                    {
+                        var t = s.Clone(); t.ending = e;
+                        var n = P.Plan(t, seed, 8, Major, (bar, beat) => roots[bar % 4], (bar, beat) => chords[bar % 4]);
+                        int last = PcOf(Semi(Major, n.Last(x => !x.signature)));
+                        Assert.AreNotEqual(0, last, $"{f}/{seed}/{e}: does not land home");
+                        if (e == P.Ending.Open) Assert.AreEqual(4, last, $"{f}/{seed}: Open over vi = the key's 3rd (E), a tone of vi and of the home triad");
+                        if (e == P.Ending.ChordRoot) Assert.AreEqual(9, last, $"{f}/{seed}: ChordRoot over vi = A");
+                        if (e == P.Ending.Hanging) Assert.AreEqual(2, last, $"{f}/{seed}: Hanging = the 2nd (D)");
+                        // the other phrase ends still sit on their chord
+                        foreach (var x in n.Where(x => x.phraseEnd && !x.signature && x.bar < 7))
+                            Assert.That(chords[x.bar % 4], Does.Contain(PcOf(Semi(Major, x))), $"{f}/{seed}/{e}: phrase end at {x.beat} on the chord");
+                    }
+                }
+        }
+
+        // ---- MGP-MEL-OPEN-2 (ronda 2: «Más de esto», with a chance of arriving) ----
+        [Test]
+        public void Levers_DoWhatTheySay_AndChanceZeroIsHome()
+        {
+            int[][] chords = { new[] { 5, 9, 0 }, new[] { 7, 11, 2 }, new[] { 4, 7, 11 }, new[] { 9, 0, 4 } };
+            int[] roots = { 3, 4, 2, 5 };
+            List<P.Note> Run(P.Settings s, int seed) => P.Plan(s, seed, 8, Major, (bar, beat) => roots[bar % 4], (bar, beat) => chords[bar % 4]);
+            foreach (P.Figure f in Melodic)
+                for (int seed = 1; seed <= 10; seed++)
+                {
+                    var b = new P.Settings { figure = f, form = seed % 3 == 0 ? P.Form.Free : P.Form.QuestionAnswer };
+                    var home = Run(b.Clone(), seed);
+
+                    var s = b.Clone(); s.ending = P.Ending.Hanging; s.restless = true;
+                    var n = Run(s, seed); var last = n.Last(x => !x.signature);
+                    foreach (var x in n.Where(x => x.phraseEnd && !x.signature && !x.Equals(last)))
+                        Assert.That(chords[x.bar % 4], Does.Not.Contain(PcOf(Semi(Major, x))), $"{f}/{seed}: restless end at {x.beat} off the chord");
+
+                    s = b.Clone(); s.avoidTonic = true;
+                    Assert.IsFalse(Run(s, seed).Any(x => !x.signature && PcOf(Semi(Major, x)) == 0), $"{f}/{seed}: no tonic at all");
+
+                    s = b.Clone(); s.ending = P.Ending.Open; s.questionRise = true;
+                    var q = Run(s, seed).Where(x => !x.signature).ToList();
+                    int a3 = Semi(Major, q[q.Count - 3]), a2 = Semi(Major, q[q.Count - 2]), a1 = Semi(Major, q[q.Count - 1]);
+                    Assert.That(a3 < a2 && a2 < a1, $"{f}/{seed}: the question climbs");
+                    Assert.AreEqual(4, PcOf(a1), $"{f}/{seed}: into the open ending (E)");
+
+                    s = b.Clone(); s.anticipate = true;
+                    var an = Run(s, seed); var al = an.Last(x => !x.signature);
+                    Assert.AreEqual(31.5, al.beat, 1e-9, $"{f}/{seed}: on the «and» of 4");
+                    Assert.AreEqual(5, PcOf(Semi(Major, al)), $"{f}/{seed}: sings the next loop's IV (F)");
+
+                    s = b.Clone(); s.cutEnd = true;
+                    Assert.IsFalse(Run(s, seed).Any(x => x.beat >= 30 - 1e-9), $"{f}/{seed}: silent from beat 3 of the last bar");
+
+                    s = b.Clone(); s.ending = P.Ending.Door;
+                    Assert.AreEqual(11, PcOf(Semi(Major, Run(s, seed).Last(x => !x.signature))), $"{f}/{seed}: at the door (B)");
+
+                    s = b.Clone(); s.ending = P.Ending.Hanging; s.restless = s.questionRise = s.anticipate = true; s.endingChance = 0;
+                    CollectionAssert.AreEqual(home.Select(x => (x.beat, x.degree, x.alter)), Run(s, seed).Select(x => (x.beat, x.degree, x.alter)),
+                        $"{f}/{seed}: chance 0 = the Home melody");
+                }
+            // the roll is per seed and deterministic, and at 0.5 both outcomes happen
+            var c = new P.Settings { ending = P.Ending.Hanging, restless = true, questionRise = true, anticipate = true, endingChance = 0.5 };
+            int open = 0;
+            for (int seed = 1; seed <= 60; seed++)
+            {
+                var x1 = Run(c.Clone(), seed); var x2 = Run(c.Clone(), seed);
+                CollectionAssert.AreEqual(x1.Select(x => (x.beat, x.degree)), x2.Select(x => (x.beat, x.degree)));
+                if (x1.Last(x => !x.signature).beat == 31.5) open++;
+            }
+            Assert.That(open > 10 && open < 50, $"about half the seeds do not arrive ({open} of 60)");
+        }
+
         [Test]
         public void Rise_ClimbsPhraseByPhrase_AndEndsOnThePeak()
         {

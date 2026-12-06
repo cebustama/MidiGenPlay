@@ -1,5 +1,25 @@
 # changelog-ssot
 
+## 2026-12-06 — «No llegar»: open endings and levers (MGP-MEL-OPEN-1, MGP-MEL-OPEN-2)
+
+From the capture of David Bennett's video on the Ōdō shinkō (IV–V–iii–vi). Claudio: «conservar el no llegar». Research, the three ear pages and the results are in `research/2026-12-06-no-llegar/`.
+
+- **`MelodyFigurePlanner.Settings.ending`** (enum `Ending`): Home, Open, ChordRoot, Hanging and Door. Only the last note and the last cadence's goal change; Home is the default. Melody SSoT, «Resolve ends» bullets.
+- **Levers** `restless`, `avoidTonic`, `questionRise`, `anticipate` and `cutEnd`, plus `endingChance` (salt "end"). They are applied in `ApplyLevers` after Resolve ends, for figures and Riff.
+- **Proof without Unity** (dotnet, the real planner):
+  - Home is byte-identical to `HEAD` in 15 of 15 combinations of the game's 5 melody cards over 3 progressions.
+  - The ported levers match the ronda-2 prototypes in 36 of 40 cases. The 4 differences: `cutEnd` also drops the orphan signature (3 cards), and the Riff's Door lands an octave higher.
+- **Tests:**
+  - `Ending_Home_IsTheDefault_AndOthersOnlyMoveTheLastNote`: 1,136 checks in dotnet.
+  - `Levers_DoWhatTheySay_AndChanceZeroIsHome`: 789 checks in dotnet; caught a bug in `SetSemisWide`, which searched too narrow.
+  - The suite was green with OPEN-1 (Claudio); with OPEN-2 it has not run.
+- **Ear pages:**
+  - Ronda 1 (endings only): «the difference is too small; both should be options».
+  - Ronda 2 (prototypes): 11 ✓, 6 ~, 4 ✗, one with no verdict; the combined levers liked most.
+  - Ronda 3 (the real engine, two laps): pending.
+- **Card Bench (ALWTTT):** already reaches every field through `melody fig.<field>=<value>`; no code change.
+- **Not ported:** «Fuera» (F♯; rejected) and the bass that pushes (BASS-PUSH-1, queued).
+
 ## 2026-12-01 — V7x: the bass answers the voice (MGP-BASS-ANSWER-1) and the connection level (MGP-BAND-CONNECTION-1)
 
 From `planning/active/ARRANQUE_bajo_responde.md`. Decisions in `research/2026-12-01-v7x-pruebas/decisiones.md`.

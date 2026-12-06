@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>No llegar</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&family=Source+Sans+3:wght@400;600&display=swap">
+<style>
+/* VOICE: banco de pruebas de oído, claro y rápido de usar.
+   IDEA: la tira de cifrado del Ōdō, con el último compás abierto: dónde cae la voz cuando la música no llega a casa.
+   PICTURE: por caso, un rollo de piano de los tres últimos compases: Home punteado, la variante rellena y su última nota marcada.
+   COLOUR and TYPE: el atardecer de «El camino del rey»: índigo, rosa y crema; M PLUS Rounded 1c y Source Sans 3.
+   LAYOUT: barra fija arriba, casos en columna agrupados por decisión, «Copiar resultados» al final. */
+:root{color-scheme:light dark;
+  --bg:light-dark(#f6efe6,#16173a);--card:light-dark(#fffaf3,#1f2150);--card2:light-dark(#f0e4d6,#2a2c63);
+  --line:light-dark(#dccab6,#3d4080);--ink:light-dark(#1f1d3d,#f3ecf5);--muted:light-dark(#5f5874,#b9b2d3);
+  --pink:light-dark(#c2336e,#ff7fae);--sky:light-dark(#2f6fb3,#7fb8ff);--ok:light-dark(#1d7a52,#5fd3a0);--warn:light-dark(#9a5200,#ffb35c);--bad:light-dark(#b3261e,#ff8a80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:980px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left,0px)) 48px}
+header{padding:28px 0 12px}
+h1,h2,h3{font-family:"M PLUS Rounded 1c",system-ui,sans-serif;font-weight:800;margin:0;line-height:1.1;text-wrap:balance}
+h1{font-size:clamp(32px,6vw,46px)}h2{font-size:22px;margin:28px 0 10px}h3{font-size:18px}
+p{margin:6px 0;max-width:72ch}.muted{color:var(--muted);font-size:14.5px}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:10px 0}
+button,select,textarea{font:inherit;color:inherit}
+.btn{background:var(--card2);border:1px solid var(--line);border-radius:999px;min-height:44px;padding:6px 16px;cursor:pointer}
+.btn:hover{border-color:var(--pink)}.btn.on{background:var(--pink);color:var(--card);border-color:var(--pink)}
+button:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--pink);outline-offset:2px}
+select{background:var(--card2);border:1px solid var(--line);border-radius:8px;min-height:44px;padding:4px 10px;font-size:16px}
+.count{font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums}
+.case{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin:12px 0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:16px}
+@media(max-width:720px){.case{grid-template-columns:1fr}}
+.head{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.letter{font:800 24px "M PLUS Rounded 1c",sans-serif;color:var(--pink)}
+.tag{font-size:12.5px;font-weight:600;border:1px solid var(--line);border-radius:4px;padding:0 6px;color:var(--muted)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.verdict button{min-width:44px}
+.verdict button.sel[data-v="✓"]{background:var(--ok);color:var(--card);border-color:var(--ok)}
+.verdict button.sel[data-v="~"]{background:var(--warn);color:var(--card);border-color:var(--warn)}
+.verdict button.sel[data-v="✗"]{background:var(--bad);color:var(--card);border-color:var(--bad)}
+textarea{width:100%;min-height:44px;background:var(--card2);border:1px solid var(--line);border-radius:8px;padding:8px;font-size:16px;resize:vertical}
+.fig{background:var(--card2);border-radius:10px;padding:6px}
+.fig svg{width:100%;height:auto;display:block}
+.legend{font-size:13px;color:var(--muted)}
+.end{font-weight:600}
+#out{font-family:ui-monospace,Consolas,monospace;font-size:14px;min-height:240px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>No llegar</h1>
+  <div id="intro"><p>Prueba de oído de <b>MGP-MEL-OPEN-1</b>: dónde cae la <b>última nota</b> de la melodía cuando la progresión no vuelve a casa. Las notas son las del <b>MelodyFigurePlanner real</b> (dotnet), con las cinco cartas de melodía del juego, sobre el Ōdō shinkō <b>IV–V–iii–vi</b> en Do, un acorde por compás, 8 compases.</p>
+  <p class="muted">En cada caso, <b>A</b> es lo de hoy (Home: la voz aterriza en Do) y <b>B</b> la variante. Solo cambia el final. «Final» toca los compases 6–8 y entra en el compás 1, para oír la costura del bucle. El sintetizador es simple: juzga la nota, no el timbre. La octava es la del plan Home en ambas (en el juego se elige con el plan final).</p></div>
+</header>
+<div class="bar">
+  <button class="btn" id="stop" type="button">■ Parar</button>
+  <label>BPM <select id="bpm"><option>80</option><option selected>96</option><option>112</option><option>128</option></select></label>
+  <span class="count" id="count">0 de 0 con nota</span>
+  <button class="btn" id="copy" type="button">Copiar resultados</button>
+</div>
+<main id="main"></main>
+<h2>Resultados</h2>
+<p class="muted">Se actualizan solos. «Copiar resultados» los copia; si el navegador no deja, toca el cuadro (queda todo seleccionado) y copia con Ctrl+C.</p>
+<textarea id="out" readonly rows="18" aria-label="Resultados para copiar"></textarea>
+</div>
+<script>
+{
+const D=/*DATA*/null;
+const KEY=D.key||'mgp-no-llegar-2026-12-06',PREFIX=D.prefix||'NO-LLEGAR-PRUEBAS';
+if(D.title){document.title=D.title;document.querySelector('h1').textContent=D.title}
+if(D.intro)document.getElementById('intro').innerHTML=D.intro;
+let st={};try{st=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const NAMES=['Do','Do♯','Re','Mi♭','Mi','Fa','Fa♯','Sol','La♭','La','Si♭','Si'];
+const nm=m=>NAMES[m%12]+(Math.floor(m/12)-1);
+// in two-lap cases the «end» that matters is lap 1's (bars 0–7)
+const lastOf=ns=>{const l=ns.filter(n=>n.bar<8);for(let i=l.length-1;i>=0;i--)if(!l[i].firma)return l[i];return l[l.length-1]};
+const VAR=Object.assign({Open:'Abierto',ChordRoot:'Raíz del acorde',Hanging:'Colgada'},D.varNames||{});
+
+function roll(c){
+  const P=D.progs[c.prog],b0=20,b1=32,W=520,H=170,padL=4,padB=18;
+  const sel=ns=>ns.filter(n=>n.s+n.d>b0&&n.s<b1);
+  const A=sel(c.A),B=sel(c.B),all=A.concat(B);
+  let lo=Math.min(...all.map(n=>n.m))-2,hi=Math.max(...all.map(n=>n.m))+2;
+  const x=b=>padL+(b-b0)/(b1-b0)*(W-padL*2),y=m=>(hi-m)/(hi-lo)*(H-padB-6)+3,h=Math.max(3,(H-padB-6)/(hi-lo)-1);
+  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Compases 6 a 8: A punteado, B relleno; la última nota de B, marcada">`;
+  for(let bar=5;bar<8;bar++){const bx=x(bar*4);s+=`<line x1="${bx}" y1="0" x2="${bx}" y2="${H-padB}" stroke="var(--line)"/><text x="${bx+4}" y="${H-4}" font-size="12" fill="var(--muted)">${bar+1} · ${P.labels[bar%4]}</text>`}
+  const la=lastOf(c.A),lb=lastOf(c.B);
+  for(const n of A)s+=`<rect x="${x(Math.max(n.s,b0))}" y="${y(n.m)}" width="${Math.max(2,x(Math.min(n.s+n.d,b1))-x(Math.max(n.s,b0))-1)}" height="${h}" fill="none" stroke="var(--sky)" stroke-dasharray="3 2"/>`;
+  for(const n of B){const isL=n===lb;s+=`<rect x="${x(Math.max(n.s,b0))}" y="${y(n.m)}" width="${Math.max(2,x(Math.min(n.s+n.d,b1))-x(Math.max(n.s,b0))-1)}" height="${h}" rx="2" fill="${isL?'var(--pink)':'var(--sky)'}" opacity="${isL?1:.55}"/>`}
+  s+=`<text x="${x(lb.s)}" y="${Math.max(12,y(lb.m)-4)}" font-size="12" font-weight="600" fill="var(--pink)">B ${nm(lb.m)}</text>`;
+  s+=`<text x="${x(la.s)}" y="${Math.min(H-padB-2,y(la.m)+h+12)}" font-size="12" fill="var(--sky)">A ${nm(la.m)}</text>`;
+  return s+'</svg>';
+}
+
+let html='';let g0='';
+for(const c of D.casos){
+  if(c.g!==g0){g0=c.g;html+=`<h2>${esc(D.grupos[c.g])}</h2>`}
+  const la=lastOf(c.A),lb=lastOf(c.B),v=st[c.l]||{};
+  html+=`<section class="case" id="c-${c.l}"><div>
+    <div class="head"><span class="letter">${c.l}</span><h3>${esc(c.t)}</h3><span class="tag">${c.tag}</span></div>
+    <p>${esc(c.q)}</p>
+    <p class="muted">${esc(D.progs[c.prog].name)} · carta ${esc(c.carta)} (${esc(c.fig)}) · <span class="end">A acaba en ${nm(la.m)}, B en ${nm(lb.m)}</span> (${esc(VAR[c.var])})</p>
+    <div class="row"><button class="btn" data-play="${c.l}|A|all" type="button">▶ A Home</button><button class="btn" data-play="${c.l}|B|all" type="button">▶ B ${esc(VAR[c.var])}</button></div>
+    <div class="row"><button class="btn" data-play="${c.l}|A|end" type="button">▶ Final A</button><button class="btn" data-play="${c.l}|B|end" type="button">▶ Final B</button></div>
+    <div class="row verdict">${['✓','~','✗'].map(x=>`<button class="btn${v.v===x?' sel':''}" data-v="${x}" data-c="${c.l}" type="button" aria-label="${x}">${x}</button>`).join('')}</div>
+    <textarea data-note="${c.l}" placeholder="Nota (opcional)" aria-label="Nota del caso ${c.l}">${esc(v.n||'')}</textarea>
+  </div><div class="fig">${roll(c)}<p class="legend">Compases 6–8. Punteado: A (Home). Relleno: B; en rosa, su última nota.</p></div></section>`;
+}
+document.getElementById('main').innerHTML=html;
+
+// ---- audio
+let ctx=null,bus=null,timer=null,playing=null;
+const hz=m=>440*Math.pow(2,(m-69)/12);
+function voice(t,m,d,vel,type,gain,dest){
+  const o=ctx.createOscillator(),g=ctx.createGain();o.type=type;o.frequency.value=hz(m);
+  const a=gain*Math.max(.15,vel/127);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(a,t+.012);
+  g.gain.setTargetAtTime(a*.6,t+.05,.15);g.gain.setTargetAtTime(0,t+Math.max(.05,d-.03),.05);
+  o.connect(g).connect(dest);o.start(t);o.stop(t+d+.4);
+}
+function schedule(c,which,mode,t0,spb){
+  const P=D.progs[c.prog],ns=c[which];
+  // bars to play: all = 0..7; end = 5,6,7 then 0 (the loop seam)
+  // two-lap cases (ronda 3): 16 bars; «Final» = bars 6–8 of lap 1 into the first bar of lap 2
+  const NB=c.bars||8,bars=mode==='all'?[...Array(NB).keys()]:[5,6,7,8%NB];
+  bars.forEach((bar,k)=>{
+    const tb=t0+k*4*spb,ch=P.chords[bar%4];
+    for(const m of ch)voice(tb,m,4*spb*.97,80,'triangle',.06,bus);
+    if(which==='B'&&c.bassB==='push'&&bar===7){
+      // the bass pushes into the next loop's IV: A (2 beats), G, E → F
+      const r=P.roots[bar%4]-12;voice(tb,r,2*spb*.9,100,'sine',.22,bus);
+      voice(tb+2*spb,r-2,spb*.9,95,'sine',.2,bus);voice(tb+3*spb,r-5,spb*.9,105,'sine',.22,bus);
+    }else{
+      voice(tb,P.roots[bar%4]-12,4*spb*.9,100,'sine',.22,bus);
+      voice(tb+2*spb,P.roots[bar%4]-12,2*spb*.9,80,'sine',.16,bus);
+    }
+    for(const n of ns)if(n.bar===bar)voice(tb+(n.s-bar*4)*spb,n.m,n.d*spb*.95,n.v,'sawtooth',.07,bus);
+  });
+  return bars.length*4*spb;
+}
+function stop(){if(timer){clearTimeout(timer);timer=null}if(bus){const b=bus;b.gain.setTargetAtTime(0,ctx.currentTime,.01);setTimeout(()=>b.disconnect(),120);bus=null}
+  document.querySelectorAll('[data-play].on').forEach(b=>b.classList.remove('on'));playing=null}
+function play(id){
+  if(!ctx)ctx=new (window.AudioContext||window.webkitAudioContext)();
+  stop();playing=id;const[l,which,mode]=id.split('|'),c=D.casos.find(x=>x.l===l);
+  document.querySelector(`[data-play="${id}"]`).classList.add('on');
+  bus=ctx.createGain();bus.gain.value=1;const lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=2600;bus.connect(lp).connect(ctx.destination);
+  const loop=()=>{if(playing!==id||!bus)return;const spb=60/+document.getElementById('bpm').value;const len=schedule(c,which,mode,ctx.currentTime+.06,spb);timer=setTimeout(loop,len*1000)};
+  loop();
+}
+document.addEventListener('click',e=>{
+  const p=e.target.closest('[data-play]');if(p){const id=p.dataset.play;if(playing===id)stop();else play(id);return}
+  const v=e.target.closest('[data-v]');if(v){const l=v.dataset.c;st[l]=st[l]||{};st[l].v=st[l].v===v.dataset.v?'':v.dataset.v;save();
+    v.parentNode.querySelectorAll('button').forEach(b=>b.classList.toggle('sel',b.dataset.v===st[l].v));paintCount()}
+});
+document.getElementById('stop').addEventListener('click',stop);
+document.getElementById('bpm').addEventListener('change',()=>{if(playing){const id=playing;play(id)}});
+document.addEventListener('input',e=>{const t=e.target.closest('[data-note]');if(t){const l=t.dataset.note;st[l]=st[l]||{};st[l].n=t.value;save();paintCount()}});
+const out=document.getElementById('out'),copyBtn=document.getElementById('copy');
+function paintCount(){const n=D.casos.filter(c=>st[c.l]&&(st[c.l].v||st[c.l].n)).length;document.getElementById('count').textContent=`${n} de ${D.casos.length} con nota`;out.value=results()}
+out.addEventListener('focus',()=>out.select());
+function results(){return PREFIX+'\n'+D.casos.map(c=>{const v=st[c.l]||{};return `${c.l} ${v.v||'·'} ${c.t}${v.n?' — '+v.n.replace(/\s+/g,' '):''}`}).join('\n')}
+copyBtn.addEventListener('click',()=>{
+  out.value=results();
+  const done=ok=>{copyBtn.textContent=ok?'Copiado ✓':'Selecciónalo y copia (Ctrl+C)';setTimeout(()=>copyBtn.textContent='Copiar resultados',2500)};
+  const fallback=()=>{out.focus();out.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}done(ok);if(!ok)out.scrollIntoView({block:'center'})};
+  try{navigator.clipboard.writeText(out.value).then(()=>done(true),fallback)}catch(e){fallback()}
+});
+paintCount();
+}
+</script>
+</body>
+</html>
