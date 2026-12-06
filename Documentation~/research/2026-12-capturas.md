@@ -32,7 +32,7 @@ Research, no autoridad. Entradas de `/capturar` cuyo destino principal es MidiGe
 - **Te cuestiono (✦ IA):** Moon no es un ajuste de la batería, es un reparto de toda la banda. Un batería «Moon» sin nadie que lleve el pulso sonará a caos: `BAJO-PULSO-1` antes que `BATERIA-REDUCIDA-1`. Además, el video es promoción de Drumeo y cita frases que no se encuentran.
 - **Conecta con:**
   - ALWTTT: idea del batería como espectáculo (`ALWTTT25/Docs/reference/ideas/2026-12-capturas.md`, 2026-12-06); fotogramas i 354–360 de sus referencias.
-  - Music Lab: `Composición/recursos-de-arreglo.md` (nuevo) y la prueba sin hi-hat con Javi.
+  - Music Lab: `recursos-de-arreglo.md` (nuevo, en la raíz) y la prueba sin hi-hat con Javi.
   - Fotogramas generales: referencias visuales i 3283–3286, lote `referencias-visuales/lotes/2026-12-06-b.md`.
 - **Para profundizar:** Tony Fletcher, *Dear Boy* (1998); *Live at Leeds* (1970), para oír el reparto entre bajo y batería; la entrevista de Jerry Hopkins en *Rolling Stone* (1972).
 - **Estado:** semilla.
