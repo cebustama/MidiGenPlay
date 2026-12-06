@@ -1,0 +1,38 @@
+# Capturas — diciembre de 2026
+
+Research, no autoridad. Entradas de `/capturar` cuyo destino principal es MidiGenPlay.
+
+## 2026-12-05 · La música de Minecraft: azar, silencio y forma por timbre
+
+- **Tipo y origen:** video de Jaime Altozano, «La idea brillante detrás de la música de Minecraft» (12:32, de hacia 2019, https://youtu.be/9rLc_brC8DY). Capturado con `/capturar -full`.
+- **Wrapped:** «El azar que suena a destino», https://claude.ai/artifact/HgD9LB1BNLA4W7FSvdj7Hp (fuente: [`2026-12-05_musica_minecraft_wrapped.html`](2026-12-05_musica_minecraft_wrapped.html)).
+- **Qué es:** en un mundo de bloques el juego no sabe si estás en una casa o en una cueva (1:41–3:26), así que la música no puede ir por zonas. C418 la hace sonar **al azar**, con minutos de silencio entre piezas (3:43); cuando coincide con un amanecer parece destino, y los foros ven patrones que no existen (apofenia, 5:27). Eno y la música ignorable (6:36). La pieza «Minecraft» no cambia de armonía: su forma sale del **timbre** (piano con filtro paso bajo que se abre, entran cuerdas, crece y se apaga; 8:49).
+- **Contraste con el campo (estado a 2026-12-05):**
+  - ✅ La razón del azar: C418 casi lo dice así ([RBMA 2015](https://daily.redbullmusicacademy.com/2015/08/c418-interview)). La wiki da 10–20 min entre pistas, sin verificar en el código.
+  - ✅ El sonido no se atenúa tras las paredes (solo con mods).
+  - ⚖️ Perlin: cierto hasta la 1.18 (2021); desde entonces, ruido 3D con varios parámetros.
+  - ⚖️ Eno: *Ambient 1* (1978) es el primero con la etiqueta, no el primero del género (*Discreet Music*, 1975; Satie, 1917).
+  - ❌ «Un solo acorde»: [Hooktheory](https://www.hooktheory.com/theorytab/view/c418/minecraft) da fa♯ mayor con `I – vi6` sobre el mismo bajo: es un **pedal de tónica**, no un acorde.
+  - ✅ C418 no partió de Eno: su influencia fue Aphex Twin ([Bandcamp Daily](https://daily.bandcamp.com/features/c418-minecraft-excursions-interview)).
+  - **Lo nuevo:** temas por bioma desde 2022; ajuste de frecuencia de la música desde la 1.21.6 (2025); compositores nuevos (Lena Raine, Kumi Tanioka, Aaron Cherof, Amos Roddy).
+- **Consulta cruzada (código, 2026-12-05):**
+  - **Pedal o dron:** el bajo solo sostiene en el fill (`BassAnswerPlanner.cs:31` `FillMode { Play, Rest, Pedal }`, uso en `:242`); la melodía tiene figura `Pedal` (`MelodyFigurePlanner.cs`); `VampRuntime` (`ChordTrackComposer.cs:40`) solo actúa cuando la parte no tiene progresión. No hay pedal en acordes ni bajo-dron como papel.
+  - **Forma por timbre:** MidiGenPlay no escribe CC11, CC74 ni CC1; solo pitch bend (`Composition/Articulation/PitchBendWriter.cs:60`). En ALWTTT, `composeUseLayeredEntrances` (`ShipInteriorManager.cs:59`) se pasa a un interruptor, pero nada del motor lo lee.
+  - **Melodía que vuelve entre canciones:** solo dentro de una canción (`ConstrainedMelodyStrategy`, `MelodicStyleSO`). La «firma sonora por jefe» de ALWTTT es idea.
+  - **Música al azar con silencios:** la nave de ALWTTT no tiene música (solo grabada en el menú); idea del 17-nov en `ALWTTT25/Docs/reference/ideas/2026-11-17_musica_ambiente_nave.md`.
+  - **Base ya escrita:** [`2026-11-17-eno-chilvers-scape.md`](2026-11-17-eno-chilvers-scape.md) (Eno y *Scape*).
+- **Planes de mejora** (filas de la cola en `planning/active/Sesiones_MidiGenPlay.md`, todas después del 18-dic):
+  1. `TIMBRE-RAMPAS-1` — escritor de rampas de CC (CC11 expresión, CC74 brillo, CC1) con la forma de `PitchBendWriter`: curva por sección (abrir el filtro a lo largo de la parte, fundidos de entrada y salida). Pequeño a mediano. Antes: comprobar qué CC respeta el sintetizador de ALWTTT (MPTK y su SoundFont).
+  2. `DRON-1` — pedal como papel: bajo-dron toda la sección (ampliar `FillMode.Pedal` de `BassAnswerPlanner`) y pedal en acordes (la parte superior cambia, el bajo no), que también pide `CONTRASTE-1`. Prueba de oído: la intro de «Minecraft», `I – vi6` sobre fa♯.
+  3. `CAPAS-1` — entradas por capas: que un parámetro de la composición (el `composeUseLayeredEntrances` de ALWTTT) decida qué instrumentos entran en cada vuelta. Hoy el interruptor existe y nadie lo lee.
+  4. `AMBIENTE-1` — modo ambiente para la nave de ALWTTT: piezas cortas que aparecen al azar con la semilla de la partida y silencios largos entre ellas; a diferencia de Minecraft, el juego sí sabe en qué sala estás. Partir de la investigación de Eno y *Scape*. Tarea compartida con ALWTTT.
+  5. `LEITMOTIV-1` (semilla) — un motivo que vuelve entre canciones (firma por jefe o por banda), sobre `ConstrainedMelodyStrategy`.
+- **Te cuestiono (✦ IA):** el azar sirve para un sandbox de cien horas, no para un gig: en ALWTTT la música es la mecánica, y el azar solo encaja en la nave. Minecraft además se fue alejando de su solución (biomas, ajuste de frecuencia).
+- **Conecta con:**
+  - ALWTTT: idea de música de la nave (enlace añadido el 2026-12-06).
+  - Music Lab: casilla propuesta ③ «armonía estática» y receta de Auto Filter (`Music Lab/Composición/2026-12-capturas.md`).
+  - Islands: la misma receta de ruido por capas (`MapTunables2D.cs`).
+  - mundo-islas: el jugador como cribador frente al cribador de Ryan (`ideas/2026-12-04-ryan-curar-mundos-simulados.md`).
+  - Fotogramas: referencias visuales i 3273–3282 (`PCG`, `Game Ideas`, `Music theory`), lote `referencias-visuales/lotes/2026-12-06.md`.
+- **Para profundizar:** entrevista a C418 en RBMA (2015); notas de Eno en *Ambient 1*; Karen Collins, *Game Sound* (MIT Press, 2008).
+- **Estado:** semilla.

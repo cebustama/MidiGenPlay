@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>El azar que suena a destino</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter+Tight:ital,wght@0,400;0,500;0,700;1,400&display=swap">
+<style>
+/* VOICE: un divulgador que explica por qué una banda sonora funciona; el wrapped lo aterriza en MidiGenPlay, ALWTTT, Music Lab e Islands.
+   IDEA: el cielo de Minecraft al amanecer: la música aparece de vez en cuando, como el sol, y el jugador cree que llegó a propósito.
+   PICTURE: portada con un horizonte de bloques, un sol que sale y una línea de tiempo con silencios largos y tres piezas que aparecen al azar.
+   COLOUR and TYPE: azul noche (dominante), papel claro (apoyo), naranja de amanecer (acento); Fraunces para títulos, Inter Tight para texto.
+   LAYOUT: baraja horizontal; arriba la fuente, abajo «En tus proyectos». */
+:root{color-scheme:light dark;
+  --bg:light-dark(#e3e8f0,#0b1020); --card:light-dark(#ffffff,#121a30); --card2:light-dark(#eef1f6,#1a2440);
+  --line:light-dark(#bcc6d6,#2c3a5c); --ink:light-dark(#10162a,#e4e9f4); --muted:light-dark(#4c5873,#9ca9c6);
+  --acc:light-dark(#b4480c,#ffa25c); --acc-ink:light-dark(#fff,#2a1200); --sky:light-dark(#2d4f8f,#8db0f0);
+  --grass:light-dark(#3f7a2a,#8fd06f); --note:light-dark(#eef2fa,#18213a);
+  --title:"Fraunces",Georgia,serif; --body:"Inter Tight",system-ui,"Segoe UI",sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 var(--body);overflow-x:clip}
+.wrap{max-width:900px;margin:0 auto;padding-block:20px 28px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.src{font-size:14px;color:var(--muted);flex:1 1 240px}
+.nav{display:flex;align-items:center;gap:8px}
+.nav button{font:700 16px var(--body);color:var(--ink);background:var(--card2);border:1px solid var(--line);
+  border-radius:999px;min-width:44px;min-height:44px;cursor:pointer}
+.nav button:hover{border-color:var(--acc)} .nav button:disabled{opacity:.4;cursor:default}
+button:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.count{font:600 15px var(--title);color:var(--muted);min-width:60px;text-align:center}
+.deck{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:16px;align-items:flex-start;scrollbar-width:thin}
+.card{flex:0 0 100%;scroll-snap-align:start;background:var(--card);border:1px solid var(--line);
+  border-radius:10px;padding:clamp(18px,4vw,34px);display:flex;flex-direction:column;gap:15px}
+.lbl{font-size:14px;color:var(--acc);font-weight:700;display:flex;gap:10px;flex-wrap:wrap}
+.lbl .min{color:var(--muted);font-weight:400}
+h1,h2{font-family:var(--title);font-weight:700;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(38px,7vw,54px)} h2{font-size:clamp(27px,4.6vw,38px)}
+p{margin:0;max-width:66ch} .lead{font-size:1.1em}
+ul{margin:0;padding-left:1.15em;display:flex;flex-direction:column;gap:7px;max-width:66ch}
+figure{margin:0;border-radius:6px;overflow:hidden;background:#000;border:1px solid var(--line)}
+figure img{display:block;width:100%;height:auto;max-height:440px;object-fit:contain}
+figcaption{font-size:13.5px;color:var(--muted);background:var(--card2);padding:6px 10px}
+.yours{background:var(--note);border-left:3px solid var(--sky);border-radius:4px;padding:14px 16px;display:flex;flex-direction:column;gap:9px}
+.yours h3{font:700 18px var(--title);color:var(--sky);margin:0}
+.tag{font:700 12.5px var(--body);border-radius:3px;padding:1px 7px;margin-right:6px;white-space:nowrap}
+.tag.ok{background:var(--grass);color:var(--card)} .tag.idea{background:var(--acc);color:var(--acc-ink)}
+.tag.warn{border:1.5px solid var(--acc);color:var(--acc)}
+.note{font-size:14px;color:var(--muted)} code{font-size:13px;overflow-wrap:anywhere}
+.hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:22px;align-items:center}
+@media(max-width:640px){.hero{grid-template-columns:1fr}}
+svg{max-width:100%;height:auto;display:block}
+.cap{font:600 13px var(--body);fill:var(--muted)} .capa{font:700 13px var(--body);fill:var(--acc)}
+@media (prefers-reduced-motion:no-preference){.rise{animation:rise 6s ease-in-out infinite alternate}@keyframes rise{from{transform:translateY(14px)}to{transform:translateY(0)}}}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
+.gal figcaption{font-size:13px;line-height:1.35}
+.gal figure img{height:110px;object-fit:cover}
+.gal b{color:var(--acc)} .d-out{color:var(--muted)} .d-gen{color:var(--grass);font-weight:700}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:8px 9px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--muted);font-weight:700}
+.dots{display:flex;gap:6px;justify-content:center;margin-top:14px;flex-wrap:wrap}
+.dots button{width:22px;height:10px;border-radius:5px;border:0;background:var(--line);cursor:pointer;padding:0}
+.dots button[aria-current="true"]{background:var(--acc)}
+a{color:var(--sky)}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--muted)}.stack td:empty{display:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="bar">
+    <div class="src">Jaime Altozano, «La idea brillante detrás de la música de Minecraft» (12:32, hace unos 7 años, <a href="https://youtu.be/9rLc_brC8DY">video</a>)</div>
+    <div class="nav">
+      <button id="prev" type="button" aria-label="Tarjeta anterior">←</button>
+      <span class="count" id="count">1 / 12</span>
+      <button id="next" type="button" aria-label="Tarjeta siguiente">→</button>
+    </div>
+  </div>
+
+  <div class="deck" id="deck" tabindex="0" aria-label="Tarjetas del resumen">
+
+    <section class="card">
+      <div class="hero">
+        <div style="display:flex;flex-direction:column;gap:14px">
+          <div class="lbl">Wrapped de una captura · 5-dic-2026</div>
+          <h1>El azar que suena a destino</h1>
+          <p class="lead">El juego no sabía dónde estabas, así que C418 dejó que la música sonara cuando quisiera. Y los jugadores juran que llegó en el momento justo.</p>
+          <p>Cada idea trae lo que le toca a MidiGenPlay, a la nave de ALWTTT, a Music Lab y a Islands. Comprobado con las tres consultas: el campo, Music Lab y el código.</p>
+          <p class="note">Avanza con las flechas del teclado, los botones o deslizando.</p>
+        </div>
+        <svg viewBox="0 0 320 230" role="img" aria-label="Un horizonte de bloques con un sol que sale. Debajo, una línea de tiempo con silencios largos y tres piezas de música que aparecen al azar; una coincide con el amanecer.">
+          <rect x="0" y="0" width="320" height="150" fill="var(--card2)"/>
+          <circle class="rise" cx="210" cy="112" r="22" fill="var(--acc)"/>
+          <path d="M0 150 V118 H30 V104 H62 V124 H96 V96 H128 V112 H160 V122 H196 V108 H236 V128 H270 V100 H300 V116 H320 V150Z" fill="var(--grass)"/>
+          <rect x="0" y="150" width="320" height="10" fill="var(--sky)" opacity=".5"/>
+          <line x1="10" y1="196" x2="310" y2="196" stroke="var(--muted)" stroke-width="1.5" stroke-dasharray="3 5"/>
+          <rect x="40" y="186" width="30" height="20" rx="3" fill="var(--sky)"/>
+          <rect x="196" y="186" width="30" height="20" rx="3" fill="var(--acc)"/>
+          <rect x="268" y="186" width="30" height="20" rx="3" fill="var(--sky)"/>
+          <text class="cap" x="96" y="222">10–20 min de silencio</text>
+          <text class="capa" x="176" y="180">¡justo ahora!</text>
+        </svg>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="lbl">El problema <span class="min">1:41–3:26</span></div>
+      <h2>El juego no sabe si estás en casa</h2>
+      <p class="lead">En un juego con escenarios fijos basta una frontera invisible: entras al cobertizo y suena su tema. En Minecraft, ¿qué es una casa? ¿Un agujero tapado en una ladera? ¿Y si rompes una pared?</p>
+      <ul>
+        <li>Para el juego todo son cubos en una rejilla. Ni siquiera atenuaba el sonido detrás de las paredes: una oveja encerrada en hierro, tierra y piedra suena como si estuviera al lado (2:51).</li>
+        <li>C418 lo confirmó con sus palabras en 2015: «¿El jugador está en una cueva? ¿O en una casa que hizo él mismo?» (<a href="https://daily.redbullmusicacademy.com/2015/08/c418-interview">RBMA</a>). Sin oclusión hasta hoy, salvo con mods.</li>
+      </ul>
+      <figure><img src="img/0150.jpg" alt="Editor de Unity con una caja de colisión invisible en la entrada de un cobertizo"><figcaption>1:50 · La solución habitual: una caja invisible que dispara la música al cruzarla.</figcaption></figure>
+      <div class="yours"><h3>En tus proyectos</h3>
+        <p><span class="tag ok">ya tienes</span>La nave de ALWTTT es lo contrario de Minecraft: el juego sabe siempre en qué sala estás. La idea del 17-nov ya usa eso: «una capa por sala» (<code>ALWTTT25/Docs/reference/ideas/2026-11-17_musica_ambiente_nave.md</code>).</p>
+        <p><span class="tag idea">propuesta</span>En un mundo de Islands sí tendrías el problema de Minecraft, y la misma salida.</p></div>
+    </section>
+
+    <section class="card">
+      <div class="lbl">El mundo <span class="min">1:00–1:41</span></div>
+      <h2>Un mundo hecho de ruido</h2>
+      <p class="lead">Cada partida genera su mundo: un mapa de ruido de Perlin leído como alturas, agua en lo que queda bajo el nivel del mar, después tierra y arena, cuevas, minerales y estructuras.</p>
+      <figure><img src="img/0108.jpg" alt="Mapa de ruido de Perlin en escala de grises junto al presentador"><figcaption>1:08 · El mapa de ruido de Perlin: blanco es montaña, negro es valle.</figcaption></figure>
+      <div class="yours"><h3>En tus proyectos</h3>
+        <p><span class="tag ok">ya tienes</span>Islands hace la misma receta: Perlin y fBm (<code>Runtime/Noise/Noise/Noise.Gradient.cs</code>, <code>Noise.cs</code>), un umbral de agua (<code>MapTunables2D.waterThreshold01</code>) y etapas de terreno, colinas, hidrología, costa y bioma.</p>
+        <p><span class="tag warn">aviso</span>Así era en 2019. Desde la 1.18 (2021) Minecraft usa ruido 3D de densidad con varios parámetros (continentalidad, erosión, picos y valles). Es un buen paso a mirar para Islands.</p></div>
+    </section>
+
+    <section class="card">
+      <div class="lbl">La solución <span class="min">3:26–5:27</span></div>
+      <h2>Que suene cuando quiera</h2>
+      <p class="lead">C418 y Notch decidieron que la música sonara al azar: a veces quince minutos sin nada, luego una pieza, o tres seguidas.</p>
+      <p>Alguna vez coincide con tu momento: llevas la noche sobreviviendo, ves tu casa en el horizonte, sale el sol y empieza a sonar. Una pieza que oíste decenas de veces se vuelve tuya.</p>
+      <figure><img src="img/0442.jpg" alt="Casa de Minecraft junto a un lago al atardecer, con el cielo rojo"><figcaption>4:42 · La casa en el horizonte: el tipo de momento que la música «adivina».</figcaption></figure>
+      <div class="yours"><h3>En tus proyectos</h3>
+        <p><span class="tag idea">propuesta</span>Para la música de la nave: además de las capas por sala, <strong>silencios largos y apariciones al azar con la semilla de la partida</strong>. Es lo que el video añade a la idea del 17-nov.</p>
+        <p><span class="tag warn">aviso</span>La wiki da 10–20 minutos entre pistas, sin verificar en el código. Y Minecraft lo fue soltando: temas por bioma desde 2022 y un ajuste de frecuencia desde la 1.21.6 (2025).</p></div>
+    </section>
+
+    <section class="card">
+      <div class="lbl">El truco <span class="min">5:27–6:13</span></div>
+      <h2>Ver un patrón en el caos</h2>
+      <p class="lead">En los foros hay quien jura que la música marca el amanecer, el mediodía y la medianoche. Otro cree que suena al sacar la mesa de trabajo. El código dice que es azar.</p>
+      <p>Es un sesgo de confirmación musical: recuerdas las veces que encajó y olvidas las cien que no. Altozano lo enseña tirando dados.</p>
+      <figure><img src="img/0532.jpg" alt="Comentarios de foro sobre cuándo suena la música de Minecraft"><figcaption>5:32 · «La música marca partes del día»: el patrón que los jugadores creen ver.</figcaption></figure>
+      <div class="yours"><h3>En tus proyectos</h3>
+        <p><span class="tag ok">tu interés</span>Es tu idea de la emergencia, del otro lado: el orden que alguien <em>ve</em> en el caos. La convertiste en canción en 2023.</p>
+        <p><span class="tag ok">ya tienes</span>En mundo-islas, el cribador de James Ryan elige qué momentos de la simulación son historia (<code>ideas/2026-12-04-ryan-curar-mundos-simulados.md</code>). Minecraft no criba nada: deja que el jugador lo haga.</p>
+        <p><span class="tag warn">aviso</span>El narrador musical de ALWTTT (<code>2026-11-12_narrador_musical.md</code>) es lo opuesto: elige la sección con lo que sabe. Las dos cosas caben: azar en la nave, intención en el gig.</p></div>
+    </section>
+
+    <section class="card">
+      <div class="lbl">El antepasado <span class="min">6:20–7:58</span></div>
+      <h2>Música para un aeropuerto</h2>
+      <p class="lead">Brian Eno, harto de oír pop en un aeropuerto, se preguntó qué música podría sonar horas sin molestar, soportar los avisos por megafonía y expresar lo que se vive allí.</p>
+      <ul>
+        <li>El aeropuerto era el de Colonia/Bonn, a mediados de los 70 (el video dice 1978, que es el año del disco).</li>
+        <li><em>Ambient 1: Music for Airports</em> (1978) es el primer disco con la etiqueta «ambient», pero no el primero del género: antes estaban <em>Discreet Music</em> (1975) y la «música de mobiliario» de Satie (1917).</li>
+        <li>C418 no se inspiró en Eno: su influencia declarada es Aphex Twin, y dijo no haber escuchado entonces a Eno ni a Satie.</li>
+      </ul>
+      <figure><img src="img/0725.jpg" alt="Sala de espera de un aeropuerto con un avión despegando y un rótulo del canal"><figcaption>7:25 · El canal no pudo poner a Eno por derechos y usa algo parecido.</figcaption></figure>
+      <div class="yours"><h3>En tus proyectos</h3>
+        <p><span class="tag ok">ya tienes</span>Eno ya está en MidiGenPlay: <code>research/2026-11-17-eno-chilvers-scape.md</code> y el wrapped «Semillas de Eno». De ahí salió tu idea de la música de la nave.</p></div>
+    </section>
+
+    <section class="card">
+      <div class="lbl">La armonía <span class="min">8:14–8:49</span></div>
+      <h2>«Un solo acorde» (casi)</h2>
+      <p class="lead">Altozano dice que «Minecraft» (calm1) dura cuatro minutos con un único acorde, fa sostenido: la armonía no cuenta ninguna historia.</p>
+      <ul>
+        <li><strong>Corrección.</strong> Está en fa♯ mayor y dura 4:14, pero no es un solo acorde. Hooktheory da <code>I – vi6</code> en la intro (F♯ y D♯m sobre fa♯) y más grados después. Mejor decir: <strong>un pedal de tónica</strong>, un bajo que no se mueve mientras el color cambia arriba.</li>
+        <li>Es el mismo mecanismo que la <em>Gymnopédie n.º 1</em> de Satie, donde dos acordes comparten una nota que hace de pedal.</li>
+      </ul>
+      <div class="yours"><h3>En tus proyectos</h3>
+        <p><span class="tag warn">falta</span>Music Lab no tiene ninguna casilla de pedal, vamp ni acorde único en <code>recursos-armonicos.md</code>. Propone una casilla ③ «armonía estática», con <em>So What</em> y <em>Cantaloupe Island</em> como candidatos (ya fichados como vamp). El video no suma caso.</p>
+        <p><span class="tag idea">propuesta</span>MidiGenPlay: el dron como papel del bajo. <code>BassAnswerPlanner</code> ya mantiene la raíz con <code>FillMode.Pedal</code>, pero solo durante el fill. Extenderlo a toda la parte, más la regla R11 (vamp modal), da piezas de un acorde sin un compositor nuevo.</p></div>
+    </section>
+
+    <section class="card">
+      <div class="lbl">La forma <span class="min">8:49–9:51</span></div>
+      <h2>Una historia contada con timbre</h2>
+      <p class="lead">Si la armonía no se mueve, ¿qué hace que la pieza tenga principio, nudo y desenlace? El sonido: empieza un piano con un filtro paso bajo («como al otro lado de una pared»), entran las cuerdas, llega un clímax suave y todo se va apagando.</p>
+      <figure><img src="img/0945.jpg" alt="Forma de onda verde que crece y decrece, con una flecha roja"><figcaption>9:45 · La forma de onda de la pieza: crece y se apaga sin cambiar de acorde.</figcaption></figure>
+      <div class="yours"><h3>En tus proyectos</h3>
+        <p><span class="tag warn">falta</span>MidiGenPlay no escribe hoy CC74 (brillo), CC11 (expresión) ni CC1, y no tiene filtros ni fundidos: solo el volumen fijo de cada pista. El indicador <code>composeUseLayeredEntrances</code> de la nave existe en la interfaz, pero nada lo lee.</p>
+        <p><span class="tag idea">propuesta</span>Un escritor de rampas de CC11 y CC74 como <code>PitchBendWriter</code> (pequeño-mediano), y un plan de entradas por capas. Antes, comprobar que el SoundFont responde a CC74.</p>
+        <p><span class="tag idea">propuesta</span>Para los demos de Clara Incendio: Auto Filter en paso bajo en Ableton, automatizando la frecuencia para abrirlo hasta el clímax (receta nueva para <code>Produccion/ableton.md</code>).</p></div>
+    </section>
+
+    <section class="card">
+      <div class="lbl">La identidad <span class="min">10:39–11:49</span></div>
+      <h2>Ambiental no es genérica</h2>
+      <p class="lead">Aunque sean piezas mínimas, sus pequeñas melodías se reconocen y guardan recuerdos. No la confundes con otra música de ambiente: es la de Minecraft. Es la mínima expresión de la música que todavía guarda significado.</p>
+      <figure><img src="img/0908.jpg" alt="El presentador junto al piano con el rótulo Low-pass filter"><figcaption>9:08 · «Low-pass filter»: el piano que suena detrás de una pared.</figcaption></figure>
+      <div class="yours"><h3>En tus proyectos</h3>
+        <p><span class="tag ok">ya tienes</span>Motivos que se repiten y se transportan dentro de una frase o canción (<code>ConstrainedMelodyStrategy</code>, <code>MelodyFigurePlanner</code> con forma AAB).</p>
+        <p><span class="tag warn">falta</span>No hay un motivo que vuelva entre canciones: ni de un músico, ni de una sala, ni de un jefe. En ALWTTT solo existe como idea («firma sonora por jefe», <code>2026-12-01_comunicacion_visual_y_sonora.md</code>).</p>
+        <p><span class="tag idea">propuesta</span>Guardar un motivo por músico o sala con semilla fija y reutilizarlo: así la música de la nave tendría identidad, como la de Minecraft.</p></div>
+    </section>
+
+    <section class="card">
+      <div class="lbl">Galería · 20 fotogramas</div>
+      <h2>Todos los fotogramas, con su destino propuesto</h2>
+      <p class="note">Ninguno va a la colección de ALWTTT: no son interfaz ni cartas. «General» va a las referencias visuales; «fuera» se queda en <code>_bandeja</code>.</p>
+      <div class="gal" id="gal"></div>
+    </section>
+
+    <section class="card">
+      <div class="lbl">Comprobación · MidiGenPlay y ALWTTT</div>
+      <h2>Qué hay hoy en el código</h2>
+      <div class="scroll"><table class="stack">
+        <thead><tr><th>Idea del video</th><th>Estado</th><th>Dónde</th></tr></thead>
+        <tbody>
+          <tr><td data-l="Idea">Música al azar con silencios</td><td data-l="Estado">❌</td><td data-l="Dónde">La nave no tiene música; solo un OST grabado para el menú (<code>MusicDirector.cs</code>, <code>OstTrackId</code>)</td></tr>
+          <tr><td data-l="Idea">Un acorde, pedal o dron</td><td data-l="Estado">⚠️</td><td data-l="Dónde">Pedal del bajo solo en el fill; figura Pedal de la melodía; acorde largo con <code>Block</code>; <code>VampRuntime</code> solo sin progresión</td></tr>
+          <tr><td data-l="Idea">Forma por timbre (filtro, capas, fundidos)</td><td data-l="Estado">❌</td><td data-l="Dónde">Sin CC74/CC11/CC1; fundidos solo en ALWTTT (cola de canción, OST)</td></tr>
+          <tr><td data-l="Idea">Estilo ambiental, sin batería ni compás</td><td data-l="Estado">❌</td><td data-l="Dónde">Solo investigación (Eno, Schafer, Oliveros)</td></tr>
+          <tr><td data-l="Idea">Motivo con identidad que vuelve</td><td data-l="Estado">⚠️</td><td data-l="Dónde">Dentro de una canción sí; entre canciones no</td></tr>
+          <tr><td data-l="Idea">Mundo de ruido por capas</td><td data-l="Estado">✅</td><td data-l="Dónde">Islands (Perlin, fBm, umbral de agua, etapas)</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card">
+      <div class="lbl">Cierre</div>
+      <h2>Te cuestiono</h2>
+      <ul>
+        <li><strong>El azar sirve para un sandbox de cien horas, no para un gig.</strong> En ALWTTT la música es la mecánica: ahí el azar sería ruido. Donde encaja es la nave, donde el jugador pasa tiempo sin tocar.</li>
+        <li><strong>Minecraft se fue alejando de su propia solución:</strong> temas por bioma y un ajuste para quitar los silencios. Puede que a mucha gente le sobraran los quince minutos de nada.</li>
+        <li><strong>El «un solo acorde» es falso</strong>, y en un video de divulgación de armonía es justo el dato que se repite. Lo que sí vale es la idea: la forma por timbre.</li>
+      </ul>
+      <div class="yours"><h3>Foco</h3>
+        <p>La prueba cerrada de ALWTTT es el 11-dic. La música de la nave ya está marcada como «después de la demo», y esto la refuerza sin adelantarla.</p></div>
+      <div class="yours"><h3>Para profundizar</h3>
+        <p>La entrevista a C418 en Red Bull Music Academy (2015). Las notas de Eno en <em>Ambient 1</em> (la música que se puede ignorar y también escuchar). Karen Collins, <em>Game Sound</em> (MIT Press, 2008), sobre el audio que reacciona al juego.</p></div>
+    </section>
+
+  </div>
+  <div class="dots" id="dots" aria-label="Ir a una tarjeta"></div>
+</div>
+
+<script>
+{
+  const G=[
+    ['0005','Retrato de C418 en la intro','out','fuera (retrato)'],
+    ['0108','Mapa de ruido de Perlin','gen','General · PCG'],
+    ['0120','Relieve sin detalle (AntVenom)','gen','General · PCG'],
+    ['0135','Sistemas de cuevas bajo el terreno','gen','General · PCG'],
+    ['0150','Frontera invisible en Unity','gen','General · Game Ideas'],
+    ['0220','Casa vista desde dentro, ventana','gen','General · Game Ideas'],
+    ['0302','Bloque de hierro: la jaula','out','fuera (poco claro)'],
+    ['0306','Suelo de tierra','out','fuera (poco claro)'],
+    ['0338','Pared con un bloque roto','out','fuera (poco claro)'],
+    ['0425','Noche roja, volviendo a casa','out','fuera (repite 4:42)'],
+    ['0442','Casa junto al lago al atardecer','gen','General · Game Ideas'],
+    ['0532','Foros: el patrón en el caos','gen','General · Game Ideas'],
+    ['0552','Dados: sesgo de confirmación','out','fuera (movido)'],
+    ['0640','Brian Eno, 1978','out','fuera (retrato)'],
+    ['0725','Aeropuerto, rótulo del canal','out','fuera (foto de stock)'],
+    ['0755','«Key»: bosque y montaña','gen','General · Game Ideas'],
+    ['0832','Presentador, rótulo «Minecraft»','out','fuera (sin imagen útil)'],
+    ['0908','Rótulo «Low-pass filter»','gen','General · Music theory'],
+    ['0945','Forma de onda: crece y se apaga','gen','General · Music theory'],
+    ['1050','Streamer que reconoce la música','out','fuera (retrato)']
+  ];
+  const mm=k=>(k[0]==='0'?k.slice(1,2):k.slice(0,2))+':'+k.slice(2);
+  const cls={gen:'d-gen',out:'d-out'};
+  document.getElementById('gal').innerHTML=G.map(([m,t,c,d])=>
+    `<figure><img loading="lazy" src="g/${m}.jpg" alt="${t}"><figcaption><b>${mm(m)}</b> · ${t}<br><span class="${cls[c]}">→ ${d}</span></figcaption></figure>`).join('');
+
+  const deck=document.getElementById('deck'), cards=[...deck.children];
+  const prev=document.getElementById('prev'), next=document.getElementById('next');
+  const count=document.getElementById('count'), dots=document.getElementById('dots'); let i=0;
+  cards.forEach((c,n)=>{const b=document.createElement('button');b.type='button';
+    b.setAttribute('aria-label','Tarjeta '+(n+1));b.addEventListener('click',()=>go(n));dots.appendChild(b)});
+  function paint(){count.textContent=(i+1)+' / '+cards.length;prev.disabled=i===0;next.disabled=i===cards.length-1;
+    [...dots.children].forEach((d,n)=>d.setAttribute('aria-current',n===i?'true':'false'))}
+  function go(n){i=Math.max(0,Math.min(cards.length-1,n));
+    const smooth=!matchMedia('(prefers-reduced-motion: reduce)').matches;
+    deck.scrollTo({left:cards[i].offsetLeft-deck.offsetLeft,behavior:smooth?'smooth':'auto'});paint()}
+  prev.addEventListener('click',()=>go(i-1)); next.addEventListener('click',()=>go(i+1));
+  document.addEventListener('keydown',e=>{if(e.key==='ArrowRight'){e.preventDefault();go(i+1)}if(e.key==='ArrowLeft'){e.preventDefault();go(i-1)}});
+  let t; deck.addEventListener('scroll',()=>{clearTimeout(t);t=setTimeout(()=>{let best=0,d=1e9;
+    cards.forEach((c,n)=>{const x=Math.abs(c.offsetLeft-deck.offsetLeft-deck.scrollLeft);if(x<d){d=x;best=n}});i=best;paint()},90)});
+  paint();
+}
+</script>
+</body>
+</html>
