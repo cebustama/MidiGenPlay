@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>El batería que no llevaba el tiempo</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter+Tight:ital,wght@0,400;0,500;0,700;1,400&display=swap">
+<style>
+/* VOICE: un profesor de batería que explica por qué un batería caótico era genial; el wrapped lo aterriza en MidiGenPlay, ALWTTT y la banda de Clara.
+   IDEA: la diana mod de The Who: el batería en el centro, no al fondo.
+   PICTURE: portada con Moon tocando y una diana; tarjetas con fotogramas y partituras del video.
+   COLOUR and TYPE: azul marino (dominante), papel (apoyo), rojo de la diana (acento); Fraunces e Inter Tight.
+   LAYOUT: baraja horizontal; arriba la fuente, abajo «En tus proyectos». */
+:root{color-scheme:light dark;
+  --bg:light-dark(#e3e8f0,#0b1020); --card:light-dark(#ffffff,#121a30); --card2:light-dark(#eef1f6,#1a2440);
+  --line:light-dark(#bcc6d6,#2c3a5c); --ink:light-dark(#10162a,#e4e9f4); --muted:light-dark(#4c5873,#9ca9c6);
+  --acc:light-dark(#c0262d,#ff6b6b); --acc-ink:light-dark(#fff,#2a0505); --sky:light-dark(#2d4f8f,#8db0f0);
+  --grass:light-dark(#3f7a2a,#8fd06f); --note:light-dark(#eef2fa,#18213a);
+  --title:"Fraunces",Georgia,serif; --body:"Inter Tight",system-ui,"Segoe UI",sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 var(--body);overflow-x:clip}
+.wrap{max-width:900px;margin:0 auto;padding-block:20px 28px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.src{font-size:14px;color:var(--muted);flex:1 1 240px}
+.nav{display:flex;align-items:center;gap:8px}
+.nav button{font:700 16px var(--body);color:var(--ink);background:var(--card2);border:1px solid var(--line);
+  border-radius:999px;min-width:44px;min-height:44px;cursor:pointer}
+.nav button:hover{border-color:var(--acc)} .nav button:disabled{opacity:.4;cursor:default}
+button:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.count{font:600 15px var(--title);color:var(--muted);min-width:60px;text-align:center}
+.deck{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:16px;align-items:flex-start;scrollbar-width:thin}
+.card{flex:0 0 100%;scroll-snap-align:start;background:var(--card);border:1px solid var(--line);
+  border-radius:10px;padding:clamp(18px,4vw,34px);display:flex;flex-direction:column;gap:15px}
+.lbl{font-size:14px;color:var(--acc);font-weight:700;display:flex;gap:10px;flex-wrap:wrap}
+.lbl .min{color:var(--muted);font-weight:400}
+h1,h2{font-family:var(--title);font-weight:700;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(38px,7vw,54px)} h2{font-size:clamp(27px,4.6vw,38px)}
+p{margin:0;max-width:66ch} .lead{font-size:1.1em}
+ul{margin:0;padding-left:1.15em;display:flex;flex-direction:column;gap:7px;max-width:66ch}
+figure{margin:0;border-radius:6px;overflow:hidden;background:#000;border:1px solid var(--line)}
+figure img{display:block;width:100%;height:auto;max-height:440px;object-fit:contain}
+figcaption{font-size:13.5px;color:var(--muted);background:var(--card2);padding:6px 10px}
+.yours{background:var(--note);border-left:3px solid var(--sky);border-radius:4px;padding:14px 16px;display:flex;flex-direction:column;gap:9px}
+.yours h3{font:700 18px var(--title);color:var(--sky);margin:0}
+.tag{font:700 12.5px var(--body);border-radius:3px;padding:1px 7px;margin-right:6px;white-space:nowrap}
+.tag.ok{background:var(--grass);color:var(--card)} .tag.idea{background:var(--acc);color:var(--acc-ink)}
+.tag.warn{border:1.5px solid var(--acc);color:var(--acc)}
+.note{font-size:14px;color:var(--muted)} code{font-size:13px;overflow-wrap:anywhere}
+.hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:22px;align-items:center}
+@media(max-width:640px){.hero{grid-template-columns:1fr}}
+svg{max-width:100%;height:auto;display:block}
+.cap{font:600 13px var(--body);fill:var(--muted)} .capa{font:700 13px var(--body);fill:var(--acc)}
+@media (prefers-reduced-motion:no-preference){.rise{animation:rise 6s ease-in-out infinite alternate}@keyframes rise{from{transform:translateY(14px)}to{transform:translateY(0)}}}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
+.gal figcaption{font-size:13px;line-height:1.35}
+.gal figure img{height:110px;object-fit:cover}
+.gal b{color:var(--acc)} .d-out{color:var(--muted)} .d-gen{color:var(--grass);font-weight:700} .d-alw{color:var(--sky);font-weight:700}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:8px 9px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--muted);font-weight:700}
+.dots{display:flex;gap:6px;justify-content:center;margin-top:14px;flex-wrap:wrap}
+.dots button{width:22px;height:10px;border-radius:5px;border:0;background:var(--line);cursor:pointer;padding:0}
+.dots button[aria-current="true"]{background:var(--acc)}
+a{color:var(--sky)}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--muted)}.stack td:empty{display:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="bar">
+    <div class="src">Drumeo, «The Genius Of Keith Moon», con Brandon Toews (28:16, hace unos 3 años, <a href="https://youtu.be/UAQQX_SrLq0">video</a>)</div>
+    <div class="nav">
+      <button id="prev" type="button" aria-label="Tarjeta anterior">←</button>
+      <span class="count" id="count">1 / 11</span>
+      <button id="next" type="button" aria-label="Tarjeta siguiente">→</button>
+    </div>
+  </div>
+  <div class="deck" id="deck">
+
+    <section class="card">
+      <div class="hero">
+        <div style="display:flex;flex-direction:column;gap:14px">
+          <div class="lbl">Captura · 2026-12-06</div>
+          <h1>El batería que no llevaba el tiempo</h1>
+          <p class="lead">Keith Moon tocaba la batería como si fuera la voz principal de The Who. Funcionaba porque otro llevaba el pulso por él.</p>
+          <p class="note">Contrastado con Music Lab, con el código de MidiGenPlay y ALWTTT, y con fuentes (estado a 2026-12-06).</p>
+        </div>
+        <figure><img src="img/2140.jpg" alt="Keith Moon tocando con auriculares en el video de Who Are You, 1978"><figcaption>21:40 · Moon en «Who Are You» (1978), el año en que murió</figcaption></figure>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="lbl">1 · La batería al frente <span class="min">1:15–5:31</span></div>
+      <h2>Fills de un compás para abrir una sección</h2>
+      <figure><img src="img/0130.jpg" alt="The Who en directo en los sesenta, el bombo con el logo de la banda"><figcaption>1:30 · The Who en directo hacia 1965</figcaption></figure>
+      <ul>
+        <li>A mediados de los 60 el batería del rock se quedaba atrás marcando el tiempo. Moon «asaltaba» el kit.</li>
+        <li>Sus fills se reconocen desde la primera nota. A veces abre una sección nueva con un fill muy denso, cuando lo normal es ponerlo al final de la frase.</li>
+        <li>Le basta un compás para decir lo que otros dicen en cuatro. Los tresillos son su firma.</li>
+      </ul>
+      <div class="yours"><h3>En tus proyectos</h3>
+        <p><span class="tag ok">ya existe</span>El solo de batería de MidiGenPlay tiene una variante «cascada» inspirada en Moon y en «Bargain» (<code>DrumFillPlanner.cs:518, 678</code>), además de fills encadenados y tresillos de toms. Para oírla en el Card Bench: <code>drumSoloShape</code>.</p>
+        <p><span class="tag warn">falta</span>Fuera del solo, los fills solo caen al final del compás y duran medio compás (<code>:178-186</code>, <code>:455</code>). No hay fill de entrada de sección ni un nivel de densidad en la carta.</p>
+        <p><span class="tag idea">propuesta</span>Un fill de entrada (en el compás 1 o como anacrusa) y un mando de densidad. Es una fila nueva para la cola.</p></div>
+    </section>
+
+    <section class="card">
+      <div class="lbl">2 · Los grooves <span class="min">5:31–9:17</span></div>
+      <h2>También sabía quedarse quieto</h2>
+      <figure><img src="img/0725.jpg" alt="Partitura de un groove con bombo y caja irregulares, y el kit visto desde arriba"><figcaption>7:25 · «Baby Don't You Do It»: bombo y caja irregulares, casi un break beat</figcaption></figure>
+      <ul>
+        <li>Se recuerdan sus fills y se olvidan sus grooves: los hay sencillos y con buen pulso.</li>
+        <li>En «I'm One» y «The Rock» decora el groove con tresillos.</li>
+      </ul>
+      <div class="yours"><h3>En tus proyectos</h3>
+        <p><span class="tag warn">límite</span>En el DSL de batería cada patrón tiene una sola subdivisión (<code>DrumPatternData.cs:22</code>) y no hay glifo de tresillo, así que no se pueden mezclar semicorcheas y tresillos en el mismo patrón. Habría que probar una rejilla de 12 pasos por tiempo.</p></div>
+    </section>
+
+    <section class="card">
+      <div class="lbl">3 · Quitar en vez de poner <span class="min">9:17–11:37</span></div>
+      <h2>Un groove sin platos</h2>
+      <figure><img src="img/1105.jpg" alt="Partitura de bombo y caja con un solo golpe de china"><figcaption>11:05 · Bombo, caja y un único golpe de china por compás</figcaption></figure>
+      <ul>
+        <li>Durante una etapa tocó sin hi-hat. Kenney Jones lo explicaba así: el hi-hat lo obligaba a tocar de una manera concreta.</li>
+        <li>En «Going Mobile» pasa de un groove completo a solo bombo y caja.</li>
+      </ul>
+      <div class="yours"><h3>En tus proyectos</h3>
+        <p><span class="tag warn">parcial</span>Hoy solo se consigue a mano, con un patrón sin hi-hat. La china ya existe como plato de acento. <code>kickDensity</code> y <code>hatSubdivisionBias</code> (<code>RhythmCardConfigSO.cs:69-71</code>) están ocultos y solo se imprimen en el log: no hacen nada.</p>
+        <p><span class="tag idea">propuesta</span>Un modo «reducido» que quite los marcadores de tiempo (ya existe <code>IsTimeKeeper</code>), elegido por sección o por nivel. Encaja en la fila V5 de la cola.</p>
+        <p><span class="tag idea">Clara Incendio</span>Probar en un demo un verso solo con bombo y caja frente al mismo verso con hi-hat (Music Lab).</p></div>
+    </section>
+
+    <section class="card">
+      <div class="lbl">4 · Liderar desde la batería <span class="min">13:56–15:40</span></div>
+      <h2>Si la batería decora, el bajo lleva el reloj</h2>
+      <figure><img src="img/0215.jpg" alt="Kit réplica con doble bombo Premier y el logo de The Who"><figcaption>2:15 · Kit réplica: doble bombo Premier</figcaption></figure>
+      <ul>
+        <li>Moon tocaba con un espíritu cercano al jazz: puntuaba lo que pasaba, como un percusionista de orquesta.</li>
+        <li>Por eso Entwistle, el bajista, llevaba casi siempre el pulso. En «Won't Get Fooled Again» no hay un solo compás de pulso normal: corcheas en el bombo y fills sin parar.</li>
+      </ul>
+      <div class="yours"><h3>En tus proyectos</h3>
+        <p><span class="tag warn">al revés</span>En MidiGenPlay, durante el fill el bajo hace hueco, lo sigue o mantiene una nota (<code>BassAnswerPlanner.cs:31</code>). Nunca toma el pulso. Lo más cercano es la <code>BandConnectionTable</code>, que reparte el empuje.</p>
+        <p><span class="tag idea">propuesta</span>Un modo «Pulse» del bajo, con corcheas de raíz mientras la batería decora.</p>
+        <p><span class="tag idea">para ti, bajista</span>Repartir papeles con Javi: cuando él responda a la voz de Clara, tú sostienes el pulso; cuando él lo lleve, caminas. Encaja con la nota de <em>Martirio</em>: «que el bajo camine más».</p></div>
+    </section>
+
+    <section class="card">
+      <div class="lbl">5 · Seguir a la voz <span class="min">15:40–19:29</span></div>
+      <h2>Los fills que parecían al azar</h2>
+      <ul>
+        <li>Si lo escuchas por encima, sus fills parecen sobrar. Si prestas atención, casi siempre siguen a la voz o a otro instrumento («Behind Blue Eyes», «The Real Me», «My Wife»).</li>
+        <li>Johnny Marr lo llamaba un batería «melódico».</li>
+      </ul>
+      <div class="yours"><h3>En tus proyectos</h3>
+        <p><span class="tag warn">falta</span>La batería compone primero y no escucha a nadie: son el bajo y la voz los que responden al fill, no al revés.</p>
+        <p><span class="tag ok">ya planeado</span>Es el punto 2 de la rebanada 4 de CONEXION-1, «fill de la batería en el turno» (<code>ARRANQUE_conexion_rebanada4.md</code>). Sigue abierta la decisión R4-2: ¿un plan de turnos previo, o que la batería componga después?</p>
+        <p><span class="tag ok">Music Lab</span>«Pregunta-respuesta + espacio» ya está validado (①), pero solo para la melodía. Que responda la batería no suma caso hasta tener una transcripción.</p></div>
+    </section>
+
+    <section class="card">
+      <div class="lbl">6 · Teatro <span class="min">19:47–27:28</span></div>
+      <h2>Krupa, las baquetas al aire y el kit en el suelo</h2>
+      <figure><img src="img/2422.jpg" alt="Moon de pie destrozando el kit al final de un concierto"><figcaption>24:22 · Al final del concierto, el kit al suelo</figcaption></figure>
+      <ul>
+        <li>Moon decía que la teatralidad la sacó de los bateristas de big band, con Gene Krupa a la cabeza (entrevista de 1972).</li>
+        <li>Muecas, baquetas que giran, el kit destrozado: el público no podía dejar de mirarlo.</li>
+      </ul>
+      <div class="yours"><h3>En tus proyectos</h3>
+        <p><span class="tag ok">existe</span>El batería de ALWTTT es Robot C2, con 4 cartas de ritmo. Cada carta puede lanzar una animación del músico (<code>MusicianBase.cs:342-370</code>).</p>
+        <p><span class="tag warn">falta</span>No hay animaciones de girar baquetas ni de destrozar el kit, el público no reacciona a fills ni a solos, y ninguna carta da «más fills». En el informe, Robot C2 tuvo 2 de los 82 solos.</p>
+        <p><span class="tag idea">propuesta</span>Después de la demo: que el fill o el solo del batería tenga su animación y mueva al público.</p></div>
+    </section>
+
+    <section class="card">
+      <div class="lbl">7 · Contraste con las fuentes</div>
+      <h2>Lo que el video cuenta bien y lo que no</h2>
+      <figure><img src="img/2706.jpg" alt="Escenario lleno de humo después de la explosión en el programa de los Smothers Brothers"><figcaption>27:06 · Smothers Brothers, 1967: el humo después de la explosión</figcaption></figure>
+      <div class="scroll"><table class="stack">
+        <thead><tr><th>Afirmación</th><th>Estado</th><th>Qué dicen las fuentes</th></tr></thead>
+        <tbody>
+          <tr><td data-l="Afirmación">Uno de los primeros con doble bombo (0:46)</td><td data-l="Estado">⚖️</td><td data-l="Fuentes">Desde 1966, igual que Ginger Baker, de quien tomó la idea. En el jazz lo usaban antes Louie Bellson y Eric Delaney. <a href="https://reverb.com/news/les-kits-de-legende-keith-moon">Reverb</a></td></tr>
+          <tr><td data-l="Afirmación">Hall of Fame y Rolling Stone (0:54)</td><td data-l="Estado">✅</td><td data-l="Fuentes">Hall of Fame con The Who en 1990; n.º 2 en la lista de Rolling Stone de 2016. <a href="https://www.rollingstone.com/music/music-lists/100-greatest-drummers-77933/">RS</a></td></tr>
+          <tr><td data-l="Afirmación">Sin hi-hat hacia 1970; lo explica Kenney Jones (9:24)</td><td data-l="Estado">⚖️</td><td data-l="Fuentes">Es cierto que tocó sin hi-hat, pero no hay fecha exacta ni cita de Jones. <a href="https://musicradar.com/news/drums/10-things-you-didnt-know-about-keith-moon-617575">MusicRadar</a></td></tr>
+          <tr><td data-l="Afirmación">Carl Palmer: «completamente original» (15:00)</td><td data-l="Estado">❓</td><td data-l="Fuentes">No aparece atribuida a Palmer. Entwistle sí se quejaba de que Moon no llevara el tiempo. <a href="https://en.wikipedia.org/wiki/Keith_Moon">Wikipedia</a></td></tr>
+          <tr><td data-l="Afirmación">«I Need You»: los Beatles en el Ad Lib (24:39)</td><td data-l="Estado">⚖️</td><td data-l="Fuentes">La canción sí es de Moon, pero el club era el Scotch of St James. «Cobwebs and Strange» viene de un tema de Tony Crombie (1960). <a href="https://en.wikipedia.org/wiki/A_Quick_One">Wikipedia</a></td></tr>
+          <tr><td data-l="Afirmación">Smothers Brothers, 1967 (26:43)</td><td data-l="Estado">✅</td><td data-l="Fuentes">Una carga unas diez veces mayor; Townshend dice que su oído «nunca volvió a ser igual». <a href="https://www.loudersound.com/features/relive-the-explosive-moment-keith-moon-blew-up-his-drums-and-ruined-pete-townshends-hearing">Louder</a></td></tr>
+          <tr><td data-l="Afirmación">«The Ox» se parece a «Wipe Out» (2:00)</td><td data-l="Estado">⚖️</td><td data-l="Fuentes">Se parecen en el estilo, nada más. Además, «Wipe Out» es de The Surfaris, no de The Safaris. <a href="https://www.songfacts.com/facts/the-who/the-ox">Songfacts</a></td></tr>
+        </tbody>
+      </table></div>
+      <p class="note"><strong>Lo que el video no cuenta:</strong> murió en 1978, con 32 años, de una sobredosis del fármaco que le daban para dejar el alcohol. Entwistle decía que no recorría el kit de lado a lado, sino hacia delante, «como un esquiador».</p>
+    </section>
+
+    <section class="card">
+      <div class="lbl">8 · Música para el juego</div>
+      <h2>Escenarios para ALWTTT</h2>
+      <figure><img src="img/2232.jpg" alt="The Who en el Rock and Roll Circus, 1968: carpa de circo con público de colores"><figcaption>22:32 · Rock and Roll Circus (1968): una carpa como local</figcaption></figure>
+      <div class="yours"><h3>En tus proyectos</h3>
+        <p><span class="tag idea">referencia</span>Siete fotogramas irían a las referencias de ALWTTT: los escenarios de 1965 a 1975 y la carpa de circo (<em>Venues</em>), y Moon y su kit (<em>Characters</em>). Sirven para un local temático y para la animación del batería.</p></div>
+    </section>
+
+    <section class="card">
+      <div class="lbl">Galería · 20 fotogramas</div>
+      <h2>Todos los fotogramas, con su destino propuesto</h2>
+      <p class="note">«ALWTTT» va a su colección de referencias; «General», a las referencias visuales; «fuera» se queda en <code>_bandeja</code>.</p>
+      <div class="gal" id="gal"></div>
+    </section>
+
+    <section class="card">
+      <div class="lbl">Comprobación · MidiGenPlay y ALWTTT</div>
+      <h2>Qué hay hoy en el código</h2>
+      <div class="scroll"><table class="stack">
+        <thead><tr><th>Idea del video</th><th>Estado</th><th>Dónde</th></tr></thead>
+        <tbody>
+          <tr><td data-l="Idea">Fills densos, de compás entero, de entrada</td><td data-l="Estado">⚠️</td><td data-l="Dónde">Solo en el solo (<code>ChainedFills</code>, cascada «Moon»); fuera de él, medio compás al final</td></tr>
+          <tr><td data-l="Idea">Fills que siguen a la voz</td><td data-l="Estado">❌</td><td data-l="Dónde">La batería compone primero; planeado en la rebanada 4 de CONEXION-1</td></tr>
+          <tr><td data-l="Idea">Groove sin platos, una china por compás</td><td data-l="Estado">⚠️</td><td data-l="Dónde">Solo a mano; <code>kickDensity</code> y <code>hatSubdivisionBias</code> no hacen nada</td></tr>
+          <tr><td data-l="Idea">El bajo lleva el pulso</td><td data-l="Estado">⚠️</td><td data-l="Dónde">En el fill, el bajo hace hueco, lo sigue o mantiene una nota</td></tr>
+          <tr><td data-l="Idea">Tresillos mezclados con semicorcheas</td><td data-l="Estado">❌</td><td data-l="Dónde">El DSL usa una sola subdivisión por patrón</td></tr>
+          <tr><td data-l="Idea">Doble bombo</td><td data-l="Estado">⚠️</td><td data-l="Dónde">Dos lanes de bombo en el DSL; sin lógica propia</td></tr>
+          <tr><td data-l="Idea">Teatralidad del batería</td><td data-l="Estado">⚠️</td><td data-l="Dónde">Robot C2 con animación por carta; sin baquetas al aire ni reacción del público</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card">
+      <div class="lbl">Cierre</div>
+      <h2>Te cuestiono</h2>
+      <ul>
+        <li><strong>Moon no es una opción de la batería: es un reparto de la banda.</strong> Funcionaba porque Entwistle y Townshend sostenían el tiempo. Si en ALWTTT pones un batería «Moon» sin que otro lleve el pulso, sonará a caos. El modo «Pulse» del bajo tiene que venir primero.</li>
+        <li><strong>Es un video de Drumeo:</strong> acaba vendiendo transcripciones, y varias citas no se encuentran en ninguna fuente. Sirve para escuchar, no para citar.</li>
+        <li><strong>«Moon the Loon» tiene otra cara:</strong> destrozar habitaciones y kits iba de la mano del alcohol que lo mató a los 32 años. Celebrar la teatralidad, sí; la leyenda, con cuidado.</li>
+      </ul>
+      <div class="yours"><h3>Foco</h3>
+        <p>La prueba cerrada de ALWTTT es el 11-dic. Todo esto es para después de la demo. Lo único barato y útil ahora es la prueba A/B sin hi-hat en un demo de Clara Incendio, si Javi ya está grabando.</p></div>
+      <div class="yours"><h3>Para profundizar</h3>
+        <p>Tony Fletcher, <em>Dear Boy: The Life of Keith Moon</em> (1998). The Who, <em>Live at Leeds</em> (1970), para oír el reparto entre bajo y batería. La entrevista de Jerry Hopkins en Rolling Stone (1972).</p></div>
+    </section>
+
+  </div>
+  <div class="dots" id="dots" aria-label="Ir a una tarjeta"></div>
+</div>
+
+<script>
+{
+  const G=[
+    ['0130','The Who en directo, 1965: bombo con el logo','alw','ALWTTT · Venues'],
+    ['0145','Transcripción de tresillos (anuncio de Drumeo)','gen','General · Music theory'],
+    ['0215','Kit réplica: doble bombo Premier con logo','alw','ALWTTT · Characters'],
+    ['0220','Portada de My Generation','out','fuera (portada)'],
+    ['0530','Townshend en la BBC','out','fuera (retrato)'],
+    ['0725','Partitura: groove irregular de bombo y caja','gen','General · Music theory'],
+    ['1000','Directo de 1970, sin hi-hat','out','fuera (borroso)'],
+    ['1105','Partitura: bombo, caja y una china por compás','gen','General · Music theory'],
+    ['1330','Gráfico de Pinball Wizard','out','fuera (gráfico del canal)'],
+    ['1535','Portada de Who's Next','out','fuera (portada)'],
+    ['1615','Daltrey en la mesa de mezclas','out','fuera (retrato)'],
+    ['2045','Gene Krupa tocando con su big band','gen','General · People'],
+    ['2140','Moon en «Who Are You», 1978','alw','ALWTTT · Characters'],
+    ['2205','Escenario, Texas 1975','alw','ALWTTT · Venues'],
+    ['2215','Escenario, Texas 1975 (otro plano)','out','fuera (repite 22:05)'],
+    ['2232','Rock and Roll Circus, 1968: carpa y público','alw','ALWTTT · Venues'],
+    ['2328','Portada de Who's Missing','out','fuera (portada)'],
+    ['2422','Moon destroza el kit al final','alw','ALWTTT · Characters'],
+    ['2628','Steve Martin en el sketch del hotel','out','fuera (retrato)'],
+    ['2706','Smothers Brothers, 1967: humo tras la explosión','alw','ALWTTT · Venues']
+  ];
+  const mm=k=>(k[0]==='0'?k.slice(1,2):k.slice(0,2))+':'+k.slice(2);
+  const cls={gen:'d-gen',out:'d-out',alw:'d-alw'};
+  document.getElementById('gal').innerHTML=G.map(([m,t,c,d])=>
+    `<figure><img loading="lazy" src="g/${m}.jpg" alt="${t}"><figcaption><b>${mm(m)}</b> · ${t}<br><span class="${cls[c]}">→ ${d}</span></figcaption></figure>`).join('');
+
+  const deck=document.getElementById('deck'), cards=[...deck.children];
+  const prev=document.getElementById('prev'), next=document.getElementById('next');
+  const count=document.getElementById('count'), dots=document.getElementById('dots'); let i=0;
+  cards.forEach((c,n)=>{const b=document.createElement('button');b.type='button';
+    b.setAttribute('aria-label','Tarjeta '+(n+1));b.addEventListener('click',()=>go(n));dots.appendChild(b)});
+  function paint(){count.textContent=(i+1)+' / '+cards.length;prev.disabled=i===0;next.disabled=i===cards.length-1;
+    [...dots.children].forEach((d,n)=>d.setAttribute('aria-current',n===i?'true':'false'))}
+  function go(n){i=Math.max(0,Math.min(cards.length-1,n));
+    const smooth=!matchMedia('(prefers-reduced-motion: reduce)').matches;
+    deck.scrollTo({left:cards[i].offsetLeft-deck.offsetLeft,behavior:smooth?'smooth':'auto'});paint()}
+  prev.addEventListener('click',()=>go(i-1)); next.addEventListener('click',()=>go(i+1));
+  document.addEventListener('keydown',e=>{if(e.key==='ArrowRight'){e.preventDefault();go(i+1)}if(e.key==='ArrowLeft'){e.preventDefault();go(i-1)}});
+  let t; deck.addEventListener('scroll',()=>{clearTimeout(t);t=setTimeout(()=>{let best=0,d=1e9;
+    cards.forEach((c,n)=>{const x=Math.abs(c.offsetLeft-deck.offsetLeft-deck.scrollLeft);if(x<d){d=x;best=n}});i=best;paint()},90)});
+  paint();
+}
+</script>
+</body>
+</html>

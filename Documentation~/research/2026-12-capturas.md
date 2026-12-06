@@ -2,6 +2,41 @@
 
 Research, no autoridad. Entradas de `/capturar` cuyo destino principal es MidiGenPlay.
 
+## 2026-12-06 · Keith Moon: el batería que no llevaba el tiempo
+
+- **Tipo y origen:** video de Drumeo, «The Genius Of Keith Moon», presentado por Brandon Toews (28:16, de hace unos 3 años, https://youtu.be/UAQQX_SrLq0). Capturado con `/capturar -full`.
+- **Wrapped:** «El batería que no llevaba el tiempo», https://claude.ai/artifact/Xc1EnJkzMB5ZRehMxGBPD4 (fuente: [`2026-12-06_keith_moon_wrapped.html`](2026-12-06_keith_moon_wrapped.html)).
+- **Qué es:** por qué Moon era único. Sus fills duran un compás y a veces **abren** una sección en vez de cerrarla (1:15); durante una etapa tocó sin hi-hat, con bombo, caja y un golpe de china por compás (9:17); decoraba mientras Entwistle, el bajista, llevaba el pulso (13:56); sus fills responden a la voz (15:40); y tocaba para que lo vieran, con Gene Krupa como modelo (19:47).
+- **Contraste con el campo (estado a 2026-12-06):**
+  - ⚖️ Doble bombo desde 1966, como Ginger Baker; en el jazz lo usaban antes Louie Bellson y Eric Delaney.
+  - ✅ Hall of Fame (1990, con The Who) y n.º 2 en la lista de Rolling Stone de 2016.
+  - ⚖️ Tocó sin hi-hat, pero no hay fecha exacta ni la cita de Kenney Jones.
+  - ❓ La cita de Carl Palmer («completamente original») no aparece.
+  - ⚖️ «I Need You» es de Moon, pero el club era el Scotch of St James, no el Ad Lib.
+  - ✅ La explosión en los Smothers Brothers (1967).
+  - Error de fechas en el video: *New Song* y *Sister Disco* son de 1978, no del directo de 1970 (Music Lab).
+  - **Lo nuevo:** murió en 1978, a los 32 años, de una sobredosis de clometiazol, el fármaco para dejar el alcohol.
+- **Consulta cruzada (código, 2026-12-06):**
+  - **Cascada de Moon:** ya existe como variante del solo (`DrumFillPlanner.cs:518, 678`), solo dentro de BATERÍA-SOLO-1 (`ChainedFills`).
+  - **Fills normales:** caen al final del compás y duran medio compás (`DrumFillPlanner.cs:178-186, 455`); no hay fill de entrada de sección.
+  - **Groove sin platos:** `kickDensity` y `hatSubdivisionBias` (`RhythmCardConfigSO.cs:69-71`) están ocultos y solo salen en un log; `IsTimeKeeper` existe. Encaja en V5.
+  - **Bajo en el fill:** hace hueco, lo sigue o mantiene una nota (`BassAnswerPlanner.cs:31`); nunca lleva el pulso.
+  - **Fills que siguen a la voz:** la batería compone primero y no escucha a nadie; es la rebanada 4 de CONEXION-1, con R4-2 abierta.
+  - **Tresillos:** una sola subdivisión por patrón en el DSL (`DrumPatternData.cs:22`), sin glifo de tresillo.
+  - **ALWTTT:** el batería es Robot C2, con una animación por carta (`MusicianBase.cs:342-370`); sin gestos de fill ni reacción del público. Tuvo 2 de los 82 solos del informe de música.
+- **Planes de mejora** (filas de la cola en `planning/active/Sesiones_MidiGenPlay.md`, todas después del 18-dic):
+  1. `FILL-ENTRADA-1` — fill de compás entero que abre la sección siguiente y mando de densidad que saque la cascada del solo.
+  2. `BATERIA-REDUCIDA-1` — modo sin marcadores de tiempo (bombo, caja, un plato por compás), dentro de V5.
+  3. `BAJO-PULSO-1` — modo «Pulse» del bajo mientras la batería decora; va primero que el modo reducido.
+  4. `DSL-TRESILLOS-1` (semilla) — tresillos dentro de un patrón.
+- **Te cuestiono (✦ IA):** Moon no es un ajuste de la batería, es un reparto de toda la banda. Un batería «Moon» sin nadie que lleve el pulso sonará a caos: `BAJO-PULSO-1` antes que `BATERIA-REDUCIDA-1`. Además, el video es promoción de Drumeo y cita frases que no se encuentran.
+- **Conecta con:**
+  - ALWTTT: idea del batería como espectáculo (`ALWTTT25/Docs/reference/ideas/2026-12-capturas.md`, 2026-12-06); fotogramas i 354–360 de sus referencias.
+  - Music Lab: `Composición/recursos-de-arreglo.md` (nuevo) y la prueba sin hi-hat con Javi.
+  - Fotogramas generales: referencias visuales i 3283–3286, lote `referencias-visuales/lotes/2026-12-06-b.md`.
+- **Para profundizar:** Tony Fletcher, *Dear Boy* (1998); *Live at Leeds* (1970), para oír el reparto entre bajo y batería; la entrevista de Jerry Hopkins en *Rolling Stone* (1972).
+- **Estado:** semilla.
+
 ## 2026-12-05 · La música de Minecraft: azar, silencio y forma por timbre
 
 - **Tipo y origen:** video de Jaime Altozano, «La idea brillante detrás de la música de Minecraft» (12:32, de hacia 2019, https://youtu.be/9rLc_brC8DY). Capturado con `/capturar -full`.
