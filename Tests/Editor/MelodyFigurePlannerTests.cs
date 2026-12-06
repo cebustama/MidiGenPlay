@@ -273,7 +273,7 @@ namespace MidiGenPlay.Tests.Editor
                     var s = b.Clone(); s.ending = P.Ending.Hanging; s.restless = true;
                     var n = Run(s, seed); var last = n.Last(x => !x.signature);
                     foreach (var x in n.Where(x => x.phraseEnd && !x.signature && !x.Equals(last)))
-                        Assert.That(chords[x.bar % 4], Does.Not.Contain(PcOf(Semi(Major, x))), $"{f}/{seed}: restless end at {x.beat} off the chord");
+                        Assert.IsFalse(chords[x.bar % 4].Contains(PcOf(Semi(Major, x))), $"{f}/{seed}: restless end at {x.beat} off the chord");
 
                     s = b.Clone(); s.avoidTonic = true;
                     Assert.IsFalse(Run(s, seed).Any(x => !x.signature && PcOf(Semi(Major, x)) == 0), $"{f}/{seed}: no tonic at all");
