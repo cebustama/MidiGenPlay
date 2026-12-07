@@ -1330,6 +1330,71 @@ lead=off|a|b|c leadevery=1|2`; the drums line is in Rhythm SSoT §3quater.
 `LeadBeat_ThreePlaces`, `Plan_LeadIns_OnPushedChangesOnly_EveryOtherWhenAsked`
 and the orchestrator tests). Suite green (Claudio, 2026-11-30).
 
+## 8.10 Step pattern (MGP-STEP-PATTERN-1, 2026-12-07)
+
+`ChordExpressionType.StepPattern` (= 11) is ONE figure for every rhythm that is written as data: funk
+sixteenths with three hit levels, the rock gallop. The rhythm is a text template on the card, not an
+enum member (D1). Precedents: the fixed `Bossa` template (§8.6) and the drum grid (step + velocity).
+
+**Template.** One character per step; a step is always a real sixteenth note. `X` accent, `x` normal,
+`g` ghost, `.` rest (D2). Whitespace and `|` are ignored. `StepPatternPlan.TryParse` rejects, with a
+reason: an empty text, an unknown character (it names the character and its position), more than 128
+steps, and a template with no sounding step. A length that is not a multiple of 4 parses, with a warning.
+
+**Tiers** (template-supplied, a per-figure exception to §8.3, like Bossa). Velocity =
+`TierVelocity(factor, eventVelocity)`, clamped 1..127: `X` ×1.15, `x` ×0.85, `g` ×0.42 (115 / 85 / 42
+at base 100, the values approved by ear in `Music Lab/Análisis/prototipos/funk16.html`). Length = a
+share of the step's own slot: `X` 90 %, `x` 55 %, `g` 20 %. The ghost is the same chord, short and
+soft (D3); a timbre of its own is out of scope.
+
+**Pitch.** Every hit is the full chord (`Hit.NoteIndex = -1`, voicer order): no pitch is created,
+dropped or reordered. `IChordReshaper` is identity, unless the template sets `powerChord`; then the
+composer asks the reshaper for the `PowerChord` reduction (`ChordTrackComposer.ReshapeExpression`,
+both emission sites).
+
+**Meter.** `StepsPerBeat = 16 / BeatUnit` (4 in x/4, 2 in x/8: 6/8 has 12 steps per bar). The cycle is
+anchored to the Part bar at absolute beat 0. The template is read as AUTHORED bars of
+`AuthoredBarSteps` steps: the Part's bar length when the template is a whole number of Part bars
+(exact fit); else 16 when its length is a multiple of 16; else the whole template. Part bar `b` plays
+authored bar `b mod bars`, and step `j` of the bar reads authored step `j mod AuthoredBarSteps`. So a
+shorter bar truncates the template (3/4 plays its first 12 steps) and a longer bar wraps to its step 0
+(5/4 plays 16 + the first 4). Nothing is stretched. A chord change mid-bar inherits the phase; no
+onset hit is forced (the new chord is heard at the template's next attack).
+
+**Swing.** Per template, `swingPercent` 50..75 (50 = straight): the off sixteenth of each eighth sits
+at that share of the eighth. Lengths are a share of each hit's own slot, so swung hits never overlap.
+Only this figure swings.
+
+**Card surface.** `BackingCardConfigSO.stepPatterns` (`List<ChordStepPatternEntry>`: `steps`,
+`weight` = 1, `swingPercent` = 50, `powerChord` = false). Empty by default; read only when
+`chordExpression = StepPattern`, so every existing asset is byte-identical.
+
+**Selection** (`StepPatternPlan.Resolve`, once per render). Entries that do not parse are dropped with
+a warning; weight <= 0 excludes (if every weight is <= 0, all count 1). If any entry is an exact fit
+for the Part meter, only the exact fits compete. Weighted draw on a dedicated substream
+(`SongOrchestrator.ResolveStepPatternSeed` = `StableHash32("{trackSeed}|steppattern")`); the stream is
+read only when two or more entries compete (one `NextDouble`). `ctx.rng` is never read.
+
+**Never silent.** No valid template, or an event window with no attack, renders that event as Block.
+The composer warns once per render when the card has no valid template. On a Bassline card the figure
+is Block (Backing-only in v1). Not in the §8.5 Random pool (value >= `ConcretePoolSize`).
+
+**Wiring.** `ChordTrackComposer.ComposeCore` resolves `_stepPlan`; `EmitWithAccents` passes it to
+`ChordArticulator.PlanHits` through an optional trailing argument (`stepPattern`), on the
+`PlanHits` + `EmitHits` route. `IChordArticulator.Emit` is unchanged. Readback:
+`ResolvedTrackChoice.stepPattern` / `stepPatternSwing`. Log (`logGenerator`): `STEP-PATTERN-1 …`.
+
+**With §8.8 and §8.9** (no special code). The accent follow re-plans the template's hits like any
+figure. The harmonic-rhythm plan cuts the previous chord at the push point and moves the new chord's
+hit at the nominal start early, tied; with no hit there, it adds the push stab. Not heard yet (the four templates were heard without push or accent follow).
+
+**Tests:** `Tests/Editor/ChordStepPatternTests.cs` (31). Suite green (Claudio, 2026-12-07).
+
+**Listening:** templates A (Clavinet), B («chicka» guitar), C (Rhodes stabs) and G (gallop, power chord) heard on ALWTTT's Card Bench and approved (Claudio, 2026-12-07: «funcionan excelente»).
+
+**Card Bench recipe keys (ALWTTT):** `chords … expr=StepPattern` works today; `steps=`, `swing=` and
+`power=` are ALWTTT's to add (`planning/active/NOTA_ALWTTT_step_pattern_2026-12-07.md`).
+
 ## 9. Update triggers
 
 Update this SSoT when:
@@ -1341,6 +1406,8 @@ Update this SSoT when:
 - directional modulation hint semantics change (§6),
 - per-chord inversion pin semantics change (§7),
 - chord expression / articulation semantics change (§8),
+- step-pattern semantics change (§8.10): the template alphabet, the tiers, the bar anchoring, the
+  swing, the selection rule or its seed substream,
 - accent-follow semantics change (§8.8): the shared block, the planner rules,
   claims, Random lists or the readback,
 - the harmonic-rhythm plan changes (§8.9): the push / breath / re-strike

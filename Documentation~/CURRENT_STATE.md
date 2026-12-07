@@ -70,6 +70,16 @@
 
 ## Just completed
 
+- **Step pattern: chord rhythms written as data (MGP-STEP-PATTERN-1), 2026-12-07.**
+  - **What.** `ChordExpressionType.StepPattern` (= 11) and `BackingCardConfigSO.stepPatterns`: a
+    weighted list of text templates (`X` accent, `x` normal, `g` ghost, `.` rest; one character per
+    sixteenth), each with its swing and an optional power-chord reduction. Bar-anchored cycle, any
+    meter, never stretched; no valid template = Block. Empty list = byte-identical.
+  - **Verification.** Suite green (Claudio, 2026-12-07), with the 31 tests of `ChordStepPatternTests`.
+  - **Listening.** Templates A, B, C and G heard on ALWTTT's Card Bench and approved (Claudio, 2026-12-07). Not heard: with the push, with accent follow, in 3/4, 5/4 or 6/8.
+  - **Where.** Backing SSoT §8.10; note for ALWTTT in `planning/active/NOTA_ALWTTT_step_pattern_2026-12-07.md`.
+  - **Next.** ALWTTT (COBERTURA-2): recipe keys, stem key, cards.
+
 - **«No llegar»: open endings and levers (MGP-MEL-OPEN-1 / OPEN-2), 2026-12-06.**
   - **What.** `MelodyFigurePlanner.Settings` gains `ending` (Home / Open / ChordRoot / Hanging / Door), the levers `restless`, `avoidTonic`, `questionRise`, `anticipate` and `cutEnd`, and `endingChance`. All default to today's behaviour: Home is byte-identical to `HEAD` (dotnet, 15 of 15). The melody card exposes them through `figureSettings`, and the Card Bench through `melody fig.<field>=`.
   - **Verification.** Suite green with OPEN-1 (Claudio). OPEN-2 is checked only in dotnet: test logic 789 / 0 and 1,136 / 0; the suite has not run with it.

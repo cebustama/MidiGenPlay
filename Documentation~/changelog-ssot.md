@@ -1,5 +1,28 @@
 # changelog-ssot
 
+## 2026-12-07 — Step pattern: chord rhythms written as data (MGP-STEP-PATTERN-1)
+
+Asked by ALWTTT (COBERTURA-2): a percussive strum with three hit levels on sixteenths (funk) and the
+rock gallop, which no figure gave. Source: `Music Lab/Análisis/analysis-superstition-riff-clavinet.md`
+§4–§7 and the prototype `prototipos/funk16.html` (three templates approved by ear).
+
+- **`ChordExpressionType.StepPattern` = 11** (appended; 0..10 unchanged; not in the Random pool).
+- **`BackingCardConfigSO.stepPatterns`** (`ChordStepPatternEntry`: `steps`, `weight`, `swingPercent`,
+  `powerChord`). Empty by default.
+- **`StepPatternPlan`** (`Articulation/ChordStepPattern.cs`): parser, meter resolution, weighted
+  selection with exact-fit preference. Seed substream `|steppattern`.
+- **`ChordArticulator.PlanHits`** gains the optional trailing `stepPattern`; `IChordArticulator.Emit`
+  is unchanged.
+- **`ResolvedTrackChoice.stepPattern` / `stepPatternSwing`.**
+- **Decisions (Claudio, 2026-12-07):** the template lives in a weighted list on the card; swing is a
+  field of each template; free length with a bar-anchored cycle; the push and the accent follow
+  coexist with no special code.
+- **Tests:** `ChordStepPatternTests` (31). Suite green (Claudio, 2026-12-07). The Tier-2 tripwire in `BassTrackComposer_ArticulationTests` fired on the append and was updated to 12 members.
+- **Listening.** A, B, C and G approved on ALWTTT's Card Bench (Claudio, 2026-12-07).
+- **Known limits.** Backing only; the ghost has no timbre of its own; the drums do not swing their
+  sixteenths; the push, the accent follow and meters other than 4/4 are not heard with this figure.
+- **Finding.** The analysis counts template A as 3 / 6 / 7 (accent / normal / ghost); the text is 3 / 5 / 8.
+
 ## 2026-12-06 — «No llegar»: open endings and levers (MGP-MEL-OPEN-1, MGP-MEL-OPEN-2)
 
 From the capture of David Bennett's video on the Ōdō shinkō (IV–V–iii–vi). Claudio: «conservar el no llegar». Research, the three ear pages and the results are in `research/2026-12-06-no-llegar/`.

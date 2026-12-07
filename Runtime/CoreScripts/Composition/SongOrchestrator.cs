@@ -1231,6 +1231,14 @@ namespace MidiGenPlay.Composition
         public static int ResolveArticulationScheduleSeed(int trackSeed)
             => StableHash32($"{trackSeed}|articsched");
 
+        // MGP-STEP-PATTERN-1: dedicated substream for the step-template draw
+        // of a StepPattern backing card (one draw per render, and only when
+        // two or more templates compete). Separate from every other
+        // articulation stream and from ctx.rng, so adding templates to a card
+        // never shifts voicings, figures or rates.
+        public static int ResolveStepPatternSeed(int trackSeed)
+            => StableHash32($"{trackSeed}|steppattern");
+
         // B3 WALK-2 (D-W2-RNG=B): dedicated walk substream seed. Consumed as
         // the KEY of a pure per-(event, hit) integer mix in BassTrackComposer
         // (the VelocityJitter idiom), never as a stateful stream — so there is

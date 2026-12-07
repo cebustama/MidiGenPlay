@@ -138,6 +138,31 @@ namespace MidiGenPlay.Composition
         /// &gt;= ConcretePoolSize mechanism.
         /// </summary>
         Bossa = 10,
+
+        /// <summary>
+        /// MGP-STEP-PATTERN-1 (D1): the card's STEP TEMPLATE — a rhythm written
+        /// as data, one character per sixteenth note (X accent, x normal,
+        /// g ghost, . rest), struck over the full voicing (NoteIndex -1:
+        /// pitch-preserving, voicer order). This is ONE figure for every
+        /// template rhythm (funk sixteenths, rock gallop...): the rhythm lives
+        /// on the card (<c>BackingCardConfigSO.stepPatterns</c>, a weighted
+        /// list — one template is drawn per render on its own seed substream),
+        /// not in the enum. Velocities and lengths are template tiers
+        /// (<see cref="StepPatternPlan"/>: X ×1.15 / x ×0.85 / g ×0.42 of the
+        /// event velocity; 90 % / 55 % / 20 % of the step), a per-figure
+        /// exception to the §8.3 curve like <see cref="Bossa"/>. The cycle is
+        /// anchored to the Part bar (absolute beat 0): shorter bars truncate
+        /// the template, longer bars wrap to its step 0, a chord change
+        /// mid-bar inherits the phase. Optional sixteenth swing per template.
+        /// <see cref="ArpeggioRate"/> is ignored. IChordReshaper is identity
+        /// unless the template asks for the power-chord reduction. Degrades to
+        /// Block (never silent) when no valid template reaches the
+        /// articulator (empty list, invalid text, or a Bassline card — the
+        /// figure is Backing-only in v1) or when the event window holds no
+        /// attack. Value 11: 0..10 are serialized and unchanged; excluded from
+        /// the §8.5 Random pool by the same &gt;= ConcretePoolSize mechanism.
+        /// </summary>
+        StepPattern = 11,
     }
 
     /// <summary>

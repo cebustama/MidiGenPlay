@@ -132,6 +132,14 @@ namespace MidiGenPlay.Composition
         /// <summary>True when <see cref="articulationSchedule"/> came from the
         /// card's ArticulationSchedule.Random sentinel.</summary>
         public bool articulationScheduleFromRandom;
+
+        /// <summary>Backing, MGP-STEP-PATTERN-1: the step template this render
+        /// used (canonical text, no spaces) when the card's expression is
+        /// ChordExpressionType.StepPattern; null otherwise or when no valid
+        /// template was found (the figure then rendered as Block).</summary>
+        public string stepPattern;
+        /// <summary>Swing percent of <see cref="stepPattern"/> (50 = straight).</summary>
+        public int stepPatternSwing;
         // MGP-BASS-PALETTE-1: the palette variant this bass played (label or
         // asset name), its level, and whether the draw was once per song.
         public string paletteVariant;

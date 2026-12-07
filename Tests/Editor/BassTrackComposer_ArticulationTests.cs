@@ -652,13 +652,18 @@ namespace MidiGenPlay.Tests.Editor
             //  10 = Bossa, the AUTHENTIC 1-bar comping template appended by
             //       CA-T2-BOSSA-V2. This tripwire fired on both deliberate
             //       edits, which is what it is for (OD-BOSSA-6=A).
+            //  11 = StepPattern, the card's step template, appended by
+            //       MGP-STEP-PATTERN-1 (D4, Claudio 2026-12-07: appended at
+            //       the end, 0..10 unchanged, out of the Random pool). The
+            //       tripwire fired on this deliberate append too.
             Assert.That((int)ChordExpressionType.Random, Is.EqualTo(6));
             Assert.That((int)ChordExpressionType.PowerChord, Is.EqualTo(7));
             Assert.That((int)ChordExpressionType.Chugging, Is.EqualTo(8));
             Assert.That((int)ChordExpressionType.BassUpperSplit, Is.EqualTo(9));
             Assert.That((int)ChordExpressionType.Bossa, Is.EqualTo(10));
+            Assert.That((int)ChordExpressionType.StepPattern, Is.EqualTo(11));
             Assert.That(System.Enum.GetValues(typeof(ChordExpressionType)).Length,
-                Is.EqualTo(11),
+                Is.EqualTo(12),
                 "an append here must be a governed Tier-2 batch, not an accident");
 
             // §8.5 pool exclusion, by the same mechanism as PowerChord/Chugging
@@ -670,6 +675,9 @@ namespace MidiGenPlay.Tests.Editor
             Assert.That((int)ChordExpressionType.Bossa,
                 Is.GreaterThanOrEqualTo(RandomArticulationRoller.ConcretePoolSize),
                 "Bossa must stay out of the Random roll pool");
+            Assert.That((int)ChordExpressionType.StepPattern,
+                Is.GreaterThanOrEqualTo(RandomArticulationRoller.ConcretePoolSize),
+                "StepPattern must stay out of the Random roll pool");
         }
     }
 }

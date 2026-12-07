@@ -250,6 +250,7 @@ namespace MidiGenPlay.Composition
             _accentRun = BuildAccentRun(part, cfg, ctx, out var accentReadback);
             _currentChoice = null;
             _hrOptions = null;
+            _stepPlan = null;
             try
             {
                 return ComposeCore(part, cfg, bpm, channel, ctx);
@@ -259,6 +260,7 @@ namespace MidiGenPlay.Composition
                 var run = _accentRun;
                 _accentRun = null;
                 _hrOptions = null;
+                _stepPlan = null;
                 // MGP-COMP-ACCENT-2 (D12): what the follow did, on the choice
                 // ComposeCore already reported (the sink keeps the reference).
                 if (accentReadback != null && _currentChoice != null)
@@ -309,6 +311,11 @@ namespace MidiGenPlay.Composition
         // ComposeCore from the card (null = no plan = byte-identical). Read by
         // both emission sites through PlanHarmonicRhythm.
         private HarmonicRhythmPlanner.Options? _hrOptions;
+        // MGP-STEP-PATTERN-1: this render's step template, resolved once in
+        // ComposeCore when the card's expression is StepPattern (null for
+        // every other expression = untouched paths). Read by both emission
+        // sites through EmitWithAccents and ReshapeExpression.
+        private StepPatternPlan _stepPlan;
         private ResolvedTrackChoice _currentChoice;   // MGP-COMP-ACCENT-2: set by ComposeCore
 
         private AccentRun BuildAccentRun(SongConfig.PartConfig part,
@@ -380,6 +387,18 @@ namespace MidiGenPlay.Composition
         /// (every figure can split, D2=A) and emitted through the same
         /// note-subset resolution (<see cref="ChordArticulator.EmitHits"/>).
         /// </summary>
+        /// <summary>
+        /// MGP-STEP-PATTERN-1: the expression the reshaper sees. A StepPattern
+        /// template that asks for the power-chord reduction is reshaped as
+        /// PowerChord (the reshaper keeps its closed two-figure rule); every
+        /// other case is the expression itself — identity for all pre-existing
+        /// figures. Used by BOTH emission sites (§8.4).
+        /// </summary>
+        private ChordExpressionType ReshapeExpression(ChordExpressionType expression)
+            => expression == ChordExpressionType.StepPattern &&
+               _stepPlan != null && _stepPlan.PowerChord
+                ? ChordExpressionType.PowerChord : expression;
+
         private void EmitWithAccents(
             PatternBuilder pb, IReadOnlyList<DryWetMidiNote> voicing,
             double startBeats, double durBeats, MusicalTimeSpan beatSpan,
@@ -388,15 +407,21 @@ namespace MidiGenPlay.Composition
             HarmonicRhythmPlanner.Entry hr = null)
         {
             var run = _accentRun;
-            if (run == null && hr != null)
+            // MGP-STEP-PATTERN-1: the template reaches the planner only for
+            // its own figure; every other expression passes null, as before.
+            var stepPlan = expression == ChordExpressionType.StepPattern ? _stepPlan : null;
+            if (run == null && (hr != null || stepPlan != null))
             {
                 // WH-1b (D5): Emit = PlanHits + EmitHits, with the plan
                 // applied in between. No plan entry => the branch below.
+                // MGP-STEP-PATTERN-1 takes the same route (hr may be null):
+                // the IChordArticulator.Emit signature stays as it is.
                 int n0 = voicing != null ? voicing.Count : 0;
                 var planned0 = ChordArticulator.PlanHits(expression, rate, startBeats, durBeats,
-                    beatsPerBar, n0, velocity, jitter);
+                    beatsPerBar, n0, velocity, jitter, stepPlan);
                 ChordArticulator.EmitHits(pb, voicing, beatSpan, expression,
-                    HarmonicRhythmPlanner.Apply(planned0, hr, velocity, startBeats));
+                    hr != null ? HarmonicRhythmPlanner.Apply(planned0, hr, velocity, startBeats)
+                               : planned0);
                 return;
             }
             if (run == null)
@@ -409,7 +434,7 @@ namespace MidiGenPlay.Composition
 
             int noteCount = voicing != null ? voicing.Count : 0;
             var hits = ChordArticulator.PlanHits(expression, rate, startBeats, durBeats,
-                beatsPerBar, noteCount, velocity, jitter);
+                beatsPerBar, noteCount, velocity, jitter, stepPlan);
             var atoms = new List<AccentFollowPlanner.Atom>(hits.Count);
             for (int i = 0; i < hits.Count; i++)
                 atoms.Add(new AccentFollowPlanner.Atom
@@ -553,6 +578,40 @@ namespace MidiGenPlay.Composition
             // each return path.
             var resolvedChoice = new ResolvedTrackChoice();
             _currentChoice = resolvedChoice;
+            // MGP-STEP-PATTERN-1: resolve the card's template once per render,
+            // against the PART meter. Own substream ("|steppattern"), drawn only
+            // when two or more templates compete; ctx.rng is never read. A card
+            // on any other expression skips this block entirely.
+            if (chordExpression == ChordExpressionType.StepPattern)
+            {
+                var stepTs = TimeSignatureProperties[part.TimeSignature];
+                var stepWarnings = new List<string>();
+                _stepPlan = StepPatternPlan.Resolve(
+                    backingStyle != null ? backingStyle.stepPatterns : null,
+                    stepTs.BeatsPerMeasure, stepTs.BeatUnit,
+                    new System.Random(SongOrchestrator.ResolveStepPatternSeed(trackSeed)),
+                    stepWarnings);
+                for (int wi = 0; wi < stepWarnings.Count; wi++)
+                    Debug.LogWarning($"[ChordTrackComposer] StepPattern on " +
+                                     $"'{backingStyle?.name}': {stepWarnings[wi]}.");
+                if (_stepPlan == null)
+                    Debug.LogWarning(
+                        $"[ChordTrackComposer] StepPattern on '{backingStyle?.name}' has no " +
+                        "valid step template: the chords render as Block. " +
+                        "See runtime/SSoT_Composer_Backing_Track.md §8.10.");
+                else
+                {
+                    resolvedChoice.stepPattern = _stepPlan.Text;
+                    resolvedChoice.stepPatternSwing = (int)Math.Round(_stepPlan.Swing * 100);
+                    if (_settings?.logGenerator == true)
+                        Debug.Log($"<color=#c9f>[ChordTrackComposer]</color> STEP-PATTERN-1 " +
+                                  $"part='{part.Name}' ts={part.TimeSignature} " +
+                                  $"template='{_stepPlan.Text}' steps={_stepPlan.Length} " +
+                                  $"stepsPerBar={_stepPlan.StepsPerBar} exact={_stepPlan.ExactFit} " +
+                                  $"swing={_stepPlan.Swing:0.00} powerChord={_stepPlan.PowerChord}");
+                }
+            }
+
             if (chordExpression == ChordExpressionType.Random)
             {
                 resolvedChoice.articulationSchedule = schedule;
@@ -994,7 +1053,8 @@ namespace MidiGenPlay.Composition
                     for (int si = 0; si < figureSegments.Count; si++)
                     {
                         var (segStart, segDur, effectiveExpression) = figureSegments[si];
-                        var emitVoicing = _reshaper.Reshape(playable, chordPcs, effectiveExpression);
+                        var emitVoicing = _reshaper.Reshape(playable, chordPcs,
+                            ReshapeExpression(effectiveExpression));
 
                         // MGP-TONALITY-1 Task 2 (log-only): audit the reshaped
                         // voicing the articulator will strike. chordPcs here is
@@ -2115,7 +2175,8 @@ namespace MidiGenPlay.Composition
                     {
                         var (segStart, segDur, effectiveExpression) = figureSegments[si];
                         // CA-T2: same reshape+emit as the grid path.
-                        var emitVoicing = _reshaper.Reshape(playable, chordPcs, effectiveExpression);
+                        var emitVoicing = _reshaper.Reshape(playable, chordPcs,
+                            ReshapeExpression(effectiveExpression));
 
                         // MGP-TONALITY-1 Task 2 (log-only): same audit as the
                         // grid site (both-sites discipline, argument-granular

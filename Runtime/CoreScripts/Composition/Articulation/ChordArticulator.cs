@@ -198,13 +198,17 @@ namespace MidiGenPlay.Composition
             int beatsPerBar,
             int noteCount,
             int baseVelocity,
-            VelocityJitter jitter = default)
+            VelocityJitter jitter = default,
+            StepPatternPlan stepPattern = null)
         {
             // CA-V1: the figure math is untouched; the jitter is a post-pass over
             // the planned hits, so no figure branch had to learn about it.
+            // MGP-STEP-PATTERN-1: the template travels as an optional trailing
+            // argument (the CA-V1 extension route). Only the StepPattern branch
+            // reads it; omitted = every other figure exactly as before.
             return ApplyJitter(
                 PlanCore(expression, arpeggioRate, startBeats, durBeats,
-                         beatsPerBar, noteCount, baseVelocity),
+                         beatsPerBar, noteCount, baseVelocity, stepPattern),
                 jitter);
         }
 
@@ -217,7 +221,8 @@ namespace MidiGenPlay.Composition
             double durBeats,
             int beatsPerBar,
             int noteCount,
-            int baseVelocity)
+            int baseVelocity,
+            StepPatternPlan stepPattern = null)
         {
             // ARTIC-1 + CA-T2 defensive degrade. Random is a selection-policy
             // sentinel; PowerChord's rhythm is a plain sustain — neither is a
@@ -264,10 +269,76 @@ namespace MidiGenPlay.Composition
                                              beatsPerBar, baseVelocity,
                                              noteCount);
 
+                case ChordExpressionType.StepPattern:
+                    return StepPatternHits(startBeats, durBeats, end,
+                                           baseVelocity, stepPattern);
+
                 case ChordExpressionType.Block:
                 default:
                     return BlockPlan(startBeats, durBeats, baseVelocity);
             }
+        }
+
+        /// <summary>
+        /// MGP-STEP-PATTERN-1: the card's step template (see
+        /// <see cref="ChordExpressionType.StepPattern"/> and
+        /// <see cref="StepPatternPlan"/>). Pure, RNG-free, stateless.
+        ///
+        /// - The grid is the template's own (real sixteenths, bar-anchored at
+        ///   absolute beat 0), so a chord change mid-bar INHERITS the phase —
+        ///   the Bossa rule. No onset hit is added: in a written rhythm the
+        ///   new chord is heard at the template's next attack (a forced hit
+        ///   on a rest would break the stabs).
+        /// - Swing moves the off sixteenth of each eighth; every hit's length
+        ///   is a share of its own slot, so swung hits never overlap.
+        /// - Every hit is the full chord (NoteIndex -1): no pitch is created,
+        ///   dropped or reordered here.
+        /// - Hits are clipped at the event end; steps that start before the
+        ///   event are not struck.
+        /// - No template (null), or no attack inside the window, degrades to
+        ///   Block for that event (never silent).
+        /// </summary>
+        private static IReadOnlyList<Hit> StepPatternHits(
+            double startBeats, double durBeats, double end, int baseVelocity,
+            StepPatternPlan plan)
+        {
+            if (plan == null)
+                return BlockPlan(startBeats, durBeats, baseVelocity); // degrade
+
+            double step = 1.0 / plan.StepsPerBeat;          // one sixteenth, in beats
+            double evenSlot = 2.0 * step * plan.Swing;      // on-sixteenth slot
+            double oddSlot = 2.0 * step - evenSlot;         // off-sixteenth slot
+            int perBar = plan.StepsPerBar;
+
+            long first = (long)Math.Floor((startBeats + Eps) / step);
+            var hits = new List<Hit>();
+            for (long s = first; s * step < end - Eps; s++)
+            {
+                long bar = s >= 0 ? s / perBar : -((-s + perBar - 1) / perBar);
+                int inBar = (int)(s - bar * perBar);
+                var kind = plan.KindAt(bar, inBar);
+                if (kind == ChordStepKind.Rest) continue;
+
+                bool odd = (inBar & 1) == 1;
+                double t = odd ? (s - 1) * step + evenSlot : s * step;
+                if (t < startBeats - Eps || t >= end - Eps) continue;
+
+                double slot = odd ? oddSlot : evenSlot;
+                double share = kind == ChordStepKind.Accent ? StepPatternPlan.AccentLength
+                             : kind == ChordStepKind.Normal ? StepPatternPlan.NormalLength
+                             : StepPatternPlan.GhostLength;
+                double factor = kind == ChordStepKind.Accent ? StepPatternPlan.AccentFactor
+                              : kind == ChordStepKind.Normal ? StepPatternPlan.NormalFactor
+                              : StepPatternPlan.GhostFactor;
+
+                hits.Add(new Hit(t, Math.Min(slot * share, end - t),
+                                 TierVelocity(factor, baseVelocity), -1));
+            }
+
+            if (hits.Count == 0)
+                return BlockPlan(startBeats, durBeats, baseVelocity); // degrade
+
+            return hits;
         }
 
         /// <summary>Legacy emission: one full-length chord hit at the onset,

@@ -25,6 +25,18 @@ namespace MidiGenPlay.Composition
                  "authority), independent of the asset grid.")]
         public ArpeggioRate arpeggioRate = ArpeggioRate.Eighth;
 
+        [Header("Step Pattern (only when chordExpression = StepPattern)")]
+        [Tooltip("MGP-STEP-PATTERN-1. The rhythm templates of this card, one " +
+                 "character per sixteenth note: X accent, x normal, g ghost " +
+                 "(muted), . rest; spaces ignored. One entry = that rhythm. " +
+                 "Several = one is drawn per render (weights), preferring the " +
+                 "entries that are a whole number of bars in the part's meter. " +
+                 "Empty (default) = nothing changes; with chordExpression = " +
+                 "StepPattern and no valid entry the chords fall back to Block " +
+                 "with a warning. Ignored by every other expression.")]
+        public List<ChordStepPatternEntry> stepPatterns =
+            new List<ChordStepPatternEntry>();
+
         [Header("Random Articulation (only when chordExpression = Random)")]
         [Tooltip("MGP-ALWTTT-ARTIC-1 (SD-1=A). Probability of re-rolling the " +
                  "figure at each chord event AFTER the first. 1 (default) = a " +
