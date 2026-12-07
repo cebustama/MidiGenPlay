@@ -13,6 +13,21 @@ Con la rebanada 3, el nivel de conexión ya mueve a toda la banda: voz, bajo, ac
 
 Como no existen en el motor, **antes de programar va una página de oído** (receta: `reference/receta-pruebas-de-oido.md`).
 
+## Página de oído (hecha el 2026-12-07, por oír)
+
+Paso 1 hecho en la sesión MGP-TRIO-1, sin código del motor: **https://claude.ai/artifact/7n7aatYdieuGKRYoP3ev3R** (26 casos; fuente y detalle en `research/2026-12-07-conexion-r4-pruebas/README.md`).
+
+| Decisión | Casos | Qué se compara |
+| --- | --- | --- |
+| R4-1 · quién manda en el unísono | A–G | Nivel 3 de hoy frente a: el bajo copia a los acordes, los acordes copian al bajo, el bajo suma, unísono solo en el compás 4 |
+| R4-2 · la batería y el turno | H–M | Fill encima de la respuesta frente a: sin fill, batería adelgazada, fill con el ritmo del bajo, fill en el compás 2, fill de un tiempo |
+| R4-3 · qué es «variedad» | N–T | Arco frente a eco sobre seis melodías, de la más plana a la más variada; y eco con contorno propio |
+| R4-4 · tempo lento | U–Z | Callar en el fill frente a seguir, nota fija o callar medio fill, a 66, 84, 100 y 120 BPM |
+
+- **Las decisiones R4-1 a R4-4 siguen abiertas:** se toman con los resultados de la página.
+- Dato ya medido para R4-3: el Grito (el ✗ de la escalera 6) cambia de nota el 33 % de las veces; Balada, Blues y Showtime, entre el 88 % y el 100 %. Rango y número de alturas no los separan.
+- Resultados: pegar el bloque `CONEXION-R4-PRUEBAS` en `research/2026-12-07-conexion-r4-pruebas/resultados-AAAA-MM-DD.md`.
+
 ## Lo que ya está (rebanadas 1–3)
 
 - **Paquete.** `PartConfig.Connection` con mandos 0–3 y pisos `AtLeast…`. `BandConnectionTable` (Orquestación §5.7) resuelve Accent Follow de acordes y bajo, el empuje del bajo y las marcas de la batería; `PartConfig.ConnectionTable` deja el hueco para que un estilo traiga su tabla. 17 tests en `BandConnectionTableTests`.
@@ -39,7 +54,7 @@ Como no existen en el motor, **antes de programar va una página de oído** (rec
 
 ## Trabajo previsto
 
-1. Página de oído A–Z con los cuatro casos, sin código del motor (MIDI o renders del Banco con recetas a mano).
+1. ~~Página de oído A–Z con los cuatro casos, sin código del motor.~~ Hecha el 2026-12-07 (arriba); falta oírla.
 2. Con lo que guste: el motor (unísono, turno en la batería, eco condicionado), con tests de paridad como los de la rebanada 3 (`ByCards` byte-idéntico, un piso nunca baja la carta, determinismo).
 3. Las filas nuevas en `BandConnectionTable` y su clave de caché en ALWTTT.
 4. Batería corta (8 como máximo) y un gig con F5.
@@ -62,4 +77,4 @@ Como no existen en el motor, **antes de programar va una página de oído** (rec
 
 ## Para empezar, pegar
 
-> Sesión CONEXION-1, rebanada 4 (MidiGenPlay + ALWTTT). Lee `MidiGenPlay/Documentation~/planning/active/ARRANQUE_conexion_rebanada4.md`, Orquestación §5.7, el final de `research/2026-12-02-conexion-pruebas/resultados-2026-12-02.md` y `reference/receta-pruebas-de-oido.md`, y `ALWTTT25/Docs/reference/Herramientas_de_prueba.md`. Primero dime si la suite sigue en verde tras el cierre del 3-dic. Después proponme R4-1 a R4-4 con opciones y recomendación, y con mi OK monta la página de oído de los cuatro casos antes de tocar el motor.
+> Sesión CONEXION-1, rebanada 4 (MidiGenPlay + ALWTTT). Lee `MidiGenPlay/Documentation~/planning/active/ARRANQUE_conexion_rebanada4.md`, `research/2026-12-07-conexion-r4-pruebas/README.md` y sus resultados, Orquestación §5.7, `reference/receta-pruebas-de-oido.md` y `ALWTTT25/Docs/reference/Herramientas_de_prueba.md`. Primero dime si la suite sigue en verde. Con los resultados de la página, proponme R4-1 a R4-4 con opciones y recomendación; con mi OK, el motor (unísono, turno en la batería, eco condicionado, tempo lento) con tests de paridad.
