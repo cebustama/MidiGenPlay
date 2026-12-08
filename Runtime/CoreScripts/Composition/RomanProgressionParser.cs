@@ -348,7 +348,8 @@ namespace MidiGenPlay.Composition
 
         /// <summary>
         /// Maps common chord notation suffixes (7, maj7, M7, m7, dim, °, ø7, sus2, sus4, etc.)
-        /// to the internal ChordQuality enum.
+        /// to the internal ChordQuality enum. Case-insensitive except for a leading
+        /// "M": "M7" is Major7 and "m7" is Minor7 (PARSER-M7-1).
         /// </summary>
         private bool TryParseQualitySuffix(string suffix, out ChordQuality quality)
         {
@@ -358,11 +359,36 @@ namespace MidiGenPlay.Composition
             if (string.IsNullOrWhiteSpace(suffix))
                 return false;
 
-            // Normalize: remove spaces, to lower, replace some unicode aliases
-            string s = suffix.Replace(" ", "")
-                             .Replace("Δ", "maj")
-                             .Replace("∆", "maj")
-                             .ToLowerInvariant();
+            // Normalize: remove spaces, replace some unicode aliases
+            string raw = suffix.Replace(" ", "")
+                               .Replace("Δ", "maj")
+                               .Replace("∆", "maj");
+
+            // PARSER-M7-1: the case of a leading "M" carries meaning, so it is
+            // read BEFORE lowering. (Lowering first turned "M7" into "m7" =
+            // Minor7, and read "mM7" as Major7.)
+            //
+            // 1) Minor-major seventh (mM7, mMaj7, mmaj7, minmaj7, -maj7, -M7):
+            //    not in the ChordQuality alphabet. Reduced to the minor triad,
+            //    with a warning that the major seventh is dropped.
+            string rawLower = raw.ToLowerInvariant();
+            if ((raw[0] == 'm' || raw[0] == '-') &&
+                (rawLower == "mm7" || rawLower == "mmaj7" || rawLower == "mma7" ||
+                 rawLower == "minmaj7" || rawLower == "-maj7" || raw == "-M7"))
+            {
+                Debug.LogWarning(
+                    $"[RomanProgressionParser] '{suffix}' is a minor-major seventh, which is not " +
+                    "supported. Reduced to a minor triad (the major seventh is dropped).");
+                quality = ChordQuality.Minor;
+                return true;
+            }
+
+            // 2) Capital "M" alone or before a number means MAJOR: M, M7, M9, M6.
+            //    ("Maj7", "Min7", "Ma7"... are words and stay case-insensitive.)
+            if (raw[0] == 'M' && (raw.Length == 1 || !char.IsLetter(raw[1])))
+                raw = "maj" + raw.Substring(1);
+
+            string s = raw.ToLowerInvariant();
 
             switch (s)
             {
@@ -409,8 +435,6 @@ namespace MidiGenPlay.Composition
                 case "maj7":
                 case "ma7":
                 case "m7+":
-                case "mm7":
-                case "mmaj7":
                     quality = ChordQuality.Major7;
                     return true;
 
@@ -445,6 +469,7 @@ namespace MidiGenPlay.Composition
 
                 // --- Sixths (v2 Tier A) ---
                 case "6":
+                case "maj6": // PARSER-M7-1: "M6"
                     quality = ChordQuality.Major6;
                     return true;
 

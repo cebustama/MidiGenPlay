@@ -144,6 +144,91 @@ namespace MidiGenPlay.Tests.Editor
         }
 
         // -------------------------------------------------------------
+        // PARSER-M7-1 — a capital "M" means major
+        // -------------------------------------------------------------
+
+        private static ChordQuality? SuffixQuality(string token)
+        {
+            var parser = new RomanProgressionParser();
+            // case-inference OFF: an unrecognized suffix leaves the quality null.
+            Assert.IsTrue(parser.TryParse(token, 1f, false, out var c, out var error), error);
+            return c[0].explicitQuality;
+        }
+
+        [Test]
+        public void CapitalM_IsMajor_LowercaseM_IsMinor()
+        {
+            Assert.AreEqual(ChordQuality.Major7, SuffixQuality("IM7"));
+            Assert.AreEqual(ChordQuality.Major7, SuffixQuality("IVM7"));
+            Assert.AreEqual(ChordQuality.Major7, SuffixQuality("ivM7"), "the suffix outranks the numeral's case");
+            Assert.AreEqual(ChordQuality.Minor7, SuffixQuality("Im7"));
+            Assert.AreEqual(ChordQuality.Minor7, SuffixQuality("iim7"));
+
+            Assert.AreEqual(ChordQuality.Major9, SuffixQuality("IM9"));
+            Assert.AreEqual(ChordQuality.Minor9, SuffixQuality("Im9"));
+            Assert.AreEqual(ChordQuality.Major6, SuffixQuality("IM6"));
+            Assert.AreEqual(ChordQuality.Minor6, SuffixQuality("Im6"));
+            Assert.AreEqual(ChordQuality.Major, SuffixQuality("iiM"));
+            Assert.AreEqual(ChordQuality.Minor, SuffixQuality("IIm"));
+        }
+
+        [Test]
+        public void MajorSeventh_Words_StayCaseInsensitive()
+        {
+            foreach (var t in new[] { "Imaj7", "IMaj7", "IMAJ7", "Ima7", "IMa7", "IΔ7", "I∆7" })
+                Assert.AreEqual(ChordQuality.Major7, SuffixQuality(t), t);
+            foreach (var t in new[] { "Imin7", "IMin7", "IMIN7" })
+                Assert.AreEqual(ChordQuality.Minor7, SuffixQuality(t), t);
+        }
+
+        [Test]
+        public void MinorMajorSeventh_ReducesToMinorTriad_WithWarning()
+        {
+            foreach (var t in new[] { "imM7", "immaj7", "imMaj7", "imm7", "iminmaj7", "ImM7" })
+            {
+                LogAssert.Expect(LogType.Warning, new Regex("minor-major seventh"));
+                Assert.AreEqual(ChordQuality.Minor, SuffixQuality(t), t);
+            }
+        }
+
+        [Test]
+        public void CapitalM_BeforeAnUnsupportedExtension_IsRejected_NotReadAsMinor()
+        {
+            // Before PARSER-M7-1, "IM11" was lowered to "m11" and read as Minor11.
+            LogAssert.Expect(LogType.Warning,
+                new Regex(@"Unrecognized chord quality suffix 'M11'"));
+            Assert.IsNull(SuffixQuality("IM11"));
+            Assert.AreEqual(ChordQuality.Minor11, SuffixQuality("im11"));
+        }
+
+        [Test]
+        public void EveryOtherSuffix_ReadsAsBefore()
+        {
+            var expected = new (string suffix, ChordQuality q)[]
+            {
+                ("maj", ChordQuality.Major), ("ma", ChordQuality.Major),
+                ("m", ChordQuality.Minor), ("min", ChordQuality.Minor), ("mi", ChordQuality.Minor),
+                ("dim", ChordQuality.Diminished), ("o", ChordQuality.Diminished), ("°", ChordQuality.Diminished),
+                ("aug", ChordQuality.Augmented), ("+", ChordQuality.Augmented),
+                ("7", ChordQuality.Dominant7), ("dom7", ChordQuality.Dominant7),
+                ("maj7", ChordQuality.Major7), ("ma7", ChordQuality.Major7), ("m7+", ChordQuality.Major7),
+                ("m7", ChordQuality.Minor7), ("min7", ChordQuality.Minor7),
+                ("ø", ChordQuality.HalfDiminished7), ("ø7", ChordQuality.HalfDiminished7),
+                ("m7b5", ChordQuality.HalfDiminished7),
+                ("dim7", ChordQuality.Diminished7), ("o7", ChordQuality.Diminished7), ("°7", ChordQuality.Diminished7),
+                ("sus2", ChordQuality.Sus2), ("sus4", ChordQuality.Sus4), ("sus", ChordQuality.Sus4),
+                ("6", ChordQuality.Major6), ("m6", ChordQuality.Minor6), ("min6", ChordQuality.Minor6),
+                ("7sus4", ChordQuality.Dominant7sus4),
+                ("9", ChordQuality.Dominant9), ("dom9", ChordQuality.Dominant9),
+                ("maj9", ChordQuality.Major9), ("ma9", ChordQuality.Major9),
+                ("m9", ChordQuality.Minor9), ("min9", ChordQuality.Minor9),
+                ("m11", ChordQuality.Minor11), ("min11", ChordQuality.Minor11),
+            };
+            foreach (var (suffix, q) in expected)
+                Assert.AreEqual(q, SuffixQuality("I" + suffix), suffix);
+        }
+
+        // -------------------------------------------------------------
         // EDITOR-CASE-1 — caseHint capture
         // -------------------------------------------------------------
 
