@@ -10,7 +10,7 @@ Claudio desde Music Lab.
 - **Solo del Finisher (1b):** `TrackParameters.MelodyGlide` en el motor y, en ALWTTT,
   `CardDefinition.finisherSoloGlide` y `finisherSoloInstrumentOptions`. Encendido en Psychic Waves (Sibi):
   glide `All`, 0,15 beats, y tres sintes posibles (Saw Wave, Square Wave, Bass and Lead; uno por canción).
-  Con commit, **sin compilar en Unity ni oír en un gig**.
+  Con commit; **probado y funcionando** (Claudio, 2026-12-08).
 - **Banco de cartas:** claves `glide=`, `gli.<campo>=` e `inst=` en la receta `melody`, y el reproductor del
   Banco con `MPTK_ApplyRealTimeModulator` encendido (antes descartaba todo el pitch bend).
 
@@ -44,8 +44,8 @@ defecto), el archivo no se toca.
 
 ## Lo que falta en ALWTTT
 
-1. Compilar y pasar la suite (dos tests nuevos: `FromFile_…` en `MelodyGlideTests`).
-2. Oír el solo de Psychic Waves en un gig: log `[MUSICA-1] Solo de <sibi>: glide All, 0.15 beats` y
+1. Hecho (2026-12-08): compila y el solo de Psychic Waves se probó en el juego.
+2. Para volver a comprobarlo: log `[MUSICA-1] Solo de <sibi>: glide All, 0.15 beats` y
    `[MUSICA-1] Psychic Waves: instrumento del solo <sinte> (1 de 3, semilla N)`. Si no se oye el resbalón,
    comprobar que el reproductor del gig tiene `MPTK_ApplyRealTimeModulator` encendido (el prefab de MPTK lo trae).
 3. El glide en la voz de Zig: apuntado en `ALWTTT25/Docs/planning/active/POST-DEMO_Plan_de_Sesiones.md`.

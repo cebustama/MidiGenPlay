@@ -75,7 +75,8 @@
   `ApplyGestures`, `MelodyGlideSettings` + `MelodyGlidePlanner`, `MelodyCardConfigSO.glide` (figure
   mode) and `TrackParameters.MelodyGlide` (procedural path, for tracks with no card: the Finisher
   solo in ALWTTT). Off = byte-identical. Figure mode: suite green and 7 ✓ of 9 by ear in the Card
-  Bench (Claudio). **1b (procedural path) is not yet compiled in Unity nor heard.** Details in
+  Bench (Claudio). 1b compiles and was tested in the game by Claudio the same day («probado y
+  funcionando»), on the Psychic Waves solo. Details in
   `changelog-ssot.md`; ear results in `research/2026-12-08-glide-pruebas/`.
 
 - **Meter fit without stretching (NORMALIZA-COMPAS-1) and «M7» is major (PARSER-M7-1),
