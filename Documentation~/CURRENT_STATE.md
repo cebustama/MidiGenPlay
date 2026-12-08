@@ -70,6 +70,16 @@
 
 ## Just completed
 
+- **Meter fit without stretching (NORMALIZA-COMPAS-1) and «M7» is major (PARSER-M7-1),
+  2026-12-08.** A drum pattern with a different number of beats than the Part keeps its
+  real-time positions: it restarts from step 0 or is cut (`DrumMeterFit`,
+  `RhythmCardConfigSO.meterFit`, default `KeepBeats`); the old stretch is the opt-in
+  `Stretch`. In Roman text a capital `M` is major (`IM7` → `Major7`) and the minor-major
+  seventh reduces to a minor triad with a warning. Suite green (Claudio); by ear 5 ✓, 1 ~,
+  1 ✗ (simple ↔ compound meters, planned as NORMALIZA-COMPAS-2). Details in
+  `changelog-ssot.md`. Also this session, no engine code: the ear page for CONEXION-1
+  slice 4 (`research/2026-12-07-conexion-r4-pruebas/`, 23 ✓, 3 ~).
+
 - **Step pattern: chord rhythms written as data (MGP-STEP-PATTERN-1), 2026-12-07.**
   - **What.** `ChordExpressionType.StepPattern` (= 11) and `BackingCardConfigSO.stepPatterns`: a
     weighted list of text templates (`X` accent, `x` normal, `g` ghost, `.` rest; one character per

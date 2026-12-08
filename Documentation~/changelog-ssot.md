@@ -1,5 +1,31 @@
 # changelog-ssot
 
+## 2026-12-08 — Meter fit without stretching; «M7» is major (NORMALIZA-COMPAS-1, PARSER-M7-1)
+
+Session MGP-TRIO-1. Both found from ALWTTT (COBERTURA-1b and the 8-bit Music Theory capture).
+
+- **Meter fit.** A grid drum pattern with a different number of beats than the Part is no longer
+  stretched. `MeterFitMode { KeepBeats = 0, Stretch = 1 }`, `DrumMeterFit` (pure) and
+  `RhythmCardConfigSO.meterFit` (default `KeepBeats`). `RhythmTrackComposer.FitPatternToMeter` is
+  the public seam.
+- **Decisions (Claudio, 2026-12-07):** N1 repeat from step 0; N2 cut at the bar line; N3 real
+  time across beat units; N4 the old stretch stays as a card mode; N5 fills are not affected.
+- **Unchanged:** same beats per measure returns the same asset. `Stretch` is pinned against the
+  old formula step by step.
+- **Tooltip fixed:** `DrumPatternPaletteSO.preferExactTimeSignatureMatches`.
+- **Tests:** `DrumMeterFitTests` (18). Suite green (Claudio, 2026-12-08).
+- **Listening (Card Bench, 2026-12-08):** 5 ✓, 1 ~, 1 ✗
+  (`research/2026-12-07-normaliza-compas/resultados-juego-2026-12-08.md`). The ~ and the ✗ are
+  simple ↔ compound meters: planned as NORMALIZA-COMPAS-2.
+- **Roman parser.** A capital `M` alone or before a digit is major (`IM7` → `Major7`; it used to
+  read as `Minor7`). `mM7` / `mmaj7` / `mm7` no longer read as `Major7`: minor triad with a
+  warning (decision of Claudio, 2026-12-07). New alias `maj6`. No saved asset in MidiGenPlay or
+  ALWTTT used these spellings.
+- **Tests:** `RomanProgressionParserTests` (+5).
+- **Docs:** Rhythm SSoT («Meter fit»), Chord Progressions authoring SSoT §4.4.
+- **Note for ALWTTT:** `planning/active/NOTA_ALWTTT_trio_2026-12-07.md` (stale `[C1b]` message,
+  Bench key `drums fit=`, two stale lines in the harmony workshop template).
+
 ## 2026-12-07 — Step pattern: chord rhythms written as data (MGP-STEP-PATTERN-1)
 
 Asked by ALWTTT (COBERTURA-2): a percussive strum with three hit levels on sixteenths (funk) and the

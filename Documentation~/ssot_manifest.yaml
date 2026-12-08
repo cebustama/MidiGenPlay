@@ -423,6 +423,7 @@ ssots:
     authority_class: subsystem_ssot
     governs:
       - "Runtime/CoreScripts/Composition/Composers/RhythmTrackComposer.cs"
+      - "Runtime/CoreScripts/Composition/DrumMeterFit.cs"
       - "Runtime/CoreScripts/Composition/Styles/RhythmStyleRegistry.cs"
       - "Runtime/CoreScripts/Composition/Styles/RhythmStyles.cs"
       - "Runtime/CoreScripts/Composition/Data/RhythmCardConfigSO.cs"

@@ -135,6 +135,33 @@ When a card carries a `patternPalette` and no `patternOverride`,
   `NormalizeGridPatternForPartIfNeeded`, which produces a fresh meter-correct clone; no
   additional deep clone is required.
 
+**Meter fit (NORMALIZA-COMPAS-1, 2026-12-08).** How a grid pattern written in one meter is
+fitted to a Part in another. It only applies when the pattern and the Part have a different
+number of beats per measure; with the same number the same asset is returned untouched.
+
+- `RhythmCardConfigSO.meterFit` (`MeterFitMode`, default `KeepBeats`) selects the mode. With
+  no card the mode is `KeepBeats`.
+- **`KeepBeats`:** every hit keeps its position in real time, counted from the bar line.
+  Nothing is stretched.
+  - N1 — Part bar longer than the pattern bar: the pattern starts again from its step 0
+    (4/4 on 5/4 plays beats 1 2 3 4 1).
+  - N2 — Part bar shorter: the pattern is cut at the bar line.
+  - N3 — different beat unit: durations are kept (a quarter lasts two eighths; 4/4 on 6/8
+    plays its first three quarters). The fitted pattern's `subdivisions` is the coarsest
+    grid on which every source step lands exactly.
+- **`Stretch` (N4, opt-in):** the previous behaviour, kept verbatim: each active step is
+  placed by its fraction of the bar (4 against 5). Pinned by test against the old formula.
+- N5 — fills do not go through this path: library fills are filtered by
+  `beatsPerMeasure` in `DrumFillPlanner`.
+- Code: `DrumMeterFit.BuildMap` (pure) and `RhythmTrackComposer.FitPatternToMeter`
+  (public seam; `NormalizeGridPatternForPartIfNeeded` wraps it and logs).
+- Tests: `Tests/Editor/DrumMeterFitTests.cs` (18).
+- **Known limit (by ear, 2026-12-08):** between a simple and a compound meter, `KeepBeats`
+  keeps the note durations, not the pulse. 4/4 on 6/8 sounds like 3/4, and 6/8 on 4/4 is
+  hard to follow (the pattern restarts on the seventh eighth). Planned as
+  NORMALIZA-COMPAS-2 (`planning/active/Sesiones_MidiGenPlay.md`). Cards avoid it with a
+  sibling palette per meter.
+
 This shares one selector with the backing composer's
 `BackingCardConfigSO.PickProgressionOverride` seam. Both palettes'
 `preferExact*TimeSignatureMatches` toggles are consumed in that single selector, so the
@@ -509,7 +536,8 @@ The following are already part of current runtime truth:
 - deterministic style selection through seeded RNG
 - beat-unit-aware timing
 - runtime support for procedural, grid, and legacy pattern paths
-- runtime normalization of grid-authored patterns to the active Part meter
+- runtime normalization of grid-authored patterns to the active Part meter (meter fit:
+  `KeepBeats` by default, `Stretch` opt-in; NORMALIZA-COMPAS-1)
 - `StepState`-aware normalization in `NormalizeGridPatternForPartIfNeeded`
   (compile-fixed in Phase 6; no behavioral change to generated MIDI)
 - per-step velocity in generated MIDI: `ComposeFromGrid` consumes

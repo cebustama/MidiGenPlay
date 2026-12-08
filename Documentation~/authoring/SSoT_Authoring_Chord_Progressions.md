@@ -392,6 +392,19 @@ change. The `None` mode keeps its legacy semantics (case → explicit quality).
 Alphabet note: the bare `7` suffix is case-blind and always `Dominant7`
 ("iv7" is iv with a Dom7; "ivm7" is the m7 spelling).
 
+**PARSER-M7-1 (2026-12-08): the case of `M` in a suffix.** A capital `M` alone or
+before a digit is major: `M` → `Major`, `M6` → `Major6`, `M7` → `Major7`, `M9` →
+`Major9`. A lowercase `m` is minor (`m7`, `m9`, `m6`, `m11`). The word forms stay
+case-insensitive (`maj7`, `Maj7`, `MAJ7`, `ma7`, `Δ7`). A capital `M` before an
+extension with no major quality (`M11`) is rejected with the usual unknown-suffix
+warning; it is not read as minor. The minor-major seventh (`mM7`, `mmaj7`, `mMaj7`,
+`mm7`, `minmaj7`, `-M7`) has no `ChordQuality`: it is reduced to the **minor triad**
+with a console warning. Before this fix the suffix was lowercased first, so `IM7`
+read as `Minor7` and `mM7` as `Major7`. Parse-time only: no saved asset used these
+spellings. Tests: `RomanProgressionParserTests`. Known mismatch:
+`ChordProgressionRuntimeImporter.AllowedSuffixes` is still lowercase-only and lists
+`mm7` / `mmaj7`.
+
 ### 4.5 Known hazards / fixes
 
 Two pre-existing hazards of the F-NORM-DROP family were fixed in passing in
