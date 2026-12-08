@@ -13,7 +13,7 @@ Con la rebanada 3, el nivel de conexión ya mueve a toda la banda: voz, bajo, ac
 
 Como no existen en el motor, **antes de programar va una página de oído** (receta: `reference/receta-pruebas-de-oido.md`).
 
-## Página de oído (hecha el 2026-12-07, por oír)
+## Página de oído (hecha el 2026-12-07, oída el 2026-12-08)
 
 Paso 1 hecho en la sesión MGP-TRIO-1, sin código del motor: **https://claude.ai/artifact/7n7aatYdieuGKRYoP3ev3R** (26 casos; fuente y detalle en `research/2026-12-07-conexion-r4-pruebas/README.md`).
 
@@ -26,7 +26,12 @@ Paso 1 hecho en la sesión MGP-TRIO-1, sin código del motor: **https://claude.a
 
 - **Las decisiones R4-1 a R4-4 siguen abiertas:** se toman con los resultados de la página.
 - Dato ya medido para R4-3: el Grito (el ✗ de la escalera 6) cambia de nota el 33 % de las veces; Balada, Blues y Showtime, entre el 88 % y el 100 %. Rango y número de alturas no los separan.
-- Resultados: pegar el bloque `CONEXION-R4-PRUEBAS` en `research/2026-12-07-conexion-r4-pruebas/resultados-AAAA-MM-DD.md`.
+- **Resultados (2026-12-08):** `research/2026-12-07-conexion-r4-pruebas/resultados-2026-12-08.md`. 23 ✓ y 3 ~, ningún ✗. En corto:
+  - R4-1: las dos direcciones gustan; el unísono tiene que sentirse intencionado, no permanente. Para disco, unísono solo en el último compás (dato de estilo por guardar).
+  - R4-2: la batería tiene que saber del turno y decidir; lo que más gustó es el fill con el ritmo del bajo (J) o de la voz (M).
+  - R4-3: el eco gustó en todas las melodías, también en el Grito. Antes de condicionarlo, entender por qué falló en el juego (escalera 6).
+  - R4-4: todo ✓, sin preferencia: los casos no separan opciones.
+  - Formato: 26 casos fueron demasiados; las próximas páginas, de unos 8.
 
 ## Lo que ya está (rebanadas 1–3)
 
@@ -54,7 +59,7 @@ Paso 1 hecho en la sesión MGP-TRIO-1, sin código del motor: **https://claude.a
 
 ## Trabajo previsto
 
-1. ~~Página de oído A–Z con los cuatro casos, sin código del motor.~~ Hecha el 2026-12-07 (arriba); falta oírla.
+1. ~~Página de oído A–Z con los cuatro casos, sin código del motor.~~ Hecha el 2026-12-07 y oída el 2026-12-08 (arriba).
 2. Con lo que guste: el motor (unísono, turno en la batería, eco condicionado), con tests de paridad como los de la rebanada 3 (`ByCards` byte-idéntico, un piso nunca baja la carta, determinismo).
 3. Las filas nuevas en `BandConnectionTable` y su clave de caché en ALWTTT.
 4. Batería corta (8 como máximo) y un gig con F5.
