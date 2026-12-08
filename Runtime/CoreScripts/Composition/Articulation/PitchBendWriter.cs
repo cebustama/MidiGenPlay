@@ -94,6 +94,41 @@ namespace MidiGenPlay.Composition
             }
         }
 
+        /// <summary>MGP-MEL-GLIDE-1: most bend points one ramp may emit
+        /// (both ends included, so at most this many + 1 events).</summary>
+        public const int MaxRampSegments = 16;
+
+        /// <summary>
+        /// MGP-MEL-GLIDE-1 — the ramp ("slide") follow-up declared on
+        /// <see cref="StepGesture"/>. From <see cref="startTick"/> to
+        /// <see cref="endTick"/> the channel detune moves in a straight
+        /// line from <see cref="fromSemitones"/> to
+        /// <see cref="toSemitones"/> (both absolute, from center), written
+        /// as at most <see cref="MaxRampSegments"/> + 1 bend points, one
+        /// per tick at most. <see cref="resetTick"/> &lt; 0 = no reset
+        /// point of its own: a ramp that ends on center needs none, and
+        /// the closing invariant still guards the chunk.
+        /// </summary>
+        public readonly struct RampGesture
+        {
+            public readonly long startTick;
+            public readonly long endTick;
+            public readonly double fromSemitones;
+            public readonly double toSemitones;
+            public readonly long resetTick;
+
+            public RampGesture(long startTick, long endTick,
+                double fromSemitones, double toSemitones,
+                long resetTick = -1)
+            {
+                this.startTick = startTick;
+                this.endTick = endTick;
+                this.fromSemitones = fromSemitones;
+                this.toSemitones = toSemitones;
+                this.resetTick = resetTick;
+            }
+        }
+
         /// <summary>
         /// Pure value law: signed semitones-from-center → 14-bit bend value
         /// against the given range. Clamps the input to ±range first (the
@@ -166,6 +201,103 @@ namespace MidiGenPlay.Composition
                     SemitonesToBendValue(g.targetSemitones, range)));
                 points.Add((g.resetTick, Center));
             }
+            WritePoints(chunk, points, channel);
+        }
+
+        /// <summary>
+        /// MGP-MEL-GLIDE-1: applies ramp gestures (and, optionally, step
+        /// gestures in the same pass) to the first track chunk, under the
+        /// same contract, laws and degrade rules as
+        /// <see cref="ApplyStepGestures"/>. Null/empty lists = hard no-op
+        /// (the file is not touched). A ramp with
+        /// <c>endTick &lt; startTick</c> or a negative start is skipped
+        /// with a warning; a zero-length ramp writes its end value only.
+        /// </summary>
+        public static void ApplyGestures(
+            MidiFile file,
+            IReadOnlyList<StepGesture> steps,
+            IReadOnlyList<RampGesture> ramps,
+            int rangeSemitones = DefaultRangeSemitones,
+            int channel = 0)
+        {
+            int nSteps = steps?.Count ?? 0, nRamps = ramps?.Count ?? 0;
+            if (file == null || nSteps + nRamps == 0) return;
+            if (nRamps == 0)
+            {
+                ApplyStepGestures(file, steps, rangeSemitones, channel);
+                return;
+            }
+
+            var chunk = file.GetTrackChunks().FirstOrDefault();
+            if (chunk == null)
+            {
+                Debug.LogWarning($"{LogTag} file has no track chunks; " +
+                    $"gestures dropped (degrade contract: warn, never throw).");
+                return;
+            }
+
+            int range = Math.Max(1, rangeSemitones);
+            var points = new List<(long tick, ushort value)>(
+                nSteps * 2 + nRamps * (MaxRampSegments + 2));
+
+            for (int i = 0; i < nSteps; i++)
+            {
+                var g = steps[i];
+                if (g.bendTick < 0 || g.resetTick < g.bendTick)
+                {
+                    Debug.LogWarning($"{LogTag} gesture {i} skipped: " +
+                        $"bendTick={g.bendTick} resetTick={g.resetTick} " +
+                        $"(need 0 <= bendTick <= resetTick).");
+                    continue;
+                }
+                points.Add((g.bendTick,
+                    SemitonesToBendValue(g.targetSemitones, range)));
+                points.Add((g.resetTick, Center));
+            }
+
+            for (int i = 0; i < nRamps; i++)
+            {
+                var r = ramps[i];
+                if (r.startTick < 0 || r.endTick < r.startTick)
+                {
+                    Debug.LogWarning($"{LogTag} ramp {i} skipped: " +
+                        $"startTick={r.startTick} endTick={r.endTick} " +
+                        $"(need 0 <= startTick <= endTick).");
+                    continue;
+                }
+                long len = r.endTick - r.startTick;
+                int segs = (int)Math.Min(MaxRampSegments, len);
+                if (segs <= 0)
+                {
+                    points.Add((r.endTick,
+                        SemitonesToBendValue(r.toSemitones, range)));
+                }
+                else
+                {
+                    for (int k = 0; k <= segs; k++)
+                    {
+                        // Integer tick law: start + floor(k*len/segs) —
+                        // strictly increasing because segs <= len.
+                        long tick = r.startTick + k * len / segs;
+                        double semis = r.fromSemitones +
+                            (r.toSemitones - r.fromSemitones) * k / segs;
+                        points.Add((tick,
+                            SemitonesToBendValue(semis, range)));
+                    }
+                }
+                if (r.resetTick >= r.endTick)
+                    points.Add((r.resetTick, Center));
+            }
+
+            WritePoints(chunk, points, channel);
+        }
+
+        /// <summary>Steps 2–6 of the writer: sort, coalesce, close on
+        /// center, merge under the same-tick ordering law, rewrite deltas.
+        /// Shared by every gesture kind.</summary>
+        private static void WritePoints(TrackChunk chunk,
+            List<(long tick, ushort value)> points, int channel = 0)
+        {
             if (points.Count == 0) return;
 
             // 2) Stable sort by tick (OrderBy is stable: same-tick points

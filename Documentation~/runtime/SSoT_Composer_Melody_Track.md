@@ -744,6 +744,20 @@ single-channel, which is the writer's stated precondition. **Nothing is
 implemented here today**; this note exists so a future melody batch does not
 re-derive the seam or write a second bend path.
 
+## 7b. Glide (MGP-MEL-GLIDE-1, 1b)
+
+Post-build surgery with `PitchBendWriter.ApplyGestures` (ramp gestures), opt-in, off = byte-identical.
+
+- **Figure mode:** `MelodyCardConfigSO.glide`; `MelodyGlidePlanner.Plan` over the emitted notes and the
+  planner's slur flags; written before `StampBankAndPatch` / `ForceAllChannel`.
+- **Procedural path:** `TrackParameters.MelodyGlide` (`[NonSerialized]`, null = off);
+  `MelodyTrackComposer.ApplyGlideFromFile` reads the notes back from the finished file (ticks per
+  quarter note = one beat) and writes the bends on the track's channel. No slur information.
+- **Pattern path:** no glide.
+- **Laws kept:** range ±2 semitones, no RPN (D-BEND-RANGE=A); every glide ends on center
+  (D-BEND-RESET=A); same-tick order note-off → bend → note-on. No RNG.
+- **Consumer note:** MPTK ignores pitch bend unless `MPTK_ApplyRealTimeModulator` is on.
+
 ## 8. Update triggers
 
 - the directive layer changes (§7.2, MGP-MEL-1b): the `.enabled` intent

@@ -172,5 +172,11 @@ namespace MidiGenPlay
         // would otherwise instantiate it (never null) wherever TrackParameters
         // is serialized, and every such track would solo.
         [NonSerialized] public DrumSoloRequest DrumSolo;
+
+        // MGP-MEL-GLIDE-1b: render-scoped glide for a Melody track that has no
+        // card (a solo injected by the consumer, procedural path). null = off
+        // (byte-identical). A card's own `glide` block wins in figure mode.
+        // NonSerialized for the same reason as DrumSolo.
+        [NonSerialized] public MidiGenPlay.Composition.MelodyGlideSettings MelodyGlide;
     }
 }

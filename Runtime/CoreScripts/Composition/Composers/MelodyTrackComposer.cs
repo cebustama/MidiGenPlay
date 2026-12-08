@@ -155,7 +155,47 @@ namespace MidiGenPlay.Composition
             var prog = ResolveProgression(part, cfg, ctx);
 
             //return ComposePerBeatMelody(instrument, bpm, part, prog, channel, ctx);
-            return ComposeMelodyFromProgression(instrument, bpm, part, cfg, prog, channel, ctx, profile);
+            var procFile = ComposeMelodyFromProgression(instrument, bpm, part, cfg, prog, channel, ctx, profile);
+            // MGP-MEL-GLIDE-1b (opt-in): the procedural path has no card block, so the
+            // glide comes from the track (TrackParameters.MelodyGlide). null/Off = untouched.
+            int procGlides = ApplyGlideFromFile(procFile, cfg.Parameters?.MelodyGlide, channel);
+            if (procGlides > 0 && _settings?.logGenerator == true)
+                Debug.Log($"[MelodyTrackComposer] (procedural) part='{part?.Name}' " +
+                          $"glide={cfg.Parameters.MelodyGlide.mode} ({procGlides}).");
+            return procFile;
+        }
+
+        /// <summary>
+        /// MGP-MEL-GLIDE-1b: glide for a finished file, read from its own notes
+        /// (absolute ticks, quarter-note beats). Used by the procedural path, after
+        /// StampBankAndPatch / ForceAllChannel, so the bends are written on
+        /// <paramref name="channel"/>. Slurred mode has no slur marks here and
+        /// glides nothing. Returns how many notes glide.
+        /// </summary>
+        public static int ApplyGlideFromFile(MidiFile file, MelodyGlideSettings glide, int channel)
+        {
+            if (file == null || glide == null || !glide.IsActive) return 0;
+            if (!(file.TimeDivision is TicksPerQuarterNoteTimeDivision div) || div.TicksPerQuarterNote <= 0)
+                return 0;
+            double tpq = div.TicksPerQuarterNote;
+            var chunk = file.GetTrackChunks().FirstOrDefault();
+            if (chunk == null) return 0;
+
+            var notes = chunk.GetNotes()
+                .OrderBy(n => n.Time).ThenBy(n => (int)n.NoteNumber).ToList();
+            if (notes.Count < 2) return 0;
+            var list = new List<(double beat, double dur, int midi)>(notes.Count);
+            foreach (var n in notes) list.Add((n.Time / tpq, n.Length / tpq, (int)n.NoteNumber));
+
+            var glides = MelodyGlidePlanner.Plan(list, null, glide);
+            if (glides.Count == 0) return 0;
+            var ramps = new List<PitchBendWriter.RampGesture>(glides.Count);
+            foreach (var g in glides)
+                ramps.Add(new PitchBendWriter.RampGesture(
+                    (long)Math.Round(g.startBeat * tpq), (long)Math.Round(g.endBeat * tpq),
+                    g.fromSemitones, 0));
+            PitchBendWriter.ApplyGestures(file, null, ramps, PitchBendWriter.DefaultRangeSemitones, channel);
+            return ramps.Count;
         }
 
         /// <summary>
@@ -317,6 +357,23 @@ namespace MidiGenPlay.Composition
             }
 
             var file = pb.Build().ToFile(tempoMap);
+            // MGP-MEL-GLIDE-1 (opt-in): post-build surgery, the bass molde — BEFORE
+            // StampBankAndPatch / ForceAllChannel. Off or no glides = the file is not touched.
+            int glideCount = 0;
+            if (card.glide != null && card.glide.IsActive)
+            {
+                var glideNotes = new List<(double beat, double dur, int midi)>(emitted.Count);
+                foreach (var n in emitted) glideNotes.Add((n.beat, Math.Max(MinNoteBeats, n.dur), n.midi));
+                var glides = MelodyGlidePlanner.Plan(glideNotes, planned.Select(p => p.slur).ToList(), card.glide);
+                var ramps = new List<PitchBendWriter.RampGesture>(glides.Count);
+                foreach (var g in glides)
+                    ramps.Add(new PitchBendWriter.RampGesture(
+                        TimeConverter.ConvertFrom(BeatsToSpan(g.startBeat, beatSpan), tempoMap),
+                        TimeConverter.ConvertFrom(BeatsToSpan(g.endBeat, beatSpan), tempoMap),
+                        g.fromSemitones, 0));
+                PitchBendWriter.ApplyGestures(file, null, ramps);
+                glideCount = ramps.Count;
+            }
             StampBankAndPatch(file, instrument, channel);
             MarkSlurs(file, planned, beatSpan, tempoMap);   // MGP-MEL-HOLD-1: CC68 around slurred notes
             ForceAllChannel(file, channel);
@@ -333,7 +390,8 @@ namespace MidiGenPlay.Composition
                           $"rootOctave={rootOct} notes={notes} lastTick={lastTick} part='{part.Name}'" +
                           (listenBlock != null ? $" listen=On (planned→heard {emitted.Count})" +
                               (part.Connection != BandConnection.ByCards ? $" connection={part.Connection}" : "") : "") +
-                          (sounding != null ? " D0=sounding-chord" : "") + ".");
+                          (sounding != null ? " D0=sounding-chord" : "") +
+                          (glideCount > 0 ? $" glide={card.glide.mode} ({glideCount})" : "") + ".");
             }
 
             if (ctx != null && ctx.SetMelodyForPartMusician != null)

@@ -1,5 +1,30 @@
 # changelog-ssot
 
+## 2026-12-08 — Melody glide: ramped pitch bend (MGP-MEL-GLIDE-1, 1b)
+
+From the «Here Comes the Sun» capture (the Moog ribbon line). Opt-in; off = byte-identical.
+
+- **Ramp gesture.** `PitchBendWriter.RampGesture` and `PitchBendWriter.ApplyGestures(file, steps, ramps,
+  range, channel)`: a ramp is up to `MaxRampSegments` (16) bend points, linear in semitones, ending on
+  center. Steps-only calls delegate to `ApplyStepGestures` (same bytes as before). Range stays ±2
+  semitones with no RPN (D-BEND-RANGE=A).
+- **Planner.** `MelodyGlideSettings` (`mode` Off / Slurred / Connected / All, `timeBeats` 0.15,
+  `maxNoteFraction` 0.5, `connectGapBeats` 0.1, `maxIntervalSemitones` 12) and the pure
+  `MelodyGlidePlanner.Plan`. A note starts bent toward the previous pitch and slides to its own; no
+  glide while the previous note still sounds, on a repeated pitch, or over the interval cap. A leap
+  wider than the range starts from the edge of the range (a scoop).
+- **Figure mode (1):** `MelodyCardConfigSO.glide`, applied in `ComposeFigure` before bank/patch.
+- **Procedural path (1b):** `TrackParameters.MelodyGlide` (`[NonSerialized]`, null = off), applied by
+  `MelodyTrackComposer.ApplyGlideFromFile` on the finished file, from its own notes, on the track's
+  channel. For tracks with no card (ALWTTT injects the Finisher solo this way). Slurred glides nothing
+  there (no slur marks).
+- **Verified:** suite green for 1 (Claudio, 2026-12-08); by ear in the ALWTTT Card Bench, 7 ✓ 1 ~ 1 ✗
+  of 9 (`research/2026-12-08-glide-pruebas/`). **Not verified:** 1b in Unity (two new tests, not run)
+  and by ear in a gig.
+- **Limits found by ear:** the glide is masked on slow-attack presets (Violin: barely audible even at
+  0.4 beats); 0.06 beats is too short. MPTK drops every pitch bend unless
+  `MPTK_ApplyRealTimeModulator` is on.
+
 ## 2026-12-08 — Meter fit without stretching; «M7» is major (NORMALIZA-COMPAS-1, PARSER-M7-1)
 
 Session MGP-TRIO-1. Both found from ALWTTT (COBERTURA-1b and the 8-bit Music Theory capture).

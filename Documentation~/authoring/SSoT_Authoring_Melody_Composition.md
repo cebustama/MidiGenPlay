@@ -268,6 +268,17 @@ Tonic, scale, chords, BPM and length are informative only: in the game the part 
 Rise Up (exacto) is refused (it already exists as a pattern card). Same seed ⇒ same shape in
 degrees in every song unless `figureVaryPerSong`.
 
+### Recipe 5 — glide (MGP-MEL-GLIDE-1, opt-in)
+
+On a figure card, the `glide` block (`MelodyGlideSettings`): `mode` Off (default, byte-identical) /
+Slurred (only slurred notes; needs `figureSettings.slides`) / Connected (notes that start where the
+previous one ends) / All (every note after the first). `timeBeats` (0.15; 0.3 also reads well, 0.06 is
+too short by ear), `maxNoteFraction` (0.5), `connectGapBeats` (0.1), `maxIntervalSemitones` (12; leaps
+wider than 2 semitones enter as a short scoop). The notes do not change: it is pitch bend on the
+track's channel. Use it with fast-attack presets (Saw Wave, Square Wave, Bass and Lead); on
+slow-attack presets (Violin, pads) it is barely audible. A track with no card takes the same block
+from `TrackParameters.MelodyGlide` (set by the consumer). The pattern path has no glide.
+
 ## 5. Canonical melody pattern format (Phase 1)
 
 As of Phase 1 of `Roadmap_Melody_Authoring_MVP.md` (closed 2026-06-16),

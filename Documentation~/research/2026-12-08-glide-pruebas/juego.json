@@ -1,0 +1,93 @@
+{
+ "id": "GLIDE-JUEGO",
+ "title": "MGP-MEL-GLIDE-1 · Melody glide (in game)",
+ "before": [
+  "Unity con foco y todo compilado: la receta `melody` acepta `glide=off|slurred|connected|all`, `gli.<campo>=<valor>` e `inst=<instrumento>`. Si una receta dice «⚠ not understood: glide», el Banco no recompiló.",
+  "A y B llevan la misma semilla, banda y melodía: **solo cambia el glide**. Usa «⇄ Toggle A/B».",
+  "En la consola, `[MEL-GLIDE] Bench:` dice el glide aplicado a cada render. `[MelodyTrackComposer] (figure)` añade `glide=<modo> (n)` con cuántas notas resbalan (solo si el log del generador está encendido y el filtro de logs no lo oculta).",
+  "El glide solo actúa en modo figura y con un rango de ±2 semitonos."
+ ],
+ "tests": [
+  {
+   "n": 1,
+   "group": "Apagado contra encendido (Saw Wave)",
+   "title": "Connected · notas pegadas",
+   "case": "NUEVO",
+   "listen": "En B, las notas que van pegadas a la anterior **entran resbalando** desde ella, como la cinta de un Moog. ¿Se oye el resbalón? ¿Sin clics y sin notas que queden desafinadas? Si B suena igual que A, mira en la consola `[MelodyTrackComposer] (figure)`: debe decir `glide=Connected (n)`; si no aparece, no hubo notas pegadas.",
+   "a": "clear\nbench seed=7 bpm=96 progression=WH1a_06 pattern=FF_Rock8c\nchords expr=Block push=off lead=off mode=Off\nbass expr=Block tone=RepeatedNote mode=Off hrfollow=on\ndrums kick=off crash=off hat=keep snare=off openhat=off setup=off leadin=off\nmelody card=TEST_MelodyFigure who=Ziggy inst=Saw_Wave figseed=7 figvary=0 fig.rests=0 glide=off\n# GLIDE prueba 1 · A",
+   "b": "clear\nbench seed=7 bpm=96 progression=WH1a_06 pattern=FF_Rock8c\nchords expr=Block push=off lead=off mode=Off\nbass expr=Block tone=RepeatedNote mode=Off hrfollow=on\ndrums kick=off crash=off hat=keep snare=off openhat=off setup=off leadin=off\nmelody card=TEST_MelodyFigure who=Ziggy inst=Saw_Wave figseed=7 figvary=0 fig.rests=0 glide=connected\n# GLIDE prueba 1 · B"
+  },
+  {
+   "n": 2,
+   "group": "Apagado contra encendido (Saw Wave)",
+   "title": "All · todas las notas",
+   "case": "NUEVO",
+   "listen": "En B resbalan **todas** las notas menos la primera, también después de un silencio. ¿Suena a sinte monofónico o a instrumento desafinado? Fíjate también en **acordes y bajo: deben sonar igual que en A**.",
+   "a": "clear\nbench seed=7 bpm=96 progression=WH1a_06 pattern=FF_Rock8c\nchords expr=Block push=off lead=off mode=Off\nbass expr=Block tone=RepeatedNote mode=Off hrfollow=on\ndrums kick=off crash=off hat=keep snare=off openhat=off setup=off leadin=off\nmelody card=TEST_MelodyFigure who=Ziggy inst=Saw_Wave figseed=7 figvary=0 fig.rests=0 glide=off\n# GLIDE prueba 2 · A",
+   "b": "clear\nbench seed=7 bpm=96 progression=WH1a_06 pattern=FF_Rock8c\nchords expr=Block push=off lead=off mode=Off\nbass expr=Block tone=RepeatedNote mode=Off hrfollow=on\ndrums kick=off crash=off hat=keep snare=off openhat=off setup=off leadin=off\nmelody card=TEST_MelodyFigure who=Ziggy inst=Saw_Wave figseed=7 figvary=0 fig.rests=0 glide=all\n# GLIDE prueba 2 · B"
+  },
+  {
+   "n": 3,
+   "group": "Apagado contra encendido (Saw Wave)",
+   "title": "Slurred · solo las ligadas",
+   "case": "NUEVO",
+   "listen": "Melodía con notas largas partidas en dos ligadas (`fig.slides=1`). En B solo resbala la **segunda nota de cada ligadura**; el resto entra limpio. ¿Es el más musical de los tres modos?",
+   "a": "clear\nbench seed=7 bpm=96 progression=WH1a_06 pattern=FF_Rock8c\nchords expr=Block push=off lead=off mode=Off\nbass expr=Block tone=RepeatedNote mode=Off hrfollow=on\ndrums kick=off crash=off hat=keep snare=off openhat=off setup=off leadin=off\nmelody card=TEST_MelodyFigure who=Ziggy inst=Saw_Wave figseed=7 figvary=0 fig.rests=0 fig.density=0.3 fig.slides=1 glide=off\n# GLIDE prueba 3 · A",
+   "b": "clear\nbench seed=7 bpm=96 progression=WH1a_06 pattern=FF_Rock8c\nchords expr=Block push=off lead=off mode=Off\nbass expr=Block tone=RepeatedNote mode=Off hrfollow=on\ndrums kick=off crash=off hat=keep snare=off openhat=off setup=off leadin=off\nmelody card=TEST_MelodyFigure who=Ziggy inst=Saw_Wave figseed=7 figvary=0 fig.rests=0 fig.density=0.3 fig.slides=1 glide=slurred\n# GLIDE prueba 3 · B"
+  },
+  {
+   "n": 4,
+   "group": "Cuánto dura el resbalón",
+   "title": "Largo: 0,3 beats",
+   "case": "NUEVO",
+   "listen": "A = 0,15 beats (por defecto); B = 0,3. ¿El largo suena a **portamento con carácter** o a borracho? Sirve además para confirmar que lo que oyes es el glide.",
+   "a": "clear\nbench seed=7 bpm=96 progression=WH1a_06 pattern=FF_Rock8c\nchords expr=Block push=off lead=off mode=Off\nbass expr=Block tone=RepeatedNote mode=Off hrfollow=on\ndrums kick=off crash=off hat=keep snare=off openhat=off setup=off leadin=off\nmelody card=TEST_MelodyFigure who=Ziggy inst=Saw_Wave figseed=7 figvary=0 fig.rests=0 glide=all gli.timeBeats=0.15\n# GLIDE prueba 4 · A",
+   "b": "clear\nbench seed=7 bpm=96 progression=WH1a_06 pattern=FF_Rock8c\nchords expr=Block push=off lead=off mode=Off\nbass expr=Block tone=RepeatedNote mode=Off hrfollow=on\ndrums kick=off crash=off hat=keep snare=off openhat=off setup=off leadin=off\nmelody card=TEST_MelodyFigure who=Ziggy inst=Saw_Wave figseed=7 figvary=0 fig.rests=0 glide=all gli.timeBeats=0.3 gli.maxNoteFraction=0.75\n# GLIDE prueba 4 · B"
+  },
+  {
+   "n": 5,
+   "group": "Cuánto dura el resbalón",
+   "title": "Corto: 0,06 beats",
+   "case": "NUEVO",
+   "listen": "A = 0,15; B = 0,06. ¿El corto se sigue oyendo como resbalón, o ya es solo un **ataque más blando**? (Candidato a valor de fábrica si 0,15 cansa.)",
+   "a": "clear\nbench seed=7 bpm=96 progression=WH1a_06 pattern=FF_Rock8c\nchords expr=Block push=off lead=off mode=Off\nbass expr=Block tone=RepeatedNote mode=Off hrfollow=on\ndrums kick=off crash=off hat=keep snare=off openhat=off setup=off leadin=off\nmelody card=TEST_MelodyFigure who=Ziggy inst=Saw_Wave figseed=7 figvary=0 fig.rests=0 glide=all gli.timeBeats=0.15\n# GLIDE prueba 5 · A",
+   "b": "clear\nbench seed=7 bpm=96 progression=WH1a_06 pattern=FF_Rock8c\nchords expr=Block push=off lead=off mode=Off\nbass expr=Block tone=RepeatedNote mode=Off hrfollow=on\ndrums kick=off crash=off hat=keep snare=off openhat=off setup=off leadin=off\nmelody card=TEST_MelodyFigure who=Ziggy inst=Saw_Wave figseed=7 figvary=0 fig.rests=0 glide=all gli.timeBeats=0.06\n# GLIDE prueba 5 · B"
+  },
+  {
+   "n": 6,
+   "group": "Límites",
+   "title": "Saltos grandes: scoop o nada",
+   "case": "NUEVO",
+   "listen": "Figura de saltos (`Leaps`). A = solo resbalan los pasos de hasta 2 semitonos (`maxIntervalSemitones=2`); B = también los saltos hasta la octava, que entran con un **scoop corto desde 2 semitonos** (el rango del bend). ¿El scoop en los saltos suma o ensucia?",
+   "a": "clear\nbench seed=7 bpm=96 progression=WH1a_06 pattern=FF_Rock8c\nchords expr=Block push=off lead=off mode=Off\nbass expr=Block tone=RepeatedNote mode=Off hrfollow=on\ndrums kick=off crash=off hat=keep snare=off openhat=off setup=off leadin=off\nmelody card=TEST_MelodyFigure who=Ziggy inst=Saw_Wave figseed=7 figvary=0 fig.rests=0 fig.figure=Leaps figseed=11 glide=all gli.maxIntervalSemitones=2\n# GLIDE prueba 6 · A",
+   "b": "clear\nbench seed=7 bpm=96 progression=WH1a_06 pattern=FF_Rock8c\nchords expr=Block push=off lead=off mode=Off\nbass expr=Block tone=RepeatedNote mode=Off hrfollow=on\ndrums kick=off crash=off hat=keep snare=off openhat=off setup=off leadin=off\nmelody card=TEST_MelodyFigure who=Ziggy inst=Saw_Wave figseed=7 figvary=0 fig.rests=0 fig.figure=Leaps figseed=11 glide=all gli.maxIntervalSemitones=12\n# GLIDE prueba 6 · B"
+  },
+  {
+   "n": 7,
+   "group": "Límites",
+   "title": "Tempo rápido (150)",
+   "case": "NUEVO",
+   "listen": "A 150 BPM y con mucha densidad. El resbalón nunca pasa de media nota. ¿Alguna nota **no llega a su altura** o suena desafinada? ¿Queda algo raro al cerrar el loop?",
+   "a": "clear\nbench seed=7 bpm=150 progression=WH1a_06 pattern=FF_Rock8c\nchords expr=Block push=off lead=off mode=Off\nbass expr=Block tone=RepeatedNote mode=Off hrfollow=on\ndrums kick=off crash=off hat=keep snare=off openhat=off setup=off leadin=off\nmelody card=TEST_MelodyFigure who=Ziggy inst=Saw_Wave figseed=7 figvary=0 fig.rests=0 fig.density=0.9 glide=off\n# GLIDE prueba 7 · A",
+   "b": "clear\nbench seed=7 bpm=150 progression=WH1a_06 pattern=FF_Rock8c\nchords expr=Block push=off lead=off mode=Off\nbass expr=Block tone=RepeatedNote mode=Off hrfollow=on\ndrums kick=off crash=off hat=keep snare=off openhat=off setup=off leadin=off\nmelody card=TEST_MelodyFigure who=Ziggy inst=Saw_Wave figseed=7 figvary=0 fig.rests=0 fig.density=0.9 glide=all\n# GLIDE prueba 7 · B"
+  },
+  {
+   "n": 8,
+   "group": "Límites",
+   "title": "Otro timbre: Violin",
+   "case": "NUEVO",
+   "listen": "Lo mismo que la prueba 1, con violín. ¿El glide sirve en un timbre acústico, o **solo en los sintes**? (Decide qué cartas podrían llevarlo.)",
+   "a": "clear\nbench seed=7 bpm=96 progression=WH1a_06 pattern=FF_Rock8c\nchords expr=Block push=off lead=off mode=Off\nbass expr=Block tone=RepeatedNote mode=Off hrfollow=on\ndrums kick=off crash=off hat=keep snare=off openhat=off setup=off leadin=off\nmelody card=TEST_MelodyFigure who=Ziggy inst=Violin figseed=7 figvary=0 fig.rests=0 glide=off\n# GLIDE prueba 8 · A",
+   "b": "clear\nbench seed=7 bpm=96 progression=WH1a_06 pattern=FF_Rock8c\nchords expr=Block push=off lead=off mode=Off\nbass expr=Block tone=RepeatedNote mode=Off hrfollow=on\ndrums kick=off crash=off hat=keep snare=off openhat=off setup=off leadin=off\nmelody card=TEST_MelodyFigure who=Ziggy inst=Violin figseed=7 figvary=0 fig.rests=0 glide=connected\n# GLIDE prueba 8 · B"
+  },
+  {
+   "n": 9,
+   "group": "La voz de Zig",
+   "title": "Balada con ▶ with voice",
+   "case": "NUEVO",
+   "listen": "Pulsa **▶ with voice** en A y en B. Lo esperado es que **suenen igual**: la voz de Zig no debería leer el pitch bend (sus ligados van por CC68). Si B suena distinto o peor, apúntalo: habría que apagar el glide cuando canta Zig. Con ▶ normal sí debe oírse el resbalón en el instrumento MIDI.",
+   "a": "clear\nbench seed=7 bpm=84 progression=WH1a_06 pattern=FF_Rock8c\nchords expr=Block push=off lead=off mode=Off\nbass expr=Block tone=RepeatedNote mode=Off hrfollow=on\ndrums kick=off crash=off hat=keep snare=off openhat=off setup=off leadin=off\nmelody card=zig_balada who=Ziggy figvary=0 glide=off\n# GLIDE prueba 9 · A",
+   "b": "clear\nbench seed=7 bpm=84 progression=WH1a_06 pattern=FF_Rock8c\nchords expr=Block push=off lead=off mode=Off\nbass expr=Block tone=RepeatedNote mode=Off hrfollow=on\ndrums kick=off crash=off hat=keep snare=off openhat=off setup=off leadin=off\nmelody card=zig_balada who=Ziggy figvary=0 glide=all\n# GLIDE prueba 9 · B"
+  }
+ ]
+}

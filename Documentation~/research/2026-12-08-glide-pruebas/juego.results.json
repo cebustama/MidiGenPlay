@@ -1,0 +1,50 @@
+{
+    "id": "GLIDE-JUEGO",
+    "items": [
+        {
+            "n": 1,
+            "v": "✓",
+            "note": "muy bien"
+        },
+        {
+            "n": 2,
+            "v": "✓",
+            "note": "Muy bien. Habría que aprovechar esto para los solos de Sibi"
+        },
+        {
+            "n": 3,
+            "v": "✓",
+            "note": ""
+        },
+        {
+            "n": 4,
+            "v": "✓",
+            "note": "Ambos funcionan. Se podrían escoger según el largo de la nota o la distancia entre ellas, etc"
+        },
+        {
+            "n": 5,
+            "v": "~",
+            "note": "es muy corto"
+        },
+        {
+            "n": 6,
+            "v": "✓",
+            "note": ""
+        },
+        {
+            "n": 7,
+            "v": "✓",
+            "note": "Nada raro, suena bien"
+        },
+        {
+            "n": 8,
+            "v": "✗",
+            "note": "No funciona en violín, por qué? En qué instrumentos funciona y en cuáles no?"
+        },
+        {
+            "n": 9,
+            "v": "~",
+            "note": "Suenan iguales. Qué habría que hacer para que el glide también funcione con la voz de Zig?"
+        }
+    ]
+}

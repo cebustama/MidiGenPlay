@@ -70,6 +70,14 @@
 
 ## Just completed
 
+- **Melody glide (MGP-MEL-GLIDE-1 and 1b), 2026-12-08.** Opt-in ramped pitch bend: a melody note
+  starts bent toward the previous pitch and slides to its own. `PitchBendWriter.RampGesture` /
+  `ApplyGestures`, `MelodyGlideSettings` + `MelodyGlidePlanner`, `MelodyCardConfigSO.glide` (figure
+  mode) and `TrackParameters.MelodyGlide` (procedural path, for tracks with no card: the Finisher
+  solo in ALWTTT). Off = byte-identical. Figure mode: suite green and 7 ✓ of 9 by ear in the Card
+  Bench (Claudio). **1b (procedural path) is not yet compiled in Unity nor heard.** Details in
+  `changelog-ssot.md`; ear results in `research/2026-12-08-glide-pruebas/`.
+
 - **Meter fit without stretching (NORMALIZA-COMPAS-1) and «M7» is major (PARSER-M7-1),
   2026-12-08.** A drum pattern with a different number of beats than the Part keeps its
   real-time positions: it restarts from step 0 or is cut (`DrumMeterFit`,
@@ -1917,12 +1925,13 @@ concern; see roadmap §"Future work"). Fills themselves shipped 2026-11-12
   its render cache on the `hasBacking` proxy; until it re-conditions the `dp:`
   token on `HostDefault` and retires the skip, the articulation-only-Backing
   path is implemented and unit-tested but not exercised in the game.
-- **Slide / ramped bend** (bass catalogue §B.8). The seam exists —
-  `PitchBendWriter` takes a `rangeSemitones` parameter and the conditional-RPN
-  requirement is recorded (`SSoT_CONTRACTS.md` §11) — but the ramp gesture
-  itself is not implemented; `StepGesture` is deliberately a step.
-- **Melody slur.** `PitchBendWriter` is available to the melody composer and
-  documented there as an unconsumed seam.
+- **Slide / ramped bend for the bass** (bass catalogue §B.8). The ramp gesture
+  exists since MGP-MEL-GLIDE-1 (2026-12-08, `PitchBendWriter.RampGesture`) and the
+  melody uses it; the bass still writes steps only. Leaps wider than ±2 semitones
+  still need the conditional RPN (`SSoT_CONTRACTS.md` §11), not implemented.
+- **Melody glide: open ends.** No glide on the pattern path (`ComposeFromPattern`);
+  glide length is fixed (not scaled by note length or interval); the singer in
+  ALWTTT ignores pitch bend. Queue rows in `planning/active/Sesiones_MidiGenPlay.md`.
 - **MGP-MEL-2 "Phrase Form"** — `RestPhraseSO` and A/B/A′ phrase form with
   part-scoped, relatively-stored motif memory are proposed but NOT scoped;
   recorded in `changelog-ssot.md` only, per DOC-SWEEP-1 decision D-1.

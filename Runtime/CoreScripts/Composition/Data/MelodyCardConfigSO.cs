@@ -53,6 +53,11 @@ namespace MidiGenPlay.Composition
         [Tooltip("Figure mode only. Off (default) = byte-identical.")]
         public MelodyListenSettings listen = new MelodyListenSettings();
 
+        [Header("Glide (MGP-MEL-GLIDE-1, opt-in)")]
+        [Tooltip("Figure mode only. A note slides in from the pitch of the note before it " +
+                 "(pitch bend; the notes themselves do not change). Off (default) = byte-identical.")]
+        public MelodyGlideSettings glide = new MelodyGlideSettings();
+
         /// <summary>V7: true when this card renders by figure and listens (the
         /// orchestrator then composes it in pass 1c, after the bass).</summary>
         public bool ListensToBand => melodyMode == MelodyMode.Figure && listen != null && listen.IsActive;
