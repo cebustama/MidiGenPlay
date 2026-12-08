@@ -33,6 +33,14 @@ Paso 1 hecho en la sesión MGP-TRIO-1, sin código del motor: **https://claude.a
   - R4-4: todo ✓, sin preferencia: los casos no separan opciones.
   - Formato: 26 casos fueron demasiados; las próximas páginas, de unos 8.
 
+## Estado al 2026-12-08 (sesión de motor)
+
+- **Decididas R4-1 a R4-4** (Claudio): tabla en `research/2026-12-07-conexion-r4-pruebas/README.md`, «Segunda fase». El eco condicionado (D6) **se descarta**: el ✗ de la escalera 6 era el nivel pisando el estilo de la carta (slap), no el eco.
+- **Motor escrito** (MGP-BAND-CONNECTION-4): `BandConnectionTable` (filas `unison`, `turnFill`, `answerPlaysFillBelowBpm`; `UnisonAt`, `TurnFillAt`, `AnswerAt`), `AccentFollowPlanner.CopyClaimsInUnisonBars` / `HeardInUnisonBars`, `BassAnswerSettings.echoStyle` y `BassAnswerPlanner.EchoContour`, `BassTrackComposer.SlapTheEcho`, `DrumTurnFill` y `SongOrchestrator.ApplyTurnFill`. Tests al final de `BandConnectionTableTests`.
+- **ALWTTT:** claves `uni`, `unidir`, `turnfill`, `slow` en el Banco y `SliceFourSegment` en las claves de caché (`|tf:`, `|un:`, `|tp:`).
+- **Falta:** la suite en Unity, la batería `juego-r4.json` (8 pruebas), un gig con F5 y, con OK, los docs (Orquestación §5.7, bajo §3.11, `CURRENT_STATE`).
+- **Límites conocidos:** el unísono mandado por el bajo es una aproximación (los acordes golpean en el carril del bajo, no leen sus notas); acordes y voz oyeron el fill original, y el fill reescrito conserva los golpes que ya contestaron; ALWTTT aún no manda tabla por género (ESTILOS-Y-GUSTOS).
+
 ## Lo que ya está (rebanadas 1–3)
 
 - **Paquete.** `PartConfig.Connection` con mandos 0–3 y pisos `AtLeast…`. `BandConnectionTable` (Orquestación §5.7) resuelve Accent Follow de acordes y bajo, el empuje del bajo y las marcas de la batería; `PartConfig.ConnectionTable` deja el hueco para que un estilo traiga su tabla. 17 tests en `BandConnectionTableTests`.

@@ -30,6 +30,26 @@ namespace MidiGenPlay.Composition
         /// one fixed note (the root).</summary>
         public enum FillMode { Play = 0, Rest = 1, Pedal = 2 }
 
+        /// <summary>MGP-BAND-CONNECTION-4 (R4-3): the pitches of the echo. Voice = the
+        /// ladder that follows the voice (V7x). Arch = the arch's notes on the voice's
+        /// rhythm (ear page T, 2026-12-08). Auto = Arch when the call is flat (it
+        /// changes note in less than <see cref="FlatCallChangeRate"/> of its steps),
+        /// else Voice.</summary>
+        public enum EchoContour { Voice = 0, Arch = 1, Auto = 2 }
+
+        /// <summary>A call that changes note less often than this is flat: the Grito
+        /// 33 %, the Balada 88 % (research/2026-12-07-conexion-r4-pruebas).</summary>
+        public const double FlatCallChangeRate = 0.5;
+
+        /// <summary>How often the call changes note, 0..1 (0 for fewer than two notes).</summary>
+        public static double ChangeRate(IReadOnlyList<BNote> call)
+        {
+            if (call == null || call.Count < 2) return 0;
+            int moves = 0;
+            for (int i = 1; i < call.Count; i++) if (call[i].m != call[i - 1].m) moves++;
+            return moves / (double)(call.Count - 1);
+        }
+
         /// <summary>A bass note in beats and MIDI.</summary>
         public sealed class BNote
         {
@@ -81,6 +101,8 @@ namespace MidiGenPlay.Composition
             /// 1 = bar 3 low, bar 4 high).</summary>
             public int octaveFrom;
             public FillMode fill;
+            /// <summary>Echo only. Voice (default) = V7x, byte-identical.</summary>
+            public EchoContour echoContour;
             /// <summary>Velocity on the beat; what exceeds 100 is added to Phrases and Echo.
             /// velOff = off-beat (arch), passing notes and the fill's fixed note.</summary>
             public int vel, velOff;
@@ -176,7 +198,9 @@ namespace MidiGenPlay.Composition
                 {
                     // chord tones as a ladder: 5th below, root, 3rd, 5th, octave, 3rd above; one step
                     // up or down with the voice, closing on the root
-                    int idx = 1;
+                    bool arch = o.echoContour == EchoContour.Arch ||
+                                (o.echoContour == EchoContour.Auto && ChangeRate(call) < FlatCallChangeRate - Eps);
+                    int idx = 1, j = 0, prevBar = -1;
                     for (int i = 0; i < call.Count; i++)
                     {
                         var n = call[i];
@@ -184,8 +208,23 @@ namespace MidiGenPlay.Composition
                         if (i == call.Count - 1) idx = 1;
                         double s = n.s + sh;
                         var c = Sounding(s);
-                        var L = new[] { -5, 0, c.third, c.fifth, 12, 12 + c.third };
-                        A.Add(new BNote { s = s, d = Math.Min(n.d, w.we - s), m = c.root + L[idx],
+                        int off;
+                        if (arch)
+                        {
+                            // the voice's rhythm, the bass's own drawing: the arch restarts
+                            // on every bar and the window closes on the root
+                            int bar = (int)Math.Floor(s / bpb + Eps);
+                            if (bar != prevBar) { j = 0; prevBar = bar; }
+                            var R = new[] { 0, c.third, c.fifth, 12, c.fifth, c.third, 0, -5 };
+                            off = i == call.Count - 1 ? 0 : R[j % R.Length];
+                            j++;
+                        }
+                        else
+                        {
+                            var L = new[] { -5, 0, c.third, c.fifth, 12, 12 + c.third };
+                            off = L[idx];
+                        }
+                        A.Add(new BNote { s = s, d = Math.Min(n.d, w.we - s), m = c.root + off,
                                           v = Vcl(Math.Max(70, Math.Min(110, n.v)) + gain), ans = true, wb = Wb(s) });
                     }
                 }

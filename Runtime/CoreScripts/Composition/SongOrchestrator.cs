@@ -346,7 +346,7 @@ namespace MidiGenPlay.Composition
                         c => ResolveTrackSeedSong(baseSeed, entry.PartIndex, rep, c.Role, c.MusicianId),
                         c => null);
                     // V7x (D1 = A): the melody's turns, for the bass that answers.
-                    if (ctx != null) { ctx.connection = part.Connection; ctx.connectionTable = part.ConnectionTable; ctx.melodyTurns = MelodyTurnsOf(part); ctx.melodyCall = null; }
+                    if (ctx != null) { ctx.connection = part.Connection; ctx.connectionTable = part.ConnectionTable; ctx.melodyTurns = MelodyTurnsOf(part); ctx.melodyCall = null; ctx.bassAnswerOnsets = null; }
                     RunPass(role => role == TrackRole.Rhythm);
                     // PASS 0b: Backing — the shared-harmony publisher.
                     RunPass(role => role == TrackRole.Backing);
@@ -360,6 +360,8 @@ namespace MidiGenPlay.Composition
                     // V7x (echo): PASS 1d — a bass that echoes the voice
                     // composes after it. Off = empty.
                     RunPass(role => role == TrackRole.Bassline, pass1d: true);
+                    // Slice 4 (R4-2): the fill inside the answer plays its rhythm.
+                    ApplyTurnFill(part, ctx, trackFiles, cursorTicks, partTicks);
                     // PASS 2: Harmony (reads Melody via the caches).
                     RunPass(role => role == TrackRole.Harmony);
 
@@ -679,7 +681,7 @@ namespace MidiGenPlay.Composition
                      patternOverrides.TryGetValue(new MusicianTrackKey(c.MusicianId, c.Role), out var hrPo)
                      ? hrPo : null);
             // V7x (D1 = A): the melody's turns, for the bass that answers.
-            if (ctx != null) { ctx.connection = part.Connection; ctx.connectionTable = part.ConnectionTable; ctx.melodyTurns = MelodyTurnsOf(part); ctx.melodyCall = null; }
+            if (ctx != null) { ctx.connection = part.Connection; ctx.connectionTable = part.ConnectionTable; ctx.melodyTurns = MelodyTurnsOf(part); ctx.melodyCall = null; ctx.bassAnswerOnsets = null; }
 
             GeneratePass(role => role == TrackRole.Rhythm);
 
@@ -699,6 +701,8 @@ namespace MidiGenPlay.Composition
             // V7x (echo): PASS 1d — a bass that echoes the voice composes
             // after it, to read what it sang (ctx.melodyCall). Off = empty.
             GeneratePass(role => role == TrackRole.Bassline, pass1d: true);
+            // Slice 4 (R4-2): the fill inside the answer plays its rhythm.
+            ApplyTurnFill(part, ctx, trackFiles, 0, partTicks);
 
             // PASS 2: only Harmony
             GeneratePass(role => role == TrackRole.Harmony);
@@ -1149,6 +1153,43 @@ namespace MidiGenPlay.Composition
                                             : $"pushed={plan.Count(p => p.ant > 0)}/{plan.Count} " +
                                               $"leads={plan.Count(p => p.HasLead)}"));
                 return;
+            }
+        }
+
+        /// <summary>
+        /// MGP-BAND-CONNECTION-4 (R4-2 = B): after every bass has composed, the drum
+        /// fills that fall inside the bass's answer are rewritten with the answer's
+        /// rhythm (<see cref="DrumTurnFill"/>). Only when the level's row asks for
+        /// it, a melody leaves turns and a bass answered; otherwise no drum byte
+        /// changes. 4/4 only (as the turns). Every Rhythm track whose card has
+        /// fills. Runs before the deferred merge, so stems and song carry it.
+        /// </summary>
+        private void ApplyTurnFill(SongConfig.PartConfig part, MidiGenerator.GenContext ctx,
+            MidiFile[] trackFiles, long cursorTicks, long partTicks)
+        {
+            if (part == null || ctx == null || trackFiles == null || !ctx.melodyTurns.HasValue ||
+                ctx.bassAnswerOnsets == null || ctx.bassAnswerOnsets.Count == 0) return;
+            if (BandConnectionTable.TurnFillAt(ctx.connection, ctx.connectionTable) !=
+                BandConnectionTable.TurnFill.CloseWithAnswer) return;
+            var accents = ctx.GetAccentsForPart?.Invoke(part, TrackRole.Rhythm);
+            if (accents == null || accents.Count == 0) return;
+            int bpb = GetTimeSignatureDetails(part.TimeSignature).BeatsPerMeasure;
+            if (bpb != 4) return;
+            var claimed = AccentFollowPlanner.ClaimedBeats(ctx.GetAccentsForPart, part,
+                TrackRole.Backing, TrackRole.Bassline);
+            for (int i = 0; i < trackFiles.Length && i < part.Tracks.Count; i++)
+            {
+                var cfg = part.Tracks[i];
+                if (cfg == null || cfg.Role != TrackRole.Rhythm || trackFiles[i] == null) continue;
+                if (!(trackFiles[i].TimeDivision is TicksPerQuarterNoteTimeDivision tpq) ||
+                    tpq.TicksPerQuarterNote <= 0) continue;
+                double tpb = tpq.TicksPerQuarterNote;
+                var fills = DrumTurnFill.FillsInsideAnswer(accents, bpb, partTicks / tpb, ctx.melodyTurns.Value);
+                int changed = DrumTurnFill.Apply(trackFiles[i], cursorTicks, tpb, fills,
+                    ctx.bassAnswerOnsets, claimed);
+                if (_settings?.logGenerator == true)
+                    Debug.Log($"{LogTag} [CONEXION-4] turn fill: part='{part.Name}' mus='{cfg.MusicianId}' " +
+                              $"fills in the answer={fills.Count} rewritten={changed}");
             }
         }
 
@@ -1756,6 +1797,124 @@ namespace MidiGenPlay.Composition
             if (unit == 8) return MusicalTimeSpan.Eighth;
             if (unit == 16) return MusicalTimeSpan.Sixteenth;
             return MusicalTimeSpan.Quarter;
+        }
+    }
+
+    /// <summary>
+    /// MGP-BAND-CONNECTION-4 (CONEXION-1 slice 4, R4-2 = B): the drum fill that
+    /// knows about the turn. The drums compose first (PASS 0) and cannot know what
+    /// the bass will answer, so this is a post-pass over the drum track, run by
+    /// <c>SongOrchestrator</c> after PASS 1d: a fill that falls inside the bass's
+    /// answer is rewritten to play the answer's rhythm on the snare, in crescendo
+    /// (ear page J and M, 2026-12-08: "se escuchan de verdad"). With an echo the
+    /// answer's rhythm is the voice's, so the three say the same phrase.
+    ///
+    /// Kept: the kick, and every stroke another musician already answered (the
+    /// claims of chords and bass: the fill's entry and close hits), because they
+    /// composed hearing the first fill. The crash on the next downbeat is outside
+    /// the window. Fewer than two answer notes inside the fill = the fill stays.
+    /// Pure and rng-free.
+    /// </summary>
+    public static class DrumTurnFill
+    {
+        public const int VelocityStart = 78;
+        public const int VelocityEnd = 118;
+        const double Eps = 1e-6;
+
+        /// <summary>The fills (first stroke → end of the bar of the last) that start
+        /// inside a window where the bass answers.</summary>
+        public static List<(double s, double e)> FillsInsideAnswer(
+            IReadOnlyList<MidiGenerator.AccentPoint> accents, int beatsPerBar, double lenBeats,
+            BassAnswerPlanner.Turns turns)
+        {
+            var result = new List<(double, double)>();
+            var entries = new List<double>();
+            var closes = new List<double>();
+            AccentFollowPlanner.FillEdges(accents, entries, closes);
+            var wins = BassAnswerPlanner.Windows(beatsPerBar, lenBeats, new BassAnswerPlanner.Options
+            { phraseBars = turns.phraseBars, from = turns.from, bars = turns.bars });
+            for (int i = 0; i < entries.Count && i < closes.Count; i++)
+            {
+                double s = entries[i];
+                double e = Math.Min(lenBeats, (AccentFollowPlanner.BarOf(closes[i], beatsPerBar) + 1) * (double)beatsPerBar);
+                foreach (var (ws, we) in wins)
+                    if (s >= ws - Eps && s < we - Eps) { result.Add((s, e)); break; }
+            }
+            return result;
+        }
+
+        /// <summary>The strokes of the rewritten fill in [s, e): the answer's onsets
+        /// plus the claimed beats, in crescendo. Null = keep the fill (fewer than two
+        /// answer onsets inside).</summary>
+        public static List<(double beat, int velocity)> Strokes(double s, double e,
+            IReadOnlyList<double> answer, IReadOnlyList<double> claimed)
+        {
+            var beats = new List<double>();
+            void Take(IReadOnlyList<double> list)
+            {
+                if (list == null) return;
+                foreach (double b in list)
+                {
+                    if (b < s - Eps || b >= e - Eps) continue;
+                    bool has = false;
+                    foreach (double x in beats) if (Math.Abs(x - b) <= AccentFollowPlanner.MatchEps) { has = true; break; }
+                    if (!has) beats.Add(b);
+                }
+            }
+            Take(answer);
+            if (beats.Count < 2) return null;
+            Take(claimed);
+            beats.Sort();
+            var strokes = new List<(double, int)>(beats.Count);
+            for (int j = 0; j < beats.Count; j++)
+                strokes.Add((beats[j], (int)Math.Round(
+                    VelocityStart + (VelocityEnd - VelocityStart) * j / (double)(beats.Count - 1))));
+            return strokes;
+        }
+
+        /// <summary>Rewrites the fills of <paramref name="drums"/> in place. Returns
+        /// how many fills changed. <paramref name="offsetTicks"/> is where the part
+        /// starts in the file.</summary>
+        public static int Apply(MidiFile drums, long offsetTicks, double ticksPerBeat,
+            IReadOnlyList<(double s, double e)> fills,
+            IReadOnlyList<double> answer, IReadOnlyList<double> claimed)
+        {
+            if (drums == null || fills == null || fills.Count == 0 || ticksPerBeat <= 0) return 0;
+            // the chunk that carries the notes (a stem is one chunk; be safe with more)
+            var chunk = drums.GetTrackChunks().FirstOrDefault(c => c.Events.OfType<NoteOnEvent>().Any());
+            if (chunk == null) return 0;
+            int changed = 0;
+            using (var notes = chunk.ManageNotes())
+            {
+                foreach (var (s, e) in fills)
+                {
+                    var strokes = Strokes(s, e, answer, claimed);
+                    if (strokes == null) continue;
+                    long ts = offsetTicks + (long)Math.Round(s * ticksPerBeat);
+                    long te = offsetTicks + (long)Math.Round(e * ticksPerBeat);
+                    var victims = notes.Objects
+                        .Where(n => n.Time >= ts && n.Time < te &&
+                                    !DrumFillPlanner.IsKick((Melanchall.DryWetMidi.Standards.GeneralMidiPercussion)(byte)n.NoteNumber))
+                        .OrderBy(n => n.Time).ToList();
+                    if (victims.Count == 0) continue;
+                    var model = victims.FirstOrDefault(n =>
+                        AccentFollowPlanner.LaneOf((Melanchall.DryWetMidi.Standards.GeneralMidiPercussion)(byte)n.NoteNumber) == AccentLanes.Snare);
+                    var pitch = model != null ? model.NoteNumber
+                                              : (SevenBitNumber)(byte)Melanchall.DryWetMidi.Standards.GeneralMidiPercussion.AcousticSnare;
+                    var like = model ?? victims[0];
+                    foreach (var v in victims) notes.Objects.Remove(v);
+                    foreach (var (beat, velocity) in strokes)
+                        notes.Objects.Add(new Note(pitch, like.Length,
+                            offsetTicks + (long)Math.Round(beat * ticksPerBeat))
+                        {
+                            Channel = like.Channel,
+                            Velocity = (SevenBitNumber)(byte)Math.Max(1, Math.Min(127, velocity)),
+                            OffVelocity = like.OffVelocity,
+                        });
+                    changed++;
+                }
+            }
+            return changed;
         }
     }
 }

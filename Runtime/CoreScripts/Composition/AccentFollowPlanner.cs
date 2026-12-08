@@ -520,6 +520,73 @@ namespace MidiGenPlay.Composition
             return beats;
         }
 
+        // ── MGP-BAND-CONNECTION-4 (R4-1): the unison gesture ───────────────
+        // The chords compose first, so the unison is always "the bass strikes
+        // the chords' new hits" (their claims). Whose hits they ARE is decided
+        // on the chords' side (HeardInUnisonBars). Pure, no rng.
+
+        /// <summary>A bar budget that is already spent: only forced beats strike.</summary>
+        public const int NoBudget = 1 << 20;
+
+        /// <summary>
+        /// The bass's side of the unison. Every claim of the chords that falls in a
+        /// unison bar becomes a forced beat (added to <paramref name="forced"/>) and,
+        /// when the bass does not hear an accent there, an accent of weight 1.
+        /// Unless <paramref name="keepOwnHits"/>, the bar's own budget is spent
+        /// (<paramref name="barBudget"/>), so in that bar the bass strikes exactly
+        /// where the chords do. A unison bar without claims is left alone. Returns
+        /// <paramref name="heard"/> itself when no accent had to be added.
+        /// </summary>
+        public static List<MidiGenerator.AccentPoint> CopyClaimsInUnisonBars(
+            List<MidiGenerator.AccentPoint> heard,
+            IReadOnlyList<MidiGenerator.AccentPoint> claims,
+            Func<int, bool> isUnisonBar, int beatsPerBar, bool keepOwnHits,
+            List<double> forced, Dictionary<int, int> barBudget, out int copied)
+        {
+            copied = 0;
+            if (heard == null || claims == null || claims.Count == 0 ||
+                isUnisonBar == null || forced == null) return heard;
+            List<MidiGenerator.AccentPoint> merged = null;
+            foreach (var c in claims)
+            {
+                int bar = BarOf(c.beat, beatsPerBar);
+                if (!isUnisonBar(bar)) continue;
+                if (!Has(forced, c.beat)) forced.Add(c.beat);
+                copied++;
+                if (!keepOwnHits && barBudget != null) barBudget[bar] = NoBudget;
+                bool present = false;
+                foreach (var a in merged ?? heard)
+                    if (Math.Abs(a.beat - c.beat) <= MatchEps) { present = true; break; }
+                if (present) continue;
+                merged ??= new List<MidiGenerator.AccentPoint>(heard);
+                merged.Add(new MidiGenerator.AccentPoint { beat = c.beat, weight = 1f, isFill = c.isFill });
+            }
+            if (copied > 0) forced.Sort();
+            if (merged == null) return heard;
+            merged.Sort((x, y) => x.beat.CompareTo(y.beat));
+            return merged;
+        }
+
+        /// <summary>
+        /// The chords' side when the unison is led by the bass (or by both): in the
+        /// unison bars the chords hear <paramref name="unisonLanes"/> instead of their
+        /// own lanes; elsewhere <paramref name="heardOwn"/>. Beat order.
+        /// </summary>
+        public static List<MidiGenerator.AccentPoint> HeardInUnisonBars(
+            List<MidiGenerator.AccentPoint> heardOwn,
+            List<MidiGenerator.AccentPoint> published,
+            IReadOnlyList<MidiGenerator.RhythmOnset> onsets,
+            AccentLanes unisonLanes, Func<int, bool> isUnisonBar, int beatsPerBar)
+        {
+            if (heardOwn == null || published == null || isUnisonBar == null) return heardOwn;
+            var inUnison = FilterByLanes(published, onsets, unisonLanes) ?? published;
+            var result = new List<MidiGenerator.AccentPoint>();
+            foreach (var a in heardOwn) if (!isUnisonBar(BarOf(a.beat, beatsPerBar))) result.Add(a);
+            foreach (var a in inUnison) if (isUnisonBar(BarOf(a.beat, beatsPerBar))) result.Add(a);
+            result.Sort((x, y) => x.beat.CompareTo(y.beat));
+            return result;
+        }
+
         // ── MGP-COMP-ACCENT-2 (D11=A): Random mode ─────────────────────────
         // The track seed picks one combination from curated lists, so a card
         // explores without knobs. Threshold, bar budget, boost, cut, fill mode,

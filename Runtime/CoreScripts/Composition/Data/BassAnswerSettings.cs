@@ -16,6 +16,12 @@ namespace MidiGenPlay.Composition
         public enum AnswerMode { Off = 0, On = 1 }
         public enum AnswerLength { BothBars = 0, FirstBar = 1 }
         public enum AnswerOctave { Same = 0, Up = 1, SecondBarUp = 2 }
+        /// <summary>MGP-BAND-CONNECTION-4 (R4-3). Plain = the echo of V7x: chord tones
+        /// that follow the voice up and down, plain notes. CardStyle = the echo keeps
+        /// the card's style: with a voice that barely changes note it draws the arch
+        /// on the voice's rhythm, and a card whose phrase technique is Slap plays it
+        /// in slap.</summary>
+        public enum EchoStyle { Plain = 0, CardStyle = 1 }
 
         [Tooltip("On (default) = when the melody leaves turns (its card: Listen to the " +
                  "band > Turns with bass), the bass answers in bars 3–4 of each phrase. " +
@@ -44,6 +50,13 @@ namespace MidiGenPlay.Composition
                  "bass and drums take turns. Pedal = it holds one fixed note, the root. " +
                  "Play = it keeps answering over the fill.")]
         public BassAnswerPlanner.FillMode fills = BassAnswerPlanner.FillMode.Rest;
+
+        [Tooltip("Only for Echo. Plain (default) = chord tones that follow the voice, " +
+                 "plain notes. Card Style = the echo keeps this card's style: when the " +
+                 "voice barely changes note the bass draws its own arch on the voice's " +
+                 "rhythm, and with Phrase Technique = Slap the echo is slapped. The " +
+                 "connection level's echo is always Card Style.")]
+        public EchoStyle echoStyle = EchoStyle.Plain;
 
         [Tooltip("Velocity of the answer's notes on the beat (the off-beat and passing " +
                  "notes are 16 lower). In Phrases and Echo, what exceeds 100 is added " +
@@ -74,7 +87,9 @@ namespace MidiGenPlay.Composition
             c.mode = AnswerMode.On;
             // CONEXION-1 (gig, 2026-12-02): an echo cut by the fill does not read as an
             // echo. When the LEVEL asks for it, the echo is whole: both bars, over the fill.
-            if (echo) { c.fills = BassAnswerPlanner.FillMode.Play; c.length = AnswerLength.BothBars; }
+            // Slice 4 (R4-3): and it keeps the card's style (escalera 6: a plain echo
+            // over a slap card and a flat voice went down instead of up).
+            if (echo) { c.fills = BassAnswerPlanner.FillMode.Play; c.length = AnswerLength.BothBars; c.echoStyle = EchoStyle.CardStyle; }
             c.phrase = echo ? BassAnswerPlanner.Phrase.Echo
                      : phrase == BassAnswerPlanner.Phrase.Echo ? BassAnswerPlanner.Phrase.Arch : phrase;
             return c;
@@ -90,6 +105,8 @@ namespace MidiGenPlay.Composition
             octave = octave == AnswerOctave.Same ? 0 : 12,
             octaveFrom = octave == AnswerOctave.SecondBarUp ? 1 : 0,
             fill = fills,
+            echoContour = echoStyle == EchoStyle.CardStyle
+                ? BassAnswerPlanner.EchoContour.Auto : BassAnswerPlanner.EchoContour.Voice,
             vel = velocity,
             velOff = Math.Max(1, velocity - 16),
         };

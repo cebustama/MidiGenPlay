@@ -384,6 +384,8 @@ public class BassAnswerTests
         var cut = new BassAnswerSettings { fills = BA.FillMode.Rest, length = BassAnswerSettings.AnswerLength.FirstBar };
         Assert.That(cut.At(BandConnection.Echo).fills, Is.EqualTo(BA.FillMode.Play), "the level's echo is whole");
         Assert.That(cut.At(BandConnection.AtLeastEcho).length, Is.EqualTo(BassAnswerSettings.AnswerLength.BothBars));
+        Assert.That(cut.At(BandConnection.Echo).echoStyle, Is.EqualTo(BassAnswerSettings.EchoStyle.CardStyle), "and keeps the card's style");
+        Assert.That(cut.echoStyle, Is.EqualTo(BassAnswerSettings.EchoStyle.Plain), "the card is never written");
         Assert.That(cut.At(BandConnection.Conversation).fills, Is.EqualTo(BA.FillMode.Rest), "own phrases keep the card's fill");
         Assert.That(a.IsActive, Is.False, "the card is never written");
 
@@ -417,6 +419,7 @@ public class BassAnswerTests
             Is.EqualTo(StemsAt(BandConnection.ByCards, Melody(true, true), Bass(a =>
             {   // the level's echo is whole: both bars, over the fill
                 a.phrase = BA.Phrase.Echo; a.fills = BA.FillMode.Play; a.length = BassAnswerSettings.AnswerLength.BothBars;
+                a.echoStyle = BassAnswerSettings.EchoStyle.CardStyle;   // slice 4: and it keeps the card's style
             }))));
         // and the levels that change the turns are different songs on the same cards
         var three = new[] { BandConnection.Independent, BandConnection.Conversation, BandConnection.Echo }

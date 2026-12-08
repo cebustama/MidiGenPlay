@@ -42,6 +42,56 @@ namespace MidiGenPlay.Composition
             public bool bassFollowsPush;
             [Tooltip("How the drums mark the push at this step.")]
             public HarmonicRhythmMarkSettings drums = new HarmonicRhythmMarkSettings();
+
+            [Header("Slice 4 (MGP-BAND-CONNECTION-4)")]
+            [Tooltip("The unison gesture: in which bars the bass strikes exactly where " +
+                     "the chords strike, and whose hits they are. Off = none.")]
+            public UnisonSettings unison = new UnisonSettings();
+            [Tooltip("What the drums do with a fill that falls inside the bass's answer " +
+                     "(the voice left a turn). Card = the fill as composed. Close With " +
+                     "Answer = the fill plays the rhythm of the answer.")]
+            public TurnFill turnFill = TurnFill.Card;
+            [Tooltip("Below this tempo, an answer that the LEVEL turned on keeps playing " +
+                     "under the drum fill instead of resting (a slow rest reads as a hole). " +
+                     "0 = never.")]
+            public int answerPlaysFillBelowBpm = 0;
+        }
+
+        /// <summary>Where the unison gesture falls.</summary>
+        public enum UnisonWhere { Off = 0, PhraseEnd = 1, EveryBar = 2 }
+
+        /// <summary>Whose hits the unison plays. Chords = the bass copies the chords'
+        /// hits. Bass = in the unison bars the chords strike on the bass's lanes and
+        /// budget (the bass copies them back, so both coincide). Both = the chords
+        /// strike on both lanes with both budgets.</summary>
+        public enum UnisonLead { Chords = 0, Bass = 1, Both = 2 }
+
+        /// <summary>What the drums do with a fill inside the bass's answer.</summary>
+        public enum TurnFill { Card = 0, CloseWithAnswer = 1 }
+
+        /// <summary>
+        /// MGP-BAND-CONNECTION-4 (R4-1): the unison as a punctual gesture. In a unison
+        /// bar the bass strikes exactly the chords' new hits (their claims) instead of
+        /// its own. Style data: disco = PhraseEnd (ear page F, 2026-12-08), funk likes
+        /// lead = Bass (B), rock lead = Chords (D).
+        /// </summary>
+        [Serializable]
+        public class UnisonSettings
+        {
+            public UnisonWhere where = UnisonWhere.Off;
+            public UnisonLead lead = UnisonLead.Chords;
+            [Tooltip("Length of the phrase in bars (PhraseEnd = its last bar).")]
+            [Min(1)] public int phraseBars = 4;
+
+            public bool IsUnisonBar(int bar)
+            {
+                if (where == UnisonWhere.EveryBar) return bar >= 0;
+                if (where != UnisonWhere.PhraseEnd) return false;
+                int n = Math.Max(1, phraseBars);
+                return bar >= 0 && bar % n == n - 1;
+            }
+
+            public UnisonSettings Clone() => (UnisonSettings)MemberwiseClone();
         }
 
         [Tooltip("Steps 0..3. A missing step falls back to the default table's.")]
@@ -52,6 +102,9 @@ namespace MidiGenPlay.Composition
         /// corrections: step 1 strikes NEW hits, few (R3 = A: one per bar), and step 3
         /// is left as heard (slice 4 completes it).</summary>
         public static BandConnectionTable Default => new BandConnectionTable { steps = DefaultSteps() };
+
+        /// <summary>R4-4: the Balada (84 BPM) is slow, 100 is not (ear page U–Z).</summary>
+        public const int SlowAnswerBpm = 90;
 
         private static Step[] DefaultSteps()
         {
@@ -96,6 +149,8 @@ namespace MidiGenPlay.Composition
                         kick = HarmonicRhythmMarkSettings.Kick.Add,
                         crash = HarmonicRhythmMarkSettings.Crash.AlternateChanges, leadIn = true,
                     },
+                    // slice 4 (R4-4): in a slow song the answer does not rest in the fill.
+                    answerPlaysFillBelowBpm = SlowAnswerBpm,
                 },
                 // 3 · as one: + cymbals / toms, fill entry and close together, the
                 // whole chord on the accent; crash on every change, snare set-up and
@@ -114,6 +169,10 @@ namespace MidiGenPlay.Composition
                         crash = HarmonicRhythmMarkSettings.Crash.EveryChange,
                         openHatPrep = true, setupSnare = true, leadIn = true,
                     },
+                    // slice 4: the unison closes each phrase (the bass copies the
+                    // chords), and a fill inside the answer plays the answer's rhythm.
+                    unison = new UnisonSettings { where = UnisonWhere.PhraseEnd, lead = UnisonLead.Chords },
+                    turnFill = TurnFill.CloseWithAnswer,
                 },
             };
         }
@@ -237,6 +296,65 @@ namespace MidiGenPlay.Composition
             c.kick = kick; c.crash = crash; c.snareUnison = snare;
             c.openHatPrep = open; c.setupSnare = setup; c.leadIn = lead;
             return c;
+        }
+
+        // ── Slice 4 ───────────────────────────────────────────────────────────────
+
+        /// <summary>The unison that rules a follower at this level, or null (none).
+        /// ByCards = null: cards have no unison, so they are byte-identical. A style
+        /// card (Phrases / Random) is never touched (R6). A floor only adds: see
+        /// <see cref="UnisonKeepsOwnHits"/>.</summary>
+        public static UnisonSettings UnisonAt(AccentFollowSettings card, BandConnection level,
+            BandConnectionTable table = null)
+        {
+            int step = StepOf(level, out _);
+            if (step < 0) return null;
+            if (card != null && (card.mode == AccentFollowMode.Phrases || card.mode == AccentFollowMode.Random))
+                return null;
+            var u = Row(table, step).unison;
+            return u != null && u.where != UnisonWhere.Off ? u : null;
+        }
+
+        /// <summary>The step's bass row (for a unison led by the bass: the chords
+        /// strike on its lanes and budget). Null at ByCards.</summary>
+        public static AccentFollowSettings BassRowAt(BandConnection level, BandConnectionTable table = null)
+        {
+            int step = StepOf(level, out _);
+            return step < 0 ? null : Row(table, step).bass;
+        }
+
+        /// <summary>In a unison bar the bass plays ONLY the chords' hits — unless the
+        /// level is a floor and the card strikes by itself: then it keeps its own hits
+        /// and adds the chords' (a floor never takes a hit away from the card).</summary>
+        public static bool UnisonKeepsOwnHits(AccentFollowSettings card, BandConnection level) =>
+            level.IsFloor() && card != null && Strikes(card.mode);
+
+        /// <summary>What the drums do with a fill inside the answer at this level.
+        /// ByCards = Card (no card says otherwise).</summary>
+        public static TurnFill TurnFillAt(BandConnection level, BandConnectionTable table = null)
+        {
+            int step = StepOf(level, out _);
+            return step < 0 ? TurnFill.Card : Row(table, step).turnFill;
+        }
+
+        /// <summary>The bass's answer block at this level and tempo:
+        /// <see cref="BassAnswerSettings.At"/>, and when the LEVEL is what turned the
+        /// answer on (a copy came back) and the song is slower than the step's
+        /// threshold, a resting answer plays under the fill instead. A card that rules
+        /// (ByCards, or a floor over a card that already answers) is returned as it is,
+        /// same object.</summary>
+        public static BassAnswerSettings AnswerAt(BassAnswerSettings card, BandConnection level, int bpm,
+            BandConnectionTable table = null)
+        {
+            if (card == null) return null;
+            var a = card.At(level);
+            if (ReferenceEquals(a, card)) return a;
+            int step = StepOf(level, out _);
+            if (step < 0) return a;
+            int below = Row(table, step).answerPlaysFillBelowBpm;
+            if (below > 0 && bpm > 0 && bpm < below && a.fills == BassAnswerPlanner.FillMode.Rest)
+                a.fills = BassAnswerPlanner.FillMode.Play;   // `a` is At()'s own copy
+            return a;
         }
 
         // ── Orders ────────────────────────────────────────────────────────────────

@@ -44,3 +44,18 @@ El Grito y la Balada tienen casi el mismo rango y número de alturas: lo que los
 **Sin comprobar:** el sonido en el navegador (Web Audio y la voz de Zig en el Web Worker) no se puede probar fuera de él; el código de audio es el de la página de V7x, sin cambios.
 
 **Siguiente.** El oído de Claudio: pegar el bloque en `resultados-AAAA-MM-DD.md` con una lectura breve. Después, proponer R4-1 a R4-4 con lo oído y programar el motor en otra sesión.
+
+## Segunda fase: en el juego (2026-12-08)
+
+Con el motor hecho (MGP-BAND-CONNECTION-4). Decisiones tomadas por Claudio el 2026-12-08, a partir de `resultados-2026-12-08.md`:
+
+| Decisión | Qué quedó |
+| --- | --- |
+| R4-1 · unísono | Un gesto puntual: en el **último compás de cada frase** el bajo golpea exactamente donde golpean los acordes. De quién son los golpes es un dato de la fila (`Chords`, `Bass`, `Both`); por defecto, de los acordes. Datos de estilo oídos: disco = solo el último compás (F); funk = manda el bajo (B); rock = mandan los acordes (D). |
+| R4-2 · la batería y el turno | Pase posterior: compuesto el bajo, el fill que cae dentro de la respuesta se reescribe con el ritmo de la respuesta (J; con eco es el ritmo de la voz, M). Solo en el nivel 3. |
+| R4-3 · el eco | **No se condiciona.** El ✗ de la escalera 6 no medía el eco contra el arco sino contra frases de funk en slap a 127: el nivel 3 le quitaba al bajo el estilo de su carta. Ahora el eco del nivel conserva el estilo: slap si la carta lo lleva, y el arco sobre el ritmo de la voz cuando la voz cambia de nota menos del 50 % de las veces (T). |
+| R4-4 · tempo lento | Umbral de BPM en la fila: por debajo de 90, la respuesta que enciende el nivel 2 no calla en el fill. En el nivel 3 ya sonaba entera desde el 2-dic. |
+
+**Batería del Banco:** `juego-r4.json` (8 pruebas, de `build_juego.py`; id `CONEXION-R4`). Sin script de preparación: usa cartas y patrones que ya existen. Claves nuevas de `bench`: `uni`, `unidir`, `turnfill`, `slow` (`ALWTTT25/Docs/reference/Herramientas_de_prueba.md`).
+
+**Sin comprobar al escribir esto:** la suite en Unity y el oído. Fuera de Unity compilan el paquete, sus tests y ALWTTT, y pasan los 14 tests puros de `BandConnectionTableTests` (los de orquestador necesitan Unity).

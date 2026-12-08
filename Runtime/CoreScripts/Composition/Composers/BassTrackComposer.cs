@@ -532,7 +532,24 @@ namespace MidiGenPlay.Composition
             // byte-identical. Reads no rng; the per-event loop keeps every draw.
             var answerBlock = bassStyle != null ? bassStyle.answer : null;
             if (answerBlock == null) answerBlock = new BassAnswerSettings();
-            if (ctx != null) answerBlock = answerBlock.At(ctx.connection);   // MGP-BAND-CONNECTION-1
+            // MGP-BAND-CONNECTION-1; slice 4 (R4-4): in a slow song the level's answer
+            // does not rest in the fill (AnswerAt = At + the tempo rule).
+            if (ctx != null) answerBlock = BandConnectionTable.AnswerAt(answerBlock, ctx.connection, bpm, ctx.connectionTable);
+
+            // MGP-BAND-CONNECTION-4 (R4-1): the unison gesture. In the unison bars
+            // the bass strikes exactly where the chords struck (their claims,
+            // forced) instead of its own hits. ByCards = no unison = untouched.
+            int unisonCopied = 0;
+            if (followAccents != null && ctx != null)
+            {
+                var unison = BandConnectionTable.UnisonAt(bassStyle?.accentFollowSettings, ctx.connection, ctx.connectionTable);
+                if (unison != null)
+                    followAccents = AccentFollowPlanner.CopyClaimsInUnisonBars(followAccents,
+                        ctx.GetAccentsForPart?.Invoke(part, TrackRole.Backing),
+                        unison.IsUnisonBar, beatsPerBar,
+                        BandConnectionTable.UnisonKeepsOwnHits(bassStyle?.accentFollowSettings, ctx.connection),
+                        accentForced, accentBarBudget, out unisonCopied);
+            }
             var answerTurns = ctx != null ? ctx.melodyTurns : null;
             bool answerOn = answerTurns.HasValue && answerBlock.IsActive && beatsPerBar == 4;
             var answerOptions = answerOn ? answerBlock.ToOptions(answerTurns.Value) : default;
@@ -1424,6 +1441,20 @@ namespace MidiGenPlay.Composition
                                 m = composed[i].NoteNumber, v = composed[i].Velocity, src = i,
                             });
                         var answered = BassAnswerPlanner.Answer(baseNotes, ansCtx, answerOptions);
+                        // Slice 4 (R4-3): an echo in the card's style is slapped when the
+                        // card's phrases are (the level's echo no longer drops the slap).
+                        if (answerOptions.phrase == BassAnswerPlanner.Phrase.Echo &&
+                            answerBlock.echoStyle == BassAnswerSettings.EchoStyle.CardStyle &&
+                            bassStyle != null && bassStyle.phraseTechnique == BasslineCardConfigSO.PhraseTechnique.Slap)
+                            answered = SlapTheEcho(answered, answerChords, beatsPerBar,
+                                BassPhrasePlanner.ResolveSeed(trackSeed, bassStyle.phraseSeed), bassStyle);
+                        // Slice 4 (R4-2): what the answer plays, for the drums' fill.
+                        if (ctx != null)
+                        {
+                            ctx.bassAnswerOnsets ??= new List<double>();
+                            foreach (var n in answered)
+                                if (n.src < 0 && !n.dead) ctx.bassAnswerOnsets.Add(n.s);
+                        }
                         // the card's notes: the ones the window took go, the cut ones get their new length
                         var kept = new HashSet<int>();
                         foreach (var n in answered)
@@ -1458,7 +1489,7 @@ namespace MidiGenPlay.Composition
                     Debug.Log($"<color=#c9f>[BassTrackComposer]</color> V7x answers the voice: " +
                               $"phrase={answerOptions.phrase} windows={answerWindows} notes={answerNotes} " +
                               $"bars={answerOptions.bars} octave={answerOptions.octave}@{answerOptions.octaveFrom} fill={answerOptions.fill} " +
-                              $"call={ansCtx.call.Count} " +
+                              $"call={ansCtx.call.Count} echoStyle={answerBlock.echoStyle} " +
                               $"part='{part?.Name}'");
             }
 
@@ -1513,7 +1544,7 @@ namespace MidiGenPlay.Composition
                                 $" attacks={accentAttacks} fill={accentSettings.fillMode}" +
                                 (accentBlock != null
                                     ? $" | V4 lanes={accentBlock.lanes} stab={accentBlock.stabBeats:0.##}" +
-                                      $" forced={accentForced?.Count ?? 0} claimed={accentClaimed?.Count ?? 0}"
+                                      $" forced={accentForced?.Count ?? 0} claimed={accentClaimed?.Count ?? 0} unison={unisonCopied}"
                                     : "")
                               : "") +
                           (phrasesMode
@@ -2859,6 +2890,44 @@ namespace MidiGenPlay.Composition
                 line[hitCount - 1] = NoteTheory.Get((SevenBitNumber)Fit(a));
             }
             return line;
+        }
+
+        /// <summary>
+        /// MGP-BAND-CONNECTION-4 (R4-3): the answer's echo notes through
+        /// <see cref="RealizeSlapPhrase"/>. The first note of each bar opens a
+        /// phrase; a note an octave or more above its chord's root is a pop. The
+        /// card's notes (src ≥ 0) pass through. Pure (hashes of the phrase seed).
+        /// </summary>
+        public static List<BassAnswerPlanner.BNote> SlapTheEcho(
+            List<BassAnswerPlanner.BNote> answered, List<BassAnswerPlanner.Chord> chords,
+            int beatsPerBar, uint seed, BasslineCardConfigSO card)
+        {
+            var result = new List<BassAnswerPlanner.BNote>();
+            var echo = new List<BassPhrasePlanner.Note>();
+            int bpbE = Math.Max(1, beatsPerBar), lastBar = -1;
+            foreach (var n in answered.OrderBy(x => x.s))
+            {
+                if (n.src >= 0) { result.Add(n); continue; }
+                int root = n.m;
+                if (chords != null)
+                    foreach (var c in chords) if (c.start <= n.s + BassAnswerPlanner.Eps) root = c.root;
+                int bar = (int)Math.Floor(n.s / bpbE + BassAnswerPlanner.Eps);
+                echo.Add(new BassPhrasePlanner.Note
+                {
+                    start = n.s, dur = n.d, velocity = n.v, midi = n.m, dead = n.dead,
+                    first = bar != lastBar,
+                    degree = n.m - root >= 12 ? BassPhrasePlanner.Degree.Octave : BassPhrasePlanner.Degree.Root,
+                    template = "echo",
+                });
+                lastBar = bar;
+            }
+            if (echo.Count == 0) return answered;
+            var slapped = RealizeSlapPhrase(echo, seed, SelfPocketTuning.FromCard(card),
+                card.pocketSlapBoost, card.pocketPopBoost, out _, out _);
+            foreach (var n in slapped)
+                result.Add(new BassAnswerPlanner.BNote
+                { s = n.start, d = n.dur, m = n.midi, v = n.velocity, dead = n.dead, ans = true });
+            return result;
         }
 
         /// <summary>

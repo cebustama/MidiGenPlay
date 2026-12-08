@@ -366,8 +366,37 @@ namespace MidiGenPlay.Composition
                 : AccentFollowPlanner.FilterByLanes(published,
                     ctx?.GetRhythmOnsetsForPart?.Invoke(part), settings.lanes);
             var forced = AccentFollowPlanner.ForcedBeats(published, settings);
+            // MGP-BAND-CONNECTION-4 (R4-1): a unison led by the bass (or by both).
+            // The chords compose first, so in the unison bars they strike on the
+            // bass's lanes and budget; the bass then copies their claims, and the
+            // two coincide. Lead = Chords needs nothing here. ByCards = no unison.
+            Dictionary<int, int> unisonBudget = null;
+            if (ctx != null && cfg != null && cfg.Role == TrackRole.Backing &&
+                BandConnectionTable.Strikes(settings.mode))
+            {
+                var unison = BandConnectionTable.UnisonAt(card?.accentFollowSettings, ctx.connection, ctx.connectionTable);
+                var bassRow = BandConnectionTable.BassRowAt(ctx.connection, ctx.connectionTable);
+                if (unison != null && unison.lead != BandConnectionTable.UnisonLead.Chords &&
+                    bassRow != null && BandConnectionTable.Strikes(bassRow.mode))
+                {
+                    bool both = unison.lead == BandConnectionTable.UnisonLead.Both;
+                    var lanesU = both ? settings.lanes | bassRow.lanes : bassRow.lanes;
+                    int maxU = both ? settings.maxAttacksPerBar + bassRow.maxAttacksPerBar : bassRow.maxAttacksPerBar;
+                    int bpbU = GetTimeSignatureDetails(part.TimeSignature).BeatsPerMeasure;
+                    heard = AccentFollowPlanner.HeardInUnisonBars(heard ?? published, published,
+                        ctx.GetRhythmOnsetsForPart?.Invoke(part), lanesU, unison.IsUnisonBar, bpbU);
+                    // the bar budget counts up to the chords' own maximum: start the
+                    // unison bars at (own − unison) so they hold `maxU` new hits.
+                    unisonBudget = new Dictionary<int, int>();
+                    double lastBeat = 0;
+                    foreach (var a in published) if (a.beat > lastBeat) lastBeat = a.beat;
+                    int lastBar = AccentFollowPlanner.BarOf(lastBeat, bpbU);
+                    for (int bar = 0; bar <= lastBar; bar++)
+                        if (unison.IsUnisonBar(bar)) unisonBudget[bar] = settings.maxAttacksPerBar - maxU;
+                }
+            }
             readback.heard = true;
-            return new AccentRun
+            var accentRun = new AccentRun
             {
                 settings = settings,
                 accents = AccentFollowPlanner.WithForced(heard ?? published, published, forced),
@@ -378,6 +407,9 @@ namespace MidiGenPlay.Composition
                 claimed = AccentFollowPlanner.ClaimedBeats(ctx?.GetAccentsForPart,
                     part, TrackRole.Bassline),
             };
+            if (unisonBudget != null)
+                foreach (var kv in unisonBudget) accentRun.budget[kv.Key] = kv.Value;
+            return accentRun;
         }
 
         /// <summary>
