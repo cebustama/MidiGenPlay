@@ -61,6 +61,14 @@ namespace MidiGenPlay.Composition
              "ignore it.")]
         public HarmonicRhythmMarkSettings harmonicRhythmMark = new HarmonicRhythmMarkSettings();
 
+        [Header("Meter (NORMALIZA-COMPAS-1)")]
+        [Tooltip("How a pattern written in another meter is fitted to the Part. " +
+             "KeepBeats (default): hits keep their place in real time; a longer bar " +
+             "starts the pattern again, a shorter bar cuts it. Stretch: hits keep " +
+             "their fraction of the bar (4 against 5, a polyrhythm). No effect when " +
+             "the pattern already has the Part's beats per measure.")]
+        public MeterFitMode meterFit = MeterFitMode.KeepBeats;
+
         // [MGP-REPRO-1 / D4=A] NOT WIRED: these three fields have no effect yet
         // (they only appear in a RhythmTrackComposer log). Hidden from the
         // Inspector so nobody tunes a dead knob; serialized values are kept.

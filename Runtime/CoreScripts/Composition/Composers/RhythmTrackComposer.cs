@@ -241,7 +241,8 @@ namespace MidiGenPlay.Composition
             // Phase 3: normalize GRID-authored patterns to Part meter (Part TS is authoritative)
             if (hasGrid)
             {
-                data = NormalizeGridPatternForPartIfNeeded(data, part.TimeSignature);
+                data = NormalizeGridPatternForPartIfNeeded(data, part.TimeSignature,
+                    cardCfg != null ? cardCfg.meterFit : MeterFitMode.KeepBeats);
             }
 
             // Phase 0 snapshot (pattern path)
@@ -403,24 +404,54 @@ namespace MidiGenPlay.Composition
         }
 
         /// <summary>
-        /// Phase 3: If a GRID-authored DrumPatternData (lanes/steps) was authored in a different
-        /// beats-per-measure than the current Part meter, adapt it using normalized bar time.
+        /// Phase 3 / NORMALIZA-COMPAS-1: if a GRID-authored DrumPatternData (lanes/steps)
+        /// has a different beats-per-measure than the Part meter, fit it to the Part.
         /// - Part.TimeSignature is authoritative.
         /// - No asset mutation: returns a runtime clone when adaptation is needed.
-        ///
-        /// Compile-fix note: lane.steps is now List&lt;StepState&gt;.
-        /// Normalization maps active steps by bar-time fraction; per-step velocity is preserved.
+        /// - Same beats per measure: the asset itself, untouched (byte-identical).
+        /// - <see cref="MeterFitMode.KeepBeats"/> (default): hits keep their real-time
+        ///   position; a longer bar repeats the pattern from step 0, a shorter bar cuts it.
+        /// - <see cref="MeterFitMode.Stretch"/>: the old proportional mapping (opt-in).
+        /// The mapping itself is the pure <see cref="DrumMeterFit"/>; per-step velocity
+        /// is preserved.
         /// </summary>
         private DrumPatternData NormalizeGridPatternForPartIfNeeded(
             DrumPatternData src,
-            MusicTheory.MusicTheory.TimeSignature partTs)
+            MusicTheory.MusicTheory.TimeSignature partTs,
+            MeterFitMode mode = MeterFitMode.KeepBeats)
+        {
+            var fitted = FitPatternToMeter(src, partTs, mode);
+
+            if (LogEnabled && !ReferenceEquals(fitted, src) && fitted != null)
+            {
+                Debug.LogWarning(
+                    $"{LogTag} Normalized DrumPatternData to Part meter (GRID, {mode}): " +
+                    $"'{SafeName(src)}' beats/measure {src.beatsPerMeasure} -> {fitted.beatsPerMeasure} " +
+                    $"(subdiv={src.subdivisions}->{fitted.subdivisions}, meas={fitted.Measures}). " +
+                    $"Runtime clone='{SafeName(fitted)}'.");
+            }
+
+            return fitted;
+        }
+
+        /// <summary>
+        /// NORMALIZA-COMPAS-1: the fit itself, without logging. Public so the tests reach it
+        /// (the Runtime InternalsVisibleTo is not relied upon). Returns
+        /// <paramref name="src"/> when no adaptation is needed.
+        /// </summary>
+        public static DrumPatternData FitPatternToMeter(
+            DrumPatternData src,
+            MusicTheory.MusicTheory.TimeSignature partTs,
+            MeterFitMode mode = MeterFitMode.KeepBeats)
         {
             if (src == null) return null;
 
-            int dstBeats;
+            int dstBeats, dstUnit;
             try
             {
-                dstBeats = TimeSignatureProperties[partTs].BeatsPerMeasure;
+                var dstProps = TimeSignatureProperties[partTs];
+                dstBeats = dstProps.BeatsPerMeasure;
+                dstUnit = dstProps.BeatUnit;
             }
             catch
             {
@@ -428,19 +459,20 @@ namespace MidiGenPlay.Composition
             }
 
             int srcBeats = Mathf.Max(1, src.beatsPerMeasure);
-            int subdivisions = Mathf.Max(1, src.subdivisions);
+            int srcSubdivisions = Mathf.Max(1, src.subdivisions);
 
             // Fast path: already compatible in beats-per-measure.
             if (srcBeats == dstBeats)
                 return src;
 
+            // The pattern's own beat unit: its TimeSignature when it agrees with
+            // its beats per measure, else a quarter.
+            int srcUnit = 4;
+            if (TimeSignatureProperties.TryGetValue(src.TimeSignature, out var srcProps) &&
+                srcProps.BeatsPerMeasure == srcBeats)
+                srcUnit = srcProps.BeatUnit;
+
             int measures = Mathf.Max(1, src.Measures);
-
-            int srcStepsPerMeasure = srcBeats * subdivisions;
-            int dstStepsPerMeasure = dstBeats * subdivisions;
-
-            int srcTotalSteps = measures * srcStepsPerMeasure;
-            int dstTotalSteps = measures * dstStepsPerMeasure;
 
             // Build a runtime clone with the destination signature
             var clone = ScriptableObject.CreateInstance<DrumPatternData>();
@@ -449,11 +481,14 @@ namespace MidiGenPlay.Composition
             clone.TimeSignature = partTs;
             clone.Measures = measures;
             clone.beatsPerMeasure = dstBeats;
-            clone.subdivisions = subdivisions;
             clone.bpmMin = src.bpmMin; // PATRON-BPM-1: readback keeps the range
             clone.bpmMax = src.bpmMax;
 
             clone.lanes = new List<DrumPatternData.Lane>();
+
+            int dstSubdivisions = DrumMeterFit.DestinationSubdivisions(
+                srcSubdivisions, srcUnit, dstUnit, mode);
+            clone.subdivisions = dstSubdivisions;
 
             if (src.lanes != null)
             {
@@ -461,42 +496,28 @@ namespace MidiGenPlay.Composition
                 {
                     if (lane == null) continue;
 
+                    var srcSteps = lane.steps;
+                    int srcCount = srcSteps != null ? srcSteps.Count : 0;
+
+                    var map = DrumMeterFit.BuildMap(
+                        measures, srcBeats, srcSubdivisions, srcUnit, dstBeats, dstUnit, mode,
+                        i => i >= 0 && i < srcCount && srcSteps[i].active,
+                        out _);
+
                     var nl = new DrumPatternData.Lane
                     {
                         instrument = lane.instrument,
                         defaultVelocity = Mathf.Clamp(lane.defaultVelocity, 1, 127),
-                        steps = new List<DrumPatternData.StepState>(dstTotalSteps)
+                        steps = new List<DrumPatternData.StepState>(map.Length)
                     };
 
-                    // pre-fill with StepState.Off so we can index-assign
-                    for (int i = 0; i < dstTotalSteps; i++)
-                        nl.steps.Add(DrumPatternData.StepState.Off);
-
-                    var srcSteps = lane.steps;
-                    if (srcSteps != null && srcSteps.Count > 0)
+                    for (int d = 0; d < map.Length; d++)
                     {
-                        int max = Mathf.Min(srcSteps.Count, srcTotalSteps);
-
-                        for (int sAbs = 0; sAbs < max; sAbs++)
-                        {
-                            // Compile-fix: was bool check, now StepState.active
-                            if (!srcSteps[sAbs].active) continue;
-
-                            // Map within the measure by normalized bar time.
-                            int m = sAbs / srcStepsPerMeasure;
-                            int sIn = sAbs - m * srcStepsPerMeasure;
-
-                            double frac = (double)sIn / (double)srcStepsPerMeasure; // [0,1)
-                            int dstIn = Mathf.Clamp(
-                                Mathf.RoundToInt((float)(frac * dstStepsPerMeasure)),
-                                0,
-                                dstStepsPerMeasure - 1);
-
-                            int dstAbs = m * dstStepsPerMeasure + dstIn;
-                            if ((uint)dstAbs < (uint)dstTotalSteps)
-                                // Preserve per-step velocity during normalization
-                                nl.steps[dstAbs] = srcSteps[sAbs];
-                        }
+                        int sAbs = map[d];
+                        // Preserve per-step velocity during normalization
+                        nl.steps.Add(sAbs >= 0 && sAbs < srcCount && srcSteps[sAbs].active
+                            ? srcSteps[sAbs]
+                            : DrumPatternData.StepState.Off);
                     }
 
                     clone.lanes.Add(nl);
@@ -504,14 +525,6 @@ namespace MidiGenPlay.Composition
             }
 
             clone.EnsureSizes();
-
-            if (LogEnabled)
-            {
-                Debug.LogWarning(
-                    $"{LogTag} Normalized DrumPatternData to Part meter (GRID): " +
-                    $"'{SafeName(src)}' beats/measure {srcBeats} -> {dstBeats} " +
-                    $"(subdiv={subdivisions}, meas={measures}). Runtime clone='{SafeName(clone)}'.");
-            }
 
             return clone;
         }

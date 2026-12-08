@@ -1,0 +1,40 @@
+{
+    "id": "NORMALIZA-COMPAS-1",
+    "items": [
+        {
+            "n": 1,
+            "v": "✓",
+            "note": "Mucho mejor ahora B"
+        },
+        {
+            "n": 2,
+            "v": "✓",
+            "note": "Me cuesta contarlos. Cómo está difivido? Es como un 3 + 2? Solo me funciona si cuento hasta 5, lo que está bien jaja"
+        },
+        {
+            "n": 3,
+            "v": "✓",
+            "note": ""
+        },
+        {
+            "n": 4,
+            "v": "✓",
+            "note": "B se entiende mejor"
+        },
+        {
+            "n": 5,
+            "v": "✓",
+            "note": ""
+        },
+        {
+            "n": 6,
+            "v": "~",
+            "note": "Creo que choca un poco con el 6/8, suena más 3/4, PERO de todos modos funciona"
+        },
+        {
+            "n": 7,
+            "v": "✗",
+            "note": "No se entiende B, parece que el bombo agrega beats extras, por qué?"
+        }
+    ]
+}

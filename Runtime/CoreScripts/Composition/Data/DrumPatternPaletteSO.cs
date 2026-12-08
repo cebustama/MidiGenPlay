@@ -42,10 +42,10 @@ namespace MidiGenPlay.Composition
         public string paletteNotes;
 
         [Header("TS-aware Selection")]
-        [Tooltip("If enabled, a future TS-aware selector should prefer exact Time Signature " +
-                 "matches first (Tier A) before falling back. NOTE: PickRandomPattern does NOT " +
-                 "consume this flag in L5 — it is a hint for an external selector, mirroring the " +
-                 "chord palette's currently-inert toggle. Runtime consumption is a later decision (D-PAL.3).")]
+        [Tooltip("If enabled, PatternFinder.Pick draws only among the patterns whose Time " +
+                 "Signature matches the Part exactly (Tier A) and falls back to the scored " +
+                 "draw (Tier B) when there is none. If disabled, every pattern competes and an " +
+                 "exact match only weighs more. PickRandomPattern ignores this flag.")]
         public bool preferExactTimeSignatureMatches = true;
 
         [Header("Patterns")]

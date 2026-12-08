@@ -1,0 +1,78 @@
+{
+ "id": "NORMALIZA-COMPAS-1",
+ "title": "NORMALIZA-COMPAS-1 · a pattern from another meter keeps its beats",
+ "setup": [],
+ "before": [
+  "Unity recompilado sin errores con el paquete del 7-dic (NORMALIZA-COMPAS-1).",
+  "**Metrónomo encendido**: la pregunta de toda la hoja es si los golpes de B caen sobre el pulso.",
+  "A es siempre la carta de género tal cual (elige sola su paleta del compás): es la referencia, no lo que se juzga.",
+  "B fuerza con `pattern=` un patrón de otro compás. El «antes» de B es lo que oíste en la columna B de las pruebas 1–5 de `compases.json` (el 4 contra 5 estirado).",
+  "En cada columna, la línea «meter: … (forced)» confirma el compás.",
+  "Si el log saca «⚠ not understood» o «⚠ pattern … not found», anótalo en esa prueba."
+ ],
+ "tests": [
+  {
+   "n": 1,
+   "group": "Longer bar · the pattern starts again (N1)",
+   "title": "Rock 4/4 on 5/4",
+   "case": "A the card (Rock54) · B FF_Rock8c fitted",
+   "listen": "B es el patrón de 4/4 `FF_Rock8c` sobre una parte en 5/4. Hoy por la mañana lo oíste estirado (golpes entre pulsos). Ahora debe sonar **en el pulso**: bombo y caja en sus tiempos de siempre y, en el **tiempo 5, otra vez el bombo del 1**. Metrónomo encendido. ✓ = B cae en el pulso y se aguanta como 5/4. ~ = en pulso, pero el 5 repetido molesta. ✗ = B sigue fuera de pulso.",
+   "a": "clear\nbench seed=11 bpm=126 meter=5/4\ndrums card=c2_rock_routine\nchords card=starter_wormus_minor expr=PowerChord inst=Distortion_Guitar\nbass card=conito_root_line\n# normaliza · Rock 4/4 on 5/4 · A · carta",
+   "b": "clear\nbench seed=11 bpm=126 meter=5/4\ndrums card=c2_rock_routine pattern=FF_Rock8c\nchords card=starter_wormus_minor expr=PowerChord inst=Distortion_Guitar\nbass card=conito_root_line\n# normaliza · Rock 4/4 on 5/4 · B · FF_Rock8c ajustado"
+  },
+  {
+   "n": 2,
+   "group": "Longer bar · the pattern starts again (N1)",
+   "title": "Rock 4/4 on 5/4 · drums alone",
+   "case": "A the card · B FF_Rock8c fitted",
+   "listen": "Lo mismo que la 1, **solo batería**, para oír el tiempo 5 sin distracciones. ✓ = cinco tiempos claros en B.",
+   "a": "clear\nbench seed=11 bpm=126 meter=5/4\ndrums card=c2_rock_routine\n# normaliza · Rock 4/4 on 5/4 · drums alone · A · carta",
+   "b": "clear\nbench seed=11 bpm=126 meter=5/4\ndrums card=c2_rock_routine pattern=FF_Rock8c\n# normaliza · Rock 4/4 on 5/4 · drums alone · B · FF_Rock8c ajustado"
+  },
+  {
+   "n": 3,
+   "group": "Longer bar · the pattern starts again (N1)",
+   "title": "Funk 4/4 on 5/4 · drums alone",
+   "case": "A the card (Funk54) · B SP_Funk8c fitted",
+   "listen": "Un patrón con semicorcheas y síncopas. ✓ = en B las síncopas conservan su sitio y nada cae entre pulsos.",
+   "a": "clear\nbench seed=11 bpm=100 meter=5/4\ndrums card=c2_funk_pocket\n# normaliza · Funk 4/4 on 5/4 · drums alone · A · carta",
+   "b": "clear\nbench seed=11 bpm=100 meter=5/4\ndrums card=c2_funk_pocket pattern=SP_Funk8c\n# normaliza · Funk 4/4 on 5/4 · drums alone · B · SP_Funk8c ajustado"
+  },
+  {
+   "n": 4,
+   "group": "Longer bar · the pattern starts again (N1)",
+   "title": "Swing 4/4 on 5/4 · drums alone",
+   "case": "A the card (Jazz54) · B SP_Jazz8c fitted",
+   "listen": "Rejilla de tresillos. ✓ = el swing de B sigue siendo swing (no se vuelve recto ni se deforma).",
+   "a": "clear\nbench seed=11 bpm=132 meter=5/4\ndrums card=c2_swing_routine\n# normaliza · Swing 4/4 on 5/4 · drums alone · A · carta",
+   "b": "clear\nbench seed=11 bpm=132 meter=5/4\ndrums card=c2_swing_routine pattern=SP_Jazz8c\n# normaliza · Swing 4/4 on 5/4 · drums alone · B · SP_Jazz8c ajustado"
+  },
+  {
+   "n": 5,
+   "group": "Shorter bar · the pattern is cut (N2)",
+   "title": "Rock 4/4 on 3/4 · drums alone",
+   "case": "A the card (Rock34) · B FF_Rock8c fitted",
+   "listen": "B toca **los tres primeros tiempos** del patrón de 4/4 y vuelve a empezar: la caja del 4 desaparece. ✓ = B cae en el pulso y se oye un 3/4 (aunque más pobre que A). ✗ = fuera de pulso.",
+   "a": "clear\nbench seed=11 bpm=126 meter=3/4\ndrums card=c2_rock_routine\n# normaliza · Rock 4/4 on 3/4 · drums alone · A · carta",
+   "b": "clear\nbench seed=11 bpm=126 meter=3/4\ndrums card=c2_rock_routine pattern=FF_Rock8c\n# normaliza · Rock 4/4 on 3/4 · drums alone · B · FF_Rock8c ajustado"
+  },
+  {
+   "n": 6,
+   "group": "Another beat unit · real time (N3)",
+   "title": "Rock 4/4 on 6/8 · drums alone",
+   "case": "A the card (Rock68) · B FF_Rock8c fitted",
+   "listen": "En 6/8 una negra dura dos corcheas: B toca **las tres primeras negras** del patrón (bombo en la corchea 1, caja en la 3, bombo en la 5). Va a sonar a **3/4 dentro del 6/8** (una hemiola), a la velocidad de siempre, no acelerado. ✓ = en pulso y sin acelerarse. ~ = en pulso, pero choca con el 3+3. ✗ = fuera de pulso o acelerado.",
+   "a": "clear\nbench seed=11 bpm=126 meter=6/8\ndrums card=c2_rock_routine\n# normaliza · Rock 4/4 on 6/8 · drums alone · A · carta",
+   "b": "clear\nbench seed=11 bpm=126 meter=6/8\ndrums card=c2_rock_routine pattern=FF_Rock8c\n# normaliza · Rock 4/4 on 6/8 · drums alone · B · FF_Rock8c ajustado"
+  },
+  {
+   "n": 7,
+   "group": "Another beat unit · real time (N3)",
+   "title": "Rock 6/8 on 4/4 · drums alone",
+   "case": "A the card (Rock44) · B CS_RockBallad68 fitted",
+   "listen": "Al revés: un patrón de 6/8 sobre 4/4. Sus seis corcheas ocupan los tres primeros tiempos y el **cuarto tiempo vuelve a empezar** el patrón. ✓ = en pulso. ~ = en pulso pero raro. ✗ = fuera de pulso.",
+   "a": "clear\nbench seed=11 bpm=126 meter=4/4\ndrums card=c2_rock_routine\n# normaliza · Rock 6/8 on 4/4 · drums alone · A · carta",
+   "b": "clear\nbench seed=11 bpm=126 meter=4/4\ndrums card=c2_rock_routine pattern=CS_RockBallad68\n# normaliza · Rock 6/8 on 4/4 · drums alone · B · CS_RockBallad68 ajustado"
+  }
+ ]
+}
