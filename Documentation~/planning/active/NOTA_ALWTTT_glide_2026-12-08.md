@@ -5,7 +5,7 @@ Claudio desde Music Lab.
 
 **Estado (cierre del 2026-12-08):**
 
-- **Modo figura (MGP-MEL-GLIDE-1):** suite en verde y oído en el Banco de cartas (7 ✓, 1 ~, 1 ✗ de 9;
+- **Modo figura (MGP-MEL-GLIDE-1):** suite en verde y oído en el Banco de cartas (6 ✓, 2 ~, 1 ✗ de 9;
   `research/2026-12-08-glide-pruebas/`). Con commit.
 - **Solo del Finisher (1b):** `TrackParameters.MelodyGlide` en el motor y, en ALWTTT,
   `CardDefinition.finisherSoloGlide` y `finisherSoloInstrumentOptions`. Encendido en Psychic Waves (Sibi):

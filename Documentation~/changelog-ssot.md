@@ -18,7 +18,7 @@ From the «Here Comes the Sun» capture (the Moog ribbon line). Opt-in; off = by
   `MelodyTrackComposer.ApplyGlideFromFile` on the finished file, from its own notes, on the track's
   channel. For tracks with no card (ALWTTT injects the Finisher solo this way). Slurred glides nothing
   there (no slur marks).
-- **Verified:** suite green for 1 (Claudio, 2026-12-08); by ear in the ALWTTT Card Bench, 7 ✓ 1 ~ 1 ✗
+- **Verified:** suite green for 1 (Claudio, 2026-12-08); by ear in the ALWTTT Card Bench, 6 ✓ 2 ~ 1 ✗
   of 9 (`research/2026-12-08-glide-pruebas/`). 1b: compiled and tested in the game by Claudio the same
   day, on the Psychic Waves solo (ALWTTT `020f2b2`).
 - **Limits found by ear:** the glide is masked on slow-attack presets (Violin: barely audible even at
