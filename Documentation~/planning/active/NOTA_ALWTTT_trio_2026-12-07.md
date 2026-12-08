@@ -5,7 +5,7 @@ De la sesión MGP-TRIO-1 de MidiGenPlay (NORMALIZA-COMPAS-1, página de la reban
 COBERTURA-2 al recompilar.
 
 **Estado (2026-12-08):** suite EditMode en verde (Claudio) y commits hechos en MidiGenPlay, sin subir:
-`01123d7` (NORMALIZA-COMPAS-1) y `45107d4` (PARSER-M7-1). Los SSoT del paquete esperan el OK de Claudio.
+`01123d7` (NORMALIZA-COMPAS-1) y `45107d4` (PARSER-M7-1). Los SSoT del paquete ya están al día (`97c604b`).
 
 **De oído (2026-12-08, `research/2026-12-07-normaliza-compas/resultados-juego-2026-12-08.md`):** 4/4 sobre 5/4 y 3/4,
 ✓. 4/4 sobre 6/8 «suena más 3/4» (~) y 6/8 sobre 4/4 no se entiende (✗): entre compás simple y compuesto el patrón
