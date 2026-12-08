@@ -372,6 +372,11 @@ track list:
   (`GenContext.melodyCall`). Trade-off: that melody does not hear this bass's
   claims. Any other bass stays in 1b; with no echo the pass is empty.
   Composer side: Bass SSoT §3.11.
+- **Turn-fill post-pass** (MGP-BAND-CONNECTION-4, 2026-12-08;
+  `SongOrchestrator.ApplyTurnFill`, after PASS 1d and before the merge). Not a
+  compose pass: it rewrites drum fills that fall inside the bass's answer. Only
+  when the connection level's row asks for it, a melody leaves turns and a bass
+  answered; otherwise no drum byte changes. See «Slice 4» below.
 - **PASS 2 — `Harmony`.** Reads Melody via the guide-note cache; the cache's
   contract, including which melody is followed and what Harmony writes back,
   is §5.9.
@@ -410,8 +415,11 @@ maps 1..3 to the floors and `IsFloor()` tells them apart.
 **The level's echo is whole.** At `Echo`, and at `AtLeastEcho` when the card does
 not echo by itself, the answer block is forced to both bars and to play over the
 drum fill (`length = BothBars`, `fills = Play`): an echo cut by the fill does not
-read as an echo (heard in a gig, 2026-12-02). A card that echoes on its own
-(`ByCards`, or under a floor) keeps its own `length` and `fills`.
+read as an echo (heard in a gig, 2026-12-02). Since slice 4 it also keeps the
+card's style (`echoStyle = CardStyle`, Bass SSoT §3.11): a plain echo over a slap
+card and a flat voice went down instead of up (escalera 6, 2026-12-02). A card
+that echoes on its own (`ByCards`, or under a floor) keeps its own `length`,
+`fills` and `echoStyle`.
 
 It reaches `MelodyTurnsOf`, `ComposesInPass1c` / `1d`, `MelodyTrackComposer`
 (`MelodyCardConfigSO.ListenAt`) and `BassTrackComposer`
@@ -451,6 +459,46 @@ Rules (`AccentAt`, `BassFollowsPushAt`, `DrumMarksAt`):
 Heard in the Card Bench (CONEXION-R3, 6 of 6 ✓) and in a gig (PASS):
 `research/2026-12-02-conexion-pruebas/resultados-2026-12-02.md`.
 
+**Slice 4 (MGP-BAND-CONNECTION-4, 2026-12-08).** Three more fields per `Step`,
+none of them expressible in a card, so `ByCards` never sees them:
+
+| Field | Default table | What it does |
+| --- | --- | --- |
+| `turnFill` (`Card` / `CloseWithAnswer`) | step 3 = `CloseWithAnswer` | A drum fill that starts inside the bass's answer is rewritten to play the answer's rhythm on the snare, in crescendo (`DrumTurnFill`). With an echo that rhythm is the voice's. |
+| `answerPlaysFillBelowBpm` | step 2 = 90 | Below that tempo, an answer the LEVEL turned on plays under the fill instead of resting (`AnswerAt`). |
+| `unison` (`where` Off / PhraseEnd / EveryBar, `lead` Chords / Bass / Both, `phraseBars`) | Off at every step | Style data. In a unison bar the bass strikes exactly the chords' new hits (their claims, forced) instead of its own. |
+
+- **Turn fill.** The drums compose first and cannot know the answer, so the
+  rewrite is a post-pass over the drum track (every Rhythm track of the part),
+  4/4 only. The fill's window is its first stroke to the end of the bar of its
+  last. Kept: the kick, and every stroke the chords or the bass already claimed
+  (they composed hearing the first fill). Fewer than two answer notes inside the
+  fill (an answer that rests there) = the fill stays. The bass publishes
+  `GenContext.bassAnswerOnsets`. The accents already published are not
+  re-published: nobody composes after it except Harmony.
+- **Slow tempo.** `BandConnectionTable.AnswerAt(card, level, bpm, table)` =
+  `BassAnswerSettings.At` plus the rule. A block that the card rules (`ByCards`,
+  or a floor over a card that already answers) is returned as it is, same object;
+  `Pedal` is the card's style and stays.
+- **Unison.** `UnisonAt(card, level, table)`; null at `ByCards`, on a `Phrases` /
+  `Random` card (R6) and when the row is Off. The chords compose first, so the
+  unison is always "the bass copies the chords' claims"
+  (`AccentFollowPlanner.CopyClaimsInUnisonBars`); `lead` decides whose hits they
+  are: with `Bass` or `Both` the chords, in the unison bars, strike on the bass
+  row's lanes and budget (`HeardInUnisonBars`), an approximation of "the chords
+  copy the bass". A command is exact (the bass's own budget in that bar is
+  spent); a floor over a card that strikes keeps the card's hits and adds the
+  chords' (`UnisonKeepsOwnHits`). A unison bar without claims is left alone.
+  **Off in the default table:** on the ear page it was liked (disco: only the
+  phrase's last bar), but with the game's sounds it was not heard as a step
+  (CONEXION-R4 1–4: funk "no noto la diferencia", rock "me gusta más A"). A
+  style's table turns it on.
+- **Heard.** Card Bench battery CONEXION-R4 (8 tests: turn fill, echo style and
+  slow tempo ✓; unison ~) and a gig with floors 2 → 3 (PASS, on ALWTTT's
+  `cobertura-2b` deck, heard while the unison was still on at step 3): `research/2026-12-07-conexion-r4-pruebas/`.
+- **Tests.** `BandConnectionTableTests` sections 3–5. The parity "each step
+  sounds like the cards that say the same" still holds for the default table.
+
 **Host duty:** a host
 that sets a level other than `ByCards` must add it to the cache keys of the
 Melody, Bassline, Backing and Rhythm stems, and recompose a part whose level changed even when
@@ -459,6 +507,12 @@ its cards did not. ALWTTT does both since CONEXION-1 (2026-12-02; Backing and Rh
 the F5 override `conexion.nivel`; the hand → floor rule will land there), the
 stems carry `|cx:N`, and `CompositionSession` invalidates the stored loop when
 the level moved. The Card Bench always renders with its own column's level.
+Slice 4 adds to the duty: with `turnFill = CloseWithAnswer` and a melody that
+leaves turns, the Rhythm stem reads the bass (and what the bass reads) and the
+chords; a bass under a unison reads the chords' claims even when its card does
+not avoid them; and with `answerPlaysFillBelowBpm` the bass stem depends on the
+part's tempo. ALWTTT: `SongConfigBuilder.SliceFourSegment` (`|tf:`, `|un:`,
+`|tp:`). A host that sends its own table must also key the table.
 
 **Accent claims (MGP-COMP-ACCENT-1, D10).** A follower that strikes NEW hits
 on drum accents (Backing, Bassline) publishes the instants it took through the

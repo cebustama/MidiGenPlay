@@ -72,8 +72,9 @@ namespace MidiGenPlay.Composition
         /// <summary>
         /// MGP-BAND-CONNECTION-4 (R4-1): the unison as a punctual gesture. In a unison
         /// bar the bass strikes exactly the chords' new hits (their claims) instead of
-        /// its own. Style data: disco = PhraseEnd (ear page F, 2026-12-08), funk likes
-        /// lead = Bass (B), rock lead = Chords (D).
+        /// its own. Style data, off in the default table (in the Card Bench it was not
+        /// heard as a step). Heard so far: disco = PhraseEnd works either way; in funk,
+        /// lead = Chords was preferred to lead = Bass (CONEXION-R4 3 and 4).
         /// </summary>
         [Serializable]
         public class UnisonSettings
@@ -169,9 +170,11 @@ namespace MidiGenPlay.Composition
                         crash = HarmonicRhythmMarkSettings.Crash.EveryChange,
                         openHatPrep = true, setupSnare = true, leadIn = true,
                     },
-                    // slice 4: the unison closes each phrase (the bass copies the
-                    // chords), and a fill inside the answer plays the answer's rhythm.
-                    unison = new UnisonSettings { where = UnisonWhere.PhraseEnd, lead = UnisonLead.Chords },
+                    // slice 4: a fill inside the answer plays the answer's rhythm.
+                    // The unison stays OFF in the default table: with the game's sounds
+                    // it was not heard as a step (CONEXION-R4, 2026-12-08: funk "no noto
+                    // la diferencia", rock "me gusta más A"). It is style data: a style's
+                    // table turns it on (disco = PhraseEnd).
                     turnFill = TurnFill.CloseWithAnswer,
                 },
             };

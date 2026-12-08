@@ -70,6 +70,28 @@
 
 ## Just completed
 
+- **CONEXION-1, slice 4: the fill in the turn, the echo's style, slow tempo and the unison as
+  style data (MGP-BAND-CONNECTION-4), 2026-12-08.**
+  - **What.** `BandConnectionTable.Step` gains `turnFill`, `answerPlaysFillBelowBpm` and
+    `unison` (`TurnFillAt`, `AnswerAt`, `UnisonAt`). Step 3: a drum fill inside the bass's
+    answer plays the answer's rhythm (`DrumTurnFill`, a post-pass of the orchestrator). Step 2:
+    below 90 BPM the level's answer does not rest in the fill. The level's echo keeps the card's
+    style (`BassAnswerSettings.echoStyle`: slap, and the arch on a flat voice). The unison
+    (the bass copies the chords' hits in chosen bars) exists but is off in the default table.
+    `ByCards` is byte-identical; a floor never takes a hit from a card. The conditioned echo
+    (D6) is dropped.
+  - **Verification.** The suite has NOT been reported green in Unity with these changes.
+    Outside Unity (dotnet): the package, its tests and ALWTTT compile, and the 14 pure tests of
+    `BandConnectionTableTests` pass; the orchestrator tests need Unity.
+  - **Listening.** Card Bench battery CONEXION-R4: 5 ✓, 3 ~ (the three ~ are the unison, hence
+    off by default). Gig with floors 2 → 3: PASS (Claudio, 2026-12-08).
+  - **Host (ALWTTT).** Card Bench keys `bench uni= unidir= turnfill= slow=`; stem keys `|tf:`,
+    `|un:`, `|tp:` (`SongConfigBuilder.SliceFourSegment`).
+  - **Where.** Orchestration §5.7 «Slice 4»; Bass SSoT §3.11–3.12;
+    `research/2026-12-07-conexion-r4-pruebas/`.
+  - **Next.** Slice 5 (the game: from the hand to the level, in ALWTTT). The unison waits for
+    style tables (ALWTTT ESTILOS-Y-GUSTOS).
+
 - **Melody glide (MGP-MEL-GLIDE-1 and 1b), 2026-12-08.** Opt-in ramped pitch bend: a melody note
   starts bent toward the previous pitch and slides to its own. `PitchBendWriter.RampGesture` /
   `ApplyGestures`, `MelodyGlideSettings` + `MelodyGlidePlanner`, `MelodyCardConfigSO.glide` (figure
@@ -122,8 +144,7 @@
   - **By ear.** `CONEXION-R3`: the ladder 6 of 6 ok in Funk and Rock; level 1 stays "one new
     hit per bar" (A). In a gig: PASS. B and C are kept as material for crossing connection
     with protagonism.
-  - **Next:** slice 4 (exact unison, drum fill in the turn, conditioned echo),
-    `planning/active/ARRANQUE_conexion_rebanada4.md`.
+  - **Next:** slice 4 — done on 2026-12-08 (entry above).
 - **CONEXION-1, slices 1 and 2: connection floors and the ladder for the whole band
   (MGP-BAND-CONNECTION-2), 2026-12-02.** Suite green (Claudio) before the last two changes
   below; heard in the Card Bench and in a real gig.

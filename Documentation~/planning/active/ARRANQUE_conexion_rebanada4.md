@@ -1,4 +1,4 @@
-# ARRANQUE · CONEXION-1, rebanada 4: lo que el motor aún no sabe hacer
+# ARRANQUE · CONEXION-1, rebanada 4: lo que el motor aún no sabe hacer (HECHA el 2026-12-08)
 
 Planificación, no autoridad. Escrito el 2026-12-03 al cerrar la rebanada 3. Sesión entre proyectos (MidiGenPlay + ALWTTT), con el peso en el paquete.
 
@@ -38,7 +38,8 @@ Paso 1 hecho en la sesión MGP-TRIO-1, sin código del motor: **https://claude.a
 - **Decididas R4-1 a R4-4** (Claudio): tabla en `research/2026-12-07-conexion-r4-pruebas/README.md`, «Segunda fase». El eco condicionado (D6) **se descarta**: el ✗ de la escalera 6 era el nivel pisando el estilo de la carta (slap), no el eco.
 - **Motor escrito** (MGP-BAND-CONNECTION-4): `BandConnectionTable` (filas `unison`, `turnFill`, `answerPlaysFillBelowBpm`; `UnisonAt`, `TurnFillAt`, `AnswerAt`), `AccentFollowPlanner.CopyClaimsInUnisonBars` / `HeardInUnisonBars`, `BassAnswerSettings.echoStyle` y `BassAnswerPlanner.EchoContour`, `BassTrackComposer.SlapTheEcho`, `DrumTurnFill` y `SongOrchestrator.ApplyTurnFill`. Tests al final de `BandConnectionTableTests`.
 - **ALWTTT:** claves `uni`, `unidir`, `turnfill`, `slow` en el Banco y `SliceFourSegment` en las claves de caché (`|tf:`, `|un:`, `|tp:`).
-- **Falta:** la suite en Unity, la batería `juego-r4.json` (8 pruebas), un gig con F5 y, con OK, los docs (Orquestación §5.7, bajo §3.11, `CURRENT_STATE`).
+- **Oído (2026-12-08):** batería `CONEXION-R4` 5 ✓, 3 ~ (`research/2026-12-07-conexion-r4-pruebas/resultados-juego-2026-12-08.md`) y gig Piso 2 → 3 PASS con el mazo `cobertura-2b`. Los tres ~ son el unísono: **queda apagado en la tabla por defecto**, como dato de estilo. Docs aplicados con OK de Claudio.
+- **Falta:** confirmar la suite en Unity. Después, la rebanada 5 (el juego).
 - **Límites conocidos:** el unísono mandado por el bajo es una aproximación (los acordes golpean en el carril del bajo, no leen sus notas); acordes y voz oyeron el fill original, y el fill reescrito conserva los golpes que ya contestaron; ALWTTT aún no manda tabla por género (ESTILOS-Y-GUSTOS).
 
 ## Lo que ya está (rebanadas 1–3)

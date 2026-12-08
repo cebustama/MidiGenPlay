@@ -1,5 +1,29 @@
 # changelog-ssot
 
+## 2026-12-08 — CONEXION-1 slice 4: turn fill, echo style, slow tempo, unison as style data (MGP-BAND-CONNECTION-4)
+
+Decisions R4-1 to R4-4 (Claudio, 2026-12-08), after the ear page of 2026-12-07.
+
+- **`BandConnectionTable.Step`:** `turnFill` (step 3 = `CloseWithAnswer`),
+  `answerPlaysFillBelowBpm` (step 2 = 90) and `unison` (Off at every step of the default table).
+  Resolvers `TurnFillAt`, `AnswerAt`, `UnisonAt`, `UnisonKeepsOwnHits`, `BassRowAt`.
+- **Turn fill.** `DrumTurnFill` + `SongOrchestrator.ApplyTurnFill`, a post-pass after PASS 1d
+  on both entry points; `GenContext.bassAnswerOnsets`.
+- **Echo style.** `BassAnswerSettings.echoStyle` (Plain default), `BassAnswerPlanner.EchoContour`
+  (Voice default), `BassTrackComposer.SlapTheEcho`. The level's echo is CardStyle.
+- **Unison.** `AccentFollowPlanner.CopyClaimsInUnisonBars` and `HeardInUnisonBars`, read by
+  `BassTrackComposer` and `ChordTrackComposer`. Off by default after the Card Bench battery.
+- **Dropped:** the conditioned echo (D6). The ✗ of escalera 6 was the level overriding the
+  card's style, not the echo.
+- **Docs:** Orchestration §5.7 (post-pass bullet, «Slice 4», host duty), Bass SSoT §3.11
+  (echo style, connection level, consumer) and §3.12, `CURRENT_STATE.md`.
+- **Tests changed by design:** `EachStep_SoundsLikeTheCardsThatSayTheSame` and
+  `AFloor_OverCardsAlreadyAtStepThree_ChangesNoByte` (the latter also checks the default
+  table below step 3); `Connection_EachLevelSoundsLikeTheCardsThatSayTheSame` adds
+  `echoStyle = CardStyle` to the hand-set card.
+- **Verified:** compiled and 14 pure tests run with dotnet outside Unity; by ear CONEXION-R4
+  5 ✓ 3 ~ and a gig PASS. The EditMode suite in Unity has not been reported.
+
 ## 2026-12-08 — Melody glide: ramped pitch bend (MGP-MEL-GLIDE-1, 1b)
 
 From the «Here Comes the Sun» capture (the Moog ribbon line). Opt-in; off = byte-identical.

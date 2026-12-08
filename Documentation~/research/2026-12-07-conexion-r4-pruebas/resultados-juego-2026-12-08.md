@@ -20,4 +20,8 @@ CONEXION-R4
 
 - **R4-2 (fill del turno), R4-3 (eco con estilo) y R4-4 (tempo lento): confirmados** (5–8 ✓). La escalera 6, que fue ✗ el 2-dic, ahora «sí sube»: el fallo era el nivel pisando el estilo de la carta.
 - **R4-1 (unísono): no se confirma como peldaño por defecto.** En funk no se nota (1), en rock gusta más sin él (2), y en disco «ambos suenan bien» (3), sin preferencia. Entre las dos direcciones, en funk gana que manden los acordes (4), al revés que en la página (caso B). El unísono con los sonidos del juego no reproduce lo que gustó en la página.
-- Pendiente de decidir: si el unísono se queda en la fila del nivel 3 o pasa a ser solo un dato de estilo (apagado por defecto).
+- **Decidido (Claudio, 2026-12-08):** el unísono sale de la fila del nivel 3 y queda como dato de estilo, apagado en la tabla por defecto.
+
+## Gig (2026-12-08)
+
+Mazo fijo `cobertura-2b` (el que estaba en `GigDevSettings`), semilla fijada 655931081, F5 Piso 2 → 3, sobre el paquete `3aefd38` (**todavía con el unísono encendido en el nivel 3**; se apagó después, sin volver a oír el gig). Claudio: «Está genial, prueba 100 % exitosa».

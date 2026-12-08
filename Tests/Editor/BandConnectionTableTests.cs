@@ -19,9 +19,9 @@
 //   4. Planners (pure): the bass copies the chords' claims in the unison bars; the
 //      echo's default contour is V7x's, a flat call draws the arch; the rewritten
 //      fill plays the answer's rhythm and keeps the kick and the claimed strokes.
-//   5. Orchestrator: step 3 = the cards that say the same PLUS the unison (not
-//      expressible in cards); the unison moves only the bass, only in the phrase's
-//      last bar, and there the bass strikes where the chords do; deterministic.
+//   5. Orchestrator: the unison is style data, off in the default table; a table
+//      that turns it on moves only the bass, only in the phrase's last bar, and
+//      there the bass strikes where the chords do; deterministic.
 
 using System.Collections.Generic;
 using System.Linq;
@@ -418,23 +418,24 @@ public class BandConnectionTableTests
     }
 
     [Test]
-    public void Unison_ByCardsHasNone_StepThreeClosesThePhrase_StyleCardsAreNeverTouched()
+    public void Unison_IsStyleData_OffByDefault_AStylesTableTurnsItOn_StyleCardsAreNeverTouched()
     {
         var plain = new AccentFollowSettings();
-        Assert.That(T.UnisonAt(plain, BandConnection.ByCards), Is.Null);
-        foreach (var l in new[] { BandConnection.Independent, BandConnection.Listening, BandConnection.Conversation,
-                                  BandConnection.AtLeastListening, BandConnection.AtLeastConversation })
+        // the default table has no unison at any level (CONEXION-R4, 2026-12-08)
+        foreach (var l in Commands.Concat(Floors).Concat(new[] { BandConnection.ByCards }))
             Assert.That(T.UnisonAt(plain, l), Is.Null, l.ToString());
+        var style = WithUnison(T.UnisonWhere.PhraseEnd, T.UnisonLead.Chords);
+        Assert.That(T.UnisonAt(plain, BandConnection.ByCards, style), Is.Null, "ByCards never sees it");
+        Assert.That(T.UnisonAt(plain, BandConnection.Conversation, style), Is.Null, "only the step that has it");
         foreach (var l in new[] { BandConnection.Echo, BandConnection.AtLeastEcho })
         {
-            var u = T.UnisonAt(plain, l);
+            var u = T.UnisonAt(plain, l, style);
             Assert.That(u, Is.Not.Null, l.ToString());
             Assert.That((u.where, u.lead, u.phraseBars), Is.EqualTo((T.UnisonWhere.PhraseEnd, T.UnisonLead.Chords, 4)));
-            Assert.That(T.UnisonAt(null, l), Is.Not.Null, "a missing card takes the row");
+            Assert.That(T.UnisonAt(null, l, style), Is.Not.Null, "a missing card takes the row");
         }
         foreach (var mode in new[] { AccentFollowMode.Phrases, AccentFollowMode.Random })
-            Assert.That(T.UnisonAt(new AccentFollowSettings { mode = mode }, BandConnection.Echo), Is.Null, mode.ToString());
-        Assert.That(T.UnisonAt(plain, BandConnection.Echo, NoUnison()), Is.Null, "a table without unison rules");
+            Assert.That(T.UnisonAt(new AccentFollowSettings { mode = mode }, BandConnection.Echo, style), Is.Null, mode.ToString());
 
         var end = new T.UnisonSettings { where = T.UnisonWhere.PhraseEnd };
         Assert.That(Enumerable.Range(0, 8).Where(end.IsUnisonBar), Is.EqualTo(new[] { 3, 7 }));
@@ -680,7 +681,9 @@ public class BandConnectionTableTests
     [Test]
     public void Unison_MovesOnlyTheBass_OnlyInThePhrasesLastBar_AndThereItStrikesWithTheChords()
     {
-        var with = Render(BandConnection.Echo, Plain());
+        var with = Render(BandConnection.Echo, Plain(), WithUnison(T.UnisonWhere.PhraseEnd, T.UnisonLead.Chords));
+        Assert.That(Sig(Render(BandConnection.Echo, Plain())), Is.EqualTo(Sig(Render(BandConnection.Echo, Plain(), NoUnison()))),
+            "the default table has no unison");
         var without = Render(BandConnection.Echo, Plain(), NoUnison());
         Assert.That(Stem(with, "keys", TrackRole.Backing), Is.EqualTo(Stem(without, "keys", TrackRole.Backing)),
             "led by the chords: the chords do not move");
@@ -707,7 +710,7 @@ public class BandConnectionTableTests
     [Test]
     public void Unison_LedByTheBass_MovesTheChordsToo_AndEveryBarIsAnotherSong()
     {
-        string chordsLed = Sig(Render(BandConnection.Echo, Plain()));
+        string chordsLed = Sig(Render(BandConnection.Echo, Plain(), WithUnison(T.UnisonWhere.PhraseEnd, T.UnisonLead.Chords)));
         string bassLed = Sig(Render(BandConnection.Echo, Plain(), WithUnison(T.UnisonWhere.PhraseEnd, T.UnisonLead.Bass)));
         string both = Sig(Render(BandConnection.Echo, Plain(), WithUnison(T.UnisonWhere.PhraseEnd, T.UnisonLead.Both)));
         string everyBar = Sig(Render(BandConnection.Echo, Plain(), WithUnison(T.UnisonWhere.EveryBar, T.UnisonLead.Chords)));
@@ -727,7 +730,7 @@ public class BandConnectionTableTests
         Assert.That(Sig(Render(BandConnection.ByCards, Plain(), loud)), Is.EqualTo(Sig(Render(BandConnection.ByCards, Plain()))));
         // a floor over cards that already strike: every onset of the card's bass is still there
         var card = Onsets(Render(BandConnection.ByCards, ByHand(3)), "bassist", TrackRole.Bassline).Select(n => n.beat).Distinct().ToList();
-        var floor = Onsets(Render(BandConnection.AtLeastEcho, ByHand(3)), "bassist", TrackRole.Bassline).Select(n => n.beat).Distinct().ToList();
+        var floor = Onsets(Render(BandConnection.AtLeastEcho, ByHand(3), WithUnison(T.UnisonWhere.PhraseEnd, T.UnisonLead.Chords)), "bassist", TrackRole.Bassline).Select(n => n.beat).Distinct().ToList();
         foreach (double b in card) Assert.That(floor, Does.Contain(b), $"the floor keeps the card's hit at beat {b}");
         Assert.That(floor.Count, Is.GreaterThanOrEqualTo(card.Count));
     }

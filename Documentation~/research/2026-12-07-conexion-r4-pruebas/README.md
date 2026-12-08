@@ -51,7 +51,7 @@ Con el motor hecho (MGP-BAND-CONNECTION-4). Decisiones tomadas por Claudio el 20
 
 | Decisión | Qué quedó |
 | --- | --- |
-| R4-1 · unísono | Un gesto puntual: en el **último compás de cada frase** el bajo golpea exactamente donde golpean los acordes. De quién son los golpes es un dato de la fila (`Chords`, `Bass`, `Both`); por defecto, de los acordes. Datos de estilo oídos: disco = solo el último compás (F); funk = manda el bajo (B); rock = mandan los acordes (D). |
+| R4-1 · unísono | Un gesto puntual: en el **último compás de cada frase** el bajo golpea exactamente donde golpean los acordes. De quién son los golpes es un dato de la fila (`Chords`, `Bass`, `Both`). **Tras la batería del Banco (1–4 en ~) queda apagado en la tabla por defecto**, como dato de estilo. Datos de estilo oídos: disco = solo el último compás (F); funk = manda el bajo (B); rock = mandan los acordes (D). |
 | R4-2 · la batería y el turno | Pase posterior: compuesto el bajo, el fill que cae dentro de la respuesta se reescribe con el ritmo de la respuesta (J; con eco es el ritmo de la voz, M). Solo en el nivel 3. |
 | R4-3 · el eco | **No se condiciona.** El ✗ de la escalera 6 no medía el eco contra el arco sino contra frases de funk en slap a 127: el nivel 3 le quitaba al bajo el estilo de su carta. Ahora el eco del nivel conserva el estilo: slap si la carta lo lleva, y el arco sobre el ritmo de la voz cuando la voz cambia de nota menos del 50 % de las veces (T). |
 | R4-4 · tempo lento | Umbral de BPM en la fila: por debajo de 90, la respuesta que enciende el nivel 2 no calla en el fill. En el nivel 3 ya sonaba entera desde el 2-dic. |

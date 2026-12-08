@@ -1,0 +1,45 @@
+{
+    "id": "CONEXION-R4",
+    "items": [
+        {
+            "n": 1,
+            "v": "~",
+            "note": "La verdad, no noto la diferencia"
+        },
+        {
+            "n": 2,
+            "v": "~",
+            "note": "Me gusta más A"
+        },
+        {
+            "n": 3,
+            "v": "✓",
+            "note": "AMbos suenan bien"
+        },
+        {
+            "n": 4,
+            "v": "~",
+            "note": "Prefiero A"
+        },
+        {
+            "n": 5,
+            "v": "✓",
+            "note": "Muy bien, me gusta"
+        },
+        {
+            "n": 6,
+            "v": "✓",
+            "note": "Ambas muy bien"
+        },
+        {
+            "n": 7,
+            "v": "✓",
+            "note": "Me gusta, yo creo que si sube"
+        },
+        {
+            "n": 8,
+            "v": "✓",
+            "note": "Me gusta, está muy bien"
+        }
+    ]
+}

@@ -1370,21 +1370,34 @@ in the bars where the voice is silent: bars 3–4 of every 4-bar phrase, 4/4 onl
   (`GenContext.melodyCall`), so that bass composes in PASS 1d, after the melody (Orchestration
   §5.7). With no call it falls back to the arch. On a palette card, one variant with Echo is
   enough to move the bass to 1d.
+- **Echo style** (MGP-BAND-CONNECTION-4, 2026-12-08). `echoStyle` Plain (default, the echo
+  above, byte-identical) / CardStyle. CardStyle keeps the card's style: when the call is flat
+  (it changes note in fewer than half of its steps, `BassAnswerPlanner.FlatCallChangeRate`;
+  the Grito 33 %, the Balada 88 %) the bass draws the arch (root, 3rd, 5th, octave and back,
+  restarting each bar, closing on the root) on the voice's rhythm (`EchoContour.Auto`); and a
+  card whose `phraseTechnique` is Slap plays the echo through `RealizeSlapPhrase`
+  (`BassTrackComposer.SlapTheEcho`: the first note of each bar opens a phrase, a note an
+  octave or more above its chord's root is a pop). The connection level's echo is always
+  CardStyle.
 - **How it is applied.** `BassTrackComposer` builds the card's notes as before and then replaces
   the notes of the window; bars 1–2 are the card's, untouched. Root in the octave each chord
   drew, instrument floor and ceiling respected, no new rng draw. The answer follows the
   harmonic-rhythm push (§3.10): its first note lands where the chord sounds.
 - **Connection level.** `PartConfig.Connection` (Orchestration §5.7) can force the block:
   Conversation = On with the card's phrase (Echo becomes Arch), Echo = On with a whole Echo
-  (both bars, playing over the fill) (`BassAnswerSettings.At`). The floors `AtLeastConversation`
+  (both bars, playing over the fill, in the card's style) (`BassAnswerSettings.At`). In a
+  slow song (below the step's `answerPlaysFillBelowBpm`, 90 at step 2) an answer the level
+  turned on plays under the fill instead of resting (`BandConnectionTable.AnswerAt`). The
+  answer's onsets are published (`GenContext.bassAnswerOnsets`) for the drums' turn fill. The floors `AtLeastConversation`
   and `AtLeastEcho` only add: a block that is already On (or already echoes) is returned as it
   is. The card asset is never written.
 - **Guarantees** (`BassAnswerTests`, 16): no melody with turns = byte-identical whatever the
   block says; turns with the block Off = byte-identical; bars 1–2 intact; deterministic; pedal,
   split octave and echo behave as above; each connection level renders like the cards that say
   the same.
-- **Consumer (ALWTTT).** Bass stem key `|mt:1|mtr:` when it answers and `|mte:` when it echoes;
-  Card Bench recipe `bass ans.<field>=<value>`.
+- **Consumer (ALWTTT).** Bass stem key `|mt:1|mtr:` when it answers and `|mte:` when it echoes
+  (`|tp:` with the slow-tempo rule, `|un:` under a unison); Card Bench recipe
+  `bass ans.<field>=<value>` (`ans.echoStyle=Plain|CardStyle`).
 - **Verdict.** Ear page 17 ✓ 3 ~ 1 ✗ and 6 ✓ 1 ~; in-game battery 20 ✓ 2 ~ 5 ✗, every bass
   case ✓ (`research/2026-12-01-v7x-pruebas/resultados-juego-2026-12-01.md`).
 
@@ -1397,6 +1410,11 @@ when the block comes from the level, and `BassFollowsPushAt` ORs
 the kick, ≤ 1 new hit per bar; 2 = ≤ 4; 3 = kick + toms, entry and close. `ByCards` is
 byte-identical; `Phrases`, `Random` and `SlapPocket` are never touched. Tests that pin
 only voice and bass (`BassAnswerTests`) give the part a neutral table.
+
+Slice 4 (MGP-BAND-CONNECTION-4, 2026-12-08): when the step's row has a unison (off in the
+default table; style data), in the unison bars the bass strikes the chords' claims as forced
+hits and its own budget for that bar is spent — unless the level is a floor and the card
+strikes by itself, which keeps its hits. Orchestration §5.7 «Slice 4».
 
 ## 4. MIDI plumbing
 
