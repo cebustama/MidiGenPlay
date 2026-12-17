@@ -2,6 +2,41 @@
 
 Research, no autoridad. Entradas de `/capturar` cuyo destino principal es MidiGenPlay.
 
+## 2026-12-17 · Modos relativos: siete notas, otra casa
+
+- **Tipo y origen:** video de David Bennett, «Songs that use Relative Modes» (18:14, 6-dic-2026, https://youtu.be/HlpLNrYevwg). Capturado con `/capturar -full`. Subtítulos en español leídos enteros.
+- **Wrapped:** «Siete notas, otra casa», con teclado que suena, https://claude.ai/artifact/RWumE4h7DWKeaXXB4EDGkg (fuente: [`2026-12-17_modos_relativos_wrapped.html`](2026-12-17_modos_relativos_wrapped.html)).
+- **Qué es:** las canciones pueden cambiar de tónica entre secciones sin cambiar de notas, y no solo entre mayor y su relativa menor.
+- **En sencillo:**
+  - La relativa menor es una de seis opciones (1:34). La mixolidia es la otra más usada: Elton John, Enya, Duran Duran, Guns N' Roses (2:02–5:17).
+  - «Let It Go»: fa menor → mi♭ mixolidio → la♭ mayor, tres colores de oscuro a brillante (5:24).
+  - Dórica: «Let's Dance», con dudas por un sol♭ ajeno (7:00).
+  - Lo que fija la casa nueva, según él: su dominante mayor (10:21) y cambiar en la frontera entre secciones (12:43).
+  - Relativo (mismas notas, otra tónica) no es paralelo (misma tónica, otras notas) (15:55).
+- **Contraste con el campo (estado a 2026-12-17):**
+  - ✅ con matiz: mayor ↔ relativa menor, el más común ([Doll, 2011](https://www.mtosmt.org/issues/mto.11.17.3/mto.11.17.3.doll.html), solo para el coro que «se abre»). Sin recuento de todos los pares.
+  - ⚖️ «No hallé relativas lidias, frigias ni locrias»: candidato lidio, «Man on the Moon» ([Hooktheory](https://www.hooktheory.com/theorytab/view/rem/man-on-the-moon), colaborativo).
+  - ⚖️ La dominante «siempre mayor» es consejo, no regla: el IV precede al I más que el V (39,6 % frente a 26,9 %, [de Clercq y Temperley, 2011](https://rockcorpus.midside.com/2011_paper/declercq_temperley_2011.pdf)); en cierres de sección gana V–I ([Temperley, 2011](https://www.mtosmt.org/issues/mto.11.17.1/mto.11.17.1.temperley.php)).
+  - ✅ como hábito: el cambio en la frontera ([Hanenberg, 2016](https://mtosmt.org/issues/mto.16.22.2/mto.16.22.2.hanenberg.html)).
+  - Ejemplos: siete de ocho coinciden con Hooktheory; «Little by Little» no se confirma.
+  - **Lo nuevo:** [S-KEY (2025)](https://arxiv.org/abs/2501.12907) corrige un detector que confundía tonalidades relativas.
+  - **Veredicto:** buen mapa práctico; no repetir el «siempre».
+- **Consulta cruzada (código, 2026-12-17):**
+  - Tónica y modo, por parte (`Data/SongConfig.cs:35-36`); siete modos en orden de rotación (`MusicTheory.Tonality.cs:10-20`).
+  - ALWTTT cambia el modo sin mover la tónica (`TonalityEffect`, paralelo) o la tónica sin cambiar el modo (`ModulationEffect`, transposición): `SongCompositionUI.cs:1752-1836`. **El relativo, que mueve los dos, no existe.**
+  - `ModulationPlanner.cs:115-188` calcula la dominante del destino y los pivotes; solo lo llaman sus tests.
+  - Ninguna de 253 canciones medidas tiene más de una parte (`ALWTTT25/Docs/reference/musica-wrapped/informe.md:154`).
+  - **Music Lab:** ningún caso relativo fuera de mayor/menor. El mejor propio es *My Funny Valentine* (do menor → mi♭ mayor, con si♭ 7 en la frontera). Corrige al video: fuera del modo mayor, la dominante mete notas ajenas.
+- 💡 **Uso posible aquí (✦ IA):**
+  1. Oírlo sin código, en el panel de desarrollo: do jónico → sol mixolidio, la eólico, re dórico, con la progresión fijada.
+  2. `RelativeMode` en `ModulationEffect`: tónica = nota del grado; modo = `(modo + grado) % 7`. No combinar con fondos que adoptan modo.
+  3. La dominante de aviso, dentro de «Transiciones entre pistas» (`Sesiones_MidiGenPlay.md:101`).
+- **Te cuestiono (✦ IA):** el recurso vive en la frontera entre secciones y las canciones tienen una sola. Es además el cambio más sutil: puede no notarse en un gig. Primero el oído.
+- **Conecta con:** ALWTTT (`Docs/reference/ideas/2026-11-12_narrador_musical.md:27`, puente); Music Lab (`recursos-armonicos.md`, «Cierre en el relativo mayor»).
+- **Fotogramas:** 19 en `_bandeja/capturas/2026-12-17-modos-relativos/`; dos propuestos (9:24 y 9:42), sin pasar. Faltan en el wrapped, por permiso de carpeta.
+- **Para profundizar:** Capuzzo, «Sectional Tonality and Sectional Centricity in Rock Music» (2009, solo visto citado); [de Clercq (2021)](https://mtosmt.org/ojs/index.php/mto/article/view/759/173).
+- **Estado:** semilla.
+
 ## 2026-12-06 · Batería MIDI que suena real: velocidad por vuelta y energía por timbres
 
 - **Tipo y origen:** video de You Suck at Producing, «Writing MIDI Drums that sound REAL (Jazz, Rock, Funk) | You Suck at Drums #6» (10:56, 29-jul-2021, https://youtu.be/ZdYDlzXym7Q). Capturado con `/capturar` (sin wrapped). Es una parodia (un falso profesor de jazz) con una receta de principiante debajo.

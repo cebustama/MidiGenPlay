@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Siete notas, otra casa</title>
+<meta name="claude:search" content="Baraja de tarjetas sobre los modos relativos en canciones: las mismas siete notas con otra tónica. Incluye un teclado que suena para comparar seis tónicas, con y sin acorde dominante, ejemplos de canciones, contraste con estudios de teoría musical, galería de fotogramas y una propuesta para un generador de música. Fondo amarillo, tarjetas blancas.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;700;800&family=Barlow:ital,wght@0,400;0,500;0,600;1,400&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f7cf3c,#2a2410);--card:light-dark(#fffefa,#1b1a17);--ink:light-dark(#1d1a12,#f4efe1);--mut:light-dark(#5d5646,#b9b09a);--line:light-dark(#d9d0b6,#454031);--ac:light-dark(#5a22c9,#c0a3ff);--acink:light-dark(#fff,#1b1030);--hot:light-dark(#c8321a,#ff8f75);--soft:light-dark(#f3ecd6,#29261e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Barlow,"Segoe UI",sans-serif;overflow-x:clip}
+.wrap{max-width:920px;margin:auto;padding:18px 16px 28px}
+.bar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:12px;font-size:14.5px}
+.bar p{flex:1 1 240px;margin:0}.bar a{color:inherit}
+button{font:600 16px Barlow,"Segoe UI",sans-serif;min-height:44px;border:2px solid var(--ink);background:var(--card);color:var(--ink);border-radius:8px;padding:6px 16px;cursor:pointer}
+button:disabled{opacity:.4}:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+#n{font-variant-numeric:tabular-nums;font-weight:600;min-width:58px;text-align:center}
+#deck{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;align-items:flex-start;scrollbar-width:thin}
+section{flex:0 0 100%;scroll-snap-align:start;background:var(--card);border-radius:12px;padding:clamp(18px,4vw,36px)}
+h1,h2,h3{font-family:"Barlow Semi Condensed","Arial Narrow",sans-serif;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(38px,8vw,52px);font-weight:800}h2{font-size:clamp(30px,6vw,42px);font-weight:800}
+h3{font-size:20px;font-weight:700;margin-bottom:8px}
+section>*{margin:0 0 14px}section>:last-child{margin-bottom:0}
+p,ul{max-width:66ch}.lead{font-size:1.13em}.min,.note{color:var(--mut);font-size:14.5px}.min{font-weight:600}
+ul{padding-left:1.1em}li{margin-bottom:7px}
+.yours{background:var(--soft);border-radius:10px;padding:16px 18px}.yours p{margin:0 0 8px}.yours :last-child{margin-bottom:0}
+.t{font-weight:600;font-size:13.5px;border-radius:4px;padding:1px 7px;margin-right:5px;white-space:nowrap;background:var(--ink);color:var(--card)}
+.t.i{background:var(--ac);color:var(--acink)}.t.o{background:none;color:var(--hot);border:1.5px solid var(--hot)}
+figure{margin:0 0 14px}figure img{width:100%;max-width:640px;display:block;border-radius:8px;border:1px solid var(--line)}figcaption{font-size:14px;color:var(--mut);margin-top:5px}
+table{border-collapse:collapse;width:100%;font-size:15.5px}th,td{text-align:left;vertical-align:top;padding:9px 10px 9px 0;border-bottom:1px solid var(--line)}th{font-size:14px;color:var(--mut)}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(170px,100%),1fr));gap:14px}.gal figure{margin:0;font-size:14px}.gal b{color:var(--ac)}
+#kb{width:100%;max-width:640px;display:block;margin-inline:auto}
+#casas{display:flex;flex-wrap:wrap;gap:8px}#casas button{flex:1 1 92px;line-height:1.15;padding:8px 6px}#casas small{display:block;font-weight:500;font-size:13.5px}
+#casas [aria-pressed=true]{background:var(--ac);color:var(--acink);border-color:var(--ac)}
+.play{display:flex;flex-wrap:wrap;gap:8px}.play button{flex:1 1 220px}
+#dice{min-height:3.2em}
+pre{overflow-x:auto;background:var(--soft);border-radius:8px;padding:12px;font-size:14.5px}code{overflow-wrap:anywhere}
+a{color:var(--ac)}
+@media(max-width:600px){table{font-size:14.5px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{border:0;padding:2px 0}.stack td:first-child{font-weight:600}}
+</style></head><body><div class="wrap">
+<div class="bar"><p>David Bennett, «Songs that use Relative Modes», 18:14, 6-dic-2026. <a href="https://youtu.be/HlpLNrYevwg">Ver el video</a></p>
+<button id="prev" aria-label="Tarjeta anterior">←</button><span id="n"></span><button id="next" aria-label="Tarjeta siguiente">→</button></div>
+<div id="deck" tabindex="0" aria-label="Tarjetas">
+
+<section>
+<h1>Siete notas, otra casa</h1>
+<p class="lead">Una canción puede cambiar de ánimo sin cambiar de notas: basta con mudar la nota a la que vuelve. Elige una casa y escúchala.</p>
+<svg id="kb" viewBox="0 0 700 250" role="img" aria-label="Octava de piano con la tónica elegida marcada"></svg>
+<div id="casas"></div>
+<div class="play"><button id="pm">▶ Volver sin dominante</button><button id="pd">▶ Volver con dominante</button></div>
+<p id="dice" aria-live="polite"></p>
+<p class="note">El teclado es una demostración del agente, no del video. Avanza con las flechas, los botones o deslizando.</p>
+</section>
+
+<section>
+<p class="min">0:00–2:02</p><h2>Cambia la casa, no los muebles</h2>
+<p class="lead">Un modo es tomar una escala y tratar otra de sus notas como tónica, el punto de partida y de llegada.</p>
+<figure><img onerror="this.parentNode.style.display='none'" src="img/0201.jpg" alt="Teclado con las notas blancas de sol a sol, rotulado sol mixolidio"><figcaption>2:01. Las mismas teclas blancas, ahora de sol a sol.</figcaption></figure>
+<ul><li>Todos conocemos un caso: do mayor y la menor usan las mismas notas. «Run», de Snow Patrol, va de la menor en la estrofa a do mayor en el coro, y se abre (0:41).</li><li>Bennett recuerda que la relativa menor es solo una de seis opciones (1:34).</li></ul>
+<div class="yours"><h3>En tus proyectos</h3><p><span class="t">Ya existe</span><strong>MidiGenPlay</strong> tiene los siete modos, y cada parte de la canción lleva su propia tónica y su propio modo. El motor ya puede mudarse de casa.</p><p class="note">MusicTheory.Tonality.cs:10-20 · Data/SongConfig.cs:35-36</p></div>
+</section>
+
+<section>
+<p class="min">2:02–5:17</p><h2>La vecina más usada: mixolidia</h2>
+<p class="lead">Es casi mayor, con la séptima rebajada. Suena un poco más oscura y menos resuelta.</p>
+<ul><li>Elton John, «I Guess That's Why They Call It the Blues»: intro en do mayor, estrofa en sol mixolidio y vuelta a do en el coro (2:02).</li><li>Enya, «Orinoco Flow»: de sol mixolidio a do mayor y vuelta (2:46).</li><li>Duran Duran, «Ordinary World»: si mixolidio y do♯ menor. Aquí ni siquiera interviene el modo mayor (3:44).</li><li>Guns N' Roses, «Sweet Child O' Mine»: re♭ mixolidio, y el solo final en mi♭ menor (4:47).</li></ul>
+<figure><img onerror="this.parentNode.style.display='none'" src="img/0510.jpg" alt="Solo en mi bemol menor con los acordes Ebm, Cb, Bb y Abm"><figcaption>5:10. El solo. Fíjate en el si♭ mayor: trae un re natural que no está en la escala.</figcaption></figure>
+<div class="yours"><h3>En tus proyectos</h3><p><span class="t o">Hueco</span><strong>Music Lab</strong> no tiene ningún caso analizado de cambio relativo fuera de mayor y menor, y ninguna canción del video está en tu repertorio. El lote 2 de pop de la Biblioteca sería el sitio natural.</p><p class="note">recursos-armonicos.md · ARRANQUE_biblioteca_lote2_pop.md</p></div>
+</section>
+
+<section>
+<p class="min">5:24–6:44</p><h2>Tres colores para una historia</h2>
+<p class="lead">«Let It Go», de <em>Frozen</em>, sube la luz en tres pasos con las mismas siete notas.</p>
+<table class="stack"><thead><tr><th>Sección</th><th>Casa</th><th>En la historia</th></tr></thead><tbody><tr><td>Estrofa</td><td>Fa menor</td><td>Elsa está a oscuras</td></tr><tr><td>Precoro</td><td>Mi♭ mixolidio</td><td>Se va animando</td></tr><tr><td>Coro</td><td>La♭ mayor</td><td>Se libera</td></tr></tbody></table>
+<figure><img onerror="this.parentNode.style.display='none'" src="img/0630.jpg" alt="Rótulo Relative Mixolydian sobre un fotograma de Elsa teñido de violeta"><figcaption>6:30. Bennett tiñe la escena con el color de cada modo.</figcaption></figure>
+<div class="yours"><h3>En tus proyectos</h3><p><span class="t i">Propuesta</span><strong>ALWTTT:</strong> una parte nueva que se abra de oscura a brillante sin que la banda parezca cambiar de canción. Encaja con lo que ya apuntaste para el puente, «paleta contrastante o modulación».</p><p class="note">Docs/reference/ideas/2026-11-12_narrador_musical.md:27</p></div>
+</section>
+
+<section>
+<p class="min">8:21–10:20</p><h2>Un mapa con dos direcciones</h2>
+<p class="lead">Girar por el círculo cambia las notas. Moverse hacia dentro o hacia fuera cambia solo la casa.</p>
+<figure><img onerror="this.parentNode.style.display='none'" src="img/0942.jpg" alt="Círculo de quintas con siete anillos de modos y un solo sector iluminado"><figcaption>9:42. Un sector es una armadura; los siete anillos son sus siete casas, de la más brillante a la más oscura.</figcaption></figure>
+<div class="yours"><h3>En tus proyectos</h3><p><span class="t">Comprobado</span>En <strong>MidiGenPlay</strong> los modos están guardados justo en el orden de las rotaciones. Por eso el cambio relativo cabe en dos líneas:</p><pre>tónica nueva = nota del grado elegido
+modo nuevo   = (modo actual + grado) mod 7</pre><p>Desde do jónico (0), el quinto grado (4) da sol mixolidio (4).</p><p class="note">MusicTheory.Tonality.cs:10-20 · MusicTheory.ScaleDegree.cs:7-16</p></div>
+</section>
+
+<section>
+<p class="min">10:21–13:20</p><h2>Cómo sabe el oído que se mudó</h2>
+<p class="lead">Bennett da dos señales: la dominante de la casa nueva y hacer el cambio en la frontera entre secciones.</p>
+<figure><img onerror="this.parentNode.style.display='none'" src="img/1105.jpg" alt="S.O.S. de ABBA en re menor, con el acorde A7 señalado como quinto grado de re"><figcaption>11:05. «S.O.S.», de ABBA: el la 7 apunta a re menor.</figcaption></figure>
+<ul><li><strong>El precio que no cuenta.</strong> Fuera del modo mayor, esa dominante usa notas ajenas a la escala: re 7 hacia sol trae un fa♯. Se gana claridad y se pierde «mismas notas». En la portada puedes oírlo.</li><li><strong>No es obligatoria.</strong> Dice que debe ser «siempre» mayor. En el corpus de rock de de Clercq y Temperley, el IV precede al I más que el V (39,6 % frente a 26,9 %). En los cierres de sección sí gana el V.</li></ul>
+<div class="yours"><h3>En tus proyectos</h3><p><span class="t">Ya existe</span><code>ModulationPlanner</code> calcula la dominante del destino y los acordes puente. Hoy solo lo llaman sus pruebas: ALWTTT no lo usa.</p><p><span class="t">Ya apuntado</span>«Transiciones entre pistas», en la cola, pide justo eso: dominante del destino por defecto.</p><p><span class="t">Caso propio</span><em>My Funny Valentine</em>: do menor, si♭ 7 en la frontera y puente en mi♭ mayor.</p><p class="note">ModulationPlanner.cs:115-188 · Sesiones_MidiGenPlay.md:101 · Biblioteca/jazz/my-funny-valentine.md:77-117</p></div>
+</section>
+
+<section>
+<p class="min">7:00–8:20 · 13:20–15:50</p><h2>Cuando no está claro</h2>
+<p class="lead">En cuanto entra un acorde de fuera, ya no se sabe si cambió el modo o toda la escala.</p>
+<figure><img onerror="this.parentNode.style.display='none'" src="img/0750.jpg" alt="Let's Dance en si bemol dórico, con un acorde de sol bemol con sexta"><figcaption>7:50. «Let's Dance», de Bowie: el sol♭ no pertenece a si♭ dórico.</figcaption></figure>
+<ul><li>«Let's Dance» es su ejemplo de relativa dórica, y él mismo duda.</li><li>«Lovely Rita», de los Beatles, mezcla acordes de mi♭ mayor y mi♭ mixolidio.</li><li>«Little by Little», de Oasis: se oye como tres casas, pero quien la toca quizá la piensa entera en re mayor.</li></ul>
+<div class="yours"><h3>En tus proyectos</h3><p><span class="t">Ya documentado</span><strong>Music Lab</strong> tiene la misma duda en la progresión Axis: la menor, fa, do, sol se lee en do mayor o en la menor, y en rock el primer acorde suele oírse como casa.</p><p class="note">Análisis/Progresiones/progression-axis.md:19</p></div>
+</section>
+
+<section>
+<p class="min">15:55–17:33</p><h2>Relativo no es paralelo</h2>
+<p class="lead">Relativo: mismas notas, otra casa. Paralelo: misma casa, otras notas.</p>
+<figure><img onerror="this.parentNode.style.display='none'" src="img/1612.jpg" alt="Escalas de do mayor y do menor, una sobre otra"><figcaption>16:12. Do mayor y do menor son paralelos. «Orinoco Flow» usa los dos tipos de cambio (16:25).</figcaption></figure>
+<div class="yours"><h3>En tus proyectos: el hallazgo de esta captura</h3>
+<p>ALWTTT tiene los dos movimientos por separado, pero no el que los junta.</p>
+<table class="stack"><thead><tr><th>Efecto de carta</th><th>Tónica</th><th>Modo</th><th>Desde do mayor</th></tr></thead><tbody><tr><td>TonalityEffect (paralelo)</td><td>Se queda</td><td>Cambia</td><td>Do mixolidio</td></tr><tr><td>ModulationEffect (transposición)</td><td>Cambia</td><td>Se queda</td><td>Sol mayor</td></tr><tr><td>Relativo (no existe)</td><td>Cambia</td><td>Cambia</td><td>Sol mixolidio</td></tr></tbody></table>
+<p class="note">SongCompositionUI.cs:1752-1836 · ModulationEffect.cs:13</p></div>
+</section>
+
+<section>
+<p class="min">Contraste con el campo, estado a 17-dic-2026</p><h2>Cuánto creerse</h2>
+<table class="stack"><thead><tr><th>Lo que dice</th><th>Estado</th><th>Lo que hay</th></tr></thead><tbody>
+<tr><td>Mayor y relativa menor es el cambio más común</td><td>✅ con matiz</td><td><a href="https://www.mtosmt.org/issues/mto.11.17.3/mto.11.17.3.doll.html">Doll (2011)</a> lo dice de los coros que «se abren». No se encontró un recuento de todos los pares.</td></tr>
+<tr><td>No halló casos lidios, frigios ni locrios</td><td>⚖️</td><td>Hay un candidato lidio: «Man on the Moon», de R.E.M., do lidio y sol mayor según <a href="https://www.hooktheory.com/theorytab/view/rem/man-on-the-moon">Hooktheory</a>, que es colaborativo.</td></tr>
+<tr><td>La dominante debe ser siempre mayor</td><td>⚖️ consejo, no regla</td><td><a href="https://rockcorpus.midside.com/2011_paper/declercq_temperley_2011.pdf">De Clercq y Temperley (2011)</a>: el IV también lleva a casa. Cuentan además la métrica, la repetición y la duración (<a href="https://theory.esm.rochester.edu/integral/35-2022/ferrandino">Ferrandino, 2022</a>).</td></tr>
+<tr><td>Los cambios ocurren entre secciones</td><td>✅ como hábito</td><td><a href="https://mtosmt.org/issues/mto.16.22.2/mto.16.22.2.hanenberg.html">Hanenberg (2016)</a>: casi siempre. «Knights of Cydonia» cambia a mitad de frase.</td></tr>
+<tr><td>Los ocho ejemplos</td><td>Siete coinciden</td><td>Con Hooktheory. El de Oasis no se confirma: allí solo está la estrofa, en re mayor.</td></tr>
+</tbody></table>
+<p><strong>Lo nuevo.</strong> A las máquinas también les cuesta: <a href="https://arxiv.org/abs/2501.12907">S-KEY (2025)</a> nace para corregir un método que confundía do mayor con la menor.</p>
+<p><strong>Veredicto.</strong> Buen mapa práctico y honesto con sus dudas. Lo que no hay que repetir es el «siempre».</p>
+</section>
+
+<section>
+<h2>Galería</h2><p>Los 19 fotogramas, con su destino propuesto. A las partituras se les quitó la letra.</p><p id="sin" class="note" hidden>Las miniaturas todavía no están subidas: falta dar permiso a la carpeta de fotogramas.</p><div class="gal" id="gal"></div>
+</section>
+
+<section>
+<h2>Comprobación para MidiGenPlay</h2>
+<table class="stack"><thead><tr><th>Pregunta</th><th>Hoy</th><th>Siguiente paso posible</th></tr></thead><tbody>
+<tr><td>¿Puede sonar ya?</td><td>Sí, desde el panel de desarrollo de ALWTTT, entre loops</td><td>Oírlo sin código: de do jónico a sol mixolidio, la eólico y re dórico, con la progresión fijada</td></tr>
+<tr><td>¿Lo hace una carta?</td><td>No</td><td>Un modo nuevo, <code>RelativeMode</code>, en ModulationEffect</td></tr>
+<tr><td>¿Avisa el cambio?</td><td>No: nadie pone la dominante antes</td><td>Conectar ModulationPlanner, con «Transiciones entre pistas»</td></tr>
+<tr><td>¿Se notaría la casa nueva?</td><td>Probablemente: el bajo toca las raíces y casi todas las progresiones abren en la tónica</td><td>Decidirlo de oído, con pares A/B</td></tr>
+<tr><td>¿Hay sección a la que ir?</td><td>No: ninguna de 253 canciones medidas tiene más de una parte</td><td>Cartas que abran una segunda parte</td></tr></tbody></table>
+<p class="note">Sale de leer el código y el informe de música (datos hasta el 3-dic). El agente no abrió Unity ni oyó el resultado.</p>
+</section>
+
+<section>
+<h2>Te cuestiono</h2>
+<ul><li><strong>Falta el suelo.</strong> El recurso vive en la frontera entre secciones, y tus canciones tienen una sola. Sin segunda parte, la carta sería un cambio de color entre loops.</li>
+<li><strong>Puede no notarse.</strong> Es el cambio más sutil que existe: no entra ninguna nota nueva. En una partida, con el público encima, un Key Lift se oye y esto quizá no. Primero el oído, luego el código.</li>
+<li><strong>Music Lab no lo respalda todavía.</strong> Un video no suma caso. Haría falta analizar una de estas canciones.</li></ul>
+<div class="yours"><h3>Foco</h3><p>ALWTTT abre mañana, 18-dic, y después el foco es Carrera. Esto es una semilla para la cola, sin fecha.</p></div>
+<h3 style="margin-top:18px">Para profundizar</h3>
+<ul><li>Guy Capuzzo, «Sectional Tonality and Sectional Centricity in Rock Music» (<em>Music Theory Spectrum</em>, 2009): el nombre académico de esto. Solo se vio citado.</li><li><a href="https://mtosmt.org/ojs/index.php/mto/article/view/759/173">Trevor de Clercq (2021)</a>, sobre canciones que mezclan dos casas a la vez.</li><li>La chacarera y la cueca se mueven a menudo entre menor y su relativa mayor: pista para tu árbol de la música. Es memoria del agente, sin comprobar.</li></ul>
+</section>
+</div></div>
+<script>{
+const $=i=>document.getElementById(i);
+const N=['do','do♯','re','mi♭','mi','fa','fa♯','sol','sol♯','la','si♭','si'];
+const H=[[5,'Fa','lidio'],[0,'Do','mayor'],[7,'Sol','mixolidio'],[2,'Re','dórico'],[9,'La','menor'],[4,'Mi','frigio']];
+const M=[0,4,7],m=[0,3,7],D=[0,4,7,10];
+const P={5:[[[5,M],[7,M],[7,M],[5,M]],[[5,M],[7,M],[0,D],[5,M]],'Sol mayor sobre casa de fa: flota, no termina de aterrizar.','Do 7 trae un si♭, la nota que borra lo lidio.'],
+0:[[[0,M],[5,M],[5,M],[0,M]],[[0,M],[5,M],[7,D],[0,M]],'Vuelve por el IV, como un amén.','Sol 7 no usa ninguna nota ajena. Es el único modo donde la dominante sale gratis.'],
+7:[[[7,M],[5,M],[0,M],[7,M]],[[7,M],[0,M],[2,D],[7,M]],'Sol, fa, do, sol: los acordes de «Orinoco Flow» que muestra el video.','Re 7 trae un fa♯: aterriza mejor, pero ya no son las mismas notas.'],
+2:[[[2,m],[7,M],[7,M],[2,m]],[[2,m],[7,M],[9,D],[2,m]],'Re menor con sol mayor: el vaivén dórico.','La 7 trae un do♯, ajeno a la escala.'],
+9:[[[9,m],[5,M],[7,M],[9,m]],[[9,m],[5,M],[4,D],[9,m]],'Vuelve por sol mayor, sin sensible.','Mi 7 trae un sol♯. Es la dominante de siempre en modo menor.'],
+4:[[[4,m],[5,M],[5,M],[4,m]],[[4,m],[5,M],[11,D],[4,m]],'Fa mayor cae medio tono hasta mi: el color frigio.','Si 7 trae re♯ y fa♯, dos notas ajenas.']};
+let home=0,on=[],run=0,ac,out;
+const W=[0,2,4,5,7,9,11],B=[[1,0],[3,1],[6,3],[8,4],[10,5]];
+const kb=()=>{let s='';W.forEach((p,i)=>{const a=on.includes(p);s+=`<rect x="${i*100+2}" y="2" width="96" height="246" rx="8" fill="${a?'var(--ac)':'#fff'}" stroke="#1d1a12" stroke-width="3"/><text x="${i*100+50}" y="${p===home?196:226}" text-anchor="middle" font-size="27" font-weight="700" fill="${a?'var(--acink)':'#1d1a12'}">${N[p]}</text>`;if(p===home)s+=`<rect x="${i*100+12}" y="208" width="76" height="30" rx="6" fill="#1d1a12"/><text x="${i*100+50}" y="230" text-anchor="middle" font-size="21" font-weight="700" fill="#f7cf3c">casa</text>`});
+B.forEach(([p,i])=>{const a=on.includes(p);s+=`<rect x="${i*100+68}" y="2" width="64" height="142" rx="6" fill="${a?'#ff6a4a':'#1d1a12'}" stroke="#1d1a12" stroke-width="3"/>`;if(a)s+=`<text x="${i*100+100}" y="126" text-anchor="middle" font-size="22" font-weight="700" fill="#1d1a12">${N[p]}</text>`});$('kb').innerHTML=s};
+const casas=()=>{$('casas').innerHTML=H.map(([p,n,q])=>`<button data-p="${p}" aria-pressed="${p===home}">${n}<small>${q}</small></button>`).join('')};
+const play=k=>{const id=++run;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){$('dice').textContent='Este navegador no deja sonar la página.';return}
+ if(out)out.gain.setTargetAtTime(0,ac.currentTime,.02);out=ac.createGain();out.gain.value=.16;out.connect(ac.destination);
+ const t0=ac.currentTime+.06,seq=P[home][k],T=.95;$('dice').textContent=P[home][2+k];
+ seq.forEach(([r,q],i)=>{const L=i===3?1.9:T,f=(x,v,w)=>{const o=ac.createOscillator(),g=ac.createGain(),t=t0+i*T;o.type=w;o.frequency.value=440*2**((x-69)/12);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+L);o.connect(g).connect(out);o.start(t);o.stop(t+L+.05)};
+ f(36+r,1.3,'triangle');f(48+r,.5,'triangle');q.forEach(z=>f(60+(r+z)%12,.6,'triangle'));
+ setTimeout(()=>{if(id===run){on=q.map(z=>(r+z)%12);kb()}},60+i*T*1000)});
+ setTimeout(()=>{if(id===run){on=[];kb()}},60+(3*T+1.9)*1000)};
+$('casas').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;home=+b.dataset.p;on=[];casas();kb();play(0);$('casas').querySelector('[aria-pressed=true]').focus({preventScroll:true})});
+$('pm').onclick=()=>play(0);$('pd').onclick=()=>play(1);
+home=7;casas();kb();$('dice').textContent='Sol mixolidio: las teclas blancas, con sol como casa. Las negras solo se encienden en rojo cuando entra una nota ajena.';
+const G=[['0058','«Run»: do mayor en el coro'],['0201','Teclado, sol mixolidio'],['0211','Elton John, intro en do mayor'],['0326','«Orinoco Flow», sol, fa, do'],['0436','La séptima rebajada'],['0510','«Sweet Child O\' Mine», solo'],['0630','«Let It Go», color mixolidio'],['0750','«Let\'s Dance», acorde ajeno'],['0835','Círculo, anillo mayor'],['0905','Círculo, mayor y menor'],['0924','Círculo de modos completo','General: infografía de sistemas'],['0942','Un sector, siete casas','ALWTTT: mostrar un cambio de modo'],['1105','«S.O.S.», dominante de re'],['1224','«Let It Go», dominante de mi♭'],['1312','Frontera de la estrofa'],['1410','«Lovely Rita» en el círculo'],['1514','«Little by Little», solo'],['1612','Escalas paralelas'],['1640','«Orinoco Flow», do dórico']];
+$('gal').innerHTML=G.map(([t,d,z])=>`<figure><img loading="lazy" onerror="this.style.display='none';document.getElementById('sin').hidden=false" src="g/${t}.jpg" alt=""><figcaption>${t.slice(0,2)}:${t.slice(2)} ${d}.<br>${z?`<b>${z}</b>`:'Fuera'}</figcaption></figure>`).join('');
+const dk=$('deck'),C=[...dk.children];let i=0;
+const paint=()=>{$('n').textContent=`${i+1} / ${C.length}`;$('prev').disabled=!i;$('next').disabled=i===C.length-1};
+const go=n=>{i=Math.max(0,Math.min(C.length-1,n));dk.scrollTo({left:C[i].offsetLeft-dk.offsetLeft,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});scrollTo(0,0);paint()};
+$('prev').onclick=()=>go(i-1);$('next').onclick=()=>go(i+1);
+document.addEventListener('keydown',e=>{if(e.key==='ArrowRight'){e.preventDefault();go(i+1)}if(e.key==='ArrowLeft'){e.preventDefault();go(i-1)}});
+let tm;dk.addEventListener('scroll',()=>{clearTimeout(tm);tm=setTimeout(()=>{i=Math.round(dk.scrollLeft/(C[1].offsetLeft-C[0].offsetLeft));paint()},90)});
+paint();
+}</script></body></html>
