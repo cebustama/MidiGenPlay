@@ -34,6 +34,7 @@ Research, no autoridad. Entradas de `/capturar` cuyo destino principal es MidiGe
 - **Te cuestiono (✦ IA):** el recurso vive en la frontera entre secciones y las canciones tienen una sola. Es además el cambio más sutil: puede no notarse en un gig. Primero el oído.
 - **Conecta con:** ALWTTT (`Docs/reference/ideas/2026-11-12_narrador_musical.md:27`, puente); Music Lab (`recursos-armonicos.md`, «Cierre en el relativo mayor»).
 - **Fotogramas:** 19 en `_bandeja/capturas/2026-12-17-modos-relativos/`; dos propuestos (9:24 y 9:42), sin pasar. Faltan en el wrapped, por permiso de carpeta.
+- **Playlist:** «Modos relativos», privada, 50 canciones (https://music.youtube.com/playlist?list=PLW0stQdlZDJI); tonalidades y fuentes en [`2026-12-17_modos_relativos_canciones.md`](2026-12-17_modos_relativos_canciones.md).
 - **Para profundizar:** Capuzzo, «Sectional Tonality and Sectional Centricity in Rock Music» (2009, solo visto citado); [de Clercq (2021)](https://mtosmt.org/ojs/index.php/mto/article/view/759/173).
 - **Estado:** semilla.
 
