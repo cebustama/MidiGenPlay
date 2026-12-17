@@ -124,23 +124,23 @@ modo nuevo   = (modo actual + grado) mod 7</pre><p>Desde do jónico (0), el quin
 </section>
 
 <section>
-<h2>Galería</h2><p>Los 19 fotogramas, con su destino propuesto. A las partituras se les quitó la letra.</p><p id="sin" class="note" hidden>Las miniaturas todavía no están subidas: falta dar permiso a la carpeta de fotogramas.</p><div class="gal" id="gal"></div>
+<h2>Galería</h2><p>Los 19 fotogramas, con su destino final. A las partituras se les quitó la letra.</p><p id="sin" class="note" hidden>Las miniaturas todavía no están subidas: falta dar permiso a la carpeta de fotogramas.</p><div class="gal" id="gal"></div>
 </section>
 
 <section>
 <h2>Comprobación para MidiGenPlay</h2>
 <table class="stack"><thead><tr><th>Pregunta</th><th>Hoy</th><th>Siguiente paso posible</th></tr></thead><tbody>
 <tr><td>¿Puede sonar ya?</td><td>Sí, desde el panel de desarrollo de ALWTTT, entre loops</td><td>Oírlo sin código: de do jónico a sol mixolidio, la eólico y re dórico, con la progresión fijada</td></tr>
-<tr><td>¿Lo hace una carta?</td><td>No</td><td>Un modo nuevo, <code>RelativeMode</code>, en ModulationEffect</td></tr>
+<tr><td>¿Lo hace una carta?</td><td>No</td><td>«Puente»: el cambio dura solo ese loop y vuelve solo</td></tr>
 <tr><td>¿Avisa el cambio?</td><td>No: nadie pone la dominante antes</td><td>Conectar ModulationPlanner, con «Transiciones entre pistas»</td></tr>
 <tr><td>¿Se notaría la casa nueva?</td><td>Probablemente: el bajo toca las raíces y casi todas las progresiones abren en la tónica</td><td>Decidirlo de oído, con pares A/B</td></tr>
-<tr><td>¿Hay sección a la que ir?</td><td>No: ninguna de 253 canciones medidas tiene más de una parte</td><td>Cartas que abran una segunda parte</td></tr></tbody></table>
+<tr><td>¿Hay sección a la que ir?</td><td>Sí: el loop extra que abren los Finisher y la segunda voz</td><td>La carta «Puente» de Sibi (propuesta)</td></tr></tbody></table>
 <p class="note">Sale de leer el código y el informe de música (datos hasta el 3-dic). El agente no abrió Unity ni oyó el resultado.</p>
 </section>
 
 <section>
 <h2>Te cuestiono</h2>
-<ul><li><strong>Falta el suelo.</strong> El recurso vive en la frontera entre secciones, y tus canciones tienen una sola. Sin segunda parte, la carta sería un cambio de color entre loops.</li>
+<ul><li><strong>Falta el suelo.</strong> El recurso vive en la frontera entre secciones, y tus canciones tienen una sola parte. Corregido el mismo día: el loop extra de los Finisher ya puede hacer de sección. De ahí sale la idea de la carta «Puente».</li>
 <li><strong>Puede no notarse.</strong> Es el cambio más sutil que existe: no entra ninguna nota nueva. En una partida, con el público encima, un Key Lift se oye y esto quizá no. Primero el oído, luego el código.</li>
 <li><strong>Music Lab no lo respalda todavía.</strong> Un video no suma caso. Haría falta analizar una de estas canciones.</li></ul>
 <div class="yours"><h3>Foco</h3><p>ALWTTT abre mañana, 18-dic, y después el foco es Carrera. Esto es una semilla para la cola, sin fecha.</p></div>
@@ -174,7 +174,7 @@ const play=k=>{const id=++run;try{ac=ac||new (window.AudioContext||window.webkit
 $('casas').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;home=+b.dataset.p;on=[];casas();kb();play(0);$('casas').querySelector('[aria-pressed=true]').focus({preventScroll:true})});
 $('pm').onclick=()=>play(0);$('pd').onclick=()=>play(1);
 home=7;casas();kb();$('dice').textContent='Sol mixolidio: las teclas blancas, con sol como casa. Las negras solo se encienden en rojo cuando entra una nota ajena.';
-const G=[['0058','«Run»: do mayor en el coro'],['0201','Teclado, sol mixolidio'],['0211','Elton John, intro en do mayor'],['0326','«Orinoco Flow», sol, fa, do'],['0436','La séptima rebajada'],['0510','«Sweet Child O\' Mine», solo'],['0630','«Let It Go», color mixolidio'],['0750','«Let\'s Dance», acorde ajeno'],['0835','Círculo, anillo mayor'],['0905','Círculo, mayor y menor'],['0924','Círculo de modos completo','General: infografía de sistemas'],['0942','Un sector, siete casas','ALWTTT: mostrar un cambio de modo'],['1105','«S.O.S.», dominante de re'],['1224','«Let It Go», dominante de mi♭'],['1312','Frontera de la estrofa'],['1410','«Lovely Rita» en el círculo'],['1514','«Little by Little», solo'],['1612','Escalas paralelas'],['1640','«Orinoco Flow», do dórico']];
+const G=[['0058','«Run»: do mayor en el coro'],['0201','Teclado, sol mixolidio'],['0211','Elton John, intro en do mayor'],['0326','«Orinoco Flow», sol, fa, do'],['0436','La séptima rebajada'],['0510','«Sweet Child O\' Mine», solo'],['0630','«Let It Go», color mixolidio'],['0750','«Let\'s Dance», acorde ajeno'],['0835','Círculo, anillo mayor'],['0905','Círculo, mayor y menor'],['0924','Círculo de modos completo','Referencias generales, i 3549'],['0942','Un sector, siete casas','ALWTTT, i 385'],['1105','«S.O.S.», dominante de re'],['1224','«Let It Go», dominante de mi♭'],['1312','Frontera de la estrofa'],['1410','«Lovely Rita» en el círculo'],['1514','«Little by Little», solo'],['1612','Escalas paralelas'],['1640','«Orinoco Flow», do dórico']];
 $('gal').innerHTML=G.map(([t,d,z])=>`<figure><img loading="lazy" onerror="this.style.display='none';document.getElementById('sin').hidden=false" src="g/${t}.jpg" alt=""><figcaption>${t.slice(0,2)}:${t.slice(2)} ${d}.<br>${z?`<b>${z}</b>`:'Fuera'}</figcaption></figure>`).join('');
 const dk=$('deck'),C=[...dk.children];let i=0;
 const paint=()=>{$('n').textContent=`${i+1} / ${C.length}`;$('prev').disabled=!i;$('next').disabled=i===C.length-1};

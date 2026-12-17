@@ -33,7 +33,8 @@ Research, no autoridad. Entradas de `/capturar` cuyo destino principal es MidiGe
   3. La dominante de aviso, dentro de «Transiciones entre pistas» (`Sesiones_MidiGenPlay.md:101`).
 - **Te cuestiono (✦ IA):** el recurso vive en la frontera entre secciones y las canciones tienen una sola. Es además el cambio más sutil: puede no notarse en un gig. Primero el oído.
 - **Conecta con:** ALWTTT (`Docs/reference/ideas/2026-11-12_narrador_musical.md:27`, puente); Music Lab (`recursos-armonicos.md`, «Cierre en el relativo mayor»).
-- **Fotogramas:** 19 en `_bandeja/capturas/2026-12-17-modos-relativos/`; dos propuestos (9:24 y 9:42), sin pasar. Faltan en el wrapped, por permiso de carpeta.
+- **Fotogramas:** 19 en `_bandeja/capturas/2026-12-17-modos-relativos/`; dos guardados: 9:24 en referencias generales (i 3549) y 9:42 en las de ALWTTT (i 385). Faltan en el wrapped, por permiso de carpeta.
+- **Diseño para ALWTTT (✦ IA):** carta «Puente», en `ALWTTT25/Docs/reference/ideas/2026-12-17_modos_relativos.md`. Corrige la objeción de arriba: el loop extra de los Finisher ya es la sección que faltaba, y mejor que `RelativeMode` es cambiar la config solo en ese loop.
 - **Playlist:** «Modos relativos», privada, 50 canciones (https://music.youtube.com/playlist?list=PLW0stQdlZDJI); tonalidades y fuentes en [`2026-12-17_modos_relativos_canciones.md`](2026-12-17_modos_relativos_canciones.md).
 - **Para profundizar:** Capuzzo, «Sectional Tonality and Sectional Centricity in Rock Music» (2009, solo visto citado); [de Clercq (2021)](https://mtosmt.org/ojs/index.php/mto/article/view/759/173).
 - **Estado:** semilla.
