@@ -54,6 +54,14 @@ namespace MidiGenPlay.Composition
         /// stays at the door; the note before it falls into it from two steps above.</remarks>
         public enum Ending { Home = 0, Open = 1, ChordRoot = 2, Hanging = 3, Door = 4 }
 
+        /// <summary>
+        /// MGP-MEL-MODO-1 (Claudio, 2026-12-18: «lo importante es el intervalo más que la nota»):
+        /// the order of the pair that tells the mode. Resolve = the mode's note, then its
+        /// neighbour; Approach = the neighbour, then the mode's note; Either = whichever bends
+        /// the line less (Resolve on near ties). Append-only.
+        /// </summary>
+        public enum ModePair { Either = 0, Resolve = 1, Approach = 2 }
+
         /// <summary>The workshop's «Melodía nueva» controls (MEL_DEF defaults).</summary>
         [Serializable]
         public class Settings
@@ -111,6 +119,17 @@ namespace MidiGenPlay.Composition
             // «mientras también tenga chance de salir A»: chance (own salt "end") that the ending and
             // the levers above apply in this render; otherwise the melody lands home as before.
             public double endingChance = 1;
+            // MGP-MEL-MODO-1: the line shows the interval that tells the mode from its neighbour
+            // scale (dorian 6–5, phrygian b2–1, lydian #4–5, mixolydian b7–1). Other scales and
+            // Riff: no effect. Off = byte-identical.
+            public bool modeColor = false;
+            public int modeEvery = 2;          // one pair every N bars (0 = only the phrase ends)
+            public ModePair modePair = ModePair.Either;
+            public bool modeHold = true;       // the mode's note is sustained when the rhythm allows it
+            public bool modeClose = true;      // phrase ends go through the pair
+            // when the progression already holds the mode's note: chance (own salt "mode") that the
+            // rule applies in this render. Phrygian always applies.
+            public double modeChance = 0.5;
 
             public Settings Clone() => (Settings)MemberwiseClone();
         }
@@ -124,6 +143,7 @@ namespace MidiGenPlay.Composition
             // pitch; a slurred continuation of the previous note; a deliberate blue note.
             public int alter;
             public bool slur, blue;
+            public bool mode;   // MGP-MEL-MODO-1: the mode's characteristic note, placed on purpose
         }
 
         // ------------------------------------------------------------- azar
@@ -441,6 +461,7 @@ namespace MidiGenPlay.Composition
                 }
                 notes = notes.OrderBy(n => n.beat).ToList(); // stable, like Array.prototype.sort
             }
+            if (p.modeColor) notes = ApplyMode(p, notes, seed, bars, scale, chordRootDegreeAt, chordPcsAt);
             if (p.blueNotes > 0) notes = ApplyBlues(p, notes, seed, scale, chordRootDegreeAt);
             if (chordPcsAt != null) notes = FitToChords(notes, scale, chordPcsAt);
             if (chordPcsAt != null) notes = ResolveEnds(notes, scale, chordPcsAt, p.climax || p.rise > 0, p.ending, chordRootDegreeAt);
@@ -662,6 +683,204 @@ namespace MidiGenPlay.Composition
             return output;
         }
 
+        // ------------------------------------------------------------- the mode's interval
+        /// <summary>The degree of the note that tells the mode from its neighbour scale, and the step
+        /// to the tonic-triad tone beside it. False for every scale but the four church modes below.</summary>
+        static bool ModeNote(IReadOnlyList<int> scale, out int degree, out int step)
+        {
+            degree = step = 0;
+            bool Is(params int[] m) => scale.SequenceEqual(m);
+            if (Is(0, 2, 3, 5, 7, 9, 10)) { degree = 5; step = -1; return true; }     // dorian 6–5
+            if (Is(0, 1, 3, 5, 7, 8, 10)) { degree = 1; step = -1; return true; }     // phrygian b2–1
+            if (Is(0, 2, 4, 6, 7, 9, 11)) { degree = 3; step = 1; return true; }      // lydian #4–5
+            if (Is(0, 2, 4, 5, 7, 9, 10)) { degree = 6; step = 1; return true; }      // mixolydian b7–1
+            return false;
+        }
+
+        /// <summary>
+        /// MGP-MEL-MODO-1. Ear page: research/2026-12-18-mel-modo-pruebas (20 ✓, 2 ~). The unit is the
+        /// INTERVAL: the mode's note on a strong beat with its neighbour right before or after it,
+        /// one pair per <c>modeEvery</c> bars where the line already passes close (a window with no
+        /// place within reach stays as it was). With <c>modeClose</c> the phrase ends go through the
+        /// pair too. With a form, the place is chosen once, in the motif, and every repeat of the
+        /// motif gets it; the question and the answer keep their ends, and the climax its run.
+        /// The part's first note stays (it sets home). Over a chord other than the tonic the note
+        /// is used only if it does not clash by a semitone, and never over a chromatic chord.
+        /// Resolve without hold over Free = modo.js, the version heard (parity in …/paridad).
+        /// </summary>
+        static List<Note> ApplyMode(Settings p, List<Note> notes, int seed, int bars, IReadOnlyList<int> scale,
+                                    Func<int, double, int> chordRootDegreeAt, Func<int, double, int[]> chordPcsAt)
+        {
+            if (notes.Count < 3 || !ModeNote(scale, out int c, out int step)) return notes;
+            const int L = 7;
+            int Mod(int a, int b) => ((a % b) + b) % b;
+            int notePc = ScalePc(scale, c), sidePc = ScalePc(scale, c + step);
+            var scalePcs = new HashSet<int>(Enumerable.Range(0, L).Select(i => ScalePc(scale, i)));
+            int[] Pcs(int bar, double beat)
+            {
+                var real = chordPcsAt?.Invoke(bar, beat);
+                return real != null && real.Length > 0
+                    ? real.Select(x => Mod(x, 12)).ToArray()
+                    : ChordInDegrees(scale, chordRootDegreeAt(bar, beat)).Select(a => ScalePc(scale, a)).ToArray();
+            }
+            bool Ok(Note n)
+            {
+                var pcs = Pcs(n.bar, n.beat);
+                if (pcs.Any(x => !scalePcs.Contains(x))) return false;
+                return Mod(chordRootDegreeAt(n.bar, n.beat), L) == 0 || pcs.Contains(notePc)
+                    || !pcs.Any(x => PcDist(x, notePc) == 1);
+            }
+            bool HoldsSide(Note n) { var pcs = Pcs(n.bar, n.beat); return pcs.Contains(sidePc) && pcs.All(scalePcs.Contains); }   // the later passes leave it there
+
+            // phrygian leans on the interval even when the chords tell it (V ✓); the others, by chance (U ~)
+            if (c != 1 && p.modeChance < 1)
+            {
+                bool told = false;
+                for (int b = 0; b < bars && !told; b++)
+                    for (int q = 0; q < BeatsPerBar && !told; q++)
+                        told = Pcs(b, b * BeatsPerBar + q).Contains(notePc);
+                if (told && !(RngOf(seed, "mode").Next() < p.modeChance)) return notes;
+            }
+
+            var N = notes.ToArray();
+            var used = new bool[N.Length];
+            var gone = new bool[N.Length];
+            int Next(int i) { for (int j = i + 1; j < N.Length; j++) if (!N[j].signature && !gone[j]) return j; return -1; }
+            int Prev(int i) { for (int j = i - 1; j >= 0; j--) if (!N[j].signature && !gone[j]) return j; return -1; }
+            bool Free(int i) => i >= 0 && !N[i].signature && !N[i].phraseEnd && !N[i].slur && !used[i] && !gone[i];
+            // a slurred tail belongs to its head: neither may move alone
+            bool Tied(int i) => i + 1 < N.Length && N[i + 1].slur;
+            void Put(int i, int degree, bool isMode)
+            { N[i].degree = degree; N[i].alter = 0; N[i].blue = false; N[i].mode = isMode; used[i] = true; }
+
+            bool form = p.form != Form.Free;
+            bool keepsLast = p.rise > 0 || (form && p.climax) || HasOpenEnding(p);
+            var ends = Enumerable.Range(0, N.Length).Where(i => N[i].phraseEnd && !N[i].signature).ToList();
+            for (int q = 0; q < ends.Count; q++)
+            {
+                int e = ends[q], p1 = Prev(e), p2 = p1 < 0 ? -1 : Prev(p1);
+                bool last = q == ends.Count - 1;
+                if (last && keepsLast)
+                {
+                    foreach (int i in new[] { p1, p2 }) if (i >= 0) used[i] = true;    // the climax, the rise or the open ending
+                    continue;
+                }
+                if (p1 < 0) continue;
+                if (form)
+                {
+                    // the question and the answer keep their note; only the way in changes
+                    if (p.modeClose && Mod(N[e].degree, L) == Mod(c + step, L) && HoldsSide(N[e]) && Ok(N[p1]) && !N[p1].slur) Put(p1, N[e].degree - step, true);
+                    used[p1] = true;
+                    continue;
+                }
+                if (!p.modeClose || N[p1].slur) continue;
+                if (last && Mod(c + step, L) != 0)                      // dorian 6–5–1, lydian #4–5–1
+                {
+                    if (p2 < 0 || !Ok(N[p2]) || N[p2].slur) continue;
+                    int g = Nearest(c, N[p1].degree, L);
+                    Put(p2, g, true); Put(p1, g + step, false);
+                    N[e].degree = Nearest(0, g + step, L);
+                }
+                else
+                {
+                    if (!Ok(N[p1]) || !HoldsSide(N[e])) continue;
+                    int g = Nearest(c, N[p1].degree, L);
+                    Put(p1, g, true);
+                    N[e].degree = g + step;
+                }
+                N[e].alter = 0; N[e].blue = false; used[e] = true;
+                for (int f = 0; f < N.Length; f++)
+                    if (N[f].signature && N[f].beat < N[e].beat && N[f].beat > N[e].beat - 0.5) N[f].degree = N[e].degree + 1;
+            }
+
+            if (p.modeEvery > 0)
+            {
+                int Jump(int x) => Math.Max(0, Math.Abs(x) - 4);       // what exceeds a fifth
+                // cost of turning note i into the mode's note, with its neighbour after (resolve) or before
+                int Cost(int i, bool resolve)
+                {
+                    if (!Free(i) || N[i].beat < 1e-6 || Tied(i) || !Strong(N[i].beat) || !Ok(N[i])) return 99;
+                    int g = Nearest(c, N[i].degree, L), j = Next(i), k = Prev(i);
+                    if (j < 0) return 99;
+                    if (resolve)
+                    {
+                        if (!Free(j) || Tied(j) || !HoldsSide(N[j])) return 99;
+                        int z = Next(j);
+                        return Math.Abs(g - N[i].degree) + (k < 0 ? 0 : Jump(g - N[k].degree)) + (z < 0 ? 0 : Jump(N[z].degree - (g + step)));
+                    }
+                    if (k < 0 || Tied(k) || !HoldsSide(N[k])) return 99;
+                    if (N[k].degree != g + step && (!Free(k) || N[k].beat < 1e-6)) return 99;
+                    int y = Prev(k);
+                    return 1 + Math.Abs(g - N[i].degree) + (y < 0 ? 0 : Jump(g + step - N[y].degree)) + Jump(N[j].degree - g);
+                }
+                void Pair(int i, bool resolve)
+                {
+                    int g = Nearest(c, N[i].degree, L), j = Next(i), k = Prev(i);
+                    Put(i, g, true);
+                    N[i].velocity = Math.Min(127, N[i].velocity + 6);
+                    if (!resolve) { if (N[k].degree != g + step) Put(k, g + step, false); else used[k] = true; }
+                    bool swallow = false;
+                    if (p.modeHold && Free(j) && !Tied(j) && N[j].bar == N[i].bar && N[j].beat + N[j].dur - N[i].beat <= 2 + 1e-9)
+                    {
+                        if (!resolve) swallow = true;
+                        else
+                        {
+                            int j2 = Next(j), z = j2 < 0 ? -1 : Next(j2);
+                            swallow = Free(j2) && !Tied(j2) && HoldsSide(N[j2]) && N[j2].beat - N[j].beat - N[j].dur < 0.5 + 1e-9
+                                && (z < 0 || Jump(N[z].degree - (g + step)) == 0);
+                            if (swallow) { N[i].dur = N[j].beat + N[j].dur - N[i].beat; gone[j] = true; Put(j2, g + step, false); return; }
+                        }
+                    }
+                    if (swallow) { N[i].dur = N[j].beat + N[j].dur - N[i].beat; gone[j] = true; }
+                    if (resolve) Put(j, g + step, false);
+                }
+                (int i, bool resolve) Best(double from, double to)
+                {
+                    int best = -1, bd = 99; bool way = true;
+                    for (int i = 0; i < N.Length; i++)
+                    {
+                        if (N[i].bar * BeatsPerBar < from || N[i].bar * BeatsPerBar >= to) continue;
+                        if (p.modePair != ModePair.Approach) { int d = Cost(i, true); if (d < bd) { bd = d; best = i; way = true; } }
+                        if (p.modePair != ModePair.Resolve) { int d = Cost(i, false); if (d < bd) { bd = d; best = i; way = false; } }
+                    }
+                    return bd > 3 ? (-1, true) : (best, way);
+                }
+
+                if (!form)
+                    for (int w = 0; w < bars; w += p.modeEvery)
+                    {
+                        var (i, way) = Best(w * BeatsPerBar, (w + p.modeEvery) * BeatsPerBar);
+                        if (i >= 0) Pair(i, way);
+                    }
+                else
+                {
+                    int mb = Math.Max(1, p.motifBars), group = p.form == Form.AAB ? 3 : 2;
+                    int skip = Math.Max(1, (p.modeEvery + mb - 1) / mb);     // a pair every N bars, in motifs
+                    for (int w = 0; w < mb; w += p.modeEvery)
+                    {
+                        var (i, way) = Best(w * BeatsPerBar, Math.Min(mb, w + p.modeEvery) * BeatsPerBar);
+                        if (i < 0) continue;
+                        double at = N[i].beat;
+                        Pair(i, way);
+                        for (int blk = skip; blk * mb < bars; blk += skip)
+                        {
+                            if (p.form == Form.AAB && blk % group == 2) continue;      // the answer is another line
+                            double there = at + blk * mb * BeatsPerBar;
+                            int k = Array.FindIndex(N, x => !x.signature && Math.Abs(x.beat - there) < 1e-6);
+                            if (k >= 0 && Cost(k, way) < 99) Pair(k, way);
+                        }
+                    }
+                    if (p.form == Form.AAB)
+                        for (int blk = 2; blk * mb < bars; blk += group)
+                        {
+                            var (i, way) = Best(blk * mb * BeatsPerBar, (blk + 1) * mb * BeatsPerBar);
+                            if (i >= 0) Pair(i, way);
+                        }
+                }
+            }
+            return N.Where((n, i) => !gone[i]).ToList();
+        }
+
         // ------------------------------------------------------------- blues (D13)
         /// <summary>Music Lab (progression-blues-menor §3a; Goodbye Pork Pie Hat §2; Thrill §2, §7;
         /// SIBLY §7): the b3 against the chord's 3rd «es el sonido del blues», bent toward it;
@@ -679,6 +898,7 @@ namespace MidiGenPlay.Composition
             for (int i = 0; i < notes.Count; i++)
             {
                 var n = notes[i];
+                if (n.mode) { output.Add(n); continue; }              // MGP-MEL-MODO-1
                 int k = ((n.degree % L) + L) % L;
                 int chordRoot = ((chordRootDegreeAt(n.bar, n.beat) % L) + L) % L;
                 // blue third: a short b3 slurred into the 3rd (the bend from below)

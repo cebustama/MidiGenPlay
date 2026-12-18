@@ -8,3 +8,13 @@ Material de apoyo, no autoridad. Página: https://claude.ai/artifact/BeKns4a82rV
 - **Al portar:** apagado = byte-idéntico. Faltan por resolver: `Form` (que el motivo repetido repita también la nota del modo) y el orden con `ApplyBlues`, `FitToChords` y `ResolveEnds`. `motor-canto.js` no tiene esas pasadas, así que la página no las prueba. Eólico, jónico y locrio quedan fuera.
 
 Construir: `node check.js && python build.py && node smoke.js`. Necesita `motor-voz.js` y `motor-canto.js` de ALWTTT.
+
+## En el motor (2026-12-18)
+
+`MelodyFigurePlanner.ApplyMode`, campos `modeColor`, `modeEvery`, `modePair`, `modeHold`, `modeClose`, `modeChance`. Apagado por defecto; ninguna carta lo usa.
+
+- **Comprobado fuera de Unity** (`paridad/`, 12 de 12): apagado = versión anterior (6.000 casos), `Resolve` sin nota sostenida = `modo.js` (5.600 casos) y los tests de `MelodyModeColorTests`. Paridad del Taller intacta (5.088). **Sin comprobar:** la suite en Unity.
+- **Repetirlo:** en `paridad/`, `git show 104a119:Runtime/CoreScripts/Composition/MelodyFigurePlanner.cs | sed 's/namespace MidiGenPlay.Composition/namespace MidiGenPlay.Anterior/' > Anterior.cs`, `node casos.js`, `dotnet test -c Release`.
+- **Batería con la voz de Ziggy:** `juego.json` (8 pruebas, de `build_juego.py`); recetas sueltas en `recetas-juego.md`.
+- **Documentación:** `borrador-docs.md`, sin aplicar.
+- Wormus Modal adopta el modo de la progresión antes de que componga la melodía (`ChordTrackComposer`, paso 2a*), así que Ziggy canta en ese modo.
