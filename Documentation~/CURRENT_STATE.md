@@ -70,6 +70,13 @@
 
 ## Just completed
 
+- **The melody tells the mode (MGP-MEL-MODO-1), 2026-12-18.**
+  - **What.** `MelodyFigurePlanner.Settings.modeColor` (off = byte-identical) and its options: the line shows the interval that tells dorian, phrygian, lydian and mixolydian from their neighbour scale. No card uses it yet.
+  - **Verification.** Suite green (Claudio, 2026-12-18); dotnet parity with the previous planner (6,000 cases) and with the prototype heard (5,600).
+  - **Listening.** Ear page 20 ✓ 2 ~; Card Bench with Ziggy's voice 6 ✓, 1 ~ and one without a mark.
+  - **Where.** Melody SSoT §7.3 (Passes); `research/2026-12-18-mel-modo-pruebas/`.
+  - **Next.** Choose the ALWTTT cards that turn it on.
+
 - **CONEXION-1, slice 4: the fill in the turn, the echo's style, slow tempo and the unison as
   style data (MGP-BAND-CONNECTION-4), 2026-12-08.**
   - **What.** `BandConnectionTable.Step` gains `turnFill`, `answerPlaysFillBelowBpm` and

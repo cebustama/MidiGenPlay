@@ -18,8 +18,8 @@
    "title": "Phrygian",
    "case": "A: today · B: mode interval on",
    "listen": "Solo el acorde de tónica, Ziggy en escalera. ¿Se oye el **♭2 pegado a la tónica** y el modo se reconoce sin el acorde ♭II?",
-   "a": "clear\nbench seed=11 bpm=116 voice=VoiceProfile_Pop progression=MR3_Frigio_Tonica\ndrums card=c2_swing_routine fills=4\nchords card=wormus_modal push=swing\nbass card=starter_finger_bass\nmelody card=starter_rise_up figbase=defaults figseed=7 figvary=0 fig.figure=Staircase fig.up=1 fig.down=0 fig.direction=Arch fig.range=1.5 fig.chordOnStrong=0 fig.density=0.6",
-   "b": "clear\nbench seed=11 bpm=116 voice=VoiceProfile_Pop progression=MR3_Frigio_Tonica\ndrums card=c2_swing_routine fills=4\nchords card=wormus_modal push=swing\nbass card=starter_finger_bass\nmelody card=starter_rise_up figbase=defaults figseed=7 figvary=0 fig.figure=Staircase fig.up=1 fig.down=0 fig.direction=Arch fig.range=1.5 fig.chordOnStrong=0 fig.density=0.6 fig.modeColor=1 fig.modeChance=1"
+   "a": "clear\nbench seed=11 bpm=116 voice=VoiceProfile_Pop\ndrums card=c2_swing_routine fills=4\nchords card=wormus_modal push=swing\nbass card=starter_finger_bass\nmelody card=starter_rise_up figbase=defaults figseed=7 figvary=0 fig.figure=Staircase fig.up=1 fig.down=0 fig.direction=Arch fig.range=1.5 fig.chordOnStrong=0 fig.density=0.6\nbench progression=MR3_Frigio_Tonica",
+   "b": "clear\nbench seed=11 bpm=116 voice=VoiceProfile_Pop\ndrums card=c2_swing_routine fills=4\nchords card=wormus_modal push=swing\nbass card=starter_finger_bass\nmelody card=starter_rise_up figbase=defaults figseed=7 figvary=0 fig.figure=Staircase fig.up=1 fig.down=0 fig.direction=Arch fig.range=1.5 fig.chordOnStrong=0 fig.density=0.6 fig.modeColor=1 fig.modeChance=1\nbench progression=MR3_Frigio_Tonica"
   },
   {
    "n": 2,
@@ -27,8 +27,8 @@
    "title": "Dorian",
    "case": "A: today · B: mode interval on",
    "listen": "Igual, en dórico: la **6.ª mayor junto a la 5.ª**. ¿Deja de sonar a menor normal?",
-   "a": "clear\nbench seed=11 bpm=116 voice=VoiceProfile_Pop progression=MR3_Dorico_Tonica\ndrums card=c2_swing_routine fills=4\nchords card=wormus_modal push=swing\nbass card=starter_finger_bass\nmelody card=starter_rise_up figbase=defaults figseed=7 figvary=0 fig.figure=Staircase fig.up=1 fig.down=0 fig.direction=Arch fig.range=1.5 fig.chordOnStrong=0 fig.density=0.6",
-   "b": "clear\nbench seed=11 bpm=116 voice=VoiceProfile_Pop progression=MR3_Dorico_Tonica\ndrums card=c2_swing_routine fills=4\nchords card=wormus_modal push=swing\nbass card=starter_finger_bass\nmelody card=starter_rise_up figbase=defaults figseed=7 figvary=0 fig.figure=Staircase fig.up=1 fig.down=0 fig.direction=Arch fig.range=1.5 fig.chordOnStrong=0 fig.density=0.6 fig.modeColor=1 fig.modeChance=1"
+   "a": "clear\nbench seed=11 bpm=116 voice=VoiceProfile_Pop\ndrums card=c2_swing_routine fills=4\nchords card=wormus_modal push=swing\nbass card=starter_finger_bass\nmelody card=starter_rise_up figbase=defaults figseed=7 figvary=0 fig.figure=Staircase fig.up=1 fig.down=0 fig.direction=Arch fig.range=1.5 fig.chordOnStrong=0 fig.density=0.6\nbench progression=MR3_Dorico_Tonica",
+   "b": "clear\nbench seed=11 bpm=116 voice=VoiceProfile_Pop\ndrums card=c2_swing_routine fills=4\nchords card=wormus_modal push=swing\nbass card=starter_finger_bass\nmelody card=starter_rise_up figbase=defaults figseed=7 figvary=0 fig.figure=Staircase fig.up=1 fig.down=0 fig.direction=Arch fig.range=1.5 fig.chordOnStrong=0 fig.density=0.6 fig.modeColor=1 fig.modeChance=1\nbench progression=MR3_Dorico_Tonica"
   },
   {
    "n": 3,
@@ -36,8 +36,8 @@
    "title": "Lydian",
    "case": "A: today · B: mode interval on",
    "listen": "Igual, en lidio: la **♯4 junto a la 5.ª**. ¿Flota, o suena a nota falsa?",
-   "a": "clear\nbench seed=11 bpm=116 voice=VoiceProfile_Pop progression=MR3_Lidio_Tonica\ndrums card=c2_swing_routine fills=4\nchords card=wormus_modal push=swing\nbass card=starter_finger_bass\nmelody card=starter_rise_up figbase=defaults figseed=7 figvary=0 fig.figure=Staircase fig.up=1 fig.down=0 fig.direction=Arch fig.range=1.5 fig.chordOnStrong=0 fig.density=0.6",
-   "b": "clear\nbench seed=11 bpm=116 voice=VoiceProfile_Pop progression=MR3_Lidio_Tonica\ndrums card=c2_swing_routine fills=4\nchords card=wormus_modal push=swing\nbass card=starter_finger_bass\nmelody card=starter_rise_up figbase=defaults figseed=7 figvary=0 fig.figure=Staircase fig.up=1 fig.down=0 fig.direction=Arch fig.range=1.5 fig.chordOnStrong=0 fig.density=0.6 fig.modeColor=1 fig.modeChance=1"
+   "a": "clear\nbench seed=11 bpm=116 voice=VoiceProfile_Pop\ndrums card=c2_swing_routine fills=4\nchords card=wormus_modal push=swing\nbass card=starter_finger_bass\nmelody card=starter_rise_up figbase=defaults figseed=7 figvary=0 fig.figure=Staircase fig.up=1 fig.down=0 fig.direction=Arch fig.range=1.5 fig.chordOnStrong=0 fig.density=0.6\nbench progression=MR3_Lidio_Tonica",
+   "b": "clear\nbench seed=11 bpm=116 voice=VoiceProfile_Pop\ndrums card=c2_swing_routine fills=4\nchords card=wormus_modal push=swing\nbass card=starter_finger_bass\nmelody card=starter_rise_up figbase=defaults figseed=7 figvary=0 fig.figure=Staircase fig.up=1 fig.down=0 fig.direction=Arch fig.range=1.5 fig.chordOnStrong=0 fig.density=0.6 fig.modeColor=1 fig.modeChance=1\nbench progression=MR3_Lidio_Tonica"
   },
   {
    "n": 4,
@@ -45,8 +45,8 @@
    "title": "Mixolydian",
    "case": "A: today · B: mode interval on",
    "listen": "Igual, en mixolidio: la **♭7 junto a la tónica**.",
-   "a": "clear\nbench seed=11 bpm=116 voice=VoiceProfile_Pop progression=MR3_Mixolidio_Tonica\ndrums card=c2_swing_routine fills=4\nchords card=wormus_modal push=swing\nbass card=starter_finger_bass\nmelody card=starter_rise_up figbase=defaults figseed=7 figvary=0 fig.figure=Staircase fig.up=1 fig.down=0 fig.direction=Arch fig.range=1.5 fig.chordOnStrong=0 fig.density=0.6",
-   "b": "clear\nbench seed=11 bpm=116 voice=VoiceProfile_Pop progression=MR3_Mixolidio_Tonica\ndrums card=c2_swing_routine fills=4\nchords card=wormus_modal push=swing\nbass card=starter_finger_bass\nmelody card=starter_rise_up figbase=defaults figseed=7 figvary=0 fig.figure=Staircase fig.up=1 fig.down=0 fig.direction=Arch fig.range=1.5 fig.chordOnStrong=0 fig.density=0.6 fig.modeColor=1 fig.modeChance=1"
+   "a": "clear\nbench seed=11 bpm=116 voice=VoiceProfile_Pop\ndrums card=c2_swing_routine fills=4\nchords card=wormus_modal push=swing\nbass card=starter_finger_bass\nmelody card=starter_rise_up figbase=defaults figseed=7 figvary=0 fig.figure=Staircase fig.up=1 fig.down=0 fig.direction=Arch fig.range=1.5 fig.chordOnStrong=0 fig.density=0.6\nbench progression=MR3_Mixolidio_Tonica",
+   "b": "clear\nbench seed=11 bpm=116 voice=VoiceProfile_Pop\ndrums card=c2_swing_routine fills=4\nchords card=wormus_modal push=swing\nbass card=starter_finger_bass\nmelody card=starter_rise_up figbase=defaults figseed=7 figvary=0 fig.figure=Staircase fig.up=1 fig.down=0 fig.direction=Arch fig.range=1.5 fig.chordOnStrong=0 fig.density=0.6 fig.modeColor=1 fig.modeChance=1\nbench progression=MR3_Mixolidio_Tonica"
   },
   {
    "n": 5,
@@ -54,8 +54,8 @@
    "title": "Order of the pair · resolve or approach",
    "case": "A: b2 then 1 · B: 1 then b2",
    "listen": "Nuevo. A: cae en el ♭2 y **resuelve** en la tónica. B: sale de la tónica y **se queda** en el ♭2. ¿Valen las dos? ✓ = las dos. ~ = solo una (di cuál). ✗ = ninguna.",
-   "a": "clear\nbench seed=11 bpm=116 voice=VoiceProfile_Pop progression=MR3_Frigio_Tonica\ndrums card=c2_swing_routine fills=4\nchords card=wormus_modal push=swing\nbass card=starter_finger_bass\nmelody card=starter_rise_up figbase=defaults figseed=11 figvary=0 fig.figure=ZigZag fig.up=2 fig.down=1 fig.density=0.55 fig.syncopation=0.15 fig.modeColor=1 fig.modeChance=1 fig.modeHold=0 fig.modePair=Resolve",
-   "b": "clear\nbench seed=11 bpm=116 voice=VoiceProfile_Pop progression=MR3_Frigio_Tonica\ndrums card=c2_swing_routine fills=4\nchords card=wormus_modal push=swing\nbass card=starter_finger_bass\nmelody card=starter_rise_up figbase=defaults figseed=11 figvary=0 fig.figure=ZigZag fig.up=2 fig.down=1 fig.density=0.55 fig.syncopation=0.15 fig.modeColor=1 fig.modeChance=1 fig.modeHold=0 fig.modePair=Approach"
+   "a": "clear\nbench seed=11 bpm=116 voice=VoiceProfile_Pop\ndrums card=c2_swing_routine fills=4\nchords card=wormus_modal push=swing\nbass card=starter_finger_bass\nmelody card=starter_rise_up figbase=defaults figseed=11 figvary=0 fig.figure=ZigZag fig.up=2 fig.down=1 fig.density=0.55 fig.syncopation=0.15 fig.modeColor=1 fig.modeChance=1 fig.modeHold=0 fig.modePair=Resolve\nbench progression=MR3_Frigio_Tonica",
+   "b": "clear\nbench seed=11 bpm=116 voice=VoiceProfile_Pop\ndrums card=c2_swing_routine fills=4\nchords card=wormus_modal push=swing\nbass card=starter_finger_bass\nmelody card=starter_rise_up figbase=defaults figseed=11 figvary=0 fig.figure=ZigZag fig.up=2 fig.down=1 fig.density=0.55 fig.syncopation=0.15 fig.modeColor=1 fig.modeChance=1 fig.modeHold=0 fig.modePair=Approach\nbench progression=MR3_Frigio_Tonica"
   },
   {
    "n": 6,
@@ -63,8 +63,8 @@
    "title": "The mode's note, short or sustained",
    "case": "A: hold off · B: hold on",
    "listen": "Nuevo en la pareja: la ♯4 se **sostiene** antes de resolver. ¿Mejor sostenida?",
-   "a": "clear\nbench seed=11 bpm=116 voice=VoiceProfile_Pop progression=MR3_Lidio_Tonica\ndrums card=c2_swing_routine fills=4\nchords card=wormus_modal push=swing\nbass card=starter_finger_bass\nmelody card=starter_rise_up figbase=defaults figseed=11 figvary=0 fig.figure=ZigZag fig.up=2 fig.down=1 fig.density=0.55 fig.syncopation=0.15 fig.modeColor=1 fig.modeChance=1 fig.modeHold=0 fig.modePair=Resolve",
-   "b": "clear\nbench seed=11 bpm=116 voice=VoiceProfile_Pop progression=MR3_Lidio_Tonica\ndrums card=c2_swing_routine fills=4\nchords card=wormus_modal push=swing\nbass card=starter_finger_bass\nmelody card=starter_rise_up figbase=defaults figseed=11 figvary=0 fig.figure=ZigZag fig.up=2 fig.down=1 fig.density=0.55 fig.syncopation=0.15 fig.modeColor=1 fig.modeChance=1 fig.modeHold=1 fig.modePair=Resolve"
+   "a": "clear\nbench seed=11 bpm=116 voice=VoiceProfile_Pop\ndrums card=c2_swing_routine fills=4\nchords card=wormus_modal push=swing\nbass card=starter_finger_bass\nmelody card=starter_rise_up figbase=defaults figseed=11 figvary=0 fig.figure=ZigZag fig.up=2 fig.down=1 fig.density=0.55 fig.syncopation=0.15 fig.modeColor=1 fig.modeChance=1 fig.modeHold=0 fig.modePair=Resolve\nbench progression=MR3_Lidio_Tonica",
+   "b": "clear\nbench seed=11 bpm=116 voice=VoiceProfile_Pop\ndrums card=c2_swing_routine fills=4\nchords card=wormus_modal push=swing\nbass card=starter_finger_bass\nmelody card=starter_rise_up figbase=defaults figseed=11 figvary=0 fig.figure=ZigZag fig.up=2 fig.down=1 fig.density=0.55 fig.syncopation=0.15 fig.modeColor=1 fig.modeChance=1 fig.modeHold=1 fig.modePair=Resolve\nbench progression=MR3_Lidio_Tonica"
   },
   {
    "n": 7,
@@ -72,8 +72,8 @@
    "title": "Swing card, question and answer",
    "case": "A: today · B: mode interval on",
    "listen": "Los ajustes de la carta Swing de Ziggy, en dórico y con una sola armonía. El motivo se repite **con su intervalo**. ¿Sigue sonando a pregunta y respuesta?",
-   "a": "clear\nbench seed=11 bpm=116 voice=VoiceProfile_Pop progression=MR3_Dorico_Tonica\ndrums card=c2_swing_routine fills=4\nchords card=wormus_modal push=swing\nbass card=starter_finger_bass\nmelody card=starter_rise_up figbase=defaults figseed=71 figvary=0 fig.figure=ZigZag fig.up=2 fig.down=1 fig.range=1.5 fig.density=0.55 fig.syncopation=0.5 fig.rests=0.25 fig.swing=1 fig.form=QuestionAnswer fig.motifBars=2",
-   "b": "clear\nbench seed=11 bpm=116 voice=VoiceProfile_Pop progression=MR3_Dorico_Tonica\ndrums card=c2_swing_routine fills=4\nchords card=wormus_modal push=swing\nbass card=starter_finger_bass\nmelody card=starter_rise_up figbase=defaults figseed=71 figvary=0 fig.figure=ZigZag fig.up=2 fig.down=1 fig.range=1.5 fig.density=0.55 fig.syncopation=0.5 fig.rests=0.25 fig.swing=1 fig.form=QuestionAnswer fig.motifBars=2 fig.modeColor=1 fig.modeChance=1"
+   "a": "clear\nbench seed=11 bpm=116 voice=VoiceProfile_Pop\ndrums card=c2_swing_routine fills=4\nchords card=wormus_modal push=swing\nbass card=starter_finger_bass\nmelody card=starter_rise_up figbase=defaults figseed=71 figvary=0 fig.figure=ZigZag fig.up=2 fig.down=1 fig.range=1.5 fig.density=0.55 fig.syncopation=0.5 fig.rests=0.25 fig.swing=1 fig.form=QuestionAnswer fig.motifBars=2\nbench progression=MR3_Dorico_Tonica",
+   "b": "clear\nbench seed=11 bpm=116 voice=VoiceProfile_Pop\ndrums card=c2_swing_routine fills=4\nchords card=wormus_modal push=swing\nbass card=starter_finger_bass\nmelody card=starter_rise_up figbase=defaults figseed=71 figvary=0 fig.figure=ZigZag fig.up=2 fig.down=1 fig.range=1.5 fig.density=0.55 fig.syncopation=0.5 fig.rests=0.25 fig.swing=1 fig.form=QuestionAnswer fig.motifBars=2 fig.modeColor=1 fig.modeChance=1\nbench progression=MR3_Dorico_Tonica"
   },
   {
    "n": 8,
@@ -81,8 +81,8 @@
    "title": "With the real dorian progression",
    "case": "A: chance 0 · B: chance 1",
    "listen": "Con im7 – IV9 – im7 – iim7 – IV7, que ya cuenta el modo. En el juego saldrá una u otra según la semilla: ¿**valen las dos**?",
-   "a": "clear\nbench seed=11 bpm=116 voice=VoiceProfile_Pop progression=Prog_Modal_Dorico_Vamp\ndrums card=c2_swing_routine fills=4\nchords card=wormus_modal push=swing\nbass card=starter_finger_bass\nmelody card=starter_rise_up figbase=defaults figseed=71 figvary=0 fig.figure=ZigZag fig.up=2 fig.down=1 fig.range=1.5 fig.density=0.55 fig.syncopation=0.5 fig.rests=0.25 fig.swing=1 fig.form=QuestionAnswer fig.motifBars=2 fig.modeColor=1 fig.modeChance=0",
-   "b": "clear\nbench seed=11 bpm=116 voice=VoiceProfile_Pop progression=Prog_Modal_Dorico_Vamp\ndrums card=c2_swing_routine fills=4\nchords card=wormus_modal push=swing\nbass card=starter_finger_bass\nmelody card=starter_rise_up figbase=defaults figseed=71 figvary=0 fig.figure=ZigZag fig.up=2 fig.down=1 fig.range=1.5 fig.density=0.55 fig.syncopation=0.5 fig.rests=0.25 fig.swing=1 fig.form=QuestionAnswer fig.motifBars=2 fig.modeColor=1 fig.modeChance=1"
+   "a": "clear\nbench seed=11 bpm=116 voice=VoiceProfile_Pop\ndrums card=c2_swing_routine fills=4\nchords card=wormus_modal push=swing\nbass card=starter_finger_bass\nmelody card=starter_rise_up figbase=defaults figseed=71 figvary=0 fig.figure=ZigZag fig.up=2 fig.down=1 fig.range=1.5 fig.density=0.55 fig.syncopation=0.5 fig.rests=0.25 fig.swing=1 fig.form=QuestionAnswer fig.motifBars=2 fig.modeColor=1 fig.modeChance=0\nbench progression=Prog_Modal_Dorico_Vamp",
+   "b": "clear\nbench seed=11 bpm=116 voice=VoiceProfile_Pop\ndrums card=c2_swing_routine fills=4\nchords card=wormus_modal push=swing\nbass card=starter_finger_bass\nmelody card=starter_rise_up figbase=defaults figseed=71 figvary=0 fig.figure=ZigZag fig.up=2 fig.down=1 fig.range=1.5 fig.density=0.55 fig.syncopation=0.5 fig.rests=0.25 fig.swing=1 fig.form=QuestionAnswer fig.motifBars=2 fig.modeColor=1 fig.modeChance=1\nbench progression=Prog_Modal_Dorico_Vamp"
   }
  ]
 }

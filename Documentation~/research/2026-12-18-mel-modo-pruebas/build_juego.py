@@ -8,9 +8,10 @@ ZIG = "fig.figure=ZigZag fig.up=2 fig.down=1 fig.density=0.55 fig.syncopation=0.
 SWING = "fig.figure=ZigZag fig.up=2 fig.down=1 fig.range=1.5 fig.density=0.55 fig.syncopation=0.5 fig.rests=0.25 fig.swing=1 fig.form=QuestionAnswer fig.motifBars=2"
 ON = "fig.modeColor=1 fig.modeChance=1"
 def rec(prog, fig, seed, extra, bpm=116):
-    return "\n".join(["clear", f"bench seed=11 bpm={bpm} voice=VoiceProfile_Pop progression={prog}", "drums card=c2_swing_routine fills=4",
+    return "\n".join(["clear", f"bench seed=11 bpm={bpm} voice=VoiceProfile_Pop", "drums card=c2_swing_routine fills=4",
         "chords card=wormus_modal push=swing", "bass card=starter_finger_bass",
-        f"melody card=starter_rise_up figbase=defaults figseed={seed} figvary=0 {fig}" + (f" {extra}" if extra else "")])
+        f"melody card=starter_rise_up figbase=defaults figseed={seed} figvary=0 {fig}" + (f" {extra}" if extra else ""),
+        f"bench progression={prog}"])   # al final: antes de «chords» crea TEST_Chords y la receta ya no pone wormus_modal
 T = []
 def t(group, title, case, listen, prog, fig, seed, a, b):
     T.append({"n": len(T) + 1, "group": group, "title": title, "case": case, "listen": listen, "a": rec(prog, fig, seed, a), "b": rec(prog, fig, seed, b)})

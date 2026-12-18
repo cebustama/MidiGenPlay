@@ -220,7 +220,7 @@ Taller de melodías composer (ALWTTT `Docs/reference/taller-melodia/motor-canto.
   notes can carry `alter` (chromatic: chord fit, blue notes, riff colours); with them off the
   scale-degree guarantee above still holds.
 - **Passes (ALWTTT MUSICA-1c, 2026-11-23; all opt-in, append-only, own salts so the JS parity
-  of Free form holds).** Order inside `Plan`: holds → slides → form → rise → signature → blues →
+  of Free form holds).** Order inside `Plan`: holds → slides → form → rise → signature → mode → blues →
   chord fit → resolve ends.
   - `form` Free / QuestionAnswer / AAB + `motifBars`, `climax`, `randomFigure` (salt "fig";
     never draws Riff) — MGP-MEL-FORM-1. The motif repeats with the rhythm intact; the question
@@ -230,6 +230,19 @@ Taller de melodías composer (ALWTTT `Docs/reference/taller-melodia/motor-canto.
     slurred groups in CC68 127/0 (`MarkSlurs`), and a voice may sing them on one syllable.
   - `blueNotes` (salts "blue3/7/5") — MGP-MEL-BLUES-1: ♭3 grace slurred into the 3rd, ♭7 except
     over chord root V, ♭5 passing on weak beats; 7-note major-type scales only. `Note.blue`.
+  - `modeColor` (off = byte-identical) — MGP-MEL-MODO-1 (2026-12-18, Claudio: «lo importante es el
+    intervalo más que la nota»): the line shows the INTERVAL that tells the mode from its
+    neighbour scale: dorian 6–5, phrygian ♭2–1, lydian ♯4–5, mixolydian ♭7–1. The mode's note
+    takes a strong beat and its neighbour sounds right before or after it (`modePair` Either /
+    Resolve / Approach), one pair every `modeEvery` bars (default 2; 0 = only phrase ends), where
+    the line already passes within reach. `modeHold` sustains the mode's note; `modeClose` sends
+    the phrase ends through the pair. With a form, the motif repeats with its pair; the question
+    and the answer keep their end note, and the climax, `rise` and any open ending keep theirs.
+    Never over a chromatic chord, nor over a non-tonic chord it clashes with by a semitone. If
+    the progression already holds the mode's note, the rule applies with `modeChance` (0.5, salt
+    "mode"); phrygian always. A I7 mixolydian tonic counts as holding it. No effect on other
+    scales or on Riff. `Note.mode` marks the note. Tests: `MelodyModeColorTests`. Research:
+    `research/2026-12-18-mel-modo-pruebas/`.
   - Chord fit — MGP-MEL-CHORDFIT-1: `Plan(..., chordPcsAt)` receives the sounding chord's pitch
     classes relative to the tonic (`MelodyTrackComposer.ChordPcsLookup`: degree +
     `degreeAccidental` + quality, as the Chord and Bass composers build it). Only chords with an

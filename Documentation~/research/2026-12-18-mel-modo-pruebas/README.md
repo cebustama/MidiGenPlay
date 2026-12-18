@@ -13,8 +13,8 @@ Construir: `node check.js && python build.py && node smoke.js`. Necesita `motor-
 
 `MelodyFigurePlanner.ApplyMode`, campos `modeColor`, `modeEvery`, `modePair`, `modeHold`, `modeClose`, `modeChance`. Apagado por defecto; ninguna carta lo usa.
 
-- **Comprobado fuera de Unity** (`paridad/`, 12 de 12): apagado = versión anterior (6.000 casos), `Resolve` sin nota sostenida = `modo.js` (5.600 casos) y los tests de `MelodyModeColorTests`. Paridad del Taller intacta (5.088). **Sin comprobar:** la suite en Unity.
+- **Comprobado fuera de Unity** (`paridad/`, 12 de 12): apagado = versión anterior (6.000 casos), `Resolve` sin nota sostenida = `modo.js` (5.600 casos) y los tests de `MelodyModeColorTests`. Paridad del Taller intacta (5.088). Suite de Unity en verde (Claudio, 18-dic).
 - **Repetirlo:** en `paridad/`, `git show 104a119:Runtime/CoreScripts/Composition/MelodyFigurePlanner.cs | sed 's/namespace MidiGenPlay.Composition/namespace MidiGenPlay.Anterior/' > Anterior.cs`, `node casos.js`, `dotnet test -c Release`.
-- **Batería con la voz de Ziggy:** `juego.json` (8 pruebas, de `build_juego.py`); recetas sueltas en `recetas-juego.md`.
-- **Documentación:** `borrador-docs.md`, sin aplicar.
+- **Batería con la voz de Ziggy:** `juego.json` (8 pruebas, de `build_juego.py`); recetas sueltas en `recetas-juego.md`. **Oída el 18-dic** (`resultados-juego-2026-12-18.md`).
+- **Documentación:** aplicada el 18-dic (SSoT de melodía §7.3, changelog, `CURRENT_STATE`).
 - Wormus Modal adopta el modo de la progresión antes de que componga la melodía (`ChordTrackComposer`, paso 2a*), así que Ziggy canta en ese modo.

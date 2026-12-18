@@ -1,0 +1,45 @@
+{
+    "id": "MEL-MODO-1",
+    "items": [
+        {
+            "n": 1,
+            "v": "✓",
+            "note": "B es muchísimo mejor"
+        },
+        {
+            "n": 2,
+            "v": "✓",
+            "note": "Mucho mejor y bien logrado en B"
+        },
+        {
+            "n": 3,
+            "v": "✓",
+            "note": "Same"
+        },
+        {
+            "n": 4,
+            "v": "",
+            "note": "Same"
+        },
+        {
+            "n": 5,
+            "v": "~",
+            "note": "No noté la diferencia, honestamente"
+        },
+        {
+            "n": 6,
+            "v": "✓",
+            "note": ""
+        },
+        {
+            "n": 7,
+            "v": "✓",
+            "note": "Mejor, pero no es mucha la diferencia"
+        },
+        {
+            "n": 8,
+            "v": "✓",
+            "note": "Ambas valen y están muy bien! "
+        }
+    ]
+}

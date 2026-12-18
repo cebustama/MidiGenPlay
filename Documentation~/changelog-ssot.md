@@ -1,5 +1,18 @@
 # changelog-ssot
 
+## 2026-12-18 — The melody tells the mode (MGP-MEL-MODO-1)
+
+Opt-in (`modeColor`); off = byte-identical. No card uses it yet.
+
+- **Planner.** `MelodyFigurePlanner.ApplyMode` after the signature and before blues: the mode's
+  note on a strong beat with its neighbour beside it. Settings `modeColor`, `modeEvery`,
+  `modePair`, `modeHold`, `modeClose`, `modeChance`; `Note.mode`. Card Bench: `fig.mode…` keys
+  work without changes (fields by name).
+- **Docs:** Melody SSoT §7.3 (Passes), `CURRENT_STATE.md`.
+- **Verified:** Unity suite green (Claudio); off = the previous planner on 6,000 cases; Resolve
+  without hold = the prototype heard on 5,600 cases; workshop parity intact (5,088). By ear: page
+  20 ✓ 2 ~; Card Bench with Ziggy's voice 6 ✓, 1 ~ and one without a mark («Same» as the ✓ before).
+
 ## 2026-12-08 — CONEXION-1 slice 4: turn fill, echo style, slow tempo, unison as style data (MGP-BAND-CONNECTION-4)
 
 Decisions R4-1 to R4-4 (Claudio, 2026-12-08), after the ear page of 2026-12-07.
