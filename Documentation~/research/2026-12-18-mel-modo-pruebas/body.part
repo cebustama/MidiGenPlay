@@ -1,0 +1,46 @@
+:root{--mel:#7b3fb3}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--mel:#c79bff}}
+:root[data-theme="dark"]{--mel:#c79bff}
+.btn{min-height:44px}.rate .btn{min-width:44px}input.nota,textarea{font-size:16px;min-height:44px;width:100%}
+textarea{font-family:var(--f-body);padding:10px;border:1px solid var(--line);border-radius:3px;background:var(--sheet);color:var(--ink)}
+select{font-size:16px;min-height:36px;background:var(--sheet);color:var(--ink);border:1px solid var(--line)}
+h3.ctitle{font-family:var(--f-body);line-height:1.3}.eyebrow{letter-spacing:0;text-transform:none;font-size:13px}
+.pl{min-width:190px;text-align:left}
+.pl[data-v="a"][aria-pressed="true"]{background:var(--mid);border-color:var(--mid);color:var(--sheet)}
+.pl.on[aria-pressed="true"],.ref[aria-pressed="true"]{background:var(--mel);border-color:var(--mel);color:var(--sheet)}
+.va{fill:none;stroke:var(--muted);stroke-width:1.3;stroke-dasharray:3 2}.vb{fill:var(--mel);opacity:.85}
+.vb.c{fill:var(--marker);opacity:1}.va.c{stroke:var(--marker);stroke-width:2}
+.m-a .va{fill:var(--mid);stroke:none}.m-a .va.c{fill:var(--marker)}.m-a .vb{opacity:.14}.m-b .va{opacity:.35}
+.mn.lit{stroke:var(--ink);stroke-width:3;stroke-dasharray:none;opacity:1}.ph{stroke:var(--ink);stroke-width:1.5}
+@media(max-width:600px){.rate{margin-left:0}.pl{flex:1 1 100%}}
+</style>
+</head>
+<body>
+<main>
+<header class="hero">
+  <span class="eyebrow">MidiGenPlay, MGP-MEL-MODO-1, 18 de diciembre de 2026</span>
+  <h1>Que la voz cuente el modo</h1>
+  <p class="read">En la batería de modos oíste que, sin su acorde característico, la melodía no distingue un dórico de un menor. La causa se ve en estos casos: hoy la nota que define el modo casi nunca cae en un tiempo fuerte. Aquí hay tres formas de apoyarla. Son 22 casos en cinco grupos; con el primero ya se decide lo principal.</p>
+  <div class="facts"><span>Melodías: <b>el planificador del Taller</b>, el mismo de las cartas por figura</span><span>A y B: <b>misma semilla</b>; solo cambian las notas que toca la regla</span><span>Todo B es <b>propuesta</b>: no existe en el motor</span></div>
+</header>
+<section>
+  <h2>Primero, la escala</h2>
+  <p class="read">Para tener el oído situado: cada modo subiendo y bajando sobre su tónica, con la nota que lo define un poco más fuerte.</p>
+  <div class="crow" id="refs"></div>
+  <div class="legend"><span><i class="sw" style="background:var(--mel)"></i>melodía B</span><span><i class="sw" style="border:1.5px dashed var(--muted)"></i>melodía A</span><span><i class="sw" style="background:var(--marker)"></i>la nota del modo, destacada</span><span>La línea «1» es la tónica; la punteada amarilla, la altura de la nota del modo.</span></div>
+</section>
+<div class="bar">
+  <button class="btn" id="stop" type="button">■ Parar</button>
+  <label><input type="checkbox" id="mChords" checked> acordes</label><label><input type="checkbox" id="mBass" checked> bajo</label><label><input type="checkbox" id="mDrums" checked> batería</label>
+  <label>BPM <select id="bpm"><option>84</option><option>100</option><option selected>116</option><option>132</option></select></label>
+  <span class="now" id="now">Nada sonando</span><span class="now" id="count"></span>
+</div>
+<div id="groups" style="display:grid;gap:40px"></div>
+<section>
+  <h2>Resultados</h2>
+  <label class="read" for="fin">En general: ¿una forma para todos los modos, o cada modo la suya?</label>
+  <textarea id="fin" rows="3"></textarea>
+  <div class="out"><pre id="result">Aún sin notas.</pre><div class="crow"><button class="btn" id="copy" type="button">Copiar resultados</button><span id="copied" class="mono" role="status"></span></div></div>
+  <p class="read">La banda es un sinte simple del navegador: juzga las notas, no el timbre. El acorde I del mixolidio va sin séptima a propósito, porque la ♭7 en el acorde delataría el modo. Lo que guste se programa en el motor, apagado por defecto, y se vuelve a oír en el Banco de cartas con la voz de Ziggy.</p>
+</section>
+</main>
