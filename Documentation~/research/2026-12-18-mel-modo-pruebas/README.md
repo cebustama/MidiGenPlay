@@ -1,6 +1,6 @@
 # MGP-MEL-MODO-1 · página de oído (2026-12-18)
 
-Material de apoyo, no autoridad. Página: https://claude.ai/artifact/BeKns4a82rVpHitfKB8RSR. **Sin oír todavía.**
+Material de apoyo, no autoridad. Página: https://claude.ai/artifact/BeKns4a82rVpHitfKB8RSR. **Oída el 18-dic: 20 ✓, 2 ~** (`resultados-2026-12-18.md`).
 
 - **Qué se ve antes de oír:** en los casos de solo tónica, la melodía de hoy pone la nota del modo en tiempo fuerte 0 veces en 8 compases (`node check.js`, columna «destacadas»; son las semillas de la página, no una estadística).
 - **Regla** (`modo.js`, pensada para portarse a `MelodyFigurePlanner.cs`): `lean` (apoyo), `resolve` (apoyatura), `close` (cierre de frase), `both`. Garantiza una aparición por ventana de `every` compases si hay un sitio a mano; no es un azar. No toca la primera nota (fija la tónica), evita saltos nuevos y calla sobre acordes con los que la nota choca a un semitono, salvo el de tónica.
