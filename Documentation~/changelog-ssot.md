@@ -1,5 +1,16 @@
 # changelog-ssot
 
+## 2026-12-18 — Chords in fourths (CUARTAS-1)
+
+Opt-in (`BackingCardConfigSO.quartal`, chance 0 = off). No card uses it yet.
+
+- **New.** `QuartalPlanner` (pure), `QuartalSettings`, `SongOrchestrator.ResolveQuartalSeed`,
+  `ChordTrackComposer.PlanQuartalIfEnabled`. Card Bench keys in ALWTTT: `quartal`, `slide`, `qminor`.
+- **Docs:** Backing SSoT §7.7.
+- **Verified:** ear page 13 ✓ 1 ~; the C# planner equals the prototype heard on 6,000 cases and its 7 pure
+  tests pass with dotnet; runtime, tests and Card Bench compile with Unity's compiler.
+- **Not verified:** the EditMode suite in Unity (includes `ChordTrackComposer_QuartalTests`) and the Card Bench battery.
+
 ## 2026-12-18 — The melody tells the mode (MGP-MEL-MODO-1)
 
 Opt-in (`modeColor`); off = byte-identical. No card uses it yet.

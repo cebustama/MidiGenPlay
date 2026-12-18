@@ -134,6 +134,11 @@ namespace MidiGenPlay.Composition
                  "Harmonic Rhythm). All Off (default) = byte-identical.")]
         public HarmonicRhythmSettings harmonicRhythm = new HarmonicRhythmSettings();
 
+        [Header("Quartal Voicings (CUARTAS-1)")]
+        [Tooltip("CUARTAS-1: chords stacked in fourths in a share of the songs. " +
+                 "Chance 0 (default) = byte-identical.")]
+        public QuartalSettings quartal = new QuartalSettings();
+
         /// <summary>
         /// Legacy picker (unchanged behavior):
         /// Priority:

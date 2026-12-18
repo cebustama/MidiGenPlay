@@ -552,6 +552,7 @@ namespace MidiGenPlay.Composition
             // render. Phrase length = HoldThenTurn's N, else 4. The seed is
             // only a hash key (density). Published in the part context for
             // the bass (first Backing track wins); reads no rng.
+            _quartal = backingStyle?.quartal; // CUARTAS-1 (null or chance 0 = off)
             _hrOptions = HarmonicRhythmPlanner.FromCard(backingStyle?.harmonicRhythm,
                 schedule == ArticulationSchedule.HoldThenTurn && backingStyle != null
                     ? backingStyle.articulationPhraseBars : 4,
@@ -991,7 +992,8 @@ namespace MidiGenPlay.Composition
             // WH-1a (D1=C): line mode plans the whole cycle once, before
             // emission; the plan is reused on every repeat. null = off, and
             // the loop below is exactly the previous code path.
-            var linePlan = PlanLinesIfEnabled(prog, scaleNames, instrument, effectiveVL, ctx);
+            var quartalPlan = PlanQuartalIfEnabled(prog, scaleNames, instrument, _quartal, ctx?.trackSeed ?? 0);
+            var linePlan = quartalPlan?.voicings ?? PlanLinesIfEnabled(prog, scaleNames, instrument, effectiveVL, ctx);
             // WH-1b: the harmonic-rhythm plan of the whole render (null = off).
             var hrIndex = PlanHarmonicRhythm(prog, part, stepsPerBeat, patternTotalSteps,
                                              partTotalSteps, beatsPerBar, "grid");
@@ -1029,7 +1031,7 @@ namespace MidiGenPlay.Composition
                         // event position only, so it recurs on every repeat (§7).
                         int? inversionPin = ResolveInversionPin(inversionHints, eventIndex);
                         playable =
-                            linePlan != null
+                            linePlan?[eventIndex] != null // null entry: CUARTAS-1 minorOnly leaves this chord to the voicer
                             ? linePlan[eventIndex] // WH-1a: line mode owns the whole voicing (pins do not apply)
                             : (effectiveVL != null && effectiveVL.enableVoiceLeading && voicer != null)
                             ? voicer.VoiceChord(chordPcs, instrument, lastVoicing, effectiveVL, inversionPin, ctx?.rng) // VL-DET-1
@@ -1082,10 +1084,15 @@ namespace MidiGenPlay.Composition
 
                     var eventJitter = velocityJitter.ForEvent(eventIndex);
                     var hrEntry = HarmonicRhythmPlanner.Find(hrIndex, startBeats); // WH-1b
+                    var slid = quartalPlan?.slid[eventIndex]; // CUARTAS-1
+                    if (slid != null)
+                        figureSegments = SplitAtSlides(figureSegments, startBeats, durBeats, beatsPerBar, quartalPlan.slide);
                     for (int si = 0; si < figureSegments.Count; si++)
                     {
                         var (segStart, segDur, effectiveExpression) = figureSegments[si];
-                        var emitVoicing = _reshaper.Reshape(playable, chordPcs,
+                        var segVoicing = slid != null && IsSlideUp(segStart - startBeats, durBeats, beatsPerBar, quartalPlan.slide)
+                            ? slid : playable;
+                        var emitVoicing = _reshaper.Reshape(segVoicing, chordPcs,
                             ReshapeExpression(effectiveExpression));
 
                         // MGP-TONALITY-1 Task 2 (log-only): audit the reshaped
@@ -1455,6 +1462,121 @@ namespace MidiGenPlay.Composition
                     .Select(m => DryWetMidiNote.Get((SevenBitNumber)m))
                     .ToList();
             return outV;
+        }
+
+        // CUARTAS-1: the card's block for this render (set where _hrOptions is).
+        private QuartalSettings _quartal;
+
+        /// <summary>CUARTAS-1: one voicing per progression event (null = the usual
+        /// voicer plays it) and its slid-up twin (null = it does not slide).</summary>
+        public sealed class QuartalPlan
+        {
+            public IReadOnlyList<DryWetMidiNote>[] voicings;
+            public IReadOnlyList<DryWetMidiNote>[] slid;
+            public QuartalSettings.Slide slide;
+            public int size;
+        }
+
+        /// <summary>
+        /// CUARTAS-1 pre-pass, the same at both emission sites. Null when the card
+        /// has chance 0 or the seed says this song stays in thirds: the caller then
+        /// runs its previous path. Pure: hashes of the track seed, no rng draws.
+        /// When on it owns the voicing, ahead of the line planner, and the
+        /// inversion pins and the directional hint do not apply (as in line mode).
+        /// </summary>
+        public static QuartalPlan PlanQuartalIfEnabled(
+            ChordProgressionData prog, NoteName[] scaleNames, MIDIInstrumentSO instrument,
+            QuartalSettings q, int trackSeed)
+        {
+            if (q == null || q.chance <= 0f) return null;
+            if (instrument == null || prog?.events == null || prog.events.Count == 0) return null;
+            if (Roll01(trackSeed, "on") >= q.chance) return null;
+
+            int size = q.size == QuartalSettings.Size.Seeded
+                ? 3 + System.Math.Min(2, (int)(Roll01(trackSeed, "size") * 3)) : (int)q.size;
+            var slide = q.slide != QuartalSettings.Slide.Off && Roll01(trackSeed, "slide") < q.slideChance
+                ? q.slide : QuartalSettings.Slide.Off;
+
+            int n = prog.events.Count;
+            var chords = new List<QuartalPlanner.Chord>(n);
+            foreach (var e in prog.events)
+            {
+                var root = scaleNames[(int)e.degree];
+                if (e.degreeAccidental != 0) root = TransposeNoteName(root, e.degreeAccidental);
+                chords.Add(new QuartalPlanner.Chord((int)root, QuartalFamily(e.quality)));
+            }
+            int shift = QuartalPlanner.ShiftFor(instrument.octaveMin * 12, instrument.octaveMax * 12 + 11);
+            var v = QuartalPlanner.Plan(chords, scaleNames.Select(s => (int)s).ToList(), size, shift);
+
+            var plan = new QuartalPlan
+            {
+                voicings = new IReadOnlyList<DryWetMidiNote>[n],
+                slid = new IReadOnlyList<DryWetMidiNote>[n],
+                slide = slide,
+                size = size,
+            };
+            for (int i = 0; i < n; i++)
+            {
+                bool minor = chords[i].family == QuartalPlanner.Family.Minor;
+                if (q.minorOnly && !minor) continue;
+                plan.voicings[i] = ToNotes(v[i]);
+                if (minor && slide != QuartalSettings.Slide.Off)
+                    plan.slid[i] = ToNotes(QuartalPlanner.StepUp(v[i], chords[i].root));
+            }
+            return plan;
+        }
+
+        private static IReadOnlyList<DryWetMidiNote> ToNotes(int[] midi)
+            => midi.Select(m => DryWetMidiNote.Get((SevenBitNumber)(byte)Mathf.Clamp(m, 0, 127))).ToList();
+
+        private static double Roll01(int trackSeed, string choice)
+            => (uint)SongOrchestrator.ResolveQuartalSeed(trackSeed, choice) / 4294967296.0;
+
+        public static QuartalPlanner.Family QuartalFamily(ChordQuality q)
+        {
+            switch (q)
+            {
+                case ChordQuality.Minor:
+                case ChordQuality.Minor7:
+                case ChordQuality.Minor9:
+                case ChordQuality.Minor11: return QuartalPlanner.Family.Minor;
+                case ChordQuality.Dominant7:
+                case ChordQuality.Dominant9: return QuartalPlanner.Family.Dominant;
+                case ChordQuality.Diminished:
+                case ChordQuality.HalfDiminished7: return QuartalPlanner.Family.HalfDiminished;
+                case ChordQuality.Diminished7: return QuartalPlanner.Family.Diminished;
+                case ChordQuality.Minor6: return QuartalPlanner.Family.MinorSixth;
+                case ChordQuality.Augmented: return QuartalPlanner.Family.Augmented;
+                case ChordQuality.Sus2:
+                case ChordQuality.Sus4:
+                case ChordQuality.Dominant7sus4: return QuartalPlanner.Family.Suspended;
+                default: return QuartalPlanner.Family.Major;
+            }
+        }
+
+        /// <summary>CUARTAS-1: cuts the figure segments of an event where its stack turns.</summary>
+        internal static List<(double start, double dur, ChordExpressionType figure)> SplitAtSlides(
+            List<(double start, double dur, ChordExpressionType figure)> segments,
+            double startBeats, double durBeats, int beatsPerBar, QuartalSettings.Slide slide)
+        {
+            var turns = QuartalPlanner.Slides(durBeats, beatsPerBar, slide);
+            if (turns.Count < 2) return segments;
+            var cut = new List<(double, double, ChordExpressionType)>(segments.Count + turns.Count);
+            foreach (var (s, d, fig) in segments)
+                foreach (var t in turns)
+                {
+                    double a = System.Math.Max(s, startBeats + t.start);
+                    double b = System.Math.Min(s + d, startBeats + t.start + t.dur);
+                    if (b > a + 1e-9) cut.Add((a, b - a, fig));
+                }
+            return cut;
+        }
+
+        private static bool IsSlideUp(double beatInEvent, double durBeats, int beatsPerBar, QuartalSettings.Slide slide)
+        {
+            foreach (var t in QuartalPlanner.Slides(durBeats, beatsPerBar, slide))
+                if (beatInEvent >= t.start - 1e-9 && beatInEvent < t.start + t.dur - 1e-9) return t.up;
+            return false;
         }
 
         /// <summary>
@@ -2115,7 +2237,8 @@ namespace MidiGenPlay.Composition
             var effectiveVL = vlOverride ?? _vl;
 
             // WH-1a (D1=C): same pre-pass as the grid site.
-            var linePlan = PlanLinesIfEnabled(prog, scaleNames, instrument, effectiveVL, ctx);
+            var quartalPlan = PlanQuartalIfEnabled(prog, scaleNames, instrument, _quartal, ctx?.trackSeed ?? 0);
+            var linePlan = quartalPlan?.voicings ?? PlanLinesIfEnabled(prog, scaleNames, instrument, effectiveVL, ctx);
             // WH-1b: same pre-pass as the grid site (§8.4 both-sites discipline).
             var hrIndex = PlanHarmonicRhythm(prog, part, stepsPerBeat, patternTotalSteps,
                                              partTotalSteps, beatsPerBar, "progression");
@@ -2155,7 +2278,7 @@ namespace MidiGenPlay.Composition
                         // CQ-A1-OBJ2: sticky-per-position pin (§7).
                         int? inversionPin = ResolveInversionPin(inversionHints, eventIndex);
                         playable =
-                            linePlan != null
+                            linePlan?[eventIndex] != null // null entry: CUARTAS-1 minorOnly leaves this chord to the voicer
                             ? linePlan[eventIndex] // WH-1a: line mode owns the whole voicing (pins do not apply)
                             : (effectiveVL != null && effectiveVL.enableVoiceLeading && voicer != null)
                             ? voicer.VoiceChord(chordPcs, instrument, lastVoicing, effectiveVL, inversionPin, ctx?.rng) // VL-DET-1
@@ -2203,11 +2326,16 @@ namespace MidiGenPlay.Composition
 
                     var eventJitter = velocityJitter.ForEvent(eventIndex);
                     var hrEntry = HarmonicRhythmPlanner.Find(hrIndex, startBeats); // WH-1b
+                    var slid = quartalPlan?.slid[eventIndex]; // CUARTAS-1
+                    if (slid != null)
+                        figureSegments = SplitAtSlides(figureSegments, startBeats, durBeats, beatsPerBar, quartalPlan.slide);
                     for (int si = 0; si < figureSegments.Count; si++)
                     {
                         var (segStart, segDur, effectiveExpression) = figureSegments[si];
+                        var segVoicing = slid != null && IsSlideUp(segStart - startBeats, durBeats, beatsPerBar, quartalPlan.slide)
+                            ? slid : playable;
                         // CA-T2: same reshape+emit as the grid path.
-                        var emitVoicing = _reshaper.Reshape(playable, chordPcs,
+                        var emitVoicing = _reshaper.Reshape(segVoicing, chordPcs,
                             ReshapeExpression(effectiveExpression));
 
                         // MGP-TONALITY-1 Task 2 (log-only): same audit as the

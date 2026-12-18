@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- node casos.js && dotnet test : compila el QuartalPlanner.cs REAL con la versión de C# de Unity, sus tests puros y la paridad. -->
+  <PropertyGroup><TargetFramework>net10.0</TargetFramework><LangVersion>9.0</LangVersion><ImplicitUsings>disable</ImplicitUsings><Nullable>disable</Nullable><EnableDefaultCompileItems>false</EnableDefaultCompileItems></PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="NUnit" Version="3.14.0" /><PackageReference Include="NUnit3TestAdapter" Version="4.5.0" /><PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.8.0" />
+    <Compile Include="Paridad.cs" />
+    <Compile Include="..\..\..\..\Runtime\CoreScripts\Composition\QuartalPlanner.cs" /><Compile Include="..\..\..\..\Runtime\CoreScripts\Composition\Data\QuartalSettings.cs" />
+    <Compile Include="..\..\..\..\Tests\Editor\QuartalPlannerTests.cs" />
+    <None Include="casos.txt" CopyToOutputDirectory="Always" />
+  </ItemGroup>
+</Project>

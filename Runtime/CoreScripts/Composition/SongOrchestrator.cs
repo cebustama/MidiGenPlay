@@ -1280,6 +1280,11 @@ namespace MidiGenPlay.Composition
         public static int ResolveStepPatternSeed(int trackSeed)
             => StableHash32($"{trackSeed}|steppattern");
 
+        // CUARTAS-1: key of the quartal choices (on/off, size, slide). Three pure
+        // hashes, never a stream: no draw moves anywhere else.
+        public static int ResolveQuartalSeed(int trackSeed, string choice)
+            => StableHash32($"{trackSeed}|quartal|{choice}");
+
         // B3 WALK-2 (D-W2-RNG=B): dedicated walk substream seed. Consumed as
         // the KEY of a pure per-(event, hit) integer mix in BassTrackComposer
         // (the VelocityJitter idiom), never as a stateful stream — so there is

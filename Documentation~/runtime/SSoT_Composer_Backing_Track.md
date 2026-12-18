@@ -525,6 +525,24 @@ accidentals are relative to the mode (§2.2).
   tritone and ii–V–I moves, was neutral on consonant progressions, and drew
   no ✗.
 
+### 7.7 Quartal voicings (CUARTAS-1, 2026-12-18)
+
+`BackingCardConfigSO.quartal` (`QuartalSettings`) stacks the chords in fourths in a share of the songs.
+`chance = 0` (default) is off: no plan is built and the previous path runs unchanged.
+
+- **Choice.** On/off, size (3, 4, 5 or seeded) and slide are three hashes of the track seed
+  (`SongOrchestrator.ResolveQuartalSeed`), never rng draws. A part keeps its voicing for the song.
+- **Voicing.** `QuartalPlanner.Plan` (pure): one or two stacks per chord family, usually without the root,
+  which the bass plays. Form and octave minimise the movement of the voices over the whole cycle.
+  Dominants take 13 and 9, or ♭13 and ♭9 when the part's mode lacks the natural 13th.
+- **Precedence.** Ahead of the line planner (§7.6) and, like it, of the inversion pins (§7) and the directional
+  hint (§6). With `minorOnly`, the other chords go to the usual voicer.
+- **Slide.** Minor chords of two bars or more move one step up the Dorian scale of their own root and back:
+  `AlternateBars` (up on every second bar) or `HalfBar` (up on the first half; in odd meters it falls back to
+  `AlternateBars`). The event is cut where the stack turns, at both emission sites; only its first segment
+  takes the harmonic-rhythm push (§8.9).
+- **Register.** The band is MIDI 48–81, moved by octaves for instruments with another range.
+
 ## 8. Chord expression / articulation (Tier 1)
 
 CA-T1 adds a post-voicing articulation layer so the same voiced progression
