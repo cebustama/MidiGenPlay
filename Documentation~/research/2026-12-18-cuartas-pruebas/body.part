@@ -1,0 +1,43 @@
+.btn{min-height:44px}.rate .btn{min-width:44px}input.nota,textarea{font-size:16px;min-height:44px;width:100%}
+textarea{font-family:var(--f-body);padding:10px;border:1px solid var(--line);border-radius:3px;background:var(--sheet);color:var(--ink)}
+select{font-size:16px;min-height:36px;background:var(--sheet);color:var(--ink);border:1px solid var(--line)}
+h3.ctitle{font-family:var(--f-body);line-height:1.3}.eyebrow{letter-spacing:0;text-transform:none;font-size:13px}
+.pl{min-width:190px;text-align:left}
+.pl[data-v="a"][aria-pressed="true"]{background:var(--mid);border-color:var(--mid);color:var(--sheet)}
+.ref[aria-pressed="true"]{background:var(--chord);border-color:var(--chord);color:var(--sheet)}
+.va{fill:none;stroke:var(--muted);stroke-width:1.5;stroke-dasharray:3 2}.vb{fill:var(--chord);opacity:.85}
+.m-a .va{fill:var(--mid);stroke:none}.m-a .vb{opacity:.14}.m-b .va{opacity:.3}
+.mn.lit{stroke:var(--ink);stroke-width:3;stroke-dasharray:none;opacity:1}.ph{stroke:var(--ink);stroke-width:1.5}
+@media(max-width:600px){.rate{margin-left:0}.pl{flex:1 1 100%}}
+</style>
+</head>
+<body>
+<main>
+<header class="hero">
+  <span class="eyebrow">MidiGenPlay, CUARTAS-1, 18 de diciembre de 2026</span>
+  <h1>Acordes en cuartas</h1>
+  <p class="read">Hoy Sibi apila terceras: re, fa, la, do. El piano de «So What» apila cuartas: re, sol, do, fa. Es el mismo acorde con las notas repartidas de otra manera, y suena más abierto y menos decidido. Aquí están las cuartas sobre tu paleta de jazz y sobre dos progresiones nuevas de bossa. Son 14 casos; con los tres primeros y los tres de «Que se deslicen» ya se decide casi todo.</p>
+  <div class="facts"><span>«Hoy»: <b>el reparto de notas del motor</b>, desde una octava fija</span><span>Cuartas: <b>propuesta</b>, no existen en el motor</span><span>Misma banda y mismo ritmo en A y en B</span></div>
+</header>
+<section>
+  <h2>Primero, el oído</h2>
+  <p class="read">El mismo Dm7, primero nota a nota y luego junto.</p>
+  <div class="crow" id="refs"></div>
+  <div class="legend"><span><i class="sw" style="background:var(--chord)"></i>notas de B</span><span><i class="sw" style="border:1.5px dashed var(--muted)"></i>notas de A</span><span>La fundamental la toca el bajo: en cuartas, el piano muchas veces no la lleva.</span></div>
+</section>
+<div class="bar">
+  <button class="btn" id="stop" type="button">■ Parar</button>
+  <label><input type="checkbox" id="mBass" checked> bajo</label><label><input type="checkbox" id="mDrums" checked> batería</label>
+  <label>Piano <select id="fig"><option value="juego">como en el juego</option><option value="largo">acordes largos</option></select></label>
+  <label>BPM <select id="bpm"><option>92</option><option>112</option><option selected>132</option><option>160</option></select></label>
+  <span class="now" id="now">Nada sonando</span><span class="now" id="count"></span>
+</div>
+<div id="groups" style="display:grid;gap:40px"></div>
+<section>
+  <h2>Resultados</h2>
+  <label class="read" for="fin">En general: ¿qué cartas deberían llevar cuartas? ¿Siempre, o solo a veces?</label>
+  <textarea id="fin" rows="3"></textarea>
+  <div class="out"><pre id="result">Aún sin notas.</pre><div class="crow"><button class="btn" id="copy" type="button">Copiar resultados</button><span id="copied" class="mono" role="status"></span></div></div>
+  <p class="read">Los sonidos son un sinte simple del navegador: juzga las notas, no el timbre. Con «acordes largos» se oye mejor la diferencia. Lo que guste se programa en el motor, apagado por defecto, y se vuelve a oír en el Banco de cartas.</p>
+</section>
+</main>
