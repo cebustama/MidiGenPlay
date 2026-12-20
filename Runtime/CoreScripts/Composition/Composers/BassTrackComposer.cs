@@ -1183,16 +1183,20 @@ namespace MidiGenPlay.Composition
                             // turns inside the event — D-SCHED-SPLIT for the bass).
                             {
                                 NoteTheory[] playable;
+                                // BAJO-NIVELES-1: on a chord the harmonic level added, the walk
+                                // keeps the root and the triad tones in the scale (Em7♭5 → E G,
+                                // A7 → A E in E minor). Every other chord: chordPcs itself.
+                                var walkPcs = ce.levelAdded ? InScaleWalkTones(chordPcs, scaleNames) : chordPcs;
                                 if (toneMode == BassArpeggioToneMode.ChordToneWalk &&
                                     (fsFigure == ChordExpressionType.ArpeggioUp ||
                                      fsFigure == ChordExpressionType.ArpeggioDown) &&
-                                    chordPcs.Length >= 2 &&
+                                    walkPcs.Length >= 2 &&
                                     ChordArticulator.ArpeggioFits(fsLen, effectiveRate))
                                 {
                                     // B3 (D-REG-3=B): ceiling-aware overload — folds the
                                     // WHOLE voicing down an octave when its top exceeds
                                     // the ceiling. Shape and strict ascent preserved.
-                                    playable = BuildWalkVoicing(chordPcs, oct, registerCeiling);
+                                    playable = BuildWalkVoicing(walkPcs, oct, registerCeiling);
                                 }
                                 else
                                 {
@@ -2484,6 +2488,24 @@ namespace MidiGenPlay.Composition
         /// </summary>
         public static NoteTheory[] BuildWalkVoicing(NoteName[] chordPcs, int rootOct)
             => BuildWalkVoicing(chordPcs, rootOct, int.MaxValue);
+
+        /// <summary>
+        /// BAJO-NIVELES-1 (Claudio, 2026-12-20: "algunas notas del bajo se escapan" with
+        /// harmonic level 3): the walk tones of a chord the level ADDED. The root always
+        /// stays (a chromatic passing root is the point of the ornament); of the triad's
+        /// 3rd and 5th, only those in the scale. The keys carry the colour, the bass stays
+        /// in the key the voice sings. Pure, no rng.
+        /// </summary>
+        public static NoteName[] InScaleWalkTones(NoteName[] chordPcs, NoteName[] scaleNames)
+        {
+            if (chordPcs == null || chordPcs.Length == 0 || scaleNames == null || scaleNames.Length == 0)
+                return chordPcs;
+            var scale = new HashSet<int>(scaleNames.Select(n => ((int)n) % 12));
+            var kept = new List<NoteName> { chordPcs[0] };
+            for (int i = 1; i < Math.Min(3, chordPcs.Length); i++)
+                if (scale.Contains(((int)chordPcs[i]) % 12)) kept.Add(chordPcs[i]);
+            return kept.ToArray();
+        }
 
         /// <summary>
         /// B3 BASS-REG-1 (D-REG-3=B): ceiling-aware walk voicing. Builds the

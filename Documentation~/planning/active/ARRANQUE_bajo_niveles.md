@@ -18,6 +18,19 @@ dejó apagados el mazo y la semilla fijos, y que la pista proyectada enseña el 
 Estado al cerrar el 2026-12-20: los tres repos subidos. Leer antes `Sesiones_MidiGenPlay.md` (filas BAJO-NIVELES-1 y SCAT-1) y mirar
 `git status` en ALWTTT: la sesión del público por loop (LOOP-TIMERS-1) tenía cambios sin commit.
 
+## Resultado de la batería (2026-12-20, noche)
+
+`1 ~ Only the chords · 2 ✓ Only the echo · 3 ~ Both together`. El eco queda descartado: la causa son los acordes del nivel 3.
+En esta canción, el nivel 3 mete Em7♭5 y A7 en el compás 6, y Finger Bass (ChordToneWalk) recorría su tríada: tocaba Si♭ y Do♯ contra una
+voz en Mi menor. El nivel 2 no trae esos acordes (la 3A sonó bien).
+
+**Arreglo hecho (compila, sin oír):** `ChordEvent.levelAdded` (serializado, oculto, falso en todos los assets) marca los acordes
+que añade el nivel. En ellos, el recorrido de fundamental, tercera y quinta toca solo la fundamental y las notas de la tríada que están en la escala
+(`BassTrackComposer.InScaleWalkTones`; Em7♭5 → Mi Sol, A7 → La Mi). Sin nivel no hay acordes añadidos: idéntico.
+Tests en `BassLevelAddedWalkTests` y una aserción en `ProgressionLevelApplyTests`. El planificador del eco no cambia (paridad intacta).
+
+**Falta:** repetir las pruebas 1 y 3 de la batería. Si siguen en ~, la siguiente hipótesis es la octava sorteada por acorde.
+
 ## Qué mirar según el resultado (hipótesis del código, sin confirmar)
 
 | Falla | Causa probable | Dónde | Arreglo propuesto ✦ IA |

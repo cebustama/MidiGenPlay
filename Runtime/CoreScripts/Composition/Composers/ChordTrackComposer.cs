@@ -209,7 +209,8 @@ namespace MidiGenPlay.Composition
                     // must survive the field-by-field reprojection or the
                     // primitive silently dies on any normalized progression.
                     hasAppliedTarget = se.hasAppliedTarget,
-                    appliedTarget = se.appliedTarget
+                    appliedTarget = se.appliedTarget,
+                    levelAdded = se.levelAdded, // BAJO-NIVELES-1
                 });
             }
 

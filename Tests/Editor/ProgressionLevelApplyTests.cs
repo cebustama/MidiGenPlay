@@ -78,6 +78,9 @@ namespace MidiGenPlay.Tests.Editor
                 (224, 32, ScaleDegree.Subdominant, ChordQuality.Major7),
             };
             CollectionAssert.AreEqual(exp, got.events.Select(e => (e.startStep, e.lengthSteps, e.degree, e.quality)));
+            // BAJO-NIVELES-1: only the ornament carries the mark the bass reads
+            CollectionAssert.AreEqual(new[] { 152 }, got.events.Where(e => e.levelAdded).Select(e => e.startStep));
+            Assert.IsFalse(p.events.Any(e => e.levelAdded), "the asset stays unmarked");
             Assert.IsTrue(got.events.All(e => e.velocity == 80));
             Assert.IsFalse(got.events[5].isDiatonic);
         }

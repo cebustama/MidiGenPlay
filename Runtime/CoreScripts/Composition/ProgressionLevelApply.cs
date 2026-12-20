@@ -73,7 +73,7 @@ namespace MidiGenPlay.Composition
                 {
                     startStep = a.startStep, lengthSteps = a.lengthSteps, degree = (ScaleDegree)a.degree,
                     degreeAccidental = a.accidental, quality = (ChordQuality)(int)a.quality, velocity = a.velocity,
-                    isDiatonic = a.isDiatonic,
+                    isDiatonic = a.isDiatonic, levelAdded = a.added, // BAJO-NIVELES-1
                 });
             return clone;
         }

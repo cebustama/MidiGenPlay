@@ -66,6 +66,12 @@ namespace MidiGenPlay
                      "targets are degrees whose diatonic triad in the " +
                      "render tonality is major or minor.")]
             public ScaleDegree appliedTarget = ScaleDegree.Tonic;
+
+            // BAJO-NIVELES-1 (2026-12-20): true on a chord the harmonic level ADDED
+            // (ProgressionLevelApply). Serialized so runtime Instantiate clones keep it;
+            // false in every authored asset. Read by the bass: on these chords its
+            // chord-tone walk plays only the triad tones in the scale.
+            [HideInInspector] public bool levelAdded = false;
         }
 
         // MGP-HARM-LEVEL-1 (V3): runtime-only mark on a clone whose events already hold
