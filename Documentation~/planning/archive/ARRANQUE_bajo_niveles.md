@@ -18,6 +18,15 @@ dejó apagados el mazo y la semilla fijos, y que la pista proyectada enseña el 
 Estado al cerrar el 2026-12-20: los tres repos subidos. Leer antes `Sesiones_MidiGenPlay.md` (filas BAJO-NIVELES-1 y SCAT-1) y mirar
 `git status` en ALWTTT: la sesión del público por loop (LOOP-TIMERS-1) tenía cambios sin commit.
 
+## Cierre (2026-12-20, noche)
+
+**Cerrada.** Batería repetida tras el arreglo: 1 ✓ · 2 ✓ · 3 ✓; suite en verde (dicho por Claudio). Gig con `bajo-gig.prueba.json`
+(mazo fijo, armonía 3 y eco forzados): loops 1 y 2 ✓; en el loop 3 algo sonó raro y se fue con «Acordes tal cual».
+El loop 3 calculado con la semilla del gig es `Em9 · A7 | D9 · G7 | Cmaj9 | D9`. En el Banco (`bajo-niveles-2.json`) no se reproduce:
+el loop 3 entero ✓, sin bajo ✓ y sin voz ~ («algo raro, no mucho»). Queda como hilo suelto, sin arreglo: si vuelve a oírse,
+empezar por el A7 del compás 2 (el «ii–V hacia ♭VII» del nivel 3 en menor) con la voz real de Ziggy.
+Comprobado de paso en ALWTTT: los pasos de F5 y «Quitar prueba y restaurar lo mío» funcionan (DEV-PRUEBA-1).
+
 ## Resultado de la batería (2026-12-20, noche)
 
 `1 ~ Only the chords · 2 ✓ Only the echo · 3 ~ Both together`. El eco queda descartado: la causa son los acordes del nivel 3.
