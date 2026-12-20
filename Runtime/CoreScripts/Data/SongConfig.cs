@@ -32,6 +32,10 @@ namespace MidiGenPlay
             // its own later. Inert with Connection = ByCards.
             [System.NonSerialized] public BandConnectionTable ConnectionTable;
 
+            // MGP-HARM-LEVEL-1 (V3): the harmonic level of the part's progression, set by
+            // the host per render. Null (default) or intensity 0 = as written.
+            public HarmonicLevelSettings HarmonicLevel;
+
             public Tonality Tonality;
             public NoteName RootNote;
 

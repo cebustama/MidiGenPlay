@@ -869,6 +869,28 @@ namespace MidiGenPlay.Composition
                 }
                 runtimeProg = requalified;
 
+                // MGP-HARM-LEVEL-1 (V3): the part's harmonic level, on the same
+                // clone and AFTER requality, so every shared-channel consumer
+                // reads the arranged chords. No settings / intensity 0 = the
+                // same reference. A progression that arrives already arranged
+                // (seeded by the orchestrator) is not arranged again: the mark
+                // is read on the incoming prog because the reprojection and
+                // requality clones above do not carry it. Pure: zero rng draws.
+                if (!prog.harmonicLevelApplied)
+                {
+                    var leveled = ProgressionLevelApply.Apply(runtimeProg, part);
+                    if (!ReferenceEquals(leveled, runtimeProg) && _settings?.logGenerator == true)
+                    {
+                        Debug.Log(
+                            $"<color=cyan>[ChordTrackComposer]</color> HARM-LEVEL " +
+                            $"intensity={part.HarmonicLevel.intensity} applied for part='{part.Name}' " +
+                            $"(measures {runtimeProg.Measures} -> {leveled.Measures}, " +
+                            $"events {runtimeProg.events.Count} -> {leveled.events.Count}).");
+                    }
+                    runtimeProg = leveled;
+                }
+                else runtimeProg.harmonicLevelApplied = true;
+
                 bool changed = !ReferenceEquals(runtimeProg, prog);
 
                 // Upgrade cache only if it is empty or points to the same (un-normalized) progression.

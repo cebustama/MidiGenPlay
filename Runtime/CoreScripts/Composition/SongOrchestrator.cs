@@ -1506,6 +1506,11 @@ namespace MidiGenPlay.Composition
                 ? UnityEngine.Object.Instantiate(defaultProgression)
                 : requalified;
             clone.name = defaultProgression.name; // keep readback identity (no "(Clone)")
+            // MGP-HARM-LEVEL-1 (V3), site 2: the part's harmonic level, after
+            // requality. No settings / intensity 0 = the same reference. The
+            // result is marked, so an articulation-only Backing composer does
+            // not arrange it again.
+            clone = ProgressionLevelApply.Apply(clone, part);
             progressionByPart[part] = clone;
         }
 

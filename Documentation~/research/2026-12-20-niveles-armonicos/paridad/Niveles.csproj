@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Compila el ProgressionLevelArranger.cs REAL (puro) con la versión de C# de Unity y lo compara con los oros del taller armónico. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <LangVersion>9.0</LangVersion>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <Nullable>disable</Nullable>
+    <DefineConstants>$(DefineConstants);MGP_PURE_TESTS</DefineConstants>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="NUnit" Version="3.14.0" />
+    <PackageReference Include="NUnit3TestAdapter" Version="4.5.0" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.8.0" />
+    <Compile Include="Paridad.cs" />
+    <Compile Include="..\..\..\..\Runtime\CoreScripts\Composition\ProgressionLevelArranger.cs" />
+    <Compile Include="..\..\..\..\Tests\Editor\ProgressionLevelArrangerTests.cs" Condition="Exists('..\..\..\..\Tests\Editor\ProgressionLevelArrangerTests.cs')" />
+  </ItemGroup>
+</Project>

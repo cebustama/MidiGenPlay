@@ -68,6 +68,10 @@ namespace MidiGenPlay
             public ScaleDegree appliedTarget = ScaleDegree.Tonic;
         }
 
+        // MGP-HARM-LEVEL-1 (V3): runtime-only mark on a clone whose events already hold
+        // the harmonic level (ProgressionLevelApply), so no boundary arranges it twice.
+        [System.NonSerialized] public bool harmonicLevelApplied;
+
         [Tooltip("Events in step units (startStep/lengthSteps).")]
         public List<ChordEvent> events = new List<ChordEvent>();
 

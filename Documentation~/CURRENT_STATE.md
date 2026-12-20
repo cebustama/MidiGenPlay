@@ -70,6 +70,13 @@
 
 ## Just completed
 
+- **Harmonic levels of a progression (MGP-HARM-LEVEL-1, queue V3), 2026-12-20.**
+  - **What.** `ProgressionLevelArranger` (pure port of the harmony workshop's `arrange()`), applied by `ProgressionLevelApply` to the shared progression right after requality, at both publication boundaries. Opt-in per render through `SongConfig.PartConfig.HarmonicLevel` (`HarmonicLevelSettings`: intensity 0–6, seed, lap offset, turnaround); null or intensity 0 = as written. Knobs as an asset: `HarmonicLevelProfileSO`.
+  - **Verification.** dotnet parity with the workshop's golden files: 792 cases (oro-v4, no seed) and 2,112 (oro-v5, seeds) identical, plus 1,452 extra cases of the intensity ladder and single knobs; 13 pure tests. **Not run:** the Unity suite and `ProgressionLevelApplyTests` (Unity only).
+  - **Listening.** Not heard in the game yet. Battery of 8 A/B tests for the Card Bench: `ALWTTT25/Docs/planning/active/niveles-armonicos/niveles-1.json`.
+  - **Where.** `research/2026-12-20-niveles-armonicos/README.md` (decisions D-HL-1…8, parity harness). No SSoT section written yet.
+  - **Next.** Hear the battery; then ALWTTT sets the level and the loop index in a gig.
+
 - **The melody tells the mode (MGP-MEL-MODO-1), 2026-12-18.**
   - **What.** `MelodyFigurePlanner.Settings.modeColor` (off = byte-identical) and its options: the line shows the interval that tells dorian, phrygian, lydian and mixolydian from their neighbour scale. No card uses it yet.
   - **Verification.** Suite green (Claudio, 2026-12-18); dotnet parity with the previous planner (6,000 cases) and with the prototype heard (5,600).
