@@ -34,4 +34,4 @@ Suite EditMode en verde (dicho por Claudio). Batería `cuartas-1` del Banco: 6 �
 - **Deslizar sobre So What choca con Ziggy** (prueba 2, ~); sobre Cantaloupe gusta mucho (prueba 3, ✓). Lectura ✦ IA: no son las 5 notas, porque arriba suenan las mismas cuatro que con 4. La melodía no sabe que el acorde ha subido y sigue cantando el de casa; en So What eso dura casi toda la vuelta. Hipótesis sin probar. Arreglo propuesto: que la melodía oiga el acorde deslizado (va con JE-4).
 - **Bossa:** receta en `reference/receta-bossa.md`.
 - **Sonido:** el bajo de sinte, descartado. Gana `Electric Piano 2` + `Fretless Bass` + `Electronic Kit` (prueba 8, B). Falta decidir qué cartas lo llevan.
-- **Pendiente:** un gig de Jazz con la banda entera.
+- **Gig de Jazz, jugado (20-dic):** «Considero los test un absoluto éxito… Todo funciona muy bien junto». El `Jazz Kit` también le gusta: el electrónico es una opción más, no el único.

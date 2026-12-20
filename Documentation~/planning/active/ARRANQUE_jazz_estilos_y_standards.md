@@ -28,7 +28,7 @@ Hoy el juego tiene dos estilos de jazz: swing medio (modal y ii–V) y bossa. Ca
 - **JE-2 · Cómo llegan al juego.** A: cartas de acordes nuevas, una por estilo. B: las mismas cartas con paletas más grandes. Recomendada: A para balada y soul jazz, que cambian también el ritmo; B para blues y rhythm changes, dentro de Swing Comp.
 - **JE-3 · JAZZ-1 (reglas R1–R13).** ¿Progresiones escritas o reglas que las generan? Recomendada: escritas ahora; las reglas, con el arreglista de niveles (`ARRANQUE_reglas_de_jazz.md`).
 - **JE-4 · Que otro instrumento responda al deslizamiento** (nota de Claudio en el caso K): el bajo o la batería marcan cuando las cuartas suben. Recomendada: probarlo en la página de oído. **Dato del 20-dic:** en So What el deslizamiento choca con Ziggy; que la melodía siga al acorde es parte de esto.
-- **JE-5 · Qué cartas llevan el sonido que ganó** (`Electric Piano 2`, `Fretless Bass`, `Electronic Kit`). Recomendada: las de soul jazz.
+- **JE-5 · Qué cartas llevan el sonido que ganó** (`Electric Piano 2`, `Fretless Bass`, `Electronic Kit`). Recomendada: las de soul jazz. **El `Jazz Kit` se queda:** a Claudio también le suena muy bien y no quiere que el electrónico sea el único (20-dic); hoy lo lleva Swing Routine.
 
 ## Reglas
 
