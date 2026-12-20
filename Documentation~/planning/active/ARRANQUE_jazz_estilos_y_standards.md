@@ -2,6 +2,8 @@
 
 Preparado el 2026-12-18 a petición de Claudio, después de JAZZ-PALETA-1 (4 ✓ 1 ~) y de la página de CUARTAS-1 (13 ✓ 1 ~). **Sin fecha.** Frase: **«sigamos con los estilos de jazz»**. Tamaño: dos sesiones cortas (60–90 min cada una): la A es la página de oído y la B, el juego.
 
+> **Estado (2026-12-20): sesión A hecha, página sin oír.** https://claude.ai/artifact/Kw3b92ZRS81SEQ6k1AES1p (fuente: `research/2026-12-20-jazz-estilos-pruebas/`). Siguiente: Claudio pega los resultados; se guardan en `resultados-<fecha>.md` y empieza la sesión B. JE-1 se siguió según la recomendación; JE-2 se pregunta al final de la página; JE-4 es el caso I. Dato nuevo: las partes duran 8 compases por defecto y la progresión se corta ahí (casos B y G).
+
 ## Antes de empezar
 
 1. ¿Está oída la batería `ALWTTT25/Docs/planning/active/modos-relativos/cuartas-1.json`? Sus resultados dicen si las cartas llevan cuartas y con qué sonido.

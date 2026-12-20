@@ -1,0 +1,38 @@
+.btn{min-height:44px}.rate .btn{min-width:44px}input.nota,textarea{font-size:16px;min-height:44px;width:100%}
+textarea{font-family:var(--f-body);padding:10px;border:1px solid var(--line);border-radius:3px;background:var(--sheet);color:var(--ink)}
+select{font-size:16px;min-height:36px;background:var(--sheet);color:var(--ink);border:1px solid var(--line)}
+h3.ctitle{font-family:var(--f-body);line-height:1.3}.eyebrow{letter-spacing:0;text-transform:none;font-size:13px}
+.pl{min-width:190px;text-align:left}
+.pl[data-v="a"][aria-pressed="true"]{background:var(--mid);border-color:var(--mid);color:var(--sheet)}
+.ref[aria-pressed="true"]{background:var(--chord);border-color:var(--chord);color:var(--sheet)}
+.va{fill:none;stroke:var(--muted);stroke-width:1.5;stroke-dasharray:3 2}.vb{fill:var(--chord);opacity:.85}
+.m-a .va{fill:var(--mid);stroke:none}.m-a .vb{opacity:.14}.m-b .va{opacity:.3}
+.mn.lit{stroke:var(--ink);stroke-width:3;stroke-dasharray:none;opacity:1}.ph{stroke:var(--ink);stroke-width:1.5}
+.tag{font:600 13px var(--f-body);letter-spacing:0;text-transform:none}.cfacts{font-size:13px}
+@media(max-width:600px){.rate{margin-left:0}.pl{flex:1 1 100%}}
+</style>
+</head>
+<body>
+<main>
+<header class="hero">
+  <span class="eyebrow">MidiGenPlay, JAZZ-ESTILOS-1, 20 de diciembre de 2026</span>
+  <h1>Cuatro estilos de jazz</h1>
+  <p class="read">El juego ya tiene swing medio y bossa. Aquí van cuatro candidatos: blues, rhythm changes, balada y soul jazz. Son nueve casos, en bucle. Si hay poco rato, con A, D, F y H se decide qué estilos entran.</p>
+  <div class="facts"><span>«Hoy»: <b>los acordes como los reparte el motor</b></span><span>Cuartas: <b>el modo que ya aprobaste</b></span><span>Acordes: <b>de las fichas de Music Lab</b>, salvo los marcados con ✦, que propone la IA</span></div>
+</header>
+<div class="bar">
+  <button class="btn" id="stop" type="button">■ Parar</button>
+  <label><input type="checkbox" id="mBass" checked> bajo</label><label><input type="checkbox" id="mDrums" checked> batería</label>
+  <label>BPM <select id="bpm"><option value="0" selected>el del caso</option><option>60</option><option>92</option><option>112</option><option>132</option><option>160</option><option>200</option><option>230</option></select></label>
+  <span class="now" id="now">Nada sonando</span><span class="now" id="count"></span>
+</div>
+<div class="legend"><span><i class="sw" style="background:var(--chord)"></i>notas de B</span><span><i class="sw" style="border:1.5px dashed var(--muted)"></i>notas de A</span></div>
+<div id="groups" style="display:grid;gap:40px"></div>
+<section>
+  <h2>Resultados</h2>
+  <label class="read" for="fin">En general: ¿qué estilos entran? Propuesta: balada y soul jazz como cartas nuevas, porque cambian también el ritmo; blues y rhythm changes dentro de Swing Comp. ¿Te encaja?</label>
+  <textarea id="fin" rows="3"></textarea>
+  <div class="out"><pre id="result">Aún sin notas.</pre><div class="crow"><button class="btn" id="copy" type="button">Copiar resultados</button><span id="copied" class="mono" role="status"></span></div></div>
+  <p class="read">Los sonidos son un sinte simple del navegador: juzga las notas y el ritmo, no el timbre. Lo que guste pasa al juego y se vuelve a oír en el Banco de cartas, con las escobillas y el piano eléctrico de verdad.</p>
+</section>
+</main>
