@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Cuatro notas bastan</title>
+<meta name="claude:search" content="Baraja de tarjetas en español sobre rearmonización: una progresión de cinco acordes que suena en cuatro versiones (original, suspendidos, cromática y séptimas) sobre un rollo de pianola, con contraste teórico, galería de fotogramas y aplicaciones en un motor de música generativa.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Gabarito:wght@600;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f7dfe7,#1d0c1a);--card:light-dark(#fff7fa,#2e152a);--ink:light-dark(#2a0d25,#fbe9f1);--mut:light-dark(#6d4463,#cfa6c1);--line:light-dark(#dcb3c5,#5a3251);--plum:light-dark(#5b1f4f,#d9a3cb);--on:light-dark(#fff,#1d0c1a);--hot:light-dark(#c8203f,#ff6f81);--teal:light-dark(#07655f,#62d3c6);--roll:light-dark(#fbeec2,#3a2a3c);--hole:light-dark(#5b1f4f,#c79abb)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:940px;margin:auto;padding:18px max(16px,env(safe-area-inset-right)) 28px max(16px,env(safe-area-inset-left))}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:12px;font-size:14px;color:var(--mut)}
+.nav{display:flex;gap:8px;align-items:center}
+button{font:700 16px "Atkinson Hyperlegible",system-ui,sans-serif;min-height:44px;padding:8px 16px;border-radius:10px;border:2px solid var(--plum);background:none;color:var(--plum);cursor:pointer}
+button[aria-pressed=true],button.go{background:var(--plum);color:var(--on)}
+button:disabled{opacity:.35}button:focus-visible,a:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+.deck{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;align-items:flex-start;scrollbar-width:thin}
+.card{flex:0 0 100%;scroll-snap-align:start;background:var(--card);border-radius:16px;padding:clamp(18px,4vw,36px);display:flex;flex-direction:column;gap:14px}
+h1,h2{font-family:Gabarito,system-ui,sans-serif;line-height:1.05;margin:0;text-wrap:balance;font-weight:800}
+h1{font-size:clamp(38px,8vw,56px)}h2{font-size:clamp(28px,5vw,40px)}
+p,ul{margin:0;max-width:66ch}ul{padding-left:1.2em;display:grid;gap:8px}
+.min,.note,figcaption{font-size:14.5px;color:var(--mut)}.lead{font-size:1.12em}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.roll{background:var(--roll);border-radius:10px;overflow:hidden}.roll svg{display:block;width:100%;height:auto}
+.roll text{font:700 15px "Atkinson Hyperlegible",system-ui,sans-serif;fill:var(--ink)}
+.roll .n{fill:var(--hole)}.roll .c{fill:var(--hot)}.roll .g{stroke:var(--line);stroke-width:1.5}.roll .on{opacity:1}.roll .off{opacity:.45}
+.yours{background:color-mix(in srgb,var(--teal) 12%,transparent);border-radius:12px;padding:14px 16px;display:grid;gap:10px}
+.yours h3{margin:0;font:800 19px Gabarito,system-ui,sans-serif;color:var(--teal)}
+.t{font-weight:700;font-size:14px;border-radius:5px;padding:1px 7px;margin-right:6px;border:1.5px solid currentColor}
+.ok{color:var(--teal)}.idea{color:var(--hot)}.ojo{color:var(--mut)}
+figure{margin:0}figure img{width:100%;border-radius:10px;display:block}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
+table{border-collapse:collapse;width:100%;font-size:15.5px}th,td{text-align:left;vertical-align:top;padding:9px 8px;border-bottom:1px solid var(--line)}th{color:var(--mut)}
+a{color:var(--teal)}code{font-size:.88em;overflow-wrap:anywhere}
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:block;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:block;border:0;padding:2px 0}.stack td:first-child{font-weight:700}}
+</style></head><body><div class="wrap">
+<div class="bar"><span>Tabletop Composer, «Why Your Chords Sound Boring» · 22:25 · 11-dic-2026 · <a href="https://youtu.be/n4VQK4qatLU">ver el video</a></span>
+<div class="nav"><button id="prev" aria-label="Tarjeta anterior">←</button><span id="count"></span><button id="next" aria-label="Tarjeta siguiente">→</button></div></div>
+<div class="deck" id="deck" tabindex="0" aria-label="Tarjetas">
+
+<section class="card"><h1>Cuatro notas bastan</h1>
+<p class="lead">Cinco acordes, los mismos bajos y tres disfraces. Elige una versión y escúchala: en rojo, lo que cambió.</p>
+<div class="btns" id="vers"></div><div class="roll" id="main"></div>
+<div class="btns"><button class="go" id="play">Oír esta versión</button><button id="all">Oír las cuatro seguidas</button></div>
+<p class="note" id="say" aria-live="polite">Notas leídas de los fotogramas del video; el sonido es un sintetizador sencillo de esta página, no su piano.</p></section>
+
+<section class="card"><h2>Suspender: quitar la tercera un momento</h2><span class="min">2:38–9:18</span>
+<p class="lead">La tercera dice si un acorde es mayor o menor. Si la cambias por la cuarta (sus4) o la segunda (sus2), el acorde queda en el aire y pide seguir.</p>
+<ul><li>La menor y sol mayor no comparten ninguna nota. Con un lasus4 en medio comparten re, y el paso se suaviza (5:10–6:22).</li>
+<li>En menor lo describe como trágico; en mayor, como heroico (3:30–4:12).</li></ul>
+<div class="two"><div><div class="roll" data-v="1"></div><div class="btns" style="margin-top:8px"><button data-p="1">Oír con suspendidos</button><button data-p="0">Original</button></div></div>
+<figure><img src="img/0632.jpg" alt="Piano roll: la menor se parte en dos y el do pasa a re"><figcaption>6:32. El do sube a re a mitad del compás 3.</figcaption></figure></div>
+<div class="yours"><h3>En tus proyectos</h3><p><span class="t ok">Ya planeado</span><strong>Taller armónico de ALWTTT.</strong> El nivel 2 ya parte la dominante en dos y la suspende antes de resolver (V7sus4 – V7). El video añade otro uso: suspender entre dos acordes sin notas comunes.</p>
+<p><span class="t ojo">Ojo</span><strong>La melodía puede pisarlo.</strong> En los tiempos 1 y 3 busca la tríada de la escala, no el acorde real, y la corrección solo actúa si el acorde trae notas de fuera. Un sus4 a mitad de compás cae justo en el tiempo 3.</p>
+<p class="note"><code>taller_core.js:119-158</code> · <code>MelodyFigurePlanner.cs:406-413, 957-958</code>. Leído en el código, no oído.</p></div></section>
+
+<section class="card"><h2>Cuándo importa tanto como qué</h2><span class="min">7:16–9:10</span>
+<p class="lead">El mismo acorde suspendido llama la atención en el tiempo 1 y pasa casi sin notarse a mitad de compás.</p>
+<ul><li><strong>Tiempo 1:</strong> tensión y drama (Gsus2 antes de sol).</li><li><strong>Otro tiempo:</strong> bisagra hacia el acorde siguiente (Asus4).</li>
+<li><strong>Simetría:</strong> añade un segundo cambio en el compás 1 para que el ritmo de acordes sea 2–1–2–1 y no se amontone al final. Él aclara que no es una regla.</li></ul>
+<p>Tus fichas dan la otra mitad. <em>Misty</em> y <em>Alone Together</em> hacen 1–2–1–2. <em>There Will Never Be Another You</em> rompe el patrón: dobla el ritmo en los cuatro últimos compases, y eso es lo que suena a final.</p>
+<p class="note">Music Lab, <code>Biblioteca/jazz/</code>: misty.md:52, alone-together.md:47 y la ficha de There Will Never Be Another You, línea 124.</p>
+<div class="yours"><h3>En tus proyectos</h3><p><span class="t ok">Ya se puede</span><strong>MidiGenPlay.</strong> Un acorde puede durar medio compás: <code>IV (0.5) – V (0.5)</code>. La progresión <code>Prog_Funk_Empuje</code> ya usa 1.5 + 0.5.</p>
+<p><span class="t idea">Propuesta</span>Que el arreglista de niveles (V3) elija el sitio del acorde nuevo según lo que busque: tiempo 1 para tensar, tiempo 3 para enlazar.</p></div></section>
+
+<section class="card"><h2>Cromáticos: una voz que camina por semitonos</h2><span class="min">9:26–14:20</span>
+<p class="lead">Sube o baja la quinta medio tono y aparece un peldaño entre dos acordes.</p>
+<ul><li><strong>Do – do aumentado – fa:</strong> sol, sol♯, la.</li><li><strong>La menor – la disminuido – sol:</strong> mi, mi♭, re.</li><li><strong>Fa – fa disminuido – la menor:</strong> bajan dos voces y vuelven a subir.</li>
+<li>Su única guía: que la nota ajena resuelva por grado (11:35).</li></ul>
+<div class="roll" data-v="2"></div><div class="btns"><button data-p="2">Oír la cromática</button><button data-p="0">Original</button></div>
+<div class="two"><figure><img src="img/1100.jpg" alt="Piano roll: sol, sol sostenido, la"><figcaption>11:00. La línea que sube.</figcaption></figure><figure><img src="img/1133.jpg" alt="Piano roll: mi, mi bemol, re"><figcaption>11:33. La línea que baja.</figcaption></figure></div>
+<div class="yours"><h3>En tus proyectos</h3><p><span class="t ok">Conexión fuerte</span>El truco de <em>Creep</em> (IV – iv – I) es de la misma familia: una voz que baja por semitonos. Piensa en la línea, no en el acorde. El disminuido de paso ya tiene tres casos en Music Lab: <em>Georgia</em>, <em>Billie’s Bounce</em> y <em>Wave</em>. El aumentado de paso no está en el catálogo.</p><p class="note"><code>Music Lab/recursos-armonicos.md:62</code></p><p><span class="t ok">En cola</span><strong>JAZZ-1</strong> ya tiene el disminuido de paso (R7) y el IV – iv (R6). Ninguna de sus trece reglas cubre el aumentado.</p>
+<p><span class="t ojo">Ojo</span>El bajo en modo frases toca siempre la quinta justa (<code>BassPhrasePlanner.PitchOf</code>): sobre un aumentado o un disminuido choca con la nota que da el color.</p></div></section>
+
+<section class="card"><h2>Séptimas: mayor y menor a la vez</h2><span class="min">14:26–20:00</span>
+<p class="lead">Un domaj7 contiene un do mayor abajo y un mi menor arriba. Esa mezcla es lo que él llama ambiguo y nostálgico.</p>
+<ul><li>Quita la raíz de las voces de arriba: ya la toca el bajo.</li><li>Añade la séptima a todos, menos al último, que lleva la sexta porque suena más a llegada.</li><li>Si pones séptima y novena, quita la quinta: no dice si el acorde es mayor o menor.</li></ul>
+<figure><img src="img/1840.jpg" alt="Piano roll con las séptimas en rojo"><figcaption>18:40. En rojo, la nota añadida en cada acorde.</figcaption></figure>
+<div class="yours"><h3>En tus proyectos</h3><p><span class="t ok">Ya apuntado</span>Cerrar en sexta es lo que hacen tus fichas de <em>Misty</em>, <em>Oleo</em>, <em>All of Me</em> y <em>Days of Wine and Roses</em>. Y en <em>Georgia</em> anotaste la regla completa: se pueden omitir quinta y raíz, nunca la tercera ni la séptima.</p><p class="note"><code>Music Lab/Análisis/analysis-georgia-on-my-mind.md:159</code></p><p><span class="t ok">Ya planeado</span>El nivel 2 del taller ya añade séptimas, y las cartas de funk, modal y jazz ya las llevan. Falta el final en sexta: ninguna progresión en una carta lo usa.</p></div></section>
+
+<section class="card"><h2>Abrir el acorde, y dejar dos notas quietas</h2><span class="min">20:10–20:56</span>
+<p class="lead">Sube una octava la voz del medio y el acorde respira. Es su receta para sonar «a Studio Ghibli».</p>
+<div class="roll" data-v="3"></div><div class="btns"><button data-p="3">Oír las séptimas abiertas</button><button data-p="0">Original</button></div>
+<p><span class="t idea">Lectura del agente</span>En la versión final, sol y mi agudos no se mueven durante tres acordes: lo que cambia es el suelo. Buena parte de la calma puede venir de ahí, y el video no lo comenta.</p>
+<figure><img src="img/2050.jpg" alt="Piano roll final con voces muy separadas"><figcaption>20:50. Mira las dos filas de arriba en los tres primeros acordes.</figcaption></figure>
+<div class="yours"><h3>En tus proyectos</h3><p><span class="t ojo">Ojo</span><strong>MidiGenPlay</strong> tiene un «drop 2», pero es aproximado: intercambia las dos primeras notas en vez de bajar una voz una octava (<code>VoiceLeading.cs:93-114</code>). No da este sonido.</p>
+<p><span class="t ok">Ya existe</span>El modo líneas sí mantiene una nota ancla entre acordes, que es la idea de las notas quietas (<code>VoiceLeadingConfig.cs:51-54</code>).</p></div></section>
+
+<section class="card"><h2>Lo que el video simplifica</h2><p class="note">Contraste a 20-dic-2026, con Music Lab y tres búsquedas.</p>
+<table class="stack"><thead><tr><th>Dice</th><th>Estado</th><th>Matiz</th></tr></thead><tbody>
+<tr><td>Las séptimas suenan nostálgicas</td><td>⚖️ Debatido, con apoyo</td><td>En un estudio con 269 oyentes, la séptima mayor tocada por cuerdas transmitió nostalgia incluso suelta (<a href="https://jyx.jyu.fi/jyx/Record/jyx_123456789_48313">Lahdelma y Eerola, 2016</a>). Los propios autores dicen que la idea es polémica.</td></tr>
+<tr><td>La séptima sale de la escala que da nombre al acorde</td><td>❌ Se contradice</td><td>Sobre sol daría fa♯. En pantalla pone fa (18:40), que es lo que pide la tonalidad de do. Regla útil: usa la escala de la canción.</td></tr>
+<tr><td>Sus4 es una cuarta justa</td><td>✅ Con un desliz</td><td>En su ejemplo heroico (4:00) el primer fa lleva si: cuarta aumentada, un color lidio que no menciona.</td></tr>
+<tr><td>Aumentado de paso hacia el IV</td><td>✅ Práctica conocida</td><td>Wikipedia pone de ejemplo «(Just Like) Starting Over», de Lennon (<a href="https://en.wikipedia.org/wiki/Augmented_triad">tríada aumentada</a>).</td></tr>
+<tr><td>Basta con que resuelva por grado</td><td>✅ Incompleto</td><td>Falta la función: un disminuido suele ser una dominante sin su raíz, por eso empuja.</td></tr>
+<tr><td>Aumentados y disminuidos suenan a jazz</td><td>⚖️ Corto</td><td>También son pop, soul y rock: <em>Superstition</em> usa una quinta aumentada.</td></tr>
+</tbody></table></section>
+
+<section class="card"><h2>Qué sabe hacer ya tu motor</h2><p class="note">Comprobado en el código de MidiGenPlay y en los assets de ALWTTT el 20-dic-2026, sin abrir Unity.</p><table class="stack"><thead><tr><th>Del video</th><th>Hoy</th><th>Siguiente paso posible</th></tr></thead><tbody>
+<tr><td>Escribir sus, aum y dim</td><td>Sí, el motor los lee todos</td><td>Ninguno</td></tr>
+<tr><td>Usarlos en el juego</td><td>No: ninguna progresión tiene sus2, sus4, aumentado ni tríada disminuida</td><td>Tres progresiones de prueba, solo datos</td></tr>
+<tr><td>Que la progresión se disfrace sola</td><td>En el taller web, sí; en el motor, no</td><td>V3, ya en cola</td></tr>
+<tr><td>Melodía que respete el sus</td><td>No siempre</td><td>Oírlo con y sin melodía antes de tocar código</td></tr>
+<tr><td>Bajo que respete la quinta alterada</td><td>No en el modo frases</td><td>Pequeño arreglo en MidiGenPlay</td></tr>
+<tr><td>Voz central una octava arriba</td><td>No</td><td>Un drop 2 real</td></tr></tbody></table>
+<div class="yours"><h3>La prueba más barata</h3><p><span class="t idea">Propuesta</span>Las versiones del video, en el formato del motor, para una página de oído o el Banco de cartas. Sin probar:</p>
+<ul><li>Base: <code>I (1) – IV (1) – vi (1) – V (1)</code></li><li>Sus: <code>I (0.5) – Isus4 (0.5) – IV (1) – vi (0.5) – visus4 (0.5) – V (1)</code></li><li>Cromática: <code>I (0.75) – Iaug (0.25) – IV (0.75) – ivdim (0.25) – vi (0.5) – vidim (0.5) – V (1)</code></li><li>Séptimas: <code>Imaj7 (1) – IVmaj9 (1) – vim7 (1) – V7 (1)</code></li></ul></div></section>
+
+<section class="card"><h2>Galería</h2><p>Los 20 fotogramas, con su destino propuesto. Nada se ha movido todavía. Las imágenes están en <code>_bandeja/capturas/2026-12-20-acordes-aburridos/</code>; faltan aquí por un permiso de carpeta.</p><div class="gal" id="gal"></div></section>
+
+<section class="card"><h2>Te cuestiono</h2><ul>
+<li>El título promete arreglar acordes «aburridos», pero la progresión original no tiene melodía, ritmo ni timbre. Muchas canciones enormes usan tríadas peladas: a veces lo aburrido es otra cosa.</li>
+<li>Las tres versiones se oyen con piano solo y sin batería. En un gig, con bajo, voz y público encima, un sus de medio compás puede no oírse.</li>
+<li>Un video no suma caso en tu catálogo de recursos. Para eso hace falta una canción analizada.</li></ul>
+<div class="yours"><h3>Foco</h3><p>El foco es Carrera y ALWTTT. Esto no abre un frente: es material para V3, el arreglista de niveles, cuando le toque.</p></div>
+<div class="yours"><h3>Para probar con la guitarra</h3><p>Toca seguidas <strong>F – C</strong>, <strong>F – Fm – C</strong> y <strong>F – F° – C</strong>. Las dos últimas comparten la línea la – la♭ – sol. Elige de oído cuál le sirve a una canción.</p></div>
+<div class="yours"><h3>Para profundizar</h3><p>Mark Levine, <em>The Jazz Piano Book</em>, para los acordes sin raíz. Y el estudio de Lahdelma y Eerola, sobre lo que transmite un acorde suelto.</p></div></section>
+</div></div>
+<script>{
+const $=i=>document.getElementById(i);
+const V=[["Original",[[0,4,48,[60,64,67],[],"C"],[4,4,41,[60,65,69],[],"F"],[8,4,45,[60,64,69],[],"Am"],[12,4,43,[62,67,71],[],"G"],[16,4,36,[64,67,72],[],"C"]]],
+["Suspendidos",[[0,2,48,[60,64,67],[],"C"],[2,2,0,[60,65,67],[65],"Csus4"],[4,4,41,[60,65,69],[],"F"],[8,2,45,[60,64,69],[],"Am"],[10,2,0,[62,64,69],[62],"Asus4"],[12,4,43,[62,67,71],[],"G"],[16,4,36,[64,67,72],[],"C"]]],
+["Cromática",[[0,3,48,[60,64,67],[],"C"],[3,1,0,[60,64,68],[68],"C+"],[4,3,41,[60,65,69],[],"F"],[7,1,0,[59,65,68],[59,68],"F°"],[8,2,45,[60,64,69],[],"Am"],[10,2,0,[60,63,69],[63],"A°"],[12,4,43,[62,67,71],[],"G"],[16,4,36,[64,67,72],[],"C"]]],
+["Séptimas abiertas",[[0,4,48,[59,67,76],[59],"Cmaj7"],[4,4,41,[57,67,76],[67,76],"Fmaj9"],[8,4,45,[60,67,76],[67],"Am7"],[12,4,43,[62,71,77],[77],"G7"],[16,4,48,[64,69,79],[69],"C6"]]]];
+const draw=(el,k)=>{const W=800,x=b=>10+b*39,y=n=>(80-n)*6.4+34;let s='';
+for(let b=0;b<=20;b+=4)s+=`<line class="g" x1="${x(b)}" x2="${x(b)}" y1="30" y2="326"/>`;
+V[k][1].forEach(([b,d,bass,up,ch,name],i)=>{s+=`<text x="${x(b)+3}" y="21">${name}</text><g data-i="${i}">`;
+const bl=bass?(V[k][1].slice(i+1).find(e=>e[2])||[20])[0]-b:0;
+if(bass)s+=`<rect class="n" x="${x(b)+2}" y="${y(bass)}" width="${bl*39-4}" height="7" rx="3.5"/>`;
+up.forEach(n=>s+=`<rect class="${ch.includes(n)?'c':'n'}" x="${x(b)+2}" y="${y(n)}" width="${d*39-4}" height="7" rx="3.5"/>`);s+='</g>'});
+el.innerHTML=`<svg viewBox="0 0 ${W} 334" role="img" aria-label="${V[k][0]}: ${V[k][1].map(e=>e[5]).join(', ')}">${s}</svg>`};
+let ac,out,run=0,cur=0,tm=[];
+const stop=()=>{run++;tm.forEach(clearTimeout);tm=[];if(out){const o=out;o.gain.cancelScheduledValues(0);o.gain.setTargetAtTime(0,ac.currentTime,.03);out=null}};
+const play=(ks)=>{stop();try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){$('say').textContent='Este navegador no deja sonar la página.';return}
+out=ac.createGain();out.gain.value=.5;const lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=2200;out.connect(lp).connect(ac.destination);
+const B=.5;let t0=ac.currentTime+.08,off=80;
+const note=(n,t,L,v)=>[[1,1],[2,.28],[3,.1]].forEach(([h,a])=>{const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=h*440*2**((n-69)/12);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v*a,t+.012);g.gain.exponentialRampToValueAtTime(v*a*.35,t+L*.8);g.gain.linearRampToValueAtTime(0,t+L+.12);o.connect(g).connect(out);o.start(t);o.stop(t+L+.15)});
+ks.forEach(k=>{tm.push(setTimeout(()=>{pick(k);$('say').textContent='Suena: '+V[k][0]},off));
+V[k][1].forEach(([b,d,bass,up],i)=>{const t=t0+b*B;if(bass){const nx=(V[k][1].slice(i+1).find(e=>e[2])||[20])[0];note(bass,t,(nx-b)*B,.3)}up.forEach(n=>note(n,t,d*B,.16));
+tm.push(setTimeout(()=>document.querySelectorAll('#main g').forEach((g,j)=>g.setAttribute('class',j===i?'on':'off')),off+b*B*1000+5))});
+t0+=21*B;off+=21*B*1000});
+tm.push(setTimeout(()=>{document.querySelectorAll('#main g').forEach(g=>g.removeAttribute('class'));$('say').textContent='Listo. Prueba a alternar con la original.'},off))};
+const pick=k=>{cur=k;draw($('main'),k);[...$('vers').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===k))};
+$('vers').innerHTML=V.map(v=>`<button>${v[0]}</button>`).join('');[...$('vers').children].forEach((b,i)=>b.onclick=()=>{stop();pick(i)});
+$('play').onclick=()=>play([cur]);$('all').onclick=()=>play([0,1,2,3]);
+document.querySelectorAll('[data-v]').forEach(e=>draw(e,+e.dataset.v));document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>play([+b.dataset.p]));pick(0);
+const G=[["0008","La progresión original: do, fa, la menor, sol, do"],["0030","La versión «jazz» terminada"],["0210","Cómo se nombran las notas de un acorde"],["0305","Ejemplo en la menor, sin suspender"],["0324","El mismo, con dos suspendidos"],["0400","Suspendidos en mayor, tono heroico"],["0437","Definición de sus4"],["0632","Lasus4 como bisagra"],["0710","Solsus2 en el tiempo 1"],["0912","Simetría: 2–1–2–1 acordes"],["1004","Tríada aumentada y menor"],["1100","Línea sol, sol♯, la"],["1133","Línea mi, mi♭, re"],["1344","Fa disminuido, dos voces bajan"],["1422","Versión cromática completa"],["1557","Mi menor dentro de domaj7"],["1730","Do sexta"],["1840","Séptimas sin raíz, en rojo"],["2000","Fa novena sin quinta"],["2050","Voces abiertas, versión final"]];
+const DEST={"0632":"General, Music theory","1422":"General, Music theory","1840":"General, Music theory","2050":"General, Music theory"};
+const FOTOS=false; // true cuando img/ y g/ estén publicados
+if(!FOTOS)document.querySelectorAll('figure').forEach(f=>f.remove());
+$('gal').innerHTML=G.map(([m,d])=>`<figure>${FOTOS?`<img loading="lazy" src="g/${m}.jpg" alt="${d}">`:''}<figcaption><strong>${+m.slice(0,2)}:${m.slice(2)}</strong> ${d}. <em>${DEST[m]||'Fuera'}</em></figcaption></figure>`).join('');
+const deck=$('deck'),cs=[...deck.children];let i=0;
+const paint=()=>{$('count').textContent=`${i+1} / ${cs.length}`;$('prev').disabled=!i;$('next').disabled=i===cs.length-1};
+const go=n=>{i=Math.max(0,Math.min(cs.length-1,n));deck.scrollTo({left:cs[i].offsetLeft-deck.offsetLeft,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});paint()};
+$('prev').onclick=()=>go(i-1);$('next').onclick=()=>go(i+1);
+addEventListener('keydown',e=>{if(e.key==='ArrowRight'){e.preventDefault();go(i+1)}if(e.key==='ArrowLeft'){e.preventDefault();go(i-1)}});
+let t;deck.addEventListener('scroll',()=>{clearTimeout(t);t=setTimeout(()=>{let b=0,d=1e9;cs.forEach((c,n)=>{const x=Math.abs(c.offsetLeft-deck.offsetLeft-deck.scrollLeft);if(x<d){d=x;b=n}});i=b;paint()},90)});paint();
+}</script></body></html>

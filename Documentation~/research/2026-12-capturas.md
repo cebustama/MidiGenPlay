@@ -2,6 +2,41 @@
 
 Research, no autoridad. Entradas de `/capturar` cuyo destino principal es MidiGenPlay.
 
+## 2026-12-20 · Rearmonizar cambiando pocas notas: sus, cromáticos y séptimas
+
+- **Tipo y origen:** video de Tabletop Composer, «Why Your Chords Sound Boring (And How to Fix It)» (22:25, 11-dic-2026, https://youtu.be/n4VQK4qatLU). Capturado con `/capturar -full`. Transcripción automática leída entera, en inglés; las notas se leyeron de los fotogramas.
+- **Wrapped:** «Cuatro notas bastan», con las cuatro versiones sonando, https://claude.ai/artifact/AFMHcsMveVduSRmEK4Vpd7 (fuente: [`2026-12-20_acordes_aburridos_wrapped.html`](2026-12-20_acordes_aburridos_wrapped.html)).
+- **Qué es:** una misma progresión (C – F – Am – G – C) con el mismo bajo y tres disfraces.
+- **En sencillo:**
+  - Suspendidos (2:38): cambiar la tercera por la cuarta o la segunda une acordes sin notas comunes (Am – Asus4 – G). En el tiempo 1 tensa; a mitad de compás enlaza (7:16).
+  - Cromáticos (9:26): C – C+ – F (sol, sol♯, la), Am – A° – G (mi, mi♭, re), F – F° – Am. La nota ajena resuelve por grado.
+  - Séptimas (14:26): sin raíz arriba, séptima en todos y sexta en el último; con novena, fuera la quinta.
+  - Voz central una octava arriba para abrir el acorde (20:10).
+- **Contraste con el campo (estado a 2026-12-20):**
+  - ⚖️ Séptimas nostálgicas: con apoyo experimental (séptima mayor con cuerdas, N = 269, [Lahdelma y Eerola, 2016](https://jyx.jyu.fi/jyx/Record/jyx_123456789_48313)); los autores dicen que la idea es polémica. Leído en resumen de búsqueda, no el artículo entero.
+  - ❌ «La séptima sale de la escala que nombra al acorde»: sobre G daría fa♯; él pone fa (18:40). Es la escala de la canción.
+  - ✅ con un desliz: en 4:00 el primer F lleva si, cuarta aumentada, no un sus4.
+  - ✅ Aumentado de paso I – I+ – IV: práctica conocida ([ejemplos](https://en.wikipedia.org/wiki/Augmented_triad)).
+  - Music Lab: disminuido de paso con 3 casos (`recursos-armonicos.md:62`) y final en I6 en cuatro fichas. Sin casilla: sus de paso, aumentado de paso, voicing abierto y ritmo armónico. Este video no suma caso.
+- **Consulta cruzada (código, 2026-12-20; nada ejecutado ni oído):**
+  - El parser lee sus2, sus4, aug, dim, 6, maj7 y 9 (`RomanProgressionParser.cs:354-515`), y medio compás con `(0.5)`.
+  - Ninguna progresión de `Patterns/Chords` de ALWTTT usa sus2, sus4, aumentado ni tríada disminuida.
+  - El motor no inserta acordes solo. El taller web sí: `arrange()` hace V7sus4 – V7 y séptimas (`taller_core.js:119-158`); su port es la fila V3.
+  - **Riesgo:** en los tiempos 1 y 3 la melodía de figura busca la tríada de la escala (`MelodyFigurePlanner.cs:406-413`) y `FitToChords` se salta los acordes diatónicos (`:957-958`): puede tocar la 3.ª sobre un sus4.
+  - **Riesgo:** el bajo Phrases toca siempre la quinta justa (`BassPhrasePlanner.PitchOf`): choca con aum y dim.
+  - El «drop 2» intercambia dos notas, no baja una voz (`VoiceLeading.cs:93-114`).
+- 💡 **Uso posible aquí (✦ IA), sin probar:** tres A/B de solo datos contra la base:
+  - Base: `I (1) – IV (1) – vi (1) – V (1)`
+  - Sus: `I (0.5) – Isus4 (0.5) – IV (1) – vi (0.5) – visus4 (0.5) – V (1)`
+  - Cromática: `I (0.75) – Iaug (0.25) – IV (0.75) – ivdim (0.25) – vi (0.5) – vidim (0.5) – V (1)`
+  - Séptimas: `Imaj7 (1) – IVmaj9 (1) – vim7 (1) – V7 (1)`
+  - Para V3: elegir el sitio del acorde nuevo según su función (tiempo 1 tensa, tiempo 3 enlaza) y añadir el sus entre acordes sin notas comunes.
+- **Te cuestiono (✦ IA):** el video prueba con piano solo; en un gig, un sus de medio compás puede no oírse.
+- **Conecta con:** ALWTTT (taller armónico, niveles), Music Lab (`recursos-armonicos.md`).
+- **Fotogramas:** 20 en `_bandeja/capturas/2026-12-20-acordes-aburridos/`; cuatro propuestos para las referencias generales (6:32, 14:22, 18:40, 20:50). Faltan en el wrapped, por permiso de carpeta.
+- **Para profundizar:** Mark Levine, *The Jazz Piano Book*.
+- **Estado:** semilla.
+
 ## 2026-12-17 · Modos relativos: siete notas, otra casa
 
 - **Tipo y origen:** video de David Bennett, «Songs that use Relative Modes» (18:14, 6-dic-2026, https://youtu.be/HlpLNrYevwg). Capturado con `/capturar -full`. Subtítulos en español leídos enteros.
