@@ -33,7 +33,7 @@ Research, no autoridad. Entradas de `/capturar` cuyo destino principal es MidiGe
   - Para V3: elegir el sitio del acorde nuevo según su función (tiempo 1 tensa, tiempo 3 enlaza) y añadir el sus entre acordes sin notas comunes.
 - **Te cuestiono (✦ IA):** el video prueba con piano solo; en un gig, un sus de medio compás puede no oírse.
 - **Conecta con:** ALWTTT (taller armónico, niveles), Music Lab (`recursos-armonicos.md`).
-- **Fotogramas:** 20 en `_bandeja/capturas/2026-12-20-acordes-aburridos/`; cuatro propuestos para las referencias generales (6:32, 14:22, 18:40, 20:50). Faltan en el wrapped, por permiso de carpeta.
+- **Fotogramas:** 20 en `_bandeja/capturas/2026-12-20-acordes-aburridos/`; cuatro guardados en las referencias generales, carpeta `Music theory` (6:32 → i 3550, 14:22 → i 3551, 18:40 → i 3552, 20:50 → i 3553; lote `referencias-visuales/lotes/2026-12-20.md`). Los otros 16 se quedan fuera. El wrapped no lleva imágenes, por permiso de carpeta.
 - **Para profundizar:** Mark Levine, *The Jazz Piano Book*.
 - **Estado:** semilla.
 

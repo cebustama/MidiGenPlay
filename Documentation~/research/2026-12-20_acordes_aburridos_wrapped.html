@@ -147,7 +147,7 @@ $('vers').innerHTML=V.map(v=>`<button>${v[0]}</button>`).join('');[...$('vers').
 $('play').onclick=()=>play([cur]);$('all').onclick=()=>play([0,1,2,3]);
 document.querySelectorAll('[data-v]').forEach(e=>draw(e,+e.dataset.v));document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>play([+b.dataset.p]));pick(0);
 const G=[["0008","La progresión original: do, fa, la menor, sol, do"],["0030","La versión «jazz» terminada"],["0210","Cómo se nombran las notas de un acorde"],["0305","Ejemplo en la menor, sin suspender"],["0324","El mismo, con dos suspendidos"],["0400","Suspendidos en mayor, tono heroico"],["0437","Definición de sus4"],["0632","Lasus4 como bisagra"],["0710","Solsus2 en el tiempo 1"],["0912","Simetría: 2–1–2–1 acordes"],["1004","Tríada aumentada y menor"],["1100","Línea sol, sol♯, la"],["1133","Línea mi, mi♭, re"],["1344","Fa disminuido, dos voces bajan"],["1422","Versión cromática completa"],["1557","Mi menor dentro de domaj7"],["1730","Do sexta"],["1840","Séptimas sin raíz, en rojo"],["2000","Fa novena sin quinta"],["2050","Voces abiertas, versión final"]];
-const DEST={"0632":"General, Music theory","1422":"General, Music theory","1840":"General, Music theory","2050":"General, Music theory"};
+const DEST={"0632":"Guardado: Music theory, i 3550","1422":"Guardado: Music theory, i 3551","1840":"Guardado: Music theory, i 3552","2050":"Guardado: Music theory, i 3553"};
 const FOTOS=false; // true cuando img/ y g/ estén publicados
 if(!FOTOS)document.querySelectorAll('figure').forEach(f=>f.remove());
 $('gal').innerHTML=G.map(([m,d])=>`<figure>${FOTOS?`<img loading="lazy" src="g/${m}.jpg" alt="${d}">`:''}<figcaption><strong>${+m.slice(0,2)}:${m.slice(2)}</strong> ${d}. <em>${DEST[m]||'Fuera'}</em></figcaption></figure>`).join('');
