@@ -237,7 +237,9 @@ Taller de melodías composer (ALWTTT `Docs/reference/taller-melodia/motor-canto.
     `landHome`: the last phrase lands by step on the tonic over the last I chord that starts within
     two bars of the end, and what follows (the turnaround) is left to the band; no such chord =
     unchanged; Home ending only. A 12-bar blues = `form=AAB motifBars=4 callBeats=10 landHome
-    climax=false`. Runs after Resolve ends, before the levers. Tests: `JazzEstilos1Tests`.
+    climax=false`. `fitLength` (off) applies all that by itself to 12-bar parts, and two 5-bar phrases
+    landing home to 10-bar ones (`Refits`; the voice then leaves no `turnsWithBass`); 4, 8 and 16 bars are
+    byte-identical. Runs after Resolve ends, before the levers. Tests: `JazzEstilos1Tests`.
   - `modeColor` (off = byte-identical) — MGP-MEL-MODO-1 (2026-12-18, Claudio: «lo importante es el
     intervalo más que la nota»): the line shows the INTERVAL that tells the mode from its
     neighbour scale: dorian 6–5, phrygian ♭2–1, lydian ♯4–5, mixolydian ♭7–1. The mode's note

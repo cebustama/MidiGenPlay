@@ -1,5 +1,14 @@
 # changelog-ssot
 
+## 2026-12-20 — Jazz styles on the cards (JAZZ-ESTILOS-1c)
+
+- **New, off by default:** `MelodyFigurePlanner.Settings.fitLength`; `StepPattern` may be listed in `randomFigureWeights`
+  (it used to be ignored there).
+- **Changed (triplet templates only):** the bass and the drums no longer follow their push; the accent follow skips them.
+- **Reference:** `reference/receta-blues.md`.
+- **Verified:** suite with 1b green and battery 2, 5 ✓ (Claudio). 1c compiles and its pure tests pass outside Unity.
+  **Not verified:** the suite with 1c, battery 3, the gig.
+
 ## 2026-12-20 — The voice lands home in a blues (JAZZ-ESTILOS-1b)
 
 - **New, off by default:** `MelodyFigurePlanner.Settings.callBeats`, `landHome`, `bluesMinor`.

@@ -145,6 +145,50 @@ namespace MidiGenPlay.Tests.Editor
                     Assert.That(Pc(n), Is.EqualTo(3).Or.EqualTo(6), $"seed {seed}");
         }
 
+        [Test]
+        public void FitLength_OnlyTouchesTwelveAndTenBars()
+        {
+            System.Collections.Generic.List<MelodyFigurePlanner.Note> Go(bool fit, int bars, int seed) =>
+                MelodyFigurePlanner.Plan(new MelodyFigurePlanner.Settings { fitLength = fit, rise = 7, swing = 1, blueNotes = 0.5 }, seed, bars,
+                    Mixolydian, (bar, beat) => Bebop[(int)(beat / 2) % 24].root, (bar, beat) => Bebop[(int)(beat / 2) % 24].pcs);
+            for (int seed = 0; seed < 50; seed++)
+            {
+                foreach (int bars in new[] { 4, 8, 16 }) Assert.That(Go(true, bars, seed), Is.EqualTo(Go(false, bars, seed)), $"{bars} bars");
+                var twelve = Go(true, 12, seed);
+                Assert.That(Pc(twelve[twelve.Count - 1]), Is.Zero);
+                Assert.That(twelve[twelve.Count - 1].beat, Is.LessThan(42));
+            }
+            Assert.That(MelodyFigurePlanner.Refits(new MelodyFigurePlanner.Settings { fitLength = true }, 10), Is.True);
+            Assert.That(MelodyFigurePlanner.Refits(new MelodyFigurePlanner.Settings(), 12), Is.False);
+        }
+
+        [Test]
+        public void StepPattern_EntersTheRollOnlyWhenTheCardListsIt()
+        {
+            ChordExpressionWeight W(ChordExpressionType f, float w) => new ChordExpressionWeight { figure = f, weight = w };
+            var listed = RandomArticulationRoller.BuildWeightTable(new[] { W(ChordExpressionType.Staccato, 3), W(ChordExpressionType.StepPattern, 1) });
+            Assert.That(listed.figures, Is.EqualTo(new[] { ChordExpressionType.Staccato, ChordExpressionType.StepPattern }));
+            Assert.That(listed.cumulative, Is.EqualTo(new[] { 3.0, 4.0 }));
+            Assert.That(RandomArticulationRoller.BuildWeightTable(null).figures, Has.No.Member(ChordExpressionType.StepPattern));
+            Assert.That(RandomArticulationRoller.BuildWeightTable(new[] { W(ChordExpressionType.PowerChord, 1) }).usedFallback, Is.True);
+        }
+
+        [Test]
+        public void CompsInTriplets_FollowsTheRolledFigure()
+        {
+            var card = ScriptableObject.CreateInstance<BackingCardConfigSO>();
+            card.chordExpression = ChordExpressionType.Random;
+            card.randomRerollChance = 0f;
+            card.randomFigureWeights.Add(new ChordExpressionWeight { figure = ChordExpressionType.Staccato, weight = 3 });
+            card.randomFigureWeights.Add(new ChordExpressionWeight { figure = ChordExpressionType.StepPattern, weight = 1 });
+            card.stepPatterns.Add(new ChordStepPatternEntry { steps = Charleston });
+            int yes = Enumerable.Range(0, 2000).Count(s => ChordTrackComposer.CompsInTriplets(card,
+                SongOrchestrator.ResolveTrackSeedPart(s, 0, TrackRole.Backing, "bob"), MidiGenPlay.MusicTheory.MusicTheory.TimeSignature.FourFour));
+            Assert.That(yes, Is.InRange(400, 600));
+            card.randomRerollChance = 1f;
+            Assert.That(ChordTrackComposer.CompsInTriplets(card, 1, MidiGenPlay.MusicTheory.MusicTheory.TimeSignature.FourFour), Is.False);
+        }
+
         private static (long ticks, int onsets, int after) Render(bool adopt, int progMeasures)
         {
             var prog = Dbg1Fixtures.Progression("Len", (ScaleDegree.Tonic, ChordQuality.Dominant7));

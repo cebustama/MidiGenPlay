@@ -323,7 +323,9 @@ namespace MidiGenPlay.Composition
             if (listenBlock != null)
             {
                 var tonicPc = (int)scaleNotes[0].NoteName;
-                var listened = ListenToBand(part, ctx, listenBlock.ToOptions(seed), planned, emitted,
+                var listenOptions = listenBlock.ToOptions(seed);
+                if (MelodyFigurePlanner.Refits(card.figureSettings, part.Measures)) listenOptions.turns = false; // JAZZ-ESTILOS-1b
+                var listened = ListenToBand(part, ctx, listenOptions, planned, emitted,
                     pcsFn == null ? null : (Func<double, int[]>)(b => pcsFn(0, b)?.Select(pc => (pc + tonicPc) % 12).ToArray()),
                     beatsPerBar);
                 planned = listened.Select(l => { var p = planned[l.src]; p.beat = l.s; p.dur = l.d; p.velocity = l.v; return p; }).ToList();

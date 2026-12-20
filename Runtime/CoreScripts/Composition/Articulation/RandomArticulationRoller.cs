@@ -328,7 +328,10 @@ namespace MidiGenPlay.Composition
         {
             bool hadEntries = weights != null && weights.Count > 0;
 
-            var acc = new double[ConcretePoolSize];
+            // JAZZ-ESTILOS-1: StepPattern joins the pool only when a card lists it;
+            // the uniform fallback stays the six Tier-1 figures.
+            const int size = (int)ChordExpressionType.StepPattern + 1;
+            var acc = new double[size];
             double total = 0.0;
 
             if (hadEntries)
@@ -337,7 +340,8 @@ namespace MidiGenPlay.Composition
                 {
                     var w = weights[i];
                     int v = (int)w.figure;
-                    if (v < 0 || v >= ConcretePoolSize) continue; // Random / out-of-pool: ignored
+                    if (v < 0 || (v >= ConcretePoolSize && w.figure != ChordExpressionType.StepPattern))
+                        continue; // Random / out-of-pool: ignored
                     if (w.weight <= 0f) continue;                 // 0 or negative: excluded
                     acc[v] += w.weight;                            // duplicates sum
                     total += w.weight;
@@ -352,14 +356,14 @@ namespace MidiGenPlay.Composition
             }
 
             int n = 0;
-            for (int v = 0; v < ConcretePoolSize; v++)
+            for (int v = 0; v < size; v++)
                 if (acc[v] > 0.0) n++;
 
             var figures = new ChordExpressionType[n];
             var cumulative = new double[n];
             double run = 0.0;
             int k = 0;
-            for (int v = 0; v < ConcretePoolSize; v++)
+            for (int v = 0; v < size; v++)
             {
                 if (acc[v] <= 0.0) continue;
                 run += acc[v];

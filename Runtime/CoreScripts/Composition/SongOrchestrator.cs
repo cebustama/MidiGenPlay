@@ -1226,6 +1226,7 @@ namespace MidiGenPlay.Composition
         {
             if (ctx == null || part?.Tracks == null) return;
             ctx.harmonicRhythmPlan = null;
+            ctx.harmonicRhythmChordsOnly = false;
             var composer = new ChordTrackComposer(_settings, _voicer);
             foreach (var cfg in part.Tracks)
             {
@@ -1235,6 +1236,7 @@ namespace MidiGenPlay.Composition
                 var plan = composer.PrepassHarmonicRhythm(part, cfg, ctx, seedOf(cfg),
                                                           overrideOf(cfg), out _);
                 ctx.harmonicRhythmPlan = plan;
+                ctx.harmonicRhythmChordsOnly = ChordTrackComposer.CompsInTriplets(card, seedOf(cfg), part.TimeSignature);
                 if (_settings?.logGenerator == true)
                     Debug.Log($"{LogTag} WH-1d prepass part='{part.Name}' mus='{cfg.MusicianId}' " +
                               (plan == null ? "no plan (no progression resolved before composing)"
@@ -1294,7 +1296,8 @@ namespace MidiGenPlay.Composition
             foreach (var cfg in part.Tracks)
                 if (cfg != null && cfg.Role == TrackRole.Melody &&
                     cfg.Parameters?.Style is MelodyCardConfigSO card &&
-                    card.ListenAt(part.Connection) is MelodyListenSettings l && l.turnsWithBass)
+                    card.ListenAt(part.Connection) is MelodyListenSettings l && l.turnsWithBass &&
+                    !MelodyFigurePlanner.Refits(card.figureSettings, part.Measures)) // JAZZ-ESTILOS-1b
                     return new BassAnswerPlanner.Turns { phraseBars = 4, from = 2, bars = 2 };
             return null;
         }

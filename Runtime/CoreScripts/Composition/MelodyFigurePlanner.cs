@@ -133,6 +133,10 @@ namespace MidiGenPlay.Composition
             // JAZZ-ESTILOS-1b (Claudio: «no resuelve bien… tampoco suena muy blues el fraseo»).
             public double callBeats = 0;       // with a form: each line sings only its first N beats and leaves the rest to the band (0 = all)
             public bool landHome = false;      // the last phrase lands on the tonic over the last I chord (within two bars of the end); what follows, the turnaround, is the band's
+            /// <summary>For parts that are not made of 4-bar pairs: a 12-bar part is sung as a blues (three 4-bar
+            /// lines, AAB, the end of each line for the band) and a 10-bar one in two 5-bar phrases; both
+            /// land home instead of climbing. 8 (and 4, 16) bars: byte-identical.</summary>
+            public bool fitLength = false;
             public bool bluesMinor = false;    // blueNotes also in minor scales: the b5 passing between the 4th and the 5th
 
             public Settings Clone() => (Settings)MemberwiseClone();
@@ -292,6 +296,7 @@ namespace MidiGenPlay.Composition
                                       Func<int, double, int[]> chordPcsAt = null)
         {
             if (p == null) throw new ArgumentNullException(nameof(p));
+            if (Refits(p, bars)) p = Refit(p, bars);   // JAZZ-ESTILOS-1b
             // MGP-MEL-OPEN-2: roll once (own salt) whether this render does not arrive; when it
             // does arrive, it is exactly the Home melody.
             if (HasOpenEnding(p) && p.endingChance < 1 && !(RngOf(seed, "end").Next() < p.endingChance))
@@ -475,6 +480,24 @@ namespace MidiGenPlay.Composition
         }
 
         // ------------------------------------------------------------- land home (JAZZ-ESTILOS-1b)
+        /// <summary>True when <see cref="Settings.fitLength"/> changes a part of this length (then the singer also
+        /// keeps its own turns: no <c>turnsWithBass</c>). The riff figure has its own bars.</summary>
+        public static bool Refits(Settings p, int bars) =>
+            p != null && p.fitLength && p.figure != Figure.Riff && bars >= 6 && (bars == 12 || (bars % 4 != 0 && bars % 2 == 0));
+
+        static Settings Refit(Settings p, int bars)
+        {
+            p = p.Clone();
+            p.landHome = true; p.climax = false; p.rise = 0;
+            if (bars == 12)
+            {
+                p.form = Form.AAB; p.motifBars = 4; p.phraseBars = 4; p.bluesMinor = true;
+                if (p.callBeats <= 0) p.callBeats = 10;
+            }
+            else { p.form = Form.Free; p.phraseBars = bars / 2; }
+            return p;
+        }
+
         /// <summary>How far back from the end the last I chord may start, in beats.</summary>
         public const double LandHomeReach = 8;
 

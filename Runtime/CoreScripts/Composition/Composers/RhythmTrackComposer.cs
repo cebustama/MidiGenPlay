@@ -331,7 +331,7 @@ namespace MidiGenPlay.Composition
             // (ByCards = the card's block, same object = byte-identical).
             if (ctx != null)
                 markCfg = BandConnectionTable.DrumMarksAt(markCfg, ctx.connection, ctx.connectionTable);
-            var hrPlan = ctx?.harmonicRhythmPlan;
+            var hrPlan = ctx != null && !ctx.harmonicRhythmChordsOnly ? ctx.harmonicRhythmPlan : null;
             if (hasGrid && hrPlan != null && markCfg != null && markCfg.Marks &&
                 cfg.Parameters?.DrumSolo == null)
             {

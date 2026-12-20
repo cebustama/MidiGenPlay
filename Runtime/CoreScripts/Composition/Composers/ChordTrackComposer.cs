@@ -431,6 +431,33 @@ namespace MidiGenPlay.Composition
                _stepPlan != null && _stepPlan.PowerChord
                 ? ChordExpressionType.PowerChord : expression;
 
+        /// <summary>JAZZ-ESTILOS-1: the card rolls its figure and StepPattern is in its pool.</summary>
+        private static bool ListsStepPattern(BackingCardConfigSO card)
+            => card != null && card.chordExpression == ChordExpressionType.Random && card.randomFigureWeights != null &&
+               card.randomFigureWeights.Any(w => w.figure == ChordExpressionType.StepPattern && w.weight > 0f);
+
+        /// <summary>
+        /// JAZZ-ESTILOS-1: true when this render plays ONE triplet step template from start to end: a
+        /// StepPattern card, or a card that rolls one figure per render (reroll chance 0, PerEvent) and
+        /// rolled it. Pure: the same substreams ComposeCore draws from, so the drums can ask before PASS 0.
+        /// </summary>
+        public static bool CompsInTriplets(BackingCardConfigSO card, int trackSeed, MusicTheory.MusicTheory.TimeSignature ts)
+        {
+            if (card == null) return false;
+            if (card.chordExpression != ChordExpressionType.StepPattern)
+            {
+                if (!ListsStepPattern(card) || card.randomRerollChance > 0f ||
+                    ResolveSchedule(card.articulationSchedule, trackSeed) != ArticulationSchedule.PerEvent) return false;
+                var roller = new RandomArticulationRoller(
+                    new System.Random(SongOrchestrator.ResolveArticulationSeed(trackSeed)), 0f, card.randomFigureWeights);
+                if (roller.NextFigure() != ChordExpressionType.StepPattern) return false;
+            }
+            var p = TimeSignatureProperties[ts];
+            var plan = StepPatternPlan.Resolve(card.stepPatterns, p.BeatsPerMeasure, p.BeatUnit,
+                new System.Random(SongOrchestrator.ResolveStepPatternSeed(trackSeed)));
+            return plan != null && plan.Triplet;
+        }
+
         /// <summary>JAZZ-ESTILOS-1: a segment of an event inside its harmonic-rhythm
         /// window: the first one starts at the push point, all end by the next push.</summary>
         public static (double start, double dur) PushedWindow(
@@ -448,7 +475,9 @@ namespace MidiGenPlay.Composition
             ChordExpressionType expression, ArpeggioRate rate, VelocityJitter jitter,
             HarmonicRhythmPlanner.Entry hr = null)
         {
-            var run = _accentRun;
+            // JAZZ-ESTILOS-1: a triplet template is written out, accents included.
+            var run = expression == ChordExpressionType.StepPattern && _stepPlan != null && _stepPlan.Triplet
+                ? null : _accentRun;
             // MGP-STEP-PATTERN-1: the template reaches the planner only for
             // its own figure; every other expression passes null, as before.
             var stepPlan = expression == ChordExpressionType.StepPattern ? _stepPlan : null;
@@ -575,7 +604,8 @@ namespace MidiGenPlay.Composition
                 schedule == ArticulationSchedule.HoldThenTurn && backingStyle != null
                     ? backingStyle.articulationPhraseBars : 4,
                 trackSeed);
-            if (_hrOptions != null && ctx != null && ctx.harmonicRhythm == null)
+            if (_hrOptions != null && ctx != null && ctx.harmonicRhythm == null &&
+                !CompsInTriplets(backingStyle, trackSeed, part.TimeSignature)) // JAZZ-ESTILOS-1: the bass stays on the beat
                 ctx.harmonicRhythm = _hrOptions;
 
             if (chordExpression == ChordExpressionType.Random ||
@@ -633,7 +663,7 @@ namespace MidiGenPlay.Composition
             // against the PART meter. Own substream ("|steppattern"), drawn only
             // when two or more templates compete; ctx.rng is never read. A card
             // on any other expression skips this block entirely.
-            if (chordExpression == ChordExpressionType.StepPattern)
+            if (chordExpression == ChordExpressionType.StepPattern || ListsStepPattern(backingStyle))
             {
                 var stepTs = TimeSignatureProperties[part.TimeSignature];
                 var stepWarnings = new List<string>();

@@ -1405,7 +1405,8 @@ read only when two or more entries compete (one `NextDouble`). `ctx.rng` is neve
 
 **Never silent.** No valid template, or an event window with no attack, renders that event as Block.
 The composer warns once per render when the card has no valid template. On a Bassline card the figure
-is Block (Backing-only in v1). Not in the §8.5 Random pool (value >= `ConcretePoolSize`).
+is Block (Backing-only in v1). In the §8.5 Random pool only when the card lists it in
+`randomFigureWeights` (JAZZ-ESTILOS-1); never in the uniform fallback.
 
 **Wiring.** `ChordTrackComposer.ComposeCore` resolves `_stepPlan`; `EmitWithAccents` passes it to
 `ChordArticulator.PlanHits` through an optional trailing argument (`stepPattern`), on the
@@ -1421,7 +1422,10 @@ step (a tie with nothing before it is a rest; ties alone do not sound). The pref
 in eighth triplets: 3 steps per quarter, 12 per 4/4 bar (in x/8, one step per eighth); `swingPercent` does
 not apply. `"3: X-- ..x -.. ... | ..x -.. X-- ..."` is a two-bar Charleston. **With §8.9**, a triplet template
 is read over the chord's PUSHED window (`ChordTrackComposer.PushedWindow`) instead of going through `Apply`:
-the off-beat hit plays the next chord, no stab is added and re-strikes are ignored. Use it with
+the off-beat hit plays the next chord, no stab is added and re-strikes are ignored. It is also written with its accents, so the accent follow (§8.8) skips it. When one
+triplet template lasts the whole render (`ChordTrackComposer.CompsInTriplets`), the push belongs to the pianist
+alone: the bass gets no plan and the drums do not mark it (`GenContext.harmonicRhythmChordsOnly`); the melody
+still reads it. Use it with
 `anticipation = SwingEighth`, density 1; without the push, a chord with no hit inside falls back to Block.
 
 **Tests:** `Tests/Editor/JazzEstilos1Tests.cs` (ties, triplets, part length) and `Tests/Editor/ChordStepPatternTests.cs` (31). Suite green (Claudio, 2026-12-07).

@@ -126,6 +126,10 @@ namespace MidiGenPlay
             // bass still compute their own (same function, same inputs; a test
             // pins equality). Null = no plan (card off, or procedural harmony).
             public List<HarmonicRhythmPlanner.Entry> harmonicRhythmPlan;
+            // JAZZ-ESTILOS-1: the push is the pianist's comping (a triplet step
+            // template for the whole render), not the band's: the drums do not mark
+            // it and the bass stays on the beat. The melody still reads the plan.
+            public bool harmonicRhythmChordsOnly;
             // V7x (MGP-BASS-ANSWER-1, D1 = A): the turns a melody of the part
             // leaves (MelodyListenSettings.turnsWithBass), published by
             // SongOrchestrator before PASS 0 because the bass composes BEFORE
