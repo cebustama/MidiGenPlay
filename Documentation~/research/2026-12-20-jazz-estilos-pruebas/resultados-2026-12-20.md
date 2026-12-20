@@ -27,3 +27,18 @@ Suite EditMode en verde (dicho por Claudio). Batería `jazz-estilos-1`: 6 ✓ 1 
 - **Sospecha de tempo (prueba 2):** los acentos caen exactos en la rejilla (medido en ticks). En esa prueba el bombo marcaba cada cambio adelantado y el bajo podía seguirlo, cosa que la página no hacía. Hipótesis sin oír: prueba 1 de la batería 2.
 - **Ziggy en el blues (1 y 3) y en los 10 compases (6):** no resuelve. Causas: la batería usaba Rise Up, que sube hasta el final; y el blues acaba en V7, así que el motor no podía cerrar en la tónica.
 - **Soul (7):** gustan los dos, pero no se distingue bien la diferencia: A repite un compás; B, una frase de dos.
+
+## Batería 2 (2026-12-20): 5 ✓, suite en verde
+
+```
+JAZZ-ESTILOS-2
+1 ✓ Charleston, who moves early — Todo OK
+2 ✓ Three-chord blues — Prefiero B en este caso, mucho mejor.
+3 ✓ Bebop blues — Muy bien B! A también funciona. Nota: Esta voz no le pega a blues, hay que cambiar el profile
+4 ✓ Minor blues, Footprints ending — B gusta más, A tmb funciona
+5 ✓ Ten bars that close — A me gusta mucho, pero no el cierre. B es mucho mejor en eso.
+```
+
+- Entran el cierre en casa y el fraseo en tres líneas para el blues, y dos frases de cinco compases para los 10.
+- Con Charleston, bajo y bombo en el tiempo (B de la prueba 1; la nota no detalla la preferencia).
+- Pendiente: `VoiceProfile_Swing_rasposa` no le pega al blues; buscar otra voz.
