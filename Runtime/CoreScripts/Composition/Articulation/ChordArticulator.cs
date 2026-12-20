@@ -293,6 +293,8 @@ namespace MidiGenPlay.Composition
         ///   is a share of its own slot, so swung hits never overlap.
         /// - Every hit is the full chord (NoteIndex -1): no pitch is created,
         ///   dropped or reordered here.
+        /// - JAZZ-ESTILOS-1: a tie step extends the hit before it to its own slot;
+        ///   a triplet template has even slots (swing does not apply).
         /// - Hits are clipped at the event end; steps that start before the
         ///   event are not struck.
         /// - No template (null), or no attack inside the window, degrades to
@@ -306,7 +308,7 @@ namespace MidiGenPlay.Composition
                 return BlockPlan(startBeats, durBeats, baseVelocity); // degrade
 
             double step = 1.0 / plan.StepsPerBeat;          // one sixteenth, in beats
-            double evenSlot = 2.0 * step * plan.Swing;      // on-sixteenth slot
+            double evenSlot = plan.Triplet ? step : 2.0 * step * plan.Swing; // on-sixteenth slot
             double oddSlot = 2.0 * step - evenSlot;         // off-sixteenth slot
             int perBar = plan.StepsPerBar;
 
@@ -317,9 +319,9 @@ namespace MidiGenPlay.Composition
                 long bar = s >= 0 ? s / perBar : -((-s + perBar - 1) / perBar);
                 int inBar = (int)(s - bar * perBar);
                 var kind = plan.KindAt(bar, inBar);
-                if (kind == ChordStepKind.Rest) continue;
+                if (kind == ChordStepKind.Rest || kind == ChordStepKind.Tie) continue;
 
-                bool odd = (inBar & 1) == 1;
+                bool odd = !plan.Triplet && (inBar & 1) == 1;
                 double t = odd ? (s - 1) * step + evenSlot : s * step;
                 if (t < startBeats - Eps || t >= end - Eps) continue;
 
@@ -331,7 +333,18 @@ namespace MidiGenPlay.Composition
                               : kind == ChordStepKind.Normal ? StepPatternPlan.NormalFactor
                               : StepPatternPlan.GhostFactor;
 
-                hits.Add(new Hit(t, Math.Min(slot * share, end - t),
+                double length = slot * share;
+                long last = s; // JAZZ-ESTILOS-1: tied steps after this one
+                while (last - s < plan.Length &&
+                       plan.KindAt(FloorDiv(last + 1, perBar), FloorMod(last + 1, perBar)) == ChordStepKind.Tie) last++;
+                if (last > s)
+                {
+                    bool lastOdd = !plan.Triplet && (FloorMod(last, perBar) & 1) == 1;
+                    double lastStart = lastOdd ? (last - 1) * step + evenSlot : last * step;
+                    length = lastStart - t + (lastOdd ? oddSlot : evenSlot) * share;
+                }
+
+                hits.Add(new Hit(t, Math.Min(length, end - t),
                                  TierVelocity(factor, baseVelocity), -1));
             }
 
@@ -340,6 +353,9 @@ namespace MidiGenPlay.Composition
 
             return hits;
         }
+
+        private static long FloorDiv(long a, int b) => a >= 0 ? a / b : -((-a + b - 1) / b);
+        private static int FloorMod(long a, int b) => (int)(a - FloorDiv(a, b) * b);
 
         /// <summary>Legacy emission: one full-length chord hit at the onset,
         /// velocity Clamp(base, 0, 127) � exactly the pre-CA-T1 pair.</summary>

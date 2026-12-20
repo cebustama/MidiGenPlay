@@ -16,6 +16,11 @@ namespace MidiGenPlay.Composition
     /// and <c>|</c> are ignored, so it can be written in beat groups:
     /// <c>"X g x g  x g X g  g x g X  g x x g"</c>.
     ///
+    /// JAZZ-ESTILOS-1: <c>-</c> ties (the previous hit keeps sounding through
+    /// this step), and the prefix <c>3:</c> writes the template in eighth-note
+    /// triplets (3 steps per quarter, 12 per 4/4 bar), the grid of jazz swing:
+    /// <c>"3: X-- ..x -.. ... | ..x -.. X-- ..."</c> is a two-bar Charleston.
+    ///
     /// A class (not a struct) so the field initializers below are what a new
     /// inspector element starts from.
     /// </summary>
@@ -24,7 +29,9 @@ namespace MidiGenPlay.Composition
     {
         [Tooltip("One character per sixteenth note: X accent, x normal, g ghost " +
                  "(muted), . rest. Spaces and | are ignored. 16 steps = one 4/4 " +
-                 "bar; 32 = two bars; 20 = one 5/4 bar; 12 = one 3/4 or 6/8 bar.")]
+                 "bar; 32 = two bars; 20 = one 5/4 bar; 12 = one 3/4 or 6/8 bar. " +
+                 "- ties the previous hit. Start with 3: to write in eighth " +
+                 "triplets (jazz swing): 12 steps = one 4/4 bar.")]
         public string steps = "";
 
         [Tooltip("Relative weight when the card lists several templates (one is " +
@@ -50,6 +57,8 @@ namespace MidiGenPlay.Composition
         Ghost = 1,
         Normal = 2,
         Accent = 3,
+        /// <summary>JAZZ-ESTILOS-1: the previous hit keeps sounding.</summary>
+        Tie = 4,
     }
 
     /// <summary>
@@ -94,6 +103,9 @@ namespace MidiGenPlay.Composition
         public const double SwingStraight = 0.50;
         public const double SwingMax = 0.75;
 
+        /// <summary>JAZZ-ESTILOS-1: prefix of a template written in eighth triplets.</summary>
+        public const string TripletPrefix = "3:";
+
         private readonly ChordStepKind[] _steps;
 
         /// <summary>Canonical text (no spaces), for logs and readback.</summary>
@@ -107,19 +119,24 @@ namespace MidiGenPlay.Composition
         /// inside its eighth.</summary>
         public double Swing { get; }
         public bool PowerChord { get; }
+        /// <summary>JAZZ-ESTILOS-1: one step = one eighth triplet; <see cref="Swing"/>
+        /// does not apply (the grid already swings).</summary>
+        public bool Triplet { get; }
         /// <summary>True when the template is a whole number of Part bars.</summary>
         public bool ExactFit { get; }
 
         private StepPatternPlan(ChordStepKind[] steps, string text, int stepsPerBeat,
-                                int beatsPerBar, double swing, bool powerChord)
+                                int beatsPerBar, double swing, bool powerChord, bool triplet)
         {
             _steps = steps;
             Text = text;
             StepsPerBeat = Math.Max(1, stepsPerBeat);
             StepsPerBar = Math.Max(1, beatsPerBar) * StepsPerBeat;
             ExactFit = steps.Length % StepsPerBar == 0;
+            Triplet = triplet;
+            int fourFour = triplet ? 12 : 16;
             AuthoredBarSteps = ExactFit ? StepsPerBar
-                             : steps.Length % 16 == 0 ? 16
+                             : steps.Length % fourFour == 0 ? fourFour
                              : steps.Length;
             AuthoredBars = steps.Length / AuthoredBarSteps;
             Swing = Math.Min(SwingMax, Math.Max(SwingStraight, swing));
@@ -139,6 +156,19 @@ namespace MidiGenPlay.Composition
         public static int StepsPerBeatFor(int beatUnit)
             => beatUnit > 0 ? Math.Max(1, 16 / beatUnit) : 4;
 
+        /// <summary>JAZZ-ESTILOS-1: triplet steps per beat. 3 on a quarter; when the
+        /// beat is an eighth (6/8), the eighths already go in threes: 1 each.</summary>
+        public static int TripletStepsPerBeatFor(int beatUnit) => beatUnit >= 8 ? 1 : 3;
+
+        /// <summary>True, with the prefix removed, for a template written in triplets.</summary>
+        public static bool StripTripletPrefix(ref string text)
+        {
+            string t = text?.TrimStart();
+            if (t == null || !t.StartsWith(TripletPrefix, StringComparison.Ordinal)) return false;
+            text = t.Substring(TripletPrefix.Length);
+            return true;
+        }
+
         /// <summary>
         /// Parser. Whitespace and <c>|</c> are ignored. Returns false with a
         /// reason when the text cannot drive a render (empty, unknown
@@ -151,6 +181,7 @@ namespace MidiGenPlay.Composition
         {
             steps = null;
             warning = null;
+            bool triplet = StripTripletPrefix(ref text);
             if (string.IsNullOrWhiteSpace(text))
             {
                 warning = "the template is empty";
@@ -169,6 +200,7 @@ namespace MidiGenPlay.Composition
                     case 'x': list.Add(ChordStepKind.Normal); break;
                     case 'g': list.Add(ChordStepKind.Ghost); break;
                     case '.': list.Add(ChordStepKind.Rest); break;
+                    case '-': list.Add(ChordStepKind.Tie); break;
                     default:
                         if (bad == null) bad = new StringBuilder();
                         else bad.Append(", ");
@@ -179,7 +211,7 @@ namespace MidiGenPlay.Composition
 
             if (bad != null)
             {
-                warning = $"unknown character(s): {bad} (allowed: X x g . and spaces)";
+                warning = $"unknown character(s): {bad} (allowed: X x g . - and spaces)";
                 return false;
             }
             if (list.Count > MaxSteps)
@@ -189,16 +221,17 @@ namespace MidiGenPlay.Composition
             }
             bool sounds = false;
             for (int i = 0; i < list.Count; i++)
-                if (list[i] != ChordStepKind.Rest) { sounds = true; break; }
+                if (list[i] != ChordStepKind.Rest && list[i] != ChordStepKind.Tie) { sounds = true; break; }
             if (!sounds)
             {
-                warning = "the template has no sounding step (only rests)";
+                warning = "the template has no sounding step (only rests or ties)";
                 return false;
             }
 
-            if (list.Count % 4 != 0)
+            int perQuarter = triplet ? 3 : 4;
+            if (list.Count % perQuarter != 0)
                 warning = $"{list.Count} steps is not a whole number of beats " +
-                          "(4 steps per quarter); it is used as written";
+                          $"({perQuarter} steps per quarter); it is used as written";
             steps = list.ToArray();
             return true;
         }
@@ -219,13 +252,17 @@ namespace MidiGenPlay.Composition
                                                out string warning)
         {
             if (!TryParse(text, out var steps, out warning)) return null;
-            var sb = new StringBuilder(steps.Length);
+            bool triplet = StripTripletPrefix(ref text);
+            var sb = new StringBuilder(steps.Length + 2);
+            if (triplet) sb.Append(TripletPrefix);
             for (int i = 0; i < steps.Length; i++)
                 sb.Append(steps[i] == ChordStepKind.Accent ? 'X'
                         : steps[i] == ChordStepKind.Normal ? 'x'
-                        : steps[i] == ChordStepKind.Ghost ? 'g' : '.');
-            return new StepPatternPlan(steps, sb.ToString(), StepsPerBeatFor(beatUnit),
-                                       beatsPerBar, swingPercent / 100.0, powerChord);
+                        : steps[i] == ChordStepKind.Ghost ? 'g'
+                        : steps[i] == ChordStepKind.Tie ? '-' : '.');
+            return new StepPatternPlan(steps, sb.ToString(),
+                                       triplet ? TripletStepsPerBeatFor(beatUnit) : StepsPerBeatFor(beatUnit),
+                                       beatsPerBar, swingPercent / 100.0, powerChord, triplet);
         }
 
         /// <summary>

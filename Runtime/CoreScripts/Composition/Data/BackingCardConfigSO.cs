@@ -116,6 +116,15 @@ namespace MidiGenPlay.Composition
                  "span Dorian / Phrygian / Lydian / Mixolydian).")]
         public bool adoptProgressionTonality = false;
 
+        [Tooltip("JAZZ-ESTILOS-1: when ON, a part that cannot hold a whole number " +
+                 "of turns of this card's progression takes its length for the " +
+                 "render: an 8-bar part plays a 12-bar blues in 12 bars, and a " +
+                 "10-bar ballad in 10. Progressions that already fit (2, 4, 8 " +
+                 "bars in 8) change nothing, and a part the host made shorter " +
+                 "than 8 bars keeps its length. OFF (default) = byte-identical: " +
+                 "the progression is cut at the part's end.")]
+        public bool adoptProgressionLength = false;
+
         [Header("Accent Follow (MGP-COMP-ACCENT-1)")]
         [Tooltip("The chords follow the drummer's published accents: the " +
                  "same block as the Bassline card (V4, D3=B). Off (default) = " +

@@ -167,8 +167,15 @@ namespace MidiGenPlay.Composition
                 long ticksPerMeasure = ticksPerBeat * beatsPerBar;
                 long partTicks = ticksPerMeasure * Math.Max(1, part.Measures);
 
+                int hostMeasures = part.Measures;
                 for (int rep = 0; rep < entry.RepeatCount; rep++)
                 {
+                    // JAZZ-ESTILOS-1: the card may lend the part its progression's length.
+                    int r = rep;
+                    part.Measures = AdoptedMeasuresOf(part, hostMeasures,
+                        c => ResolveTrackSeedSong(baseSeed, entry.PartIndex, r, c.Role, c.MusicianId), c => null);
+                    partTicks = ticksPerMeasure * Math.Max(1, part.Measures);
+
                     // Stamp time-signature + tempo at the repetition start
                     int tsNum = TimeSignatureProperties[part.TimeSignature].BeatsPerMeasure;
                     int tsDen = TimeSignatureProperties[part.TimeSignature].BeatUnit;
@@ -381,6 +388,7 @@ namespace MidiGenPlay.Composition
 
                     // Advance to next repetition
                     cursorTicks += partTicks;
+                    part.Measures = hostMeasures;
                 }
             }
 
@@ -390,6 +398,86 @@ namespace MidiGenPlay.Composition
         }
 
         public PartRender GenerateSinglePart(
+            SongConfig.PartConfig part,
+            IReadOnlyList<TrackRole> rolesForChannels,
+            int partIndex,
+            int? bpmOverride = null,
+            Dictionary<MusicianTrackKey, MIDIInstrumentSO> instrumentOverrides = null,
+            int? seedOverride = null,
+            IReadOnlyDictionary<MusicianTrackKey, PatternDataSO> patternOverrides = null,
+            IReadOnlyDictionary<MusicianTrackKey, float> mixGains = null,
+            ChordProgressionData defaultProgression = null)
+        {
+            // JAZZ-ESTILOS-1: the card may lend the part its progression's length, for
+            // this render only. The host's value comes back after it, so the host's
+            // cache keys (which read part.Measures before rendering) never move.
+            int hostMeasures = part != null ? part.Measures : 0;
+            try
+            {
+                if (part?.Tracks != null)
+                {
+                    int seed = ResolveBaseSeed(seedOverride, _settings.defaultSeed);
+                    part.Measures = AdoptedMeasuresOf(part, hostMeasures,
+                        c => ResolveTrackSeedPart(seed, partIndex, c.Role, c.MusicianId),
+                        c => patternOverrides != null &&
+                             patternOverrides.TryGetValue(new MusicianTrackKey(c.MusicianId, c.Role), out var po)
+                             ? po : null);
+                }
+                return GenerateSinglePartCore(part, rolesForChannels, partIndex, bpmOverride,
+                    instrumentOverrides, seedOverride, patternOverrides, mixGains, defaultProgression);
+            }
+            finally
+            {
+                if (part != null) part.Measures = hostMeasures;
+            }
+        }
+
+        /// <summary>Longest part a card may ask for with adoptProgressionLength.</summary>
+        public const int MaxAdoptedMeasures = 16;
+
+        /// <summary>
+        /// JAZZ-ESTILOS-1: the part length for a progression of <paramref name="progMeasures"/>
+        /// bars: the nearest whole number of turns (at least one) when the part cannot
+        /// hold it evenly. Unchanged when it already fits, when the host shortened the
+        /// part below 8 bars on purpose, or when the result would pass
+        /// <see cref="MaxAdoptedMeasures"/>.
+        /// </summary>
+        public static int AdoptedMeasures(int partMeasures, int progMeasures)
+        {
+            if (partMeasures < 8 || progMeasures < 1 || partMeasures % progMeasures == 0) return partMeasures;
+            int turns = Math.Max(1, (int)Math.Round(partMeasures / (double)progMeasures, MidpointRounding.AwayFromZero));
+            int adopted = turns * progMeasures;
+            return adopted > MaxAdoptedMeasures ? partMeasures : adopted;
+        }
+
+        /// <summary>
+        /// Works out, before anything composes, which progression the first Backing card
+        /// with adoptProgressionLength will play: the render override, else the card's
+        /// pick with the track's own seed (its rng's first draw, as in
+        /// ChordTrackComposer.PrepassHarmonicRhythm). Publishes nothing.
+        /// </summary>
+        private int AdoptedMeasuresOf(SongConfig.PartConfig part, int hostMeasures,
+            Func<SongConfig.PartConfig.TrackConfig, int> seedOf,
+            Func<SongConfig.PartConfig.TrackConfig, PatternDataSO> overrideOf)
+        {
+            foreach (var cfg in part.Tracks)
+            {
+                if (cfg == null || cfg.Role != TrackRole.Backing) continue;
+                if (!(cfg.Parameters?.Style is BackingCardConfigSO card) || !card.adoptProgressionLength) continue;
+                var prog = overrideOf(cfg) as ChordProgressionData
+                           ?? card.PickProgressionOverride(new System.Random(seedOf(cfg)),
+                                  part.TimeSignature, _settings, out _, verbose: false);
+                if (prog == null || prog.events == null || prog.events.Count == 0) return hostMeasures;
+                int adopted = AdoptedMeasures(hostMeasures, prog.Measures);
+                if (adopted != hostMeasures && _settings?.logGenerator == true)
+                    Debug.Log($"{LogTag} AdoptProgressionLength: part '{part.Name}' {hostMeasures} -> {adopted} " +
+                              $"bars (progression '{prog.name}', {prog.Measures} bars; card '{card.name}').");
+                return adopted;
+            }
+            return hostMeasures;
+        }
+
+        private PartRender GenerateSinglePartCore(
             SongConfig.PartConfig part,
             IReadOnlyList<TrackRole> rolesForChannels,
             int partIndex,

@@ -1,5 +1,16 @@
 # changelog-ssot
 
+## 2026-12-20 — Jazz styles: Charleston and whole 12-bar parts (JAZZ-ESTILOS-1)
+
+Both opt-in; off = byte-identical.
+
+- **Step templates:** `-` ties and the `3:` prefix (eighth triplets); triplet templates are read over the pushed chord.
+- **Part length:** `BackingCardConfigSO.adoptProgressionLength`; `SongOrchestrator.AdoptedMeasures`.
+- **Docs:** Backing SSoT §7.6b and §8.10. `-` is no longer an unknown character in a template.
+- **Verified:** ear page 7 ✓ 2 ~; runtime, tests and the ALWTTT editor tool compile with Unity's compiler; the
+  pure tests pass outside Unity.
+- **Not verified:** the EditMode suite in Unity and the Card Bench battery.
+
 ## 2026-12-18 — Chords in fourths (CUARTAS-1)
 
 Opt-in (`BackingCardConfigSO.quartal`, chance 0 = off). No card uses it yet.

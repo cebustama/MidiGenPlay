@@ -80,9 +80,9 @@ public class ChordStepPatternTests
     [Test]
     public void Parse_UnknownCharacter_FailsAndSaysWhich()
     {
-        Assert.That(StepPatternPlan.TryParse("X.x-", out var steps, out var warning), Is.False);
+        Assert.That(StepPatternPlan.TryParse("X.x*", out var steps, out var warning), Is.False);
         Assert.That(steps, Is.Null);
-        Assert.That(warning, Does.Contain("'-'").And.Contain("character 4"));
+        Assert.That(warning, Does.Contain("'*'").And.Contain("character 4"));
 
         // Case matters: G is not a ghost.
         Assert.That(StepPatternPlan.TryParse("XGxx", out _, out warning), Is.False);

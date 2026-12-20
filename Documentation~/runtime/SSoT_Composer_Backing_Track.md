@@ -525,6 +525,16 @@ accidentals are relative to the mode (§2.2).
   tritone and ii–V–I moves, was neutral on consonant progressions, and drew
   no ✗.
 
+### 7.6b Part length from the progression (JAZZ-ESTILOS-1, 2026-12-20)
+
+`BackingCardConfigSO.adoptProgressionLength` (default off = byte-identical: a progression longer than the
+part is cut at its end). On: before anything composes, `SongOrchestrator.AdoptedMeasuresOf` works out which
+progression the first such Backing card will play (render override, else the card's pick with the track's
+seed) and sets `part.Measures` to the nearest whole number of turns (`AdoptedMeasures`): 12 bars for a blues
+in an 8-bar part, 10 for a 10-bar ballad. No change when the progression already fits (2, 4, 8 in 8), when
+the host made the part shorter than 8 bars, or above 16 bars. The host's `Measures` is restored after the
+render, so cache keys built before it do not move. A host default progression (no Backing card) is not adopted.
+
 ### 7.7 Quartal voicings (CUARTAS-1, 2026-12-18)
 
 `BackingCardConfigSO.quartal` (`QuartalSettings`) stacks the chords in fourths in a share of the songs.
@@ -1406,7 +1416,15 @@ is Block (Backing-only in v1). Not in the §8.5 Random pool (value >= `ConcreteP
 figure. The harmonic-rhythm plan cuts the previous chord at the push point and moves the new chord's
 hit at the nominal start early, tied; with no hit there, it adds the push stab. Not heard yet (the four templates were heard without push or accent follow).
 
-**Tests:** `Tests/Editor/ChordStepPatternTests.cs` (31). Suite green (Claudio, 2026-12-07).
+**Ties and triplets (JAZZ-ESTILOS-1, 2026-12-20).** `-` ties: the previous hit keeps sounding through that
+step (a tie with nothing before it is a rest; ties alone do not sound). The prefix `3:` writes the template
+in eighth triplets: 3 steps per quarter, 12 per 4/4 bar (in x/8, one step per eighth); `swingPercent` does
+not apply. `"3: X-- ..x -.. ... | ..x -.. X-- ..."` is a two-bar Charleston. **With §8.9**, a triplet template
+is read over the chord's PUSHED window (`ChordTrackComposer.PushedWindow`) instead of going through `Apply`:
+the off-beat hit plays the next chord, no stab is added and re-strikes are ignored. Use it with
+`anticipation = SwingEighth`, density 1; without the push, a chord with no hit inside falls back to Block.
+
+**Tests:** `Tests/Editor/JazzEstilos1Tests.cs` (ties, triplets, part length) and `Tests/Editor/ChordStepPatternTests.cs` (31). Suite green (Claudio, 2026-12-07).
 
 **Listening:** templates A (Clavinet), B («chicka» guitar), C (Rhodes stabs) and G (gallop, power chord) heard on ALWTTT's Card Bench and approved (Claudio, 2026-12-07: «funcionan excelente»).
 

@@ -431,6 +431,16 @@ namespace MidiGenPlay.Composition
                _stepPlan != null && _stepPlan.PowerChord
                 ? ChordExpressionType.PowerChord : expression;
 
+        /// <summary>JAZZ-ESTILOS-1: a segment of an event inside its harmonic-rhythm
+        /// window: the first one starts at the push point, all end by the next push.</summary>
+        public static (double start, double dur) PushedWindow(
+            HarmonicRhythmPlanner.Entry hr, double start, double dur)
+        {
+            double end = Math.Min(start + dur, hr.winEnd);
+            if (Math.Abs(start - hr.nominal) < 1e-6) start = hr.at;
+            return (start, Math.Max(0, end - start));
+        }
+
         private void EmitWithAccents(
             PatternBuilder pb, IReadOnlyList<DryWetMidiNote> voicing,
             double startBeats, double durBeats, MusicalTimeSpan beatSpan,
@@ -442,6 +452,14 @@ namespace MidiGenPlay.Composition
             // MGP-STEP-PATTERN-1: the template reaches the planner only for
             // its own figure; every other expression passes null, as before.
             var stepPlan = expression == ChordExpressionType.StepPattern ? _stepPlan : null;
+            // JAZZ-ESTILOS-1: a triplet template is the comping rhythm itself, its
+            // off-beats included, so it is read over the chord's PUSHED window: the
+            // chord's hits are the template's, never a stab on top of them.
+            if (stepPlan != null && stepPlan.Triplet && hr != null)
+            {
+                (startBeats, durBeats) = PushedWindow(hr, startBeats, durBeats);
+                hr = null;
+            }
             if (run == null && (hr != null || stepPlan != null))
             {
                 // WH-1b (D5): Emit = PlanHits + EmitHits, with the plan
