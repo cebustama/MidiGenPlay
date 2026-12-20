@@ -25,3 +25,13 @@ En el chat: «Me gusta muchísimo el sonido del sinte simple, además, y del baj
 - Valen los tres tamaños de pila, y cuartas y terceras en bossa: es una posibilidad por canción, no un interruptor. Opción con probabilidad y semilla.
 - Cuartas en todos los acordes; «solo los m7» queda como opción.
 - Deslizar un compás sí y otro no: entra. Medio compás: opción aparte, apagada. Idea nueva: que otro instrumento responda a ese cambio.
+
+## En el juego (2026-12-20)
+
+Suite EditMode en verde (dicho por Claudio). Batería `cuartas-1` del Banco: 6 ✓ 1 ~ 1 ✗. Notas completas en `ALWTTT25/Docs/planning/active/modos-relativos/cuartas-1.results.json`.
+
+- **Cuartas: entran**, y las terceras siguen como posibilidad. Claudio las encendió con el menú 2: Swing Comp 70 % (la mitad se desliza) y Wormus Bossa 50 %.
+- **Deslizar sobre So What choca con Ziggy** (prueba 2, ~); sobre Cantaloupe gusta mucho (prueba 3, ✓). Lectura ✦ IA: no son las 5 notas, porque arriba suenan las mismas cuatro que con 4. La melodía no sabe que el acorde ha subido y sigue cantando el de casa; en So What eso dura casi toda la vuelta. Hipótesis sin probar. Arreglo propuesto: que la melodía oiga el acorde deslizado (va con JE-4).
+- **Bossa:** receta en `reference/receta-bossa.md`.
+- **Sonido:** el bajo de sinte, descartado. Gana `Electric Piano 2` + `Fretless Bass` + `Electronic Kit` (prueba 8, B). Falta decidir qué cartas lo llevan.
+- **Pendiente:** un gig de Jazz con la banda entera.
