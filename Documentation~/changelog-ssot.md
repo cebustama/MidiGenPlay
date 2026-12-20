@@ -6,8 +6,7 @@
   before the harmonic level. A host that imposed the arranged one got it arranged again on every loop, because
   `Instantiate` drops the in-memory mark. No level = same behaviour as before.
 - **Docs:** Orchestration §5.8; §5.7 names ALWTTT's connection rule (MUSICA-2).
-- **Verified:** runtime and tests compile with Unity's compiler. **Not verified:** the EditMode suite (two new tests in
-  `ProgressionLevelApplyTests`).
+- **Verified (Claudio, 2026-12-20):** EditMode suite green (two new tests in `ProgressionLevelApplyTests`) and two gigs in ALWTTT.
 
 ## 2026-12-20 — Jazz styles on the cards (JAZZ-ESTILOS-1c)
 
