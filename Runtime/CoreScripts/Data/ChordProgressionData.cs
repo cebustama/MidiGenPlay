@@ -72,6 +72,11 @@ namespace MidiGenPlay
         // the harmonic level (ProgressionLevelApply), so no boundary arranges it twice.
         [System.NonSerialized] public bool harmonicLevelApplied;
 
+        // MGP-HARM-LEVEL-2: on such a clone, the progression it was arranged FROM. The
+        // shared-harmony readback (PartRender.sharedProgressionData) carries this one, so a
+        // host that imposes it on the next render gets the level applied once, not on top.
+        [System.NonSerialized] public ChordProgressionData harmonicLevelSource;
+
         [Tooltip("Events in step units (startStep/lengthSteps).")]
         public List<ChordEvent> events = new List<ChordEvent>();
 

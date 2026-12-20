@@ -58,6 +58,8 @@ namespace MidiGenPlay.Composition
         // step 0). Tonality-change transport is free by construction: the
         // data is degree-based, so imposing the SAME object under a new
         // part tonality re-renders it in the new mode.
+        // MGP-HARM-LEVEL-2: with PartConfig.HarmonicLevel active this is the progression
+        // BEFORE the level (what sounded = this + the level of that render).
         public ChordProgressionData sharedProgressionData;
         public long partTicks;
         public int bpm;
@@ -840,7 +842,13 @@ namespace MidiGenPlay.Composition
             if (progressionByPart.TryGetValue(part, out var sharedProg) &&
                 sharedProg != null)
             {
-                var snapshot = UnityEngine.Object.Instantiate(sharedProg);
+                // MGP-HARM-LEVEL-2: with a harmonic level, carry the progression BEFORE the
+                // level. Instantiate drops the [NonSerialized] "already arranged" mark, so an
+                // arranged snapshot imposed on the next render would be arranged on top of
+                // itself, one more ornament per loop. No level = the same object as before.
+                var carried = sharedProg.harmonicLevelSource != null
+                    ? sharedProg.harmonicLevelSource : sharedProg;
+                var snapshot = UnityEngine.Object.Instantiate(carried);
                 snapshot.name = sharedProg.name;
                 render.sharedProgressionData = snapshot;
             }

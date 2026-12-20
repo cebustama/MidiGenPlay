@@ -90,6 +90,40 @@ namespace MidiGenPlay.Tests.Editor
         }
 
         [Test]
+        public void TheArrangedClone_RemembersWhatItWasArrangedFrom()
+        {
+            // MGP-HARM-LEVEL-2: the readback carries the source; a copy of the arranged clone loses the mark.
+            var p = Axis();
+            var once = Track(ProgressionLevelApply.Apply(p, Part(16, 3)));
+            Assert.AreSame(p, once.harmonicLevelSource);
+            Assert.IsNull(p.harmonicLevelSource);
+            var carried = Track(Object.Instantiate(once.harmonicLevelSource));
+            var again = Track(ProgressionLevelApply.Apply(carried, Part(16, 3)));
+            CollectionAssert.AreEqual(once.events.Select(e => (e.startStep, e.lengthSteps, e.degree, e.quality)),
+                again.events.Select(e => (e.startStep, e.lengthSteps, e.degree, e.quality)));
+        }
+
+        [Test]
+        public void CarriedHarmony_IsTheOneBeforeTheLevel_LoopAfterLoop()
+        {
+            // The host's jam recipe (Orchestration §5.8): impose what the last render carried.
+            var prog = Dbg1Fixtures.Progression("Carry", (ScaleDegree.Tonic, ChordQuality.Major), (ScaleDegree.Subdominant, ChordQuality.Major));
+            var orch = Dbg1Fixtures.Orchestrator(Dbg1Fixtures.Settings());
+            var key = new MusicianTrackKey(Dbg1Fixtures.Musician, TrackRole.Backing);
+            PatternDataSO imposed = prog;
+            for (int loop = 0; loop < 3; loop++)
+            {
+                var part = Dbg1Fixtures.Part(Dbg1Fixtures.Track(TrackRole.Backing, Dbg1Fixtures.Instrument()));
+                part.HarmonicLevel = new HarmonicLevelSettings { intensity = 6, lapOffset = loop };
+                var render = Dbg1Fixtures.Render(orch, part, new Dictionary<MusicianTrackKey, PatternDataSO> { [key] = imposed });
+                var carried = Track(render.sharedProgressionData);
+                Assert.AreEqual("Carry", carried.name);
+                CollectionAssert.AreEqual(prog.events.Select(e => (e.degree, e.quality)), carried.events.Select(e => (e.degree, e.quality)), "loop " + loop);
+                imposed = carried;
+            }
+        }
+
+        [Test]
         public void OneLapPerRender_UsesTheLapOffset()
         {
             // a host that renders an 8-bar loop at a time: loop 1 only colours, loop 2 gets the ornament

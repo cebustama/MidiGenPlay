@@ -937,7 +937,11 @@ namespace MidiGenPlay.Composition
                     }
                     runtimeProg = leveled;
                 }
-                else runtimeProg.harmonicLevelApplied = true;
+                else
+                {
+                    runtimeProg.harmonicLevelApplied = true;
+                    runtimeProg.harmonicLevelSource = prog.harmonicLevelSource; // MGP-HARM-LEVEL-2
+                }
 
                 bool changed = !ReferenceEquals(runtimeProg, prog);
 

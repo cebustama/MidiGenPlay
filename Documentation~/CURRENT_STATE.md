@@ -75,7 +75,8 @@
   - **Verification.** dotnet parity with the workshop's golden files: oro-v6 (792, no seed) and oro-v6-semillas (2,112) with the factory knobs, oro-v4 and oro-v5 with the knobs before v6 (`Legacy`), plus 1,584 extra cases of the intensity ladder and single knobs; 16 pure tests. Unity suite green after the v6 rule (Claudio, 2026-12-20).
   - **Listening.** Card Bench battery NIVELES-ARMONICOS-1: 7 ✓, 1 ✗ (`ALWTTT25/Docs/planning/active/niveles-armonicos/niveles-1.resultados.md`). The ✗ (level 3 on the Andalusian cadence) gave the v6 rule: knob `protegeDescenso`, on by default — no new chord inside a stepwise descent that ends in a half step — and the sus4 at level 3. Battery 2 (the rule): 2 ✓, 1 ~ — approved.
   - **Where.** `research/2026-12-20-niveles-armonicos/README.md` (decisions D-HL-1…9, parity harness). No SSoT section written yet.
-  - **Next.** Closed in the package. ALWTTT sets the level and the loop index in a gig (MUSICA-2, next after TIEMPO-MUERTO-1).
+  - **MGP-HARM-LEVEL-2 (2026-12-20).** `PartRender.sharedProgressionData` carries the progression before the level, so a host that re-imposes it does not arrange it twice (Orchestration §5.8). Compiles with Unity's compiler; suite not run yet.
+  - **Next.** ALWTTT sets the level and the loop index in a gig (MUSICA-2): code written on 2026-12-20, not played yet.
 
 - **The melody tells the mode (MGP-MEL-MODO-1), 2026-12-18.**
   - **What.** `MelodyFigurePlanner.Settings.modeColor` (off = byte-identical) and its options: the line shows the interval that tells dorian, phrygian, lydian and mixolydian from their neighbour scale. No card uses it yet.

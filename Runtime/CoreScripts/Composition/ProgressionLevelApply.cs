@@ -66,6 +66,7 @@ namespace MidiGenPlay.Composition
             clone.name = prog.name; // keep readback identity (no "(Clone)")
             clone.Measures = outMeasures;
             clone.harmonicLevelApplied = true;
+            clone.harmonicLevelSource = prog; // MGP-HARM-LEVEL-2: what the host carries to the next render
             clone.events = new List<ChordProgressionData.ChordEvent>(arranged.Count);
             foreach (var a in arranged)
                 clone.events.Add(new ChordProgressionData.ChordEvent

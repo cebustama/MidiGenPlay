@@ -503,8 +503,9 @@ none of them expressible in a card, so `ByCards` never sees them:
 that sets a level other than `ByCards` must add it to the cache keys of the
 Melody, Bassline, Backing and Rhythm stems, and recompose a part whose level changed even when
 its cards did not. ALWTTT does both since CONEXION-1 (2026-12-02; Backing and Rhythm since 2026-12-03):
-`SongConfigBuilder.ConnectionLevel()` is its single decision point (today only
-the F5 override `conexion.nivel`; the hand → floor rule will land there), the
+`SongConfigBuilder.ConnectionLevel()` is its single decision point (since MUSICA-2,
+2026-12-20, a floor from the sum of the sounding musicians' levels; F5
+`conexion.nivel` overrides it), the
 stems carry `|cx:N`, and `CompositionSession` invalidates the stored loop when
 the level moved. The Card Bench always renders with its own column's level.
 Slice 4 adds to the duty: with `turnFill = CloseWithAnswer` and a melody that
@@ -587,6 +588,12 @@ won the shared channel, taken after normalization and requality, with its name
 preserved so it matches `sharedProgressionAssetName` (§5.7). Null when nothing
 won the shared channel. Zero rng draws. It is a runtime instance, not an
 asset: valid for the session, and it must never be written to disk.
+
+**With a harmonic level (MGP-HARM-LEVEL-2, 2026-12-20).** When
+`PartConfig.HarmonicLevel` arranged the shared progression, the readback carries
+the progression from BEFORE the level (`ChordProgressionData.harmonicLevelSource`).
+The host imposes it and sets the level again on each render, so ornaments never
+pile up from loop to loop. What sounded = the readback plus that render's level.
 
 **Host-side jam-continuity recipe.** Documented discipline; the package
 mechanism is unchanged and D-ORD-GUARD stays as-is.
