@@ -2,6 +2,14 @@
 
 Research, no autoridad. Entradas de `/capturar` cuyo destino principal es MidiGenPlay.
 
+## 2026-12-20 · El círculo de quintas entero y las notas guía (enlace)
+
+- **Entrada principal:** Music Lab, `Composición/2026-12-capturas.md` (Simon Petermann, https://youtu.be/azVjAf4L29k, sin subtítulos); one-pager https://claude.ai/artifact/VhGXBdZYdEYewoBQ9Bj4hp.
+- 💡 agente · **Círculo completo:** no se encontró una regla que genere la vuelta vi–ii–V–I–IV–viiø–V/vi. El *backdoor* y el IV → iv ya están como R4 y R6 en [`ARRANQUE_reglas_de_jazz.md`](../planning/active/ARRANQUE_reglas_de_jazz.md); el círculo, no.
+- 💡 agente · **Terceras y séptimas en tiempos fuertes:** `chordOnStrong` (`MelodyFigurePlanner.cs:413`) busca la nota más cercana de la tríada, sin la séptima. Opción nueva, apagada por defecto, para probar a oído.
+- **Aviso:** el parser no lee «V/vi»; se escribe III7 o se marca el destino en el editor. Comprobado leyendo el código, sin ejecutar.
+- **Estado:** semilla. No cambia la cola.
+
 ## 2026-12-20 · Rearmonizar cambiando pocas notas: sus, cromáticos y séptimas
 
 - **Tipo y origen:** video de Tabletop Composer, «Why Your Chords Sound Boring (And How to Fix It)» (22:25, 11-dic-2026, https://youtu.be/n4VQK4qatLU). Capturado con `/capturar -full`. Transcripción automática leída entera, en inglés; las notas se leyeron de los fotogramas.
