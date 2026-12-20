@@ -230,6 +230,14 @@ Taller de melodías composer (ALWTTT `Docs/reference/taller-melodia/motor-canto.
     slurred groups in CC68 127/0 (`MarkSlurs`), and a voice may sing them on one syllable.
   - `blueNotes` (salts "blue3/7/5") — MGP-MEL-BLUES-1: ♭3 grace slurred into the 3rd, ♭7 except
     over chord root V, ♭5 passing on weak beats; 7-note major-type scales only. `Note.blue`.
+    The ♭7 rule applies only where the scale's 7th is major (fixed 2026-12-20: in mixolydian it
+    lowered the ♭7 to the 6th). `bluesMinor` (off) adds the passing ♭5 in minor scales.
+  - `callBeats`, `landHome` (off = byte-identical) — JAZZ-ESTILOS-1b (2026-12-20, Claudio: «no
+    resuelve bien»): with a form, each line sings only its first N beats (the rest is the band's).
+    `landHome`: the last phrase lands by step on the tonic over the last I chord that starts within
+    two bars of the end, and what follows (the turnaround) is left to the band; no such chord =
+    unchanged; Home ending only. A 12-bar blues = `form=AAB motifBars=4 callBeats=10 landHome
+    climax=false`. Runs after Resolve ends, before the levers. Tests: `JazzEstilos1Tests`.
   - `modeColor` (off = byte-identical) — MGP-MEL-MODO-1 (2026-12-18, Claudio: «lo importante es el
     intervalo más que la nota»): the line shows the INTERVAL that tells the mode from its
     neighbour scale: dorian 6–5, phrygian ♭2–1, lydian ♯4–5, mixolydian ♭7–1. The mode's note

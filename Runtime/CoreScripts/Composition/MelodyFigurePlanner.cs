@@ -130,6 +130,10 @@ namespace MidiGenPlay.Composition
             // when the progression already holds the mode's note: chance (own salt "mode") that the
             // rule applies in this render. Phrygian always applies.
             public double modeChance = 0.5;
+            // JAZZ-ESTILOS-1b (Claudio: «no resuelve bien… tampoco suena muy blues el fraseo»).
+            public double callBeats = 0;       // with a form: each line sings only its first N beats and leaves the rest to the band (0 = all)
+            public bool landHome = false;      // the last phrase lands on the tonic over the last I chord (within two bars of the end); what follows, the turnaround, is the band's
+            public bool bluesMinor = false;    // blueNotes also in minor scales: the b5 passing between the 4th and the 5th
 
             public Settings Clone() => (Settings)MemberwiseClone();
         }
@@ -465,7 +469,58 @@ namespace MidiGenPlay.Composition
             if (p.blueNotes > 0) notes = ApplyBlues(p, notes, seed, scale, chordRootDegreeAt);
             if (chordPcsAt != null) notes = FitToChords(notes, scale, chordPcsAt);
             if (chordPcsAt != null) notes = ResolveEnds(notes, scale, chordPcsAt, p.climax || p.rise > 0, p.ending, chordRootDegreeAt);
+            if (p.landHome && p.ending == Ending.Home && chordPcsAt != null)
+                notes = LandHome(notes, bars, scale, chordRootDegreeAt, chordPcsAt);
             return ApplyLevers(p, notes, bars, scale, chordRootDegreeAt, chordPcsAt);
+        }
+
+        // ------------------------------------------------------------- land home (JAZZ-ESTILOS-1b)
+        /// <summary>How far back from the end the last I chord may start, in beats.</summary>
+        public const double LandHomeReach = 8;
+
+        /// <summary>
+        /// A blues or a standard ends on a turnaround (… I VI7 | ii V7), so the last chord does not hold
+        /// the tonic and <see cref="ResolveEnds"/> cannot go home. The singer lands on the I before it.
+        /// Finds the last stretch of I chord (root and tonic) that begins within
+        /// <see cref="LandHomeReach"/> beats of the end; its first note (or, with none, the last one before it,
+        /// moved there) becomes the tonic nearest to the line, held up to a bar inside the stretch; the note before
+        /// it comes in by step and everything after it is dropped. No such chord = the same notes.
+        /// </summary>
+        static List<Note> LandHome(List<Note> notes, int bars, IReadOnlyList<int> scale,
+                                   Func<int, double, int> chordRootDegreeAt, Func<int, double, int[]> chordPcsAt)
+        {
+            int L = scale.Count;
+            double end = bars * (double)BeatsPerBar;
+            bool Home(double beat)
+            {
+                int bar = (int)Math.Floor(beat / BeatsPerBar + 1e-9);
+                if (((chordRootDegreeAt(bar, beat) % L) + L) % L != 0) return false;
+                var pcs = chordPcsAt(bar, beat);
+                return pcs != null && pcs.Any(c => ((c % 12) + 12) % 12 == 0);
+            }
+            double to = end;
+            while (to > end - LandHomeReach + 1e-9 && !Home(to - 0.5)) to -= 0.5;
+            if (to <= end - LandHomeReach + 1e-9) return notes;
+            double from = to;
+            while (from > 0 && from > end - LandHomeReach + 1e-9 && Home(from - 0.5)) from -= 0.5;
+
+            var kept = notes.Where(n => n.beat < to - 1e-6 && !(n.signature && n.beat >= from - 0.5)).ToList();
+            int li = kept.FindIndex(n => n.beat >= from - 1e-6);
+            if (li < 0) li = kept.Count - 1;
+            if (li < 1) return notes;
+            var last = kept[li];
+            kept.RemoveRange(li + 1, kept.Count - li - 1);
+            if (last.beat < from) { last.beat = from; last.bar = (int)Math.Floor(from / BeatsPerBar + 1e-9); }
+            var pen = kept[li - 1];
+            int tonic = Nearest(0, pen.degree, L);
+            last.degree = tonic; last.alter = 0; last.blue = false; last.slur = false; last.mode = false;
+            last.phraseEnd = true;
+            last.dur = Math.Min(BeatsPerBar, to - last.beat);
+            pen.degree = pen.degree < tonic ? tonic - 1 : tonic + 1;
+            pen.alter = 0; pen.blue = false; pen.mode = false; pen.phraseEnd = false;
+            pen.dur = Math.Min(pen.dur, last.beat - pen.beat);
+            kept[li - 1] = pen; kept[li] = last;
+            return kept;
         }
 
         static bool HasOpenEnding(Settings p) =>
@@ -890,7 +945,8 @@ namespace MidiGenPlay.Composition
         static List<Note> ApplyBlues(Settings p, List<Note> notes, int seed, IReadOnlyList<int> scale,
                                      Func<int, double, int> chordRootDegreeAt)
         {
-            if (scale.Count != 7 || scale[2] != 4) return notes;       // a major-type third: where blues bites
+            bool minor = p.bluesMinor && scale.Count == 7 && scale[2] == 3 && scale[3] == 5 && scale[4] == 7;
+            if (scale.Count != 7 || (scale[2] != 4 && !minor)) return notes;       // a major-type third: where blues bites
             const int L = 7;
             double span = Math.Max(1, p.motifBars) * BeatsPerBar;
             double Key(double beat) => p.form == Form.Free ? beat : beat % span;
@@ -902,7 +958,7 @@ namespace MidiGenPlay.Composition
                 int k = ((n.degree % L) + L) % L;
                 int chordRoot = ((chordRootDegreeAt(n.bar, n.beat) % L) + L) % L;
                 // blue third: a short b3 slurred into the 3rd (the bend from below)
-                if (k == 2 && n.alter == 0 && n.dur >= 0.5 && !n.signature && !n.slur && Roll(seed, "blue3", Key(n.beat), p.blueNotes))
+                if (!minor && k == 2 && n.alter == 0 && n.dur >= 0.5 && !n.signature && !n.slur && Roll(seed, "blue3", Key(n.beat), p.blueNotes))
                 {
                     double g = Math.Min(0.25, n.dur / 3);
                     output.Add(new Note { beat = n.beat, dur = g, degree = n.degree, alter = -1, blue = true,
@@ -911,7 +967,8 @@ namespace MidiGenPlay.Composition
                     output.Add(n); continue;
                 }
                 // b7 instead of the leading tone, unless the chord is V (aim for the leading tone there)
-                if (k == 6 && n.alter == 0 && chordRoot != 4 && Roll(seed, "blue7", Key(n.beat), p.blueNotes))
+                // (only a major 7th: in mixolydian the 7th is already the b7 and used to become the 6th)
+                if (!minor && scale[6] == 11 && n.alter == 0 && k == 6 && chordRoot != 4 && Roll(seed, "blue7", Key(n.beat), p.blueNotes))
                 { n.alter = -1; n.blue = true; output.Add(n); continue; }
                 // b5 between the 4th and the 5th, off the strong beats
                 if (k == 3 && n.alter == 0 && !Strong(n.beat) && i + 1 < notes.Count
@@ -1200,7 +1257,8 @@ namespace MidiGenPlay.Composition
             int L = scale.Count, mb = Math.Max(1, p.motifBars);
             int blocks = (bars + mb - 1) / mb;
             double span = mb * BeatsPerBar, end = bars * (double)BeatsPerBar;
-            var motif = notes.Where(n => n.beat < span).ToList();
+            double sing = p.callBeats > 0 ? Math.Min(span, p.callBeats) : span;   // JAZZ-ESTILOS-1b
+            var motif = notes.Where(n => n.beat < sing).ToList();
             if (blocks < 2 || motif.Count < 2) return notes;
             int group = p.form == Form.AAB ? 3 : 2;
 
@@ -1211,7 +1269,7 @@ namespace MidiGenPlay.Composition
                 int pos = blk % group;
                 bool free = p.form == Form.AAB && pos == 2;
                 List<Note> src = free
-                    ? notes.Where(n => n.beat >= off && n.beat < off + span).ToList()
+                    ? notes.Where(n => n.beat >= off && n.beat < off + (p.landHome && blk == blocks - 1 ? span : sing)).ToList()
                     : motif.Select(n => { var c = n; c.beat += off; c.bar += blk * mb; return c; }).ToList();
                 src = src.Where(n => n.beat < end).ToList();
                 if (src.Count == 0) continue;
@@ -1242,7 +1300,8 @@ namespace MidiGenPlay.Composition
                     pen.alter = 0; pen.blue = false;
                     src[k - 1] = pen;
                 }
-                last.dur = Math.Max(last.dur, Math.Min(off + span, end) - last.beat);   // hold the phrase's last note
+                last.dur = sing < span ? Math.Min(last.dur, Math.Min(off + span, end) - last.beat)
+                    : Math.Max(last.dur, Math.Min(off + span, end) - last.beat);   // hold the phrase's last note
                 last.phraseEnd = true;
                 if (p.climax && blk == blocks - 1 && k >= 2)
                 {

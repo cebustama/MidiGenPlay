@@ -1,5 +1,14 @@
 # changelog-ssot
 
+## 2026-12-20 — The voice lands home in a blues (JAZZ-ESTILOS-1b)
+
+- **New, off by default:** `MelodyFigurePlanner.Settings.callBeats`, `landHome`, `bluesMinor`.
+- **Fixed (changes bytes):** `blueNotes` in mixolydian no longer lowers the ♭7 to the 6th.
+- **Measured (500 seeds, blues card):** over a blues that ends on V7 the last note was the tonic in 0 % of the
+  seeds; with `landHome`, 100 %, at bar 11. Charleston onsets on the tick grid are exact (0, 5/3, 2/3, 2).
+- **Verified:** JAZZ-ESTILOS-1's EditMode suite green and battery 6 ✓ 1 ~ (Claudio). The 1b code compiles and its pure
+  tests pass outside Unity. **Not verified:** the suite with 1b, battery `jazz-estilos-2.json`.
+
 ## 2026-12-20 — Jazz styles: Charleston and whole 12-bar parts (JAZZ-ESTILOS-1)
 
 Both opt-in; off = byte-identical.

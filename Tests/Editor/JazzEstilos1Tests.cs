@@ -90,6 +90,61 @@ namespace MidiGenPlay.Tests.Editor
         public void AdoptedMeasures_TakesWholeTurns(int part, int prog, int expected)
             => Assert.That(SongOrchestrator.AdoptedMeasures(part, prog), Is.EqualTo(expected));
 
+        // ---- JAZZ-ESTILOS-1b: the melody over a blues
+        private static readonly int[] Mixolydian = { 0, 2, 4, 5, 7, 9, 10 };
+        // bebop blues as (root degree, chord pitch classes from the tonic) per half bar, 12 bars
+        private static readonly (int root, int[] pcs)[] Bebop = Half(
+            "I I IV IV I I v I IV IV # # I I iii VI ii ii V V I VI ii V");
+
+        private static (int, int[])[] Half(string s) => s.Split(' ').Select(x => x switch
+        {
+            "I" => (0, new[] { 0, 4, 7, 10 }), "IV" => (3, new[] { 5, 9, 0, 3 }), "v" => (4, new[] { 7, 10, 2, 5 }),
+            "#" => (3, new[] { 6, 9, 0, 3 }), "iii" => (2, new[] { 4, 7, 11, 2 }), "VI" => (5, new[] { 9, 1, 4, 7 }),
+            "ii" => (1, new[] { 2, 5, 9, 0 }), _ => (4, new[] { 7, 11, 2, 5 }),
+        }).ToArray();
+
+        private static System.Collections.Generic.List<MelodyFigurePlanner.Note> Sing(int seed, bool land, double call = 10) =>
+            MelodyFigurePlanner.Plan(new MelodyFigurePlanner.Settings
+            {
+                form = MelodyFigurePlanner.Form.AAB, motifBars = 4, callBeats = call, landHome = land, climax = false,
+                density = 0.5, syncopation = 0.45, rests = 0.2, swing = 1, holds = 0.25, slides = 0.4, blueNotes = 0.5, randomFigure = true,
+            }, seed, 12, Mixolydian, (bar, beat) => Bebop[(int)(beat / 2)].root, (bar, beat) => Bebop[(int)(beat / 2)].pcs);
+
+        private static int Pc(MelodyFigurePlanner.Note n) =>
+            ((MelodyFigurePlanner.DegreeToMidi(Mixolydian, 0, n.degree) + n.alter) % 12 + 12) % 12;
+
+        [Test]
+        public void LandHome_EndsOnTheTonicOverTheLastI_AndLeavesTheTurnaround()
+        {
+            for (int seed = 0; seed < 300; seed++)
+            {
+                var notes = Sing(seed, true);
+                var last = notes[notes.Count - 1];
+                Assert.That(Pc(last), Is.Zero, $"seed {seed}");
+                Assert.That(last.beat, Is.InRange(40, 41.75), $"seed {seed}");                 // bar 11, over the I
+                Assert.That(last.beat + last.dur, Is.LessThanOrEqualTo(42 + Tol), $"seed {seed}");
+                var pen = notes[notes.Count - 2];
+                Assert.That(pen.beat + pen.dur, Is.LessThanOrEqualTo(last.beat + Tol), $"seed {seed}");
+                Assert.That(System.Math.Abs(pen.degree - last.degree), Is.EqualTo(1), $"seed {seed}");
+            }
+        }
+
+        [Test]
+        public void CallBeats_LeavesTheEndOfEachLineToTheBand()
+        {
+            for (int seed = 0; seed < 100; seed++)
+                foreach (var n in Sing(seed, true).Where(n => n.beat < 32))
+                    Assert.That(n.beat % 16, Is.LessThan(10), $"seed {seed}");
+        }
+
+        [Test]
+        public void BlueSeventh_NeverTurnsTheMixolydianSeventhIntoASixth()
+        {
+            for (int seed = 0; seed < 200; seed++)
+                foreach (var n in Sing(seed, true).Where(n => n.blue))
+                    Assert.That(Pc(n), Is.EqualTo(3).Or.EqualTo(6), $"seed {seed}");
+        }
+
         private static (long ticks, int onsets, int after) Render(bool adopt, int progMeasures)
         {
             var prog = Dbg1Fixtures.Progression("Len", (ScaleDegree.Tonic, ChordQuality.Dominant7));
