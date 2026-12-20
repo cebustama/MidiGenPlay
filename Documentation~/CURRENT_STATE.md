@@ -72,10 +72,10 @@
 
 - **Harmonic levels of a progression (MGP-HARM-LEVEL-1, queue V3), 2026-12-20.**
   - **What.** `ProgressionLevelArranger` (pure port of the harmony workshop's `arrange()`), applied by `ProgressionLevelApply` to the shared progression right after requality, at both publication boundaries. Opt-in per render through `SongConfig.PartConfig.HarmonicLevel` (`HarmonicLevelSettings`: intensity 0–6, seed, lap offset, turnaround); null or intensity 0 = as written. Knobs as an asset: `HarmonicLevelProfileSO`.
-  - **Verification.** dotnet parity with the workshop's golden files: oro-v6 (792, no seed) and oro-v6-semillas (2,112) with the factory knobs, oro-v4 and oro-v5 with the knobs before v6 (`Legacy`), plus 1,584 extra cases of the intensity ladder and single knobs; 16 pure tests. Unity suite green (Claudio, 2026-12-20) **before** the v6 rule; not rerun after it.
-  - **Listening.** Card Bench battery NIVELES-ARMONICOS-1: 7 ✓, 1 ✗ (`ALWTTT25/Docs/planning/active/niveles-armonicos/niveles-1.resultados.md`). The ✗ (level 3 on the Andalusian cadence) gave the v6 rule: knob `protegeDescenso`, on by default — no new chord inside a stepwise descent that ends in a half step — and the sus4 at level 3. Not heard: `niveles-2.json` (3 tests).
+  - **Verification.** dotnet parity with the workshop's golden files: oro-v6 (792, no seed) and oro-v6-semillas (2,112) with the factory knobs, oro-v4 and oro-v5 with the knobs before v6 (`Legacy`), plus 1,584 extra cases of the intensity ladder and single knobs; 16 pure tests. Unity suite green after the v6 rule (Claudio, 2026-12-20).
+  - **Listening.** Card Bench battery NIVELES-ARMONICOS-1: 7 ✓, 1 ✗ (`ALWTTT25/Docs/planning/active/niveles-armonicos/niveles-1.resultados.md`). The ✗ (level 3 on the Andalusian cadence) gave the v6 rule: knob `protegeDescenso`, on by default — no new chord inside a stepwise descent that ends in a half step — and the sus4 at level 3. Battery 2 (the rule): 2 ✓, 1 ~ — approved.
   - **Where.** `research/2026-12-20-niveles-armonicos/README.md` (decisions D-HL-1…9, parity harness). No SSoT section written yet.
-  - **Next.** Hear `niveles-2.json` and rerun the suite; then ALWTTT sets the level and the loop index in a gig.
+  - **Next.** Closed in the package. ALWTTT sets the level and the loop index in a gig (MUSICA-2, next after TIEMPO-MUERTO-1).
 
 - **The melody tells the mode (MGP-MEL-MODO-1), 2026-12-18.**
   - **What.** `MelodyFigurePlanner.Settings.modeColor` (off = byte-identical) and its options: the line shows the interval that tells dorian, phrygian, lydian and mixolydian from their neighbour scale. No card uses it yet.

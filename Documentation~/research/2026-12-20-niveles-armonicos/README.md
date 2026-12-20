@@ -35,7 +35,7 @@ Investigación y registro de sesión; no es autoridad. El estado vigente está e
 
 Además, 16 tests puros (`Tests/Editor/ProgressionLevelArrangerTests.cs`) corren en el mismo arnés: líneas de oro fijadas, reglas que se cumplen en 1.500 progresiones al azar (los acordes escritos no se quitan ni se mueven, la vuelta dura lo mismo), semilla determinista y rejilla del motor sin huecos. Si se altera un peso de P6, la paridad falla (comprobado).
 
-**En Unity:** compila y la suite pasa (Claudio, 20-dic), **antes** de la regla v6. Después de ella no se ha vuelto a correr; el runtime y los tests compilan con el `csc` de Unity.
+**En Unity:** compila y la suite pasa, también después de la regla v6 (Claudio, 20-dic).
 
 ## Decisiones tomadas en la sesión (revisables)
 
@@ -62,10 +62,10 @@ NIVELES-ARMONICOS-1: **7 ✓ y 1 ✗**; notas de Claudio en `ALWTTT25/Docs/plann
 
 ## Cómo oírlo
 
-Card Bench ▸ Test battery ▸ Load battery… → `ALWTTT25/Docs/planning/active/niveles-armonicos/niveles-1.json` (8 pruebas, oídas) y `niveles-2.json` (3 pruebas de la regla v6, sin oír). Recetas sueltas en la misma carpeta.
+Card Bench ▸ Test battery ▸ Load battery… → `ALWTTT25/Docs/planning/active/niveles-armonicos/niveles-1.json` (8 pruebas, oídas) y `niveles-2.json` (3 pruebas de la regla v6: 2 ✓ y 1 ~, aprobada). Recetas sueltas en la misma carpeta.
 
 ## Lo que queda
 
-1. Oír `niveles-2.json` y volver a correr la suite en Unity.
-2. **ALWTTT:** que el gig ponga el nivel (del músico o de la carta) y el índice de loop. Arranque: `ALWTTT25/Docs/planning/active/niveles-armonicos/ARRANQUE_niveles_en_el_gig.md`.
+1. Hecho el 20-dic: `niveles-2.json` oída y la suite repetida en verde. V3 queda cerrada en el motor.
+2. **ALWTTT (MUSICA-2, siguiente tras TIEMPO-MUERTO-1):** que el gig ponga el nivel (del músico o de la carta) y el índice de loop. Arranque: `ALWTTT25/Docs/planning/active/niveles-armonicos/ARRANQUE_niveles_en_el_gig.md`.
 3. Lo que venga del oído: sus entre acordes sin notas comunes y línea cromática (la captura), menú de movimientos de MODO-RELATIVO-2 y reglas de JAZZ-1 como perillas nuevas. Cada una pasa primero por el taller y su oro.
