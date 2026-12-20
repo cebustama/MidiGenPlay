@@ -12,6 +12,12 @@ notas del bajo se escapan». En jazz y bossa, con armonía 3, no chocó nada.
 Card Bench ▸ Test battery ▸ Load battery… → `ALWTTT25/Docs/planning/active/niveles-armonicos/bajo-niveles.json` (3 pruebas). Pegar los resultados
 y, si se puede, el compás donde se escapa la nota. Los acordes que sonaban: Em9 · D9 (G7) · C9 | Em7♭5 A7 · D9, a 140 BPM.
 
+Preguntarle también, si no lo ha dicho, por dos comprobaciones que quedaron de MUSICA-2 en ALWTTT: que «Quitar prueba y restaurar lo mío»
+dejó apagados el mazo y la semilla fijos, y que la pista proyectada enseña el nivel del músico.
+
+Estado al cerrar el 2026-12-20: los tres repos subidos. Leer antes `Sesiones_MidiGenPlay.md` (filas BAJO-NIVELES-1 y SCAT-1) y mirar
+`git status` en ALWTTT: la sesión del público por loop (LOOP-TIMERS-1) tenía cambios sin commit.
+
 ## Qué mirar según el resultado (hipótesis del código, sin confirmar)
 
 | Falla | Causa probable | Dónde | Arreglo propuesto ✦ IA |
