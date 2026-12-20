@@ -48,3 +48,14 @@ JAZZ-ESTILOS-2
 - **After Hours a 100 BPM funciona.** Claudio: 100 es el límite inferior normal; por debajo, solo con cartas específicas.
 - **Soul Riff:** valen las dos figuras, y el riff de dos compases «está genial».
 - **Voz del blues:** mejor Crooner que Rasposa, pero ninguna convence del todo. Pendiente: armar un perfil propio.
+
+## Gigs de prueba (2026-12-20)
+
+```
+6 PASS
+7 PASS, aunque puede que esté demasiado rápido
+8 PASS, genial
+Recetas: A y C están bien. Dejémoslas como opciones por ahora
+```
+
+- **Tempo en el gig (consola):** blues 130 BPM, soul 170, balada 120. El soul se había aprobado a 108.

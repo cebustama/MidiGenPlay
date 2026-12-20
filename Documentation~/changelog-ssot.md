@@ -6,8 +6,7 @@
   (it used to be ignored there).
 - **Changed (triplet templates only):** the bass and the drums no longer follow their push; the accent follow skips them.
 - **Reference:** `reference/receta-blues.md`.
-- **Verified:** suite with 1b green and battery 2, 5 ✓ (Claudio). 1c compiles and its pure tests pass outside Unity.
-  **Not verified:** the suite with 1c, battery 3, the gig.
+- **Verified (Claudio, 2026-12-20):** EditMode suite green with 1a, 1b and 1c; batteries 6 ✓ 1 ~, 5 ✓, 3 ✓; three test gigs.
 
 ## 2026-12-20 — The voice lands home in a blues (JAZZ-ESTILOS-1b)
 
