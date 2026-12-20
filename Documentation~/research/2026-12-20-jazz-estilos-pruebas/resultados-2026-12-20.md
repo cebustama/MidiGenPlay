@@ -42,3 +42,9 @@ JAZZ-ESTILOS-2
 - Entran el cierre en casa y el fraseo en tres líneas para el blues, y dos frases de cinco compases para los 10.
 - Con Charleston, bajo y bombo en el tiempo (B de la prueba 1; la nota no detalla la preferencia).
 - Pendiente: `VoiceProfile_Swing_rasposa` no le pega al blues; buscar otra voz.
+
+## Batería 3 (2026-12-20): 3 ✓, suite en verde
+
+- **After Hours a 100 BPM funciona.** Claudio: 100 es el límite inferior normal; por debajo, solo con cartas específicas.
+- **Soul Riff:** valen las dos figuras, y el riff de dos compases «está genial».
+- **Voz del blues:** mejor Crooner que Rasposa, pero ninguna convence del todo. Pendiente: armar un perfil propio.
