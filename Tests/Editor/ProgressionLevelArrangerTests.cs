@@ -43,6 +43,29 @@ namespace MidiGenPlay.Tests.Editor
             Assert.AreEqual("Imaj9(2)* V9(2)* vim9(2)* IVmaj9(2)* || Imaj9(1)* vim7(0.5)+[ii–V hacia V9] II7(0.5)+[dominante secundaria: V7 de V9] V9(2)* vim9(2)* " +
                             "IVmaj9(1.5)* bvdim7(0.5)+[disminuido de vecino entre el IV y el I]", Line(Axis, 3, 2, 42));
 
+        // v6 (heard in the game, 2026-12-20): nothing new inside the Andalusian descent; the sus4 on its V7 stays
+        static readonly List<A.Chord> Andalusian = Prog((0, A.Q.Min, 2), (10, A.Q.Maj, 2), (8, A.Q.Maj, 2), (7, A.Q.Dom7, 2));
+
+        [Test]
+        public void Golden_Andalusian_Level3_KeepsTheDescent() =>
+            Assert.AreEqual("im9(2)* VII9(2)* VI9(2)* V7(2) || im9(2)* VII9(2)* VI9(2)* V7sus4(0.5)+[sus4 que se resuelve en V7] V7(1.5)",
+                Line(Andalusian, 3, 2, null, A.Mode.Aeolian));
+
+        [Test]
+        public void Andalusian_NoSeedPutsAChordInsideTheDescent()
+        {
+            for (int it = 1; it <= A.MaxIntensity; it++) for (int seed = 0; seed < 200; seed++)
+            {
+                var k = A.KnobsForIntensity(it, null, null, out int level);
+                foreach (var lap in A.Arrange(Andalusian, A.Mode.Aeolian, level, 3, 4, k, seed))
+                    CollectionAssert.AreEqual(new[] { 0, 10, 8, 7 }, lap.Select(c => c.pc).Distinct().ToArray(), "intensity " + it + " seed " + seed);
+            }
+        }
+
+        [Test]
+        public void Legacy_Level3_StillOrnamentsTheDescent() =>
+            StringAssert.Contains("III7(0.5)+", A.Show(A.Arrange(Andalusian, A.Mode.Aeolian, 3, 2, 4, A.Legacy(3)), A.Mode.Aeolian));
+
         // random progressions on a half-bar grid, in every mode
         static IEnumerable<(List<A.Chord> p, A.Mode mode)> Random(int count)
         {

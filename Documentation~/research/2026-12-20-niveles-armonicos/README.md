@@ -28,14 +28,14 @@ Investigación y registro de sesión; no es autoridad. El estado vigente está e
 
 | Prueba | Casos | Resultado |
 | --- | --- | --- |
-| `oro-v4.json` (sin semilla), leído del taller | 792 | idéntico |
-| `oro-v5.json` (semillas 1, 7, 42, 2026), leído del taller | 2.112 | idéntico |
+| `oro-v6.json` (sin semilla) y `oro-v6-semillas.json` (semillas 1, 7, 42, 2026), perillas de fábrica | 792 + 2.112 | idéntico |
+| `oro-v4.json` y `oro-v5.json`, con las perillas anteriores a la v6 (`Legacy`) | 792 + 2.112 | idéntico |
 | Escalera de intensidad 0–6, generada con el mismo `arrange()` | 924 | idéntico |
-| Perillas sueltas (cromático, remate fiel, tríadas, deslizado, iiV, acorde nuevo…) | 528 | idéntico |
+| Perillas sueltas (cromático, remate fiel, tríadas, deslizado, iiV, acorde nuevo, sin «respetar la bajada»…) | 660 | idéntico |
 
-Además, 13 tests puros (`Tests/Editor/ProgressionLevelArrangerTests.cs`) corren en el mismo arnés: líneas de oro fijadas, reglas que se cumplen en 1.500 progresiones al azar (los acordes escritos no se quitan ni se mueven, la vuelta dura lo mismo), semilla determinista y rejilla del motor sin huecos. Si se altera un peso de P6, la paridad falla (comprobado).
+Además, 16 tests puros (`Tests/Editor/ProgressionLevelArrangerTests.cs`) corren en el mismo arnés: líneas de oro fijadas, reglas que se cumplen en 1.500 progresiones al azar (los acordes escritos no se quitan ni se mueven, la vuelta dura lo mismo), semilla determinista y rejilla del motor sin huecos. Si se altera un peso de P6, la paridad falla (comprobado).
 
-**Sin comprobar:** `Tests/Editor/ProgressionLevelApplyTests.cs` (necesita Unity) y la suite completa. El código de runtime compiló en el editor de Unity abierto; los dos archivos de test aún no se habían importado al cerrar.
+**En Unity:** compila y la suite pasa (Claudio, 20-dic), **antes** de la regla v6. Después de ella no se ha vuelto a correr; el runtime y los tests compilan con el `csc` de Unity.
 
 ## Decisiones tomadas en la sesión (revisables)
 
@@ -49,6 +49,11 @@ Además, 13 tests puros (`Tests/Editor/ProgressionLevelArrangerTests.cs`) corren
 | D-HL-6 | `Minor11`, que el taller no conoce, pasa sin cambios y cuenta como menor. | No inventar reglas sin oído. |
 | D-HL-7 | La semilla del nivel es un hash propio; no gasta el `rng` de la canción. | Encender el nivel no cambia ningún otro sorteo. |
 | D-HL-8 | Los pesos de P6 quedan fijos en el código, no en el perfil. | Recorte de alcance; pasarlos al asset es fácil si un estilo los necesita. |
+| D-HL-9 | **v6, «respetar la bajada»** (`protegeDescenso`, encendida de fábrica) y `sus4` también en el nivel 3. Hecha primero en el taller, con oros nuevos, y luego aquí. | Prueba 6 de la batería, ✗ de Claudio: «si lo que buscamos es cadencia andaluza, el adorno en el segundo acorde sí choca». Los adornos que no cambian la fundamental siguen entrando. |
+
+## Oído en el juego (20-dic)
+
+NIVELES-ARMONICOS-1: **7 ✓ y 1 ✗**; notas de Claudio en `ALWTTT25/Docs/planning/active/niveles-armonicos/niveles-1.resultados.md`. Lo que más pesa para lo que viene: el sus4 «funciona excelente» y pide más adornos de ese tipo, variados compás a compás; el nivel 3 sobre Cincuentas «suena hasta city pop»; el escalón 6 no le pareció exagerado.
 
 ## Riesgos que la batería debe mirar
 
@@ -57,10 +62,10 @@ Además, 13 tests puros (`Tests/Editor/ProgressionLevelArrangerTests.cs`) corren
 
 ## Cómo oírlo
 
-Card Bench ▸ Test battery ▸ Load battery… → `ALWTTT25/Docs/planning/active/niveles-armonicos/niveles-1.json` (8 pruebas A/B, sin preparación). Recetas sueltas en `recetas-niveles-1.md` de esa carpeta.
+Card Bench ▸ Test battery ▸ Load battery… → `ALWTTT25/Docs/planning/active/niveles-armonicos/niveles-1.json` (8 pruebas, oídas) y `niveles-2.json` (3 pruebas de la regla v6, sin oír). Recetas sueltas en la misma carpeta.
 
 ## Lo que queda
 
-1. Oír la batería y correr la suite en Unity.
+1. Oír `niveles-2.json` y volver a correr la suite en Unity.
 2. **ALWTTT:** que el gig ponga el nivel (del músico o de la carta) y el índice de loop. Arranque: `ALWTTT25/Docs/planning/active/niveles-armonicos/ARRANQUE_niveles_en_el_gig.md`.
 3. Lo que venga del oído: sus entre acordes sin notas comunes y línea cromática (la captura), menú de movimientos de MODO-RELATIVO-2 y reglas de JAZZ-1 como perillas nuevas. Cada una pasa primero por el taller y su oro.

@@ -12,7 +12,8 @@ namespace MidiGenPlay.Composition
     /// A 1:1 port of <c>arrange(base, level, nV, beats, perillas, seed)</c> from the Taller de
     /// armonía (ALWTTT25/Docs/reference/taller-armonia/template.html), pinned by the parity
     /// harness in Documentation~/research/2026-12-20-niveles-armonicos/paridad against the
-    /// workshop's golden files (oro-v4.json: no seed; oro-v5.json: seeds). Pure: no Unity,
+    /// workshop's golden files (oro-v6.json and oro-v6-semillas.json: the factory knobs; oro-v4.json and
+    /// oro-v5.json: the knobs before v6, <see cref="Legacy"/>). Pure: no Unity,
     /// no System.Random — one integer hash per decision, h(seed, lap, step, k), exactly as
     /// the page. Change one side, change the other, and rerun the parity.
     ///
@@ -56,17 +57,31 @@ namespace MidiGenPlay.Composition
             public bool disminuido;
             public bool bVI7Menor = true;
             public bool iiDelDestino = true;
+            // v6 (2026-12-20, heard in the game): no new chord inside a stepwise descent that ends
+            // in a half step (the Andalusian cadence, the Phrygian descent). Same-root ornaments stay.
+            public bool protegeDescenso = true;
 
             public Knobs Clone() => (Knobs)MemberwiseClone();
         }
 
-        /// <summary>Factory knobs of level 2 (PERILLAS_V3[2], defaults v4).</summary>
+        /// <summary>Factory knobs of level 2 (PERILLAS_V3[2], defaults v6).</summary>
         public static Knobs Level2() => new Knobs();
+
+        /// <summary>
+        /// The factory knobs before v6 (protegeDescenso off, no sus4 at level 3): what the workshop's
+        /// golden files oro-v4.json and oro-v5.json were written with.
+        /// </summary>
+        public static Knobs Legacy(int level)
+        {
+            var k = level == 2 ? Level2() : Level3();
+            k.protegeDescenso = false; if (level == 3) k.sus4 = false;
+            return k;
+        }
 
         /// <summary>Factory knobs of level 3 (PERILLAS_V3[3]).</summary>
         public static Knobs Level3() => new Knobs
         {
-            presupuesto = 2, desdeVuelta = 2, color = Color.Novenas, remate = Remate.Azar, sus4 = false, paso = Paso.IiV,
+            presupuesto = 2, desdeVuelta = 2, color = Color.Novenas, remate = Remate.Azar, sus4 = true, paso = Paso.IiV,
             ivPrestado = true, bVI = true, cadenaDominantes = true, disminuido = true, bVI7Menor = true, iiDelDestino = true,
         };
 
@@ -314,6 +329,33 @@ namespace MidiGenPlay.Composition
             return Mod12(X.pc - Y.Value.pc) == 1 && (up == 1 || up == 2);
         }
 
+        // v6: the whole stepwise descent that ends in a half step (i – ♭VII – ♭VI – V). X is protected when
+        // X → Y falls a semitone or a tone and, walking on through consecutive such falls, one is a semitone.
+        static bool ProtegeDescenso(List<Chord> seq, int i)
+        {
+            int n = seq.Count; if (i < 0 || i >= n) return false;
+            var cur = seq[i]; if (cur.rest) return false;
+            int j = i;
+            for (int step = 0; step < n; step++)
+            {
+                int jy = -1;
+                for (int k = 1; k < n; k++)
+                {
+                    int idx = (j + k) % n; var c = seq[idx];
+                    if (c.rest) return false;
+                    if (Mod12(c.pc) != Mod12(cur.pc)) { jy = idx; break; }
+                }
+                if (jy < 0) return false;
+                int fall = Mod12(cur.pc - seq[jy].pc);
+                if (fall == 1) return true;
+                if (fall != 2) return false;
+                cur = seq[jy]; j = jy;
+            }
+            return false;
+        }
+
+        static bool Protege(List<Chord> seq, int i, Knobs P) => ProtegeBajada(seq, i) || (P.protegeDescenso && ProtegeDescenso(seq, i));
+
         enum Kind { Dom, IiV, Sus4, Iv, Dim, BVI }
 
         // P6 weights (D2 = B): with a seed, the ornament of each slot is drawn among the candidates that fit.
@@ -403,7 +445,7 @@ namespace MidiGenPlay.Composition
 
                     // 1) turnaround on the last lap: second part of the last chord, unless the loop already closes by cadence
                     var R = RemateDe(th, P, seed);
-                    if (R != Remate.No && turnaround && w == laps - 1 && !ProtegeBajada(s, li) && !s[li].rest && distinct > 2 &&
+                    if (R != Remate.No && turnaround && w == laps - 1 && !Protege(s, li, P) && !s[li].rest && distinct > 2 &&
                         !Cadence(Mod12(first.pc - s[li].pc)))
                     {
                         string tR = RomanOf(th.st, first.pc, first.q); bool toTonic = Mod12(first.pc) == 0;
@@ -485,7 +527,7 @@ namespace MidiGenPlay.Composition
                         {
                             var c = s[i]; if (plan.Count >= budget || c.rest || i == li) continue;
                             var t = s[NextNonRest(s, i)];
-                            if (Mod12(t.pc) == 0 || t.pc == c.pc || !th.InScale(t.pc) || IsDim(t.q) || !Can(i, 1) || ProtegeBajada(s, i)) continue;
+                            if (Mod12(t.pc) == 0 || t.pc == c.pc || !th.InScale(t.pc) || IsDim(t.q) || !Can(i, 1) || Protege(s, i, P)) continue;
                             bool fifth = Mod12(t.pc - c.pc) == 5; string tR = RomanOf(th.st, t.pc, t.q);
                             if (fifth && Minorish(c.q)) continue;                       // the host already is the ii of a ii–V
                             var ii = Added(t.pc + 2, IiQ(th, t.pc, t.q, P), h, "ii–V hacia " + tR, i);
@@ -505,7 +547,7 @@ namespace MidiGenPlay.Composition
                             var c = s[i]; if (plan.Count >= budget || c.rest || i == li) continue;
                             var t = s[NextNonRest(s, i)];
                             if (Mod12(t.pc) == 0 || t.pc == c.pc || !th.InScale(t.pc) || t.q == Q.Dim || t.q == Q.HDim7 ||
-                                Mod12(t.pc - c.pc) == 5 || !Can(i, 1) || ProtegeBajada(s, i)) continue;
+                                Mod12(t.pc - c.pc) == 5 || !Can(i, 1) || Protege(s, i, P)) continue;
                             string tR = RomanOf(th.st, t.pc, t.q);
                             Offer(Tail(i, P.paso == Paso.Clasico
                                 ? Added(t.pc + 7, Q.Dom7, h, "dominante secundaria: V7 de " + tR, i)
@@ -520,7 +562,7 @@ namespace MidiGenPlay.Composition
                         {
                             var c = s[i]; if (plan.Count >= budget || c.rest) continue;
                             var t = s[NextNonRest(s, i)];
-                            if (Mod12(t.pc) == 0 && Mod12(c.pc) != 0 && Mod12(c.pc) != 8 && !Cadence(Mod12(t.pc - c.pc)) && Can(i, 1) && !ProtegeBajada(s, i))
+                            if (Mod12(t.pc) == 0 && Mod12(c.pc) != 0 && Mod12(c.pc) != 8 && !Cadence(Mod12(t.pc - c.pc)) && Can(i, 1) && !Protege(s, i, P))
                                 Offer(Tail(i, Added(8, Q.Maj7, h, "♭VImaj7 prestado antes de volver a I", i)), Kind.BVI);
                         }
 

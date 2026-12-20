@@ -28,7 +28,7 @@ for (const e of LIB.filter(x => x.origin !== "musiclab")) {
   }
   const VAR = [["cromatico", 2, { paso: "cromatico" }], ["fiel", 2, { paso: "cromatico", remateFiel: true }], ["triadas", 2, { color: "triadas", paso: "no" }],
     ["deslizado", 3, { remate: "deslizado" }], ["iiV", 2, { remate: "iiV", iiDelDestino: false }], ["nuevo", 2, { preferirAcordeNuevo: true, presupuesto: 2 }],
-    ["rico", 3, { remate: "rico", iiDelDestino: false }], ["simple3", 3, { remate: "simple", paso: "clasico", sus4: true }]];
+    ["rico", 3, { remate: "rico", iiDelDestino: false }], ["sinDescenso", 3, { protegeDescenso: false }], ["sinDescenso2", 2, { protegeDescenso: false, sus4: false }], ["simple3", 3, { remate: "simple", paso: "clasico", sus4: true }]];
   for (const [nom, lvl, over] of VAR) for (const s of [null, 42]) {
     const P = { 2: { ...V3[2] }, 3: { ...V3[3] } }; Object.assign(P[lvl], over);
     perillas[`${e.name} | ${e.mode} | ${nom} | ${s === null ? "sin" : "s" + s}`] = { lvl, over, seed: s, out: show(arrange(chords, lvl, 3, 4, P, s === null ? undefined : s)) };

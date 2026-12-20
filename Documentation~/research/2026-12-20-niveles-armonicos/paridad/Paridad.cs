@@ -52,23 +52,28 @@ public class Paridad
         TestContext.Progress.WriteLine("idéntico: " + exp.Count + " casos");
     }
 
-    [Test]
-    public void OroV4_SinSemilla()
+    static Dictionary<string, string> SinSemilla(bool legacy)
     {
         var got = new Dictionary<string, string>();
         foreach (var p in progs) foreach (int lvl in new[] { 1, 2, 3 }) foreach (int nV in new[] { 1, 2, 3, 4 }) foreach (int B in new[] { 3, 4 })
-            got[$"{p.name} | {p.mode} | N{lvl} | {nV}v | {B}/4"] = A.Show(A.Arrange(p.chords, p.mode, lvl, nV, B), p.mode);
-        Compare(Oro("oro-v4.json"), got);
+            got[$"{p.name} | {p.mode} | N{lvl} | {nV}v | {B}/4"] = A.Show(A.Arrange(p.chords, p.mode, lvl, nV, B, legacy && lvl > 1 ? A.Legacy(lvl) : null), p.mode);
+        return got;
     }
 
-    [Test]
-    public void OroV5_ConSemillas()
+    static Dictionary<string, string> ConSemillas(bool legacy)
     {
         var got = new Dictionary<string, string>();
         foreach (var p in progs) foreach (int lvl in new[] { 2, 3 }) foreach (int nV in new[] { 1, 2, 3, 4 }) foreach (int B in new[] { 3, 4 }) foreach (int s in new[] { 1, 7, 42, 2026 })
-            got[$"{p.name} | {p.mode} | N{lvl} | {nV}v | {B}/4 | s{s}"] = A.Show(A.Arrange(p.chords, p.mode, lvl, nV, B, null, s), p.mode);
-        Compare(Oro("oro-v5.json"), got);
+            got[$"{p.name} | {p.mode} | N{lvl} | {nV}v | {B}/4 | s{s}"] = A.Show(A.Arrange(p.chords, p.mode, lvl, nV, B, legacy ? A.Legacy(lvl) : null, s), p.mode);
+        return got;
     }
+
+    // the factory knobs (v6, 2026-12-20)
+    [Test] public void OroV6_SinSemilla() => Compare(Oro("oro-v6.json"), SinSemilla(false));
+    [Test] public void OroV6_ConSemillas() => Compare(Oro("oro-v6-semillas.json"), ConSemillas(false));
+    // the knobs before v6
+    [Test] public void OroV4_SinSemilla_Legado() => Compare(Oro("oro-v4.json"), SinSemilla(true));
+    [Test] public void OroV5_ConSemillas_Legado() => Compare(Oro("oro-v5.json"), ConSemillas(true));
 
     [Test]
     public void Escalera_DeIntensidad()
