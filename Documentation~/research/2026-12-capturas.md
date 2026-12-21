@@ -2,6 +2,43 @@
 
 Research, no autoridad. Entradas de `/capturar` cuyo destino principal es MidiGenPlay.
 
+## 2026-12-21 · IV–iv–I, el suspiro plagal
+
+- **Tipo y origen:** video de David Bennett, «Songs that use the Heartbreak Cadence» (12:34, 10-dic-2026, https://youtu.be/W7vy-T1p_Nc; patrocinado por Hooktheory). Capturado con `/capturar -full`. Subtítulos manuales en español, leídos enteros.
+- **Lo que dijo Claudio:** «Especial énfasis en aplicaciones para MidiGenPlat y progresiones/técnicas/patrones propuestos».
+- **Wrapped:** «El suspiro plagal», con las seis progresiones sonando, https://claude.ai/artifact/EFqKtXj4uG1V6wrmXu4JK1 (fuente: [`2026-12-21_suspiro_plagal_wrapped.html`](2026-12-21_suspiro_plagal_wrapped.html)).
+- **Progresiones para importar:** [`2026-12-21_progresiones_plagal_menor.md`](2026-12-21_progresiones_plagal_menor.md).
+- **Qué es:** el IV se vuelve menor antes de volver al I. El iv viene prestado del menor paralelo, y una voz baja 6–♭6–5.
+- **En sencillo:**
+  - Cierra frases (0:14) o va en medio de una vuelta (1:50).
+  - La melodía puede tomar notas del menor: ♭6 en «In My Life», ♭3 en «You Won't See Me» (3:37).
+  - Con sexta añadida: Oasis, Frankie Valli (4:34).
+  - Retrasada con I/5: Muse, «Citizen Erased» (7:16).
+  - Terceras en el bajo: 6–♭6–5; con un acorde antes, 1–♭7–6–♭6 (7:52–9:10).
+  - Ida y vuelta 5–♯5–6–♭7–6–♭6–5: «No. 1 Party Anthem» (9:10); «Creep», más corta (10:00).
+- **Contraste con el campo (estado a 2026-12-21):**
+  - ✅ Préstamo modal y línea la–le–sol: práctica descrita en manuales.
+  - ⚖️ «No tiene nombre estándar» (11:08): Open Music Theory la llama *plagal sigh* ([esquemas modales](https://viva.pressbooks.pub/openmusictheory/chapter/modal-schemas/), leído en resumen de búsqueda).
+  - ⚖️ «Rompe el corazón»: lectura cultural; el video no separa el acorde de la letra.
+  - ❓ Cifrado de «No. 1 Party Anthem»: las webs discrepan entre sí; se sigue el del video.
+  - Music Lab: IV→iv validado (`recursos-armonicos.md:57`); la línea en el bajo y el aumentado, sin respaldo. Este video no suma caso.
+- **Consulta cruzada (código, 2026-12-21; nada ejecutado ni oído):**
+  - El iv con sexta se escribe `ivm6`; `iv6` se lee como mayor con sexta (`RomanProgressionParser.cs:471`).
+  - El nivel 3 ya mete un iv6 tras el IV, sin mirar si después viene I (`ProgressionLevelArranger.cs:492-504`).
+  - La melodía por figuras lleva el tiempo 1 a la ♭6 si está a 4 semitonos o menos (`MelodyFigurePlanner.cs:1028`).
+  - La auditoría marca esa ♭6 en rojo porque recibe `null` en lugar del acorde (`MelodyTrackComposer.cs:349`).
+  - Los acordes con barra pierden el bajo con un aviso (`RomanProgressionParser.cs:508-513`). Las barras se descartaron en CQ-A1-OBJ2; el pin de inversión existe y no se encontró uso en ALWTTT.
+- **Uso posible aquí** (✦ IA, propuestas, de menos a más trabajo):
+  1. Importar las seis progresiones y oírlas. Sin código.
+  2. Pasar el acorde a la auditoría de la melodía por figuras.
+  3. Nivel 3: preferir el iv6 cuando después viene I.
+  4. `Remate.Plagal`: IV–ivm6 al final de la última vuelta. Los puntos 3 y 4 obligan a cambiar el taller JS y su oro.
+  5. Modo de bajo «línea»: terceras en IV–iv, sin tocar la notación. BAJO-NIVELES-1 evita la ♭6 en acordes añadidos, así que va aparte.
+- **Te cuestiono:** el efecto se gasta si sale a menudo; mejor como remate. La sexta, el *backdoor* y el nivel 3 cubren buena parte: lo nuevo es el bajo, y es lo más caro.
+- **Conecta con:** JAZZ-1, reglas R4 y R6 ([`ARRANQUE_reglas_de_jazz.md`](../planning/active/ARRANQUE_reglas_de_jazz.md)); ALWTTT, `Prog_Maj_Creep_IVpiv` y `Prog_Balada_Misty`; Music Lab, *All of Me*, *Misty* y *Creep*.
+- **Fotogramas:** 16 en `_bandeja/capturas/2026-12-21-cadencia-heartbreak/`. Propuestos a generales: 8:06 y 9:56.
+- **Estado:** semilla. No cambia la cola (siguiente: SCAT-1).
+
 ## 2026-12-20 · El círculo de quintas entero y las notas guía (enlace)
 
 - **Entrada principal:** Music Lab, `Composición/2026-12-capturas.md` (Simon Petermann, https://youtu.be/azVjAf4L29k, sin subtítulos); one-pager https://claude.ai/artifact/VhGXBdZYdEYewoBQ9Bj4hp.
