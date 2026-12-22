@@ -7,6 +7,7 @@ Research, no autoridad. Entradas de `/capturar` cuyo destino principal es MidiGe
 - **Tipo y origen:** video de Project Nkali, «Why Ethiopian Music Sounds Like Nowhere Else» (6:25, 4-dic-2026, https://youtu.be/Xk1WyAkrqNE). Capturado con `/capturar -full`. Transcripción automática en inglés, leída entera.
 - **Wrapped:** «Cinco de doce», https://claude.ai/artifact/E9mLkQRdaoAfTtejapBYus (fuente: [`2026-12-22_cinco_de_doce_wrapped.html`](2026-12-22_cinco_de_doce_wrapped.html)).
 - **Patrones listos:** [`2026-12-22-escalas-etiopes/`](2026-12-22-escalas-etiopes/README.md): cuatro melodías `.mid` con su progresión y un ritmo latino. ✦ IA, sin importar ni oír en el motor.
+- **Borradores (2026-12-22):** las cuatro melodías y sus progresiones, preparadas en `ALWTTT25/Docs/planning/active/borradores/`. «Cinco Lunas», bati en Psychic Waves y las escalas en las cartas de voz se deciden en el wrapped.
 - **En sencillo:**
   - Escalas de cinco notas, los *qeñet*; cambiar una nota cambia el ánimo (0:46–1:28).
   - El sonido está en los huecos: notas pegadas y luego un salto (1:39).
@@ -68,6 +69,7 @@ Research, no autoridad. Entradas de `/capturar` cuyo destino principal es MidiGe
   - La auditoría marca esa ♭6 en rojo porque recibe `null` en lugar del acorde (`MelodyTrackComposer.cs:349`).
   - Los acordes con barra pierden el bajo con un aviso (`RomanProgressionParser.cs:508-513`). Las barras se descartaron en CQ-A1-OBJ2; el pin de inversión existe y no se encontró uso en ALWTTT.
 - **Propuestas** (✦ IA, 2026-12-22, en orden; pedidas por Claudio: «cómo utilizar el contenido capturado en cada uno de los proyectos»). Análisis de diseño de ALWTTT leído en docs, datos y código; nada importado ni oído:
+  - **Respuesta de Claudio (2026-12-22):** «Me encantó la versión del bajo con línea, y creo que habría que integrarlo.» Pide crear ya la carta y las progresiones como borradores: preparados en `ALWTTT25/Docs/planning/active/borradores/`. El modo de bajo «Línea» y el final plagal se deciden en el wrapped, que ahora se contesta en la propia página.
   1. **ALWTTT, solo contenido. Empezaría por esta.** Importar cuatro (Suspiro, El eje que se rompe, Sube y baja, La escalera larga) y oírlas contra *Creep*, a niveles 1–3, en el Banco. Encaja en ESTILOS-1, tarea 4. «La séptima que cae» y «Por la puerta de atrás» no las metería: repiten *Creep* y *Misty*.
   2. **ALWTTT, solo contenido.** «El eje que se rompe» a `Chord Palette - Core Major`, peso 1 (el iv pasa de 1/13 a 2/14), y la batería `Pop_BaladaSuspiro_8c` a `DrumPatternPalette-Pop44`, tempo máximo 120.
   3. **MidiGenPlay, código pequeño y taller JS.** Respetar el final plagal en la última vuelta. **Hallazgo:** con intensidad 2 o 3, el arreglador parte el I final y mete V7 o ii–V, porque solo mira la cadencia entre el último acorde y el primero (`ProgressionLevelArranger.cs:297`, `:447-470`). Probado con el código real fuera de Unity (semillas 7, 8 y 11). Va antes de la carta. Además, preferir el iv6 del nivel 3 cuando después viene I.
