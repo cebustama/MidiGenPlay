@@ -2,6 +2,12 @@
 
 Research, no autoridad. Entradas de `/capturar` cuyo destino principal es MidiGenPlay.
 
+## 2026-12-21 · Qué hace mala a una canción (enlace)
+
+- **Entrada principal:** ALWTTT, `Docs/reference/ideas/2026-12-capturas.md` (12tone, «What Is Bad Music?», https://youtu.be/vWdcRYJZDec); wrapped https://claude.ai/artifact/UZHRgLvFJ2K3bDv9g5GYmi.
+- **Por qué aquí:** la auditoría de tonalidad mide si una nota encaja, no si la música es buena. Toca OPEN-1/2 («no llegar») y el microtiempo (MICROTIMING-1).
+- **Estado:** semilla. No cambia la cola.
+
 ## 2026-12-21 · IV–iv–I, el suspiro plagal
 
 - **Tipo y origen:** video de David Bennett, «Songs that use the Heartbreak Cadence» (12:34, 10-dic-2026, https://youtu.be/W7vy-T1p_Nc; patrocinado por Hooktheory). Capturado con `/capturar -full`. Subtítulos manuales en español, leídos enteros.
@@ -28,15 +34,19 @@ Research, no autoridad. Entradas de `/capturar` cuyo destino principal es MidiGe
   - La melodía por figuras lleva el tiempo 1 a la ♭6 si está a 4 semitonos o menos (`MelodyFigurePlanner.cs:1028`).
   - La auditoría marca esa ♭6 en rojo porque recibe `null` en lugar del acorde (`MelodyTrackComposer.cs:349`).
   - Los acordes con barra pierden el bajo con un aviso (`RomanProgressionParser.cs:508-513`). Las barras se descartaron en CQ-A1-OBJ2; el pin de inversión existe y no se encontró uso en ALWTTT.
-- **Uso posible aquí** (✦ IA, propuestas, de menos a más trabajo):
-  1. Importar las seis progresiones y oírlas. Sin código.
-  2. Pasar el acorde a la auditoría de la melodía por figuras.
-  3. Nivel 3: preferir el iv6 cuando después viene I.
-  4. `Remate.Plagal`: IV–ivm6 al final de la última vuelta. Los puntos 3 y 4 obligan a cambiar el taller JS y su oro.
-  5. Modo de bajo «línea»: terceras en IV–iv, sin tocar la notación. BAJO-NIVELES-1 evita la ♭6 en acordes añadidos, así que va aparte.
+- **Propuestas** (✦ IA, 2026-12-22, en orden; pedidas por Claudio: «cómo utilizar el contenido capturado en cada uno de los proyectos»). Análisis de diseño de ALWTTT leído en docs, datos y código; nada importado ni oído:
+  1. **ALWTTT, solo contenido. Empezaría por esta.** Importar cuatro (Suspiro, El eje que se rompe, Sube y baja, La escalera larga) y oírlas contra *Creep*, a niveles 1–3, en el Banco. Encaja en ESTILOS-1, tarea 4. «La séptima que cae» y «Por la puerta de atrás» no las metería: repiten *Creep* y *Misty*.
+  2. **ALWTTT, solo contenido.** «El eje que se rompe» a `Chord Palette - Core Major`, peso 1 (el iv pasa de 1/13 a 2/14), y la batería `Pop_BaladaSuspiro_8c` a `DrumPatternPalette-Pop44`, tempo máximo 120.
+  3. **MidiGenPlay, código pequeño y taller JS.** Respetar el final plagal en la última vuelta. **Hallazgo:** con intensidad 2 o 3, el arreglador parte el I final y mete V7 o ii–V, porque solo mira la cadencia entre el último acorde y el primero (`ProgressionLevelArranger.cs:297`, `:447-470`). Probado con el código real fuera de Unity (semillas 7, 8 y 11). Va antes de la carta. Además, preferir el iv6 del nivel 3 cuando después viene I.
+  4. **MidiGenPlay, código pequeño.** Pasar el acorde a la auditoría de la melodía por figuras.
+  5. **ALWTTT, solo contenido.** Paleta nueva «Pop Ballad» (El eje ×2; Suspiro, Sube y baja, La escalera y *Creep* ×1) y carta **«Suspiro»**: Sibi, Pop, acordes, recompensa, coste 0, +1★, «Cada loop: 2 de Vibe a un espectador al azar». Cobra el Cautivado que pone la Balada de Ziggy. A favor, Pulpito; en contra, Cool Dude. Encaja en ESTILOS-2, después de medir Cautivar en ESTILOS-0. El 2 está por medir.
+  6. **MidiGenPlay, código, sin prisa.** Modo de bajo «línea»: terceras en IV–iv. Aparte de BAJO-NIVELES-1, que evita la ♭6.
+  7. **Music Lab, escuchar.** Buscar un caso real de la línea 6–♭6–5 en el bajo.
+  - **Patrones de batería, bajo y melodía:** en el mismo archivo de las progresiones.
+  - **Límite:** el público puntúa género y papel, no acordes (`SSoT_Audience_and_Reactions.md:206-215`): es sonido, no mecánica (D-MODO-1). Alternativa ya en cola: «Resolver», donde esta cadencia encajaría.
 - **Te cuestiono:** el efecto se gasta si sale a menudo; mejor como remate. La sexta, el *backdoor* y el nivel 3 cubren buena parte: lo nuevo es el bajo, y es lo más caro.
 - **Conecta con:** JAZZ-1, reglas R4 y R6 ([`ARRANQUE_reglas_de_jazz.md`](../planning/active/ARRANQUE_reglas_de_jazz.md)); ALWTTT, `Prog_Maj_Creep_IVpiv` y `Prog_Balada_Misty`; Music Lab, *All of Me*, *Misty* y *Creep*.
-- **Fotogramas:** 16 en `_bandeja/capturas/2026-12-21-cadencia-heartbreak/`. Propuestos a generales: 8:06 y 9:56.
+- **Fotogramas:** 16 en `_bandeja/capturas/2026-12-21-cadencia-heartbreak/`. En generales, `Music theory/`: 8:06 (i 3556) y 9:56 (i 3557); el resto, fuera.
 - **Estado:** semilla. No cambia la cola (siguiente: SCAT-1).
 
 ## 2026-12-20 · El círculo de quintas entero y las notas guía (enlace)
