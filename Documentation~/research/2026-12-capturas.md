@@ -2,6 +2,23 @@
 
 Research, no autoridad. Entradas de `/capturar` cuyo destino principal es MidiGenPlay.
 
+## 2026-12-22 · Polígonos que giran en el círculo de quintas
+- **Tipo y origen:** video, AlgoMotion, «Rotating Polygons on the Circle of Fifths | Surprising Results!» (https://youtu.be/V0YH8M6C-VM, 9:47, 27-mar-2024; subtítulos automáticos leídos enteros). Wrapped: https://claude.ai/artifact/ULnufMkhJk3vLJMako6MUS (fuente `2026-12-22_vertice_que_suena_wrapped.html`).
+- **Qué es:** un polígono regular gira dentro del círculo de quintas y suena la nota que cruza cada vértice.
+- **En sencillo:** triángulo, aumentados (0:00) · cuadrado, disminuidos con séptima (1:17) · pentágono, cromática (2:10) · hexágono, tonos enteros (3:14) · heptágono, cromática al revés (4:06) · octógono y eneágono, como cuadrado y triángulo, al revés y más rápidos (5:04, 6:08) · decágono, dos cromáticas a tritono (7:13) · endecágono, el círculo en sentido contrario (8:09) · dodecágono, las doce a la vez (9:11).
+- **Contraste (estado a 2026-12-22):** ✅ los diez resultados, comprobados con un script. Notas a la vez = mcd(lados, 12); golpes por vuelta = mcm(lados, 12). ✅ Ritmos euclidianos: Toussaint, 2005 (https://cgm.cs.mcgill.ca/~godfried/publications/banff.pdf); la clave de bossa 3-3-4-3-3 es un giro de E(5,16).
+- **Hallazgo (código leído, sin jugar):** «Key Lift» de Sibi sube al grado 3 de la tonalidad actual. En mayor, tres jugadas vuelven a casa (triángulo); en menor, cuatro (cuadrado). `ALWTTT25/Assets/Scripts/UI/Song Composition/SongCompositionUI.cs:1787`.
+- **Consulta cruzada:** Music Lab tiene el disminuido de paso con tres casos (`recursos-armonicos.md:62`) y ninguna casilla para el aumentado; el video no suma caso. MidiGenPlay lee `aug`, `°7` y `ø7`, no tiene escalas simétricas ni gira patrones, y admite 3 contra 4 con tres subdivisiones. Ninguna de las 49 progresiones de ALWTTT usa un aumentado.
+- 💡 **Propuestas (sin decidir):**
+  1. El giro, junto a los espejos de Sibi y C2 (`ALWTTT25/Docs/reference/ideas/2026-12-22_espejos_sibi_y_c2.md`): figura visible que avanza con Key Lift y rutina giratoria de C2.
+  2. Cinco borradores para ALWTTT en `2026-12-22-poligonos/patrones.md`: Triángulo, Cuadrado, Vuelta de quintas, «el pentágono gira» y «tres contra cuatro». Validados por script, sin oír en Unity.
+  3. Ejercicio de guitarra «Triángulo y cuadrado» para Music Lab: cuerdas Re-Sol-Si-Mi. La+ 3-2-2-1, 7-6-6-5, 11-10-10-9 y Do♯dim7 2-3-2-3, 5-6-5-6, 8-9-8-9, 11-12-11-12, resolviendo en Rem 3-2-3-1, 7-7-6-5, 12-10-10-10; bucle Rem, La+, Rem, Do♯dim7. Digitación sin probar.
+  4. Idea para la web, después de la demo: la rueda como lab junto al metrónomo.
+- **Riesgos:** en nivel 3 el motor puede convertir el Vaug en V7 (`ProgressionLevelArranger.cs:252`); la melodía puede cantar Re natural contra el Re♯.
+- **Conecta con:** `Bookmarks_Findings_Emotion_Progressions_Rhythm_2026-10-27.md` §2 (euclidianos); la captura «Media vuelta» del mismo día.
+- **Fotogramas:** 11 en `_bandeja/capturas/2026-12-22-poligonos/`; propuestos para General · Music theory: 0:40, 3:30 y 9:28.
+- **Estado:** semilla. No cambia la cola; espera las respuestas del wrapped.
+
 ## 2026-12-22 · Música y banda de Möbius: frase y espejo
 
 - **Tipo y origen:** video de Levi McClain, «mobius music theory is pretty chill ngl» (17:02, 17-dic-2026, https://youtu.be/TarhJNHfjig). Capturado con `/capturar -full`. Transcripción automática en inglés, leída entera.

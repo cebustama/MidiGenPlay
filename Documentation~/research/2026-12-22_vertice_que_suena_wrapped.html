@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><title>El vértice que suena</title>
+<meta name="claude:search" content="Baraja de tarjetas en español sobre polígonos que giran en el círculo de quintas, a partir de un video de AlgoMotion: acordes aumentados y disminuidos, escala cromática y ritmos euclidianos. Tiene una rueda interactiva que suena con figuras de 3 a 12 lados, progresiones y baterías originales que se escuchan y se copian, y decisiones que se contestan en la página. Fondo verde agua con polígonos rojos.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Bricolage+Grotesque:wght@700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#bfe3d6,#071d1f);--paper:light-dark(#ffffff,#0f2a2c);--ink:light-dark(#0e2a2e,#e8f7f2);--soft:light-dark(#4b6669,#a3c2be);--rule:light-dark(#cbdcd8,#2c4b4c);--hi:#ffd65c;--o:#ff6a4d;--e:light-dark(#0a6b62,#6fdcc8);--box:light-dark(#e9f5f1,#173739);--on:light-dark(#0e2a2e,#cfeee4);--et:light-dark(#ffffff,#0f2a2c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Figtree",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1040px;margin:0 auto;padding:18px max(16px,env(safe-area-inset-right,0px)) 28px max(16px,env(safe-area-inset-left,0px))}
+.bar{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:14px;color:var(--on)}.src{flex:1 1 240px;font-size:15px}
+.nav{display:flex;align-items:center;gap:8px}.nav button{min-width:48px;min-height:44px;font:700 18px "Figtree",sans-serif;background:#0e2a2e;color:#ffd65c;border:0;border-radius:6px;cursor:pointer}
+.nav button:disabled{opacity:.35;cursor:default}button:focus-visible,a:focus-visible{outline:3px solid var(--e);outline-offset:2px}
+.count{min-width:62px;text-align:center;font-variant-numeric:tabular-nums}
+.deck{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:16px;align-items:flex-start}
+.card{flex:0 0 100%;scroll-snap-align:start;background:var(--paper);border-radius:4px;padding:clamp(20px,4vw,42px);display:flex;flex-direction:column;gap:16px}
+.eye{color:var(--soft);font-size:15px}
+h1,h2,h3{font-family:"Bricolage Grotesque",system-ui,sans-serif;font-weight:700;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(44px,8vw,52px)}h2{font-size:clamp(33px,5.5vw,46px)}h3{font-size:23px}
+mark{background:var(--hi);color:#0e2a2e;padding:0 .2em;border-radius:3px}
+p{margin:0;max-width:68ch}.lead{font-size:1.13em}
+.yours{background:var(--box);padding:16px 18px;border-radius:4px;display:grid;gap:10px}
+.tag{font-weight:700;font-size:14px;border-radius:3px;padding:1px 7px;margin-right:6px;white-space:nowrap}
+.ok{background:var(--e);color:var(--et)}.idea{background:var(--hi);color:#0e2a2e}.warn{border:1.5px solid currentColor}
+.note{font-size:14.5px;color:var(--soft)}code{font-size:.9em;overflow-wrap:anywhere}
+figure{margin:0}figure img{width:100%;display:block;border-radius:3px}figcaption{font-size:14.5px;color:var(--soft);margin-top:6px}
+.two{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:26px;align-items:center}.two>div{display:grid;gap:14px}
+@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+table{border-collapse:collapse;width:100%;font-size:15.5px}th,td{text-align:left;padding:9px 10px 9px 0;border-bottom:1px solid var(--rule);vertical-align:top}th{color:var(--soft)}
+.scroll{overflow-x:auto}.scroll table{min-width:560px}
+.dots{display:flex;justify-content:center;flex-wrap:wrap;margin-top:8px}.dots button{width:26px;height:30px;border:0;background:none;padding:11px 3px;cursor:pointer}
+.dots button::before{content:"";display:block;height:8px;border-radius:4px;background:light-dark(#6fa596,#2f5a58)}.dots button[aria-current=true]::before{background:light-dark(#0e2a2e,#ffd65c)}
+a{color:inherit}svg{width:100%;height:auto;display:block}
+.pl{display:grid;gap:12px;background:var(--box);padding:16px 18px;border-radius:4px}
+.pl h3{display:flex;justify-content:space-between;gap:4px 10px;flex-wrap:wrap;align-items:baseline}.pl h3 span{font:14.5px "Figtree",sans-serif;color:var(--soft)}
+.st{display:grid;gap:3px}.st>div,.rt>div{text-align:center;border-radius:4px;padding:7px 1px;font-size:13px;line-height:1.25}
+.st b{display:block;font-size:15px}.rt{display:flex;gap:3px}.rt>div{font-weight:700}
+.st .o,.rt .o{background:var(--o);color:#0e2a2e}.st .e,.rt .e{background:var(--e);color:var(--et)}.st .on,.rt .on{outline:3px solid var(--ink);outline-offset:-3px}
+.roll{height:132px;background:var(--paper);border-radius:4px}.roll .o,#mob .o{fill:var(--o)}.roll .e,#mob .e{fill:var(--e)}.mz{fill:var(--e);opacity:.1}.ph{fill:var(--ink)}
+#mob .o{stroke:var(--o);stroke-width:.6}#mob .e{stroke:var(--e);stroke-width:.6}.pg{stroke:#0e2a2e;stroke-width:1.2;opacity:.55}.nn{fill:#0e2a2e}
+#circ{max-width:380px;margin:auto}.ln{stroke:var(--rule);stroke-width:2.5}.ln.on{stroke:var(--ink);stroke-width:4}.ax{stroke:var(--o);stroke-width:5;stroke-linecap:round}
+.nt{cursor:pointer}.nt circle{fill:var(--box);stroke:var(--rule);stroke-width:1.5}.nt text{font:700 17px "Figtree",sans-serif;fill:var(--ink)}.nt.o circle{fill:var(--o)}.nt.o text{fill:#0e2a2e}.nt.e circle{fill:var(--e)}.nt.e text{fill:var(--et)}.nt:focus{outline:none}.nt:focus-visible circle{stroke:var(--ink);stroke-width:4}
+.bt{display:flex;gap:8px;flex-wrap:wrap}.bt button{min-height:44px;padding:0 16px;border-radius:6px;border:1.5px solid var(--e);background:none;color:inherit;font:600 15px "Figtree",sans-serif;cursor:pointer}.bt .p,.bt button[aria-pressed=true]{background:var(--e);color:var(--et)}
+pre{margin:0;overflow-x:auto;font-size:14px;line-height:1.5;padding:10px 12px;background:var(--paper);border-radius:4px}
+
+.cir{fill:none;stroke:var(--soft);stroke-width:2}.pol{fill:var(--o);fill-opacity:.16;stroke:var(--o);stroke-width:4;stroke-linejoin:round}
+#rueda{max-width:440px;margin:auto}#rueda .nt{cursor:default}#rueda .nt circle{fill:var(--ink);stroke:none}#rueda .nt.on circle{fill:var(--o);r:11px}#rueda .nt.on text{fill:var(--o)}
+#lados button{padding:0;width:44px}.giros{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:12px}.giros .pol{stroke-width:2.5}.giros figcaption{text-align:center}.pt{fill:var(--o)}.pz{fill:var(--soft)}
+.bars{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px}.cm{display:flex;gap:2px;padding:5px;border-radius:4px;background:var(--paper)}.cm i{flex:1;height:20px;border-radius:2px;background:var(--rule)}.cm i.q{border-bottom:3px solid var(--soft)}.cm i.x{background:var(--o)}.cm.on{outline:3px solid var(--ink)}
+@media(max-width:560px){.st{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
+.rs{margin-top:16px;border-top:1px solid color-mix(in srgb,currentColor 22%,transparent);padding-top:12px;display:grid;gap:8px}
+.rs p{margin:0}.rs-q{font-weight:600}.rs-a{font-size:.92em;opacity:.85}
+.rs-b{display:flex;flex-wrap:wrap;gap:8px}
+.rs-b button,.rs-final button{font-family:inherit;font-size:15px;font-weight:600;line-height:1.2;color:inherit;background:transparent;border:1px solid color-mix(in srgb,currentColor 45%,transparent);border-radius:6px;min-height:44px;padding:8px 14px;cursor:pointer}
+.rs-b button:hover,.rs-final button:hover{background:color-mix(in srgb,currentColor 10%,transparent)}
+.rs-b button[aria-pressed=true],.rs-final button.p{background:var(--rs-hi,var(--hi,#ffd23f));border-color:transparent;color:#141414}
+.rs :focus-visible,.rs-final :focus-visible{outline:3px solid var(--rs-hi,var(--hi,#ffd23f));outline-offset:2px}
+.rs label{font-size:.85em;opacity:.85}
+.rs textarea,.rs-final textarea{display:block;width:100%;box-sizing:border-box;margin-top:4px;min-height:44px;padding:9px 11px;font-family:inherit;font-size:16px;line-height:1.4;color:inherit;background:color-mix(in srgb,currentColor 6%,transparent);border:1px solid color-mix(in srgb,currentColor 30%,transparent);border-radius:6px;resize:vertical;field-sizing:content}
+.rs-final ul{list-style:none;margin:14px 0;padding:0;display:grid;gap:6px}.rs-final li{display:flex;gap:12px;justify-content:space-between;align-items:baseline;border-bottom:1px solid color-mix(in srgb,currentColor 18%,transparent);padding-bottom:6px}
+.rs-final li b{white-space:nowrap}.rs-final .rs-b{margin-top:14px}.rs-est{font-size:.9em;opacity:.8;min-height:1.4em}
+</style></head><body><div class="wrap"><div class="bar"><div class="src">AlgoMotion, «Rotating Polygons on the Circle of Fifths» · 9:47 · 27-mar-2024 · <a href="https://youtu.be/V0YH8M6C-VM">ver el video</a></div><div class="nav"><button id="prev" type="button" aria-label="Tarjeta anterior">←</button><span class="count" id="count"></span><button id="next" type="button" aria-label="Tarjeta siguiente">→</button></div></div>
+<div class="deck" id="deck" tabindex="0" aria-label="Tarjetas del resumen">
+<section class="card" id="c0"><div class="eye">Wrapped de una captura · 22-dic-2026</div><div class="two"><div><h1>El vértice que suena</h1><p class="lead">Un polígono gira dentro del círculo de quintas. Cada vez que un vértice cruza una nota, la nota suena.</p><p id="dice"></p><div class="bt" id="lados" role="group" aria-label="Número de lados"></div><div class="bt"><button type="button" class="p" id="girar">Girar</button><button type="button" id="sentido">Sentido: horario</button></div><p class="note">Una vuelta dura 12 segundos, sea cual sea la figura. Cambia de tarjeta con las flechas, los botones o deslizando.</p></div><svg id="rueda" viewBox="0 0 400 400" role="img" aria-label="Círculo de quintas con un polígono que gira"></svg></div></section>
+
+<section class="card"><div class="eye">Triángulo y cuadrado · 0:00–2:10</div><h2>Tres lados, tres notas a la vez</h2><div class="two"><div><p class="lead">12 se reparte exacto entre 3 y entre 4. Por eso todos los vértices llegan a su nota al mismo tiempo.</p><p><strong>El triángulo</strong> da acordes aumentados. Solo hay cuatro distintos.</p><p><strong>El cuadrado</strong> da disminuidos con séptima. Solo hay tres.</p><p>Al girar en sentido horario, los aumentados bajan por semitonos y los disminuidos suben.</p></div><figure><img src="img/0040.jpg" alt="Triángulo rojo sobre Re, Fa sostenido y Si bemol" loading="lazy"><figcaption>0:40 · Re, Sol♭ y Si♭ a la vez</figcaption></figure></div><div class="yours"><h3>En tus proyectos</h3><p><span class="tag ok">Ya lo tienes</span>El disminuido de paso está validado en Music Lab con tres canciones: <em>Georgia</em>, <em>Billie’s Bounce</em> y <em>Wave</em>. <span class="note"><code>recursos-armonicos.md:62</code></span></p><p><span class="tag warn">Hueco</span>El aumentado no tiene casilla en Music Lab, y ninguna de las 49 progresiones de ALWTTT lo usa.</p></div></section>
+
+<section class="card"><div class="eye">Pentágono y heptágono · 2:10–3:14 y 4:06–5:04</div><h2>Cinco lados tocan la cromática</h2><div class="two"><div><p class="lead">5 no divide a 12. Los vértices nunca coinciden: suena una nota cada vez, y salen las doce en fila.</p><p>¿Por qué en semitonos, si el círculo va por quintas? Porque la nota siguiente está siempre a cinco posiciones en un sentido, que son siete en el otro. Y siete quintas seguidas equivalen a un semitono.</p><p>El heptágono hace lo mismo al revés y 1,4 veces más rápido: 84 golpes por vuelta frente a 60.</p></div><figure><img src="img/0245.jpg" alt="Pentágono azul con un vértice en Do" loading="lazy"><figcaption>2:45 · solo un vértice toca una nota</figcaption></figure></div></section>
+
+<section class="card"><div class="eye">La regla entera · comprobada con un script</div><h2>Todo sale de dos cuentas</h2><p class="lead">Las notas a la vez son el máximo común divisor de los lados y 12. Los golpes por vuelta, el mínimo común múltiplo.</p><div class="scroll"><table><thead><tr><th>Lados</th><th>A la vez</th><th>Golpes</th><th>Qué suena</th></tr></thead><tbody>
+<tr><td>3</td><td>3</td><td>12</td><td>Aumentados</td></tr><tr><td>4</td><td>4</td><td>12</td><td>Disminuidos con séptima</td></tr><tr><td>5</td><td>1</td><td>60</td><td>Cromática</td></tr><tr><td>6</td><td>6</td><td>12</td><td>Dos escalas de tonos enteros, alternadas</td></tr><tr><td>7</td><td>1</td><td>84</td><td>Cromática, al revés que con 5</td></tr><tr><td>8</td><td>4</td><td>24</td><td>Los disminuidos, al revés y al doble</td></tr><tr><td>9</td><td>3</td><td>36</td><td>Los aumentados, al revés y al triple</td></tr><tr><td>10</td><td>2</td><td>60</td><td>Dos cromáticas a un tritono</td></tr><tr><td>11</td><td>1</td><td>132</td><td>El círculo, en sentido contrario al giro</td></tr><tr><td>12</td><td>12</td><td>12</td><td>Todo a la vez</td></tr></tbody></table></div><p>✅ Los diez resultados del video son correctos.</p></section>
+
+<section class="card"><div class="eye">Endecágono · 8:09–9:11</div><h2>Once lados dibujan el círculo</h2><div class="two"><div><p class="lead">Si la figura gira hacia la derecha, las notas van hacia la izquierda: el círculo de cuartas.</p><p>Si lo dibujaras sobre un círculo cromático, los papeles se cambiarían: once lados tocarían la cromática, y cinco, las quintas. Los dos círculos son el mismo, <a href="https://en.wikipedia.org/wiki/Multiplication_(music)">contado de siete en siete</a>.</p></div><figure><img src="img/0840.jpg" alt="Endecágono con un solo vértice sobre Sol bemol" loading="lazy"><figcaption>8:40</figcaption></figure></div><div class="yours"><h3>En tus proyectos</h3><p><span class="tag ok">Ya apuntado</span>Desde el 20 de diciembre consta en tus notas que ninguna progresión recorre el círculo entero. Aquí va una propuesta. <span class="note"><code>ALWTTT25/Docs/reference/ideas/2026-12-capturas.md</code></span></p></div></section>
+
+<section class="card"><div class="eye">Hallazgo · leído en el código</div><h2>Sibi ya gira el triángulo</h2><p class="lead">«Key Lift» sube la canción al tercer grado de la tonalidad actual, y parte siempre de la última.</p><p><strong>En mayor</strong> son cuatro semitonos: Do, Mi, La♭ y otra vez Do. Tres jugadas y vuelves a casa: <mark>un triángulo</mark>.</p><p><strong>En menor</strong> son tres semitonos: cuatro jugadas. <mark>Un cuadrado</mark>.</p><div class="yours"><h3>Qué abre esto</h3><p><span class="tag idea">Propuesta</span>Que se vea: un círculo de doce luces detrás de Sibi, y la figura que avanza un vértice con cada Key Lift. Cerrarla podría tener premio.</p><p><span class="tag warn">Sin jugar</span>Sale de leer el código. Lo primero es jugar la carta tres veces en mayor y ver si vuelve a la tónica. <span class="note"><code>SongCompositionUI.cs:1787</code></span></p><p>Es la pareja de los espejos que planificamos hoy. <strong>Reflejar y girar</strong> son los dos movimientos que dejan igual a un polígono regular: juntos son la «magia matemática» de Sibi.</p></div></section>
+
+<section class="card"><div class="eye">Del círculo de notas al de pasos</div><h2>El mismo dibujo hace ritmos</h2><p class="lead">Cambia las doce notas por los dieciséis pasos de un compás. Cinco golpes repartidos lo mejor posible forman un pentágono casi regular.</p><div class="giros" id="giros"></div><p>Al girarlo, el hueco largo cambia de sitio. Una de las cinco posiciones, 3-3-4-3-3, es la clave de la bossa nova.</p><p>✅ Lo estudió Godfried Toussaint en <a href="https://cgm.cs.mcgill.ca/~godfried/publications/banff.pdf">«The Euclidean Algorithm Generates Traditional Musical Rhythms»</a> (2005): el algoritmo de Euclides genera ritmos tradicionales de muchas partes del mundo, sobre todo de África subsahariana.</p><div class="yours"><h3>En tus proyectos</h3><p><span class="tag ok">Ya apuntado</span>Los ritmos euclidianos están en tus notas de MidiGenPlay desde octubre, sin programar. <span class="note"><code>Bookmarks_Findings_…_2026-10-27.md</code>, §2</span></p><p><span class="tag idea">Propuesta</span>Encaja con C2: su rutina reversa refleja el patrón; esta lo gira.</p></div></section>
+
+<section class="card"><div class="eye">Propuestas · patrones nuevos</div><h2>Tres progresiones</h2><p class="lead">Los acordes son del agente. Aquí suenan con un sonido simple; en Unity no se han oído.</p><div class="pl" data-s="tri"></div><div class="pl" data-s="cua"></div><div class="pl" data-s="vue"></div><p class="note">En rojo, los acordes con tensión de polígono: aumentados y disminuidos. Con la banda en nivel 3, el motor puede cambiar el Sol+ por Sol7 y perder la gracia del triángulo.</p></section>
+
+<section class="card"><div class="eye">Propuestas · patrones nuevos</div><h2>Dos baterías</h2><p class="lead">El dibujo muestra solo el aro: es lo que se mueve.</p><div class="pl" data-s="pen"></div><div class="pl" data-s="tc"></div></section>
+
+<section class="card"><div class="eye">Propuestas · dónde irían</div><h2>Qué haría con esto</h2><div class="scroll"><table><thead><tr><th>Proyecto</th><th>Qué se haría</th><th>Hoy</th><th>Esfuerzo</th></tr></thead><tbody>
+<tr><td><strong>ALWTTT</strong></td><td>El giro de Sibi y C2, en el plan de los espejos. <mark>Empezaría por esta</mark></td><td>Key Lift ya gira, pero no se ve</td><td>Una nota; luego, efecto visual</td></tr>
+<tr><td><strong>ALWTTT</strong></td><td>«Triángulo» a <code>Core Major</code></td><td>Ningún aumentado en el juego</td><td>Solo contenido</td></tr>
+<tr><td><strong>ALWTTT</strong></td><td>«Cuadrado» a <code>Jazz Ballad</code></td><td>El nivel 3 ya añade disminuidos de paso: se parecerán</td><td>Solo contenido</td></tr>
+<tr><td><strong>ALWTTT</strong></td><td>«Vuelta de quintas» a <code>Jazz</code></td><td>Hueco anotado el 20-dic</td><td>Solo contenido</td></tr>
+<tr><td><strong>ALWTTT</strong></td><td>Las baterías a <code>Pop44</code> y <code>Jazz44</code></td><td>Sin polirritmia; hay una carta apuntada en <code>COMPASES.md</code></td><td>Solo contenido</td></tr>
+<tr><td><strong>Music Lab</strong></td><td>Ejercicio de guitarra de 15 minutos</td><td>Aumentado, sin casilla</td><td>Una nota</td></tr>
+<tr><td><strong>Web</strong></td><td>Esta rueda, como lab junto al metrónomo</td><td>Solo idea; después de la demo</td><td>Medio</td></tr></tbody></table></div><p><strong>No metería</strong> progresiones hechas solo de aumentados o disminuidos (no tienen casa), la escala de tonos enteros (pide una escala nueva en el motor) ni un generador euclidiano: estos ritmos ya se escriben a mano.</p></section>
+
+<section class="card" id="plan"><div class="eye">El plan</div><h2>Tres decisiones</h2><p class="lead">Contesta aquí mismo. «Aceptar» es la orden de hacerlo.</p><div class="pl" id="p-giro"><h3>Girar, junto a los espejos</h3><p>La figura de Sibi que avanza con Key Lift y la rutina giratoria de C2, en el mismo plan sin fecha.</p></div><div class="pl" id="p-borr"><h3>Los cinco patrones, como borradores</h3><p>Tres progresiones y dos baterías, para oírlas en el Banco de cartas. Nada entra al juego hasta que los apruebes en Unity.</p></div><div class="pl" id="p-lab"><h3>«Triángulo y cuadrado», en Music Lab</h3><p>Cuatro cuerdas y dos formas que suben por el mástil: La+ cada 4 trastes y Do♯dim7 cada 3, siempre resolviendo en Re menor. La digitación está calculada, no probada.</p></div></section>
+
+<section class="card"><div class="eye">Galería · los 11 fotogramas</div><h2>Lo que se ve</h2><p>Son casi iguales entre sí. Propongo guardar tres.</p><div class="gal" id="gal"></div></section>
+
+<section class="card"><div class="eye">Comprobación · MidiGenPlay</div><h2>Cómo está hoy</h2><div class="scroll"><table><thead><tr><th>Pregunta</th><th>Hoy</th><th>Siguiente paso posible</th></tr></thead><tbody>
+<tr><td>¿Lee aumentados y disminuidos?</td><td>Sí: <code>aug</code>, <code>°7</code>, <code>ø7</code>. No tiene la séptima aumentada</td><td>Nada</td></tr>
+<tr><td>¿Tiene escalas simétricas?</td><td>No, solo los siete modos</td><td>Nada por ahora</td></tr>
+<tr><td>¿Gira un patrón de batería?</td><td>No. El giro va escrito compás a compás</td><td>Una función pura, con el reflejo de los espejos</td></tr>
+<tr><td>¿Cabe un 3 contra 4?</td><td>Sí, con tres subdivisiones por pulso</td><td>Oír la batería propuesta</td></tr>
+<tr><td>¿Sabe Ziggy cantar sobre Sol+?</td><td>Sin probar: podría cantar Re contra el Re♯</td><td>Es lo primero que hay que oír</td></tr></tbody></table></div><p class="note">Sale de leer el código, no de ejecutarlo.</p></section>
+
+<section class="card"><div class="eye">Te cuestiono</div><h2>¿Sorprendente o inevitable?</h2><div class="two"><div><p class="lead">Es aritmética con sonido. Con doce puntos iguales, no podía salir otra cosa.</p><p>Lo que sale es simétrico, y lo simétrico no tiene casa: ninguna nota pesa más que otra. Sirve como tensión o como adorno, no como canción.</p><p>El propio autor lo dice hacia 2:38: datos «inútiles pero interesantes».</p><p>Lo valioso para ti es <strong>la imagen</strong>: una regla que se ve y se oye a la vez. Por eso pondría primero el efecto visual de Sibi, no los acordes.</p><p><strong>Foco:</strong> Carrera y ALWTTT. Nada de esto va antes de INSPIRACION-NOVEDAD-1.</p></div><figure><img src="img/0928.jpg" alt="Dodecágono con las doce notas encendidas" loading="lazy"><figcaption>9:28 · las doce a la vez</figcaption></figure></div><div class="yours"><h3>Para profundizar</h3><p>Godfried Toussaint, <em>The Geometry of Musical Rhythm</em>: los ritmos del mundo como polígonos.</p><p>Demaine y otros, <a href="https://users.monash.edu/~davidwo/papers/Demaine-etal-Rhythm-CGTA.pdf">«The Distance Geometry of Music»</a>: por qué esos repartos son los más parejos posibles.</p><p>Olivier Messiaen y sus modos de transposición limitada: las escalas que, como estas figuras, se repiten antes de dar la vuelta. <span class="note">Citado de memoria.</span></p></div></section>
+</div><div class="dots" id="dots"></div></div>
+<script>const P={"tri": "**Setup (Roman mode):**\n\n- Time signature: FourFour\n- Measures (total): 8\n- Default duration (measures): 1\n- Reference tonality: Ionian\n- Allowed tonalities: Ionian\n- Quality render policy: AsAuthored\n\n**Progression (paste into the Roman string field):**\n\n```\nImaj (1) – vim (1) – iim (1) – Vaug (1) – Imaj (1) – IVmaj (1) – iim (0.5) – Vaug (0.5) – Imaj (1)\n```", "cua": "**Setup (Roman mode):**\n\n- Time signature: FourFour\n- Measures (total): 8\n- Default duration (measures): 1\n- Reference tonality: Ionian\n- Allowed tonalities: Ionian\n- Quality render policy: AsAuthored\n\n**Progression (paste into the Roman string field):**\n\n```\nImaj7 (1) – ♯i°7 (1) – iim7 (1) – ♯ii°7 (1) – iiim7 (1) – VI7 (1) – iim7 (0.5) – V7 (0.5) – Imaj7 (1)\n```", "vue": "**Setup (Roman mode):**\n\n- Time signature: FourFour\n- Measures (total): 8\n- Default duration (measures): 1\n- Reference tonality: Aeolian\n- Allowed tonalities: Aeolian\n- Quality render policy: AsAuthored\n\n**Progression (paste into the Roman string field):**\n\n```\nim7 (1) – ivm7 (1) – VII7 (1) – IIImaj7 (1) – VImaj7 (1) – iiø7 (1) – V7 (1) – im7 (1)\n```", "pen": "### Pop_PentagonoGira_8c\n\n**Setup (configure in Grid mode):**\n\n- Time signature: FourFour\n- Measures: 8\n- Subdivisions: 4\n- Lanes (in this order):\n  1. BassDrum1 (GM 36) — default velocity 92\n  2. AcousticSnare (GM 38) — default velocity 84\n  3. SideStick (GM 37) — default velocity 88\n  4. ClosedHiHat (GM 42) — default velocity 58\n\n```\nx...x...x...x...|x...x...x...x...|x...x...x...x...|x...x...x...x...|x...x...x...x...|x...x...x...x...|x...x...x...x...|x...x...x...x...\n....x.......x...|....x.......x...|....x.......x...|....x.......x...|....x.......x...|....x.......x...|....x.......x...|....x.......x...\nx..x..x..x..x...|x..x..x..x...x..|x..x..x...x..x..|x..x..x...x..x..|x..x...x..x..x..|x...x..x..x..x..|x..x..x...x..x..|x..x..x...x..x..\nx.o.x.o.x.o.x.o.|x.o.x.o.x.o.x.o.|x.o.x.o.x.o.x.o.|x.o.x.o.x.o.x.o.|x.o.x.o.x.o.x.o.|x.o.x.o.x.o.x.o.|x.o.x.o.x.o.x.o.|x.o.x.o.x.o.x.o.\n```", "tc": "### Jazz_TresContraCuatro_4c\n\n**Setup (configure in Grid mode):**\n\n- Time signature: FourFour\n- Measures: 4\n- Subdivisions: 3\n- Lanes (in this order):\n  1. BassDrum1 (GM 36) — default velocity 55\n  2. RideCymbal1 (GM 51) — default velocity 80\n  3. PedalHiHat (GM 44) — default velocity 70\n  4. SideStick (GM 37) — default velocity 90\n\n```\nx..x..x..x..|x..x..x..x..|x..x..x..x..|x..x..x..x..\nx..x.xx..x.x|x..x.xx..x.x|x..x.xx..x.x|x..x.xx..x.x\n...x.....x..|...x.....x..|...x.....x..|...x.....x..\n............|............|x...x...x...|x...x...x...\n```"},G=[["0008", "0:08", "El vértice, entre dos notas", "Fuera"], ["0040", "0:40", "Triángulo: aumentado", "General · Music theory (propuesto)"], ["0140", "1:40", "Cuadrado: disminuido", "Fuera"], ["0245", "2:45", "Pentágono en Do", "Fuera"], ["0330", "3:30", "Hexágono: tonos enteros", "General · Music theory (propuesto)"], ["0435", "4:35", "Heptágono", "Fuera"], ["0530", "5:30", "Octógono: disminuido", "Fuera"], ["0635", "6:35", "Eneágono: aumentado", "Fuera"], ["0735", "7:35", "Decágono: tritono", "Fuera"], ["0840", "8:40", "Endecágono: cuartas", "Fuera"], ["0928", "9:28", "Dodecágono: las doce notas", "General · Music theory (propuesto)"]];
+const N=['Do','Sol','Re','La','Mi','Si','Fa♯','Re♭','La♭','Mi♭','Si♭','Fa'],h=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+let ac=null,stop=null;
+const start=()=>{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();return ac.currentTime+.08};
+const hz=m=>440*2**((m-69)/12);
+const tone=(m,t,d,v,ty)=>{const o=ac.createOscillator(),g=ac.createGain();o.type=ty||'triangle';o.frequency.value=hz(m);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.012);g.gain.exponentialRampToValueAtTime(v*.3,t+d*.75);g.gain.linearRampToValueAtTime(0,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d+.03);return o};
+let nb=null;
+const hit=(k,t,v)=>{const g=ac.createGain();g.connect(ac.destination);if(k==='k'){const o=ac.createOscillator();o.frequency.setValueAtTime(140,t);o.frequency.exponentialRampToValueAtTime(48,t+.11);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+.2);o.connect(g);o.start(t);o.stop(t+.22);return o}
+ if(!nb){nb=ac.createBuffer(1,ac.sampleRate*.3,ac.sampleRate);const d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
+ const s=ac.createBufferSource(),f=ac.createBiquadFilter(),L={h:.04,r:.14,a:.05,s:.16}[k];s.buffer=nb;f.type=k==='h'||k==='r'?'highpass':'bandpass';f.frequency.value={h:7500,r:6000,a:1900,s:1500}[k];f.Q.value=k==='a'?5:.7;g.gain.setValueAtTime(k==='a'?v*2.4:v,t);g.gain.exponentialRampToValueAtTime(.001,t+L);s.connect(f).connect(g);s.start(t);s.stop(t+L+.02);return s};
+const Q={'':[0,4,7],m:[0,3,7],'+':[0,4,8],maj7:[0,4,7,11],m7:[0,3,7,10],7:[0,4,7,10],'°7':[0,3,6,9],'ø7':[0,3,6,10]};
+const PC={Do:0,'Do♯':1,Re:2,'Re♯':3,Mi:4,Fa:5,Sol:7,La:9,Si:11};
+const F=s=>s.split(' ').map(x=>{const [n,q,r,b]=x.split('/');return {n:n+q,r,b:+(b||4),pc:PC[n],p:Q[q].map(i=>(PC[n]+i)%12)}});
+const DR=k=>P[k].split('```')[1].trim().split('\n').map(l=>l.replace(/\|/g,''));
+const S={
+ tri:{t:'Triángulo: la tensión sube',sub:'8 compases · Pop',bpm:108,pay:'tri',c:F('Do//I La/m/vi Re/m/ii Sol/+/V+ Do//I Fa//IV Re/m/ii/2 Sol/+/V+/2 Do//I'),nt:'Un solo acorde aumentado, en el sitio del V. Su Re♯ sube medio tono a Mi y cae en casa.'},
+ cua:{t:'Cuadrado: escalera al iii',sub:'8 compases · Balada de jazz',bpm:84,pay:'cua',c:F('Do/maj7/I Do♯/°7/♯i° Re/m7/ii Re♯/°7/♯ii° Mi/m7/iii La/7/VI7 Re/m7/ii/2 Sol/7/V7/2 Do/maj7/I'),nt:'Dos disminuidos de paso: el bajo sube Do, Do♯, Re, Re♯, Mi.'},
+ vue:{t:'La vuelta de quintas',sub:'8 compases · Jazz, en La menor',bpm:120,pay:'vue',c:F('La/m7/i Re/m7/iv Sol/7/VII7 Do/maj7/III Fa/maj7/VI Si/ø7/ii Mi/7/V7 La/m7/i'),nt:'El endecágono, ordenado: cada acorde cae una quinta. Entre Fa y Si hay un tritono, y así cierra en siete pasos y no en doce.'},
+ pen:{t:'Batería: el pentágono gira',sub:'8 compases · Pop',bpm:104,pay:'pen',d:DR('pen'),kit:'ksah',step:4,nt:'Bombo a negras y caja en 2 y 4. El aro da cinco golpes por compás, y su hueco largo se va corriendo. En los compases 3, 4, 7 y 8 cae en la clave de bossa.'},
+ tc:{t:'Batería: tres contra cuatro',sub:'4 compases · Swing',bpm:132,pay:'tc',d:DR('tc'),kit:'krha',step:3,nt:'Dos compases de swing. En el tercero entra el aro: un triángulo sobre el cuadrado del bombo.'}};
+const voice=cs=>{let pv=[60,64,67,71];return cs.map(c=>{let best,bd=1e9;const n=c.p.length;for(let r=0;r<n;r++)for(const o of [48,60]){const v=c.p.map((_,i)=>c.p[(r+i)%n]);for(let i=1;i<n;i++)while(v[i]<v[i-1])v[i]+=12;const w=v.map(x=>x+o),d=w.reduce((a,x)=>a+Math.min(...pv.map(y=>Math.abs(x-y))),0)+Math.abs(w[0]-58)*.35;if(d<bd){bd=d;best=w}}pv=best;return best})};
+const playing=(b,end,os,tm,extra)=>{b.textContent='Parar';stop=()=>{os.forEach(o=>{try{o.stop()}catch(e){}});tm.forEach(clearTimeout);if(extra)extra();b.textContent='Escuchar';stop=null};tm.push(setTimeout(()=>stop&&stop(),end*1000+200))};
+for(const el of document.querySelectorAll('[data-s]')){const p=S[el.dataset.s];let H='<h3>'+h(p.t)+'<span>'+h(p.sub)+'</span></h3>';
+ if(p.c)H+='<div class="st" style="grid-template-columns:'+p.c.map(c=>c.b===2?'minmax(0,1fr)':'minmax(0,1.5fr)').join(' ')+'">'+p.c.map(c=>'<div class="'+(/[+°ø]/.test(c.n)?'o':'e')+'"><b>'+h(c.n)+'</b>'+h(c.r)+'</div>').join('')+'</div>';
+ if(p.d){const L=4*p.step,m=p.d[0].length/L,row=p.kit.indexOf('a');H+='<div class="bars">'+[...Array(m)].map((_,i)=>'<div class="cm">'+[...p.d[row].slice(i*L,i*L+L)].map((x,j)=>'<i class="'+(x!=='.'?'x':'')+(j%p.step?'':' q')+'"></i>').join('')+'</div>').join('')+'</div>'}
+ H+='<div class="bt"><button type="button" class="p">Escuchar</button><button type="button" class="c">Copiar para importar</button></div><div class="note">'+h(p.nt)+'</div>';el.innerHTML=H;
+ const cells=[...el.querySelectorAll('.st>div,.cm')],b=el.querySelector('.p');
+ b.onclick=()=>{const mine=b.textContent==='Parar';if(stop)stop();if(mine)return;const t0=start(),q=60/p.bpm,os=[],tm=[];let t=0;
+  const mark=(i,at)=>tm.push(setTimeout(()=>cells.forEach((x,j)=>x.classList.toggle('on',j===i)),(at+.08)*1000));
+  if(p.c){const v=voice(p.c);p.c.forEach((c,i)=>{for(let k=0;k<c.b;k+=2)v[i].forEach(m=>os.push(tone(m,t0+t+k*q,2*q,.055)));let r=36+c.pc;if(r<40)r+=12;os.push(tone(r,t0+t,c.b*q,.17));mark(i,t);t+=c.b*q})}
+  if(p.d){const s=q/p.step,L=4*p.step;p.d.forEach((l,j)=>[...l].forEach((x,i)=>{if(x!=='.')os.push(hit(p.kit[j],t0+i*s,(x==='o'?.6:1)*{k:.55,s:.22,a:.32,h:.08,r:.09}[p.kit[j]]))}));t=p.d[0].length*s;for(let i=0;i<p.d[0].length/L;i++)mark(i,i*L*s)}
+  playing(b,t,os,tm,()=>cells.forEach(x=>x.classList.remove('on')))};
+ const c=el.querySelector('.c');c.onclick=async()=>{try{await navigator.clipboard.writeText(P[p.pay]);c.textContent='Copiado'}catch(e){c.textContent='No se pudo copiar; está en patrones.md'}setTimeout(()=>c.textContent='Copiar para importar',2200)}}
+// rueda de la portada
+{const sv=document.getElementById('rueda'),out=document.getElementById('dice'),bt=document.getElementById('girar'),T=12;let n=5,dir=1,raf=0;
+ const xy=(u,r)=>{const a=u*Math.PI/6-Math.PI/2;return [200+r*Math.cos(a),200+r*Math.sin(a)]};
+ const RES={3:'Acordes aumentados, de tres en tres.',4:'Acordes disminuidos con séptima.',5:'La escala cromática, nota a nota.',6:'Las dos escalas de tonos enteros, alternadas.',7:'La cromática, al revés que el pentágono y algo más rápida.',8:'Los disminuidos del cuadrado: al revés y al doble de rápido.',9:'Los aumentados del triángulo: al revés y tres veces más rápido.',10:'Dos cromáticas a la vez, a distancia de tritono.',11:'El propio círculo, en sentido contrario al giro.',12:'Las doce notas a la vez. Según el autor, lo que peor suena.'};
+ const pts=ph=>[...Array(n)].map((_,k)=>xy(12*k/n+ph,150).map(v=>v.toFixed(1)).join()).join(' ');
+ sv.innerHTML='<circle cx="200" cy="200" r="150" class="cir"/><polygon class="pol"/>'+N.map((x,i)=>{const [a,b]=xy(i,150),[c,d]=xy(i,180);return '<g class="nt"><circle cx="'+a+'" cy="'+b+'" r="6"/><text x="'+c+'" y="'+(d+6)+'" text-anchor="middle">'+x+'</text></g>'}).join('');
+ const pol=sv.querySelector('polygon'),gs=[...sv.querySelectorAll('.nt')],say=()=>{const g=(a,b)=>b?g(b,a%b):a,k=g(n,12);out.innerHTML='<strong>'+n+' lados.</strong> '+RES[n]+' <span class="note">'+(k===1?'1 nota':k+' notas')+' por golpe, '+(n*12/k)+' golpes por vuelta.</span>'};
+ const rest=()=>{cancelAnimationFrame(raf);pol.setAttribute('points',pts(0));gs.forEach(g=>g.classList.remove('on'));bt.textContent='Girar'};
+ const sel=document.getElementById('lados');for(let i=3;i<13;i++){const b=document.createElement('button');b.type='button';b.textContent=i;b.setAttribute('aria-label',i+' lados');b.setAttribute('aria-pressed',i===n);b.onclick=()=>{if(stop)stop();n=i;[...sel.children].forEach(x=>x.setAttribute('aria-pressed',x===b));rest();say()};sel.append(b)}
+ const sen=document.getElementById('sentido');sen.onclick=()=>{if(stop)stop();dir=-dir;sen.textContent=dir>0?'Sentido: horario':'Sentido: antihorario';rest()};
+ bt.onclick=()=>{const mine=bt.textContent==='Parar';if(stop)stop();if(mine)return;const t0=start(),os=[],tm=[],mod=x=>((x%12)+12)%12;
+  for(let k=0;k<n;k++)for(let m=0;m<12;m++){let u=mod((m-12*k/n)*dir);if(u>11.9999)u=0;const at=u/12*T;os.push(tone(60+m*7%12,t0+at,.42,n===12?.03:n===6?.06:.1));tm.push(setTimeout(()=>{gs[m].classList.add('on');tm.push(setTimeout(()=>gs[m].classList.remove('on'),240))},(at+.08)*1000))}
+  const go=()=>{pol.setAttribute('points',pts(dir*Math.max(0,ac.currentTime-t0)/T*12));raf=requestAnimationFrame(go)};go();playing(bt,T,os,tm,rest)};
+ rest();say()}
+// pentágono de 16 pasos
+{const R=[[0,'3-3-3-3-4'],[13,'3-3-3-4-3'],[10,'3-3-4-3-3 · bossa'],[7,'3-4-3-3-3'],[4,'4-3-3-3-3']],xy=(u,r)=>{const a=u*Math.PI/8-Math.PI/2;return [60+r*Math.cos(a),60+r*Math.sin(a)]};
+ document.getElementById('giros').innerHTML=R.map(([r,t])=>{const e=[0,3,6,9,12].map(x=>(x+r)%16).sort((a,b)=>a-b);return '<figure><svg viewBox="0 0 120 120" role="img" aria-label="Golpes en los pasos '+e.map(x=>x+1).join(', ')+'"><circle cx="60" cy="60" r="48" class="cir"/>'+[...Array(16)].map((_,i)=>{const [x,y]=xy(i,48);return '<circle cx="'+x+'" cy="'+y+'" r="'+(e.includes(i)?6:2.5)+'" class="'+(e.includes(i)?'pt':'pz')+'"/>'}).join('')+'<polygon class="pol" points="'+e.map(x=>xy(x,48).join()).join(' ')+'"/></svg><figcaption>'+t+'</figcaption></figure>'}).join('')}
+document.getElementById('gal').innerHTML=G.map(([f,m,t,d])=>'<figure><img src="g/'+f+'.jpg" alt="'+h(t)+'" loading="lazy"><figcaption>'+m+' · '+h(t)+'<br><strong>'+h(d)+'</strong></figcaption></figure>').join('');
+</script>
+<script>window.RS={"pagina": "POLIGONOS", "items": [{"sel": "[data-s=\"tri\"]", "tipo": "oido", "id": "oido-triangulo", "titulo": "Triángulo: la tensión sube", "pregunta": "¿Cómo te suena?"}, {"sel": "[data-s=\"cua\"]", "tipo": "oido", "id": "oido-cuadrado", "titulo": "Cuadrado: escalera al iii", "pregunta": "¿Cómo te suena?"}, {"sel": "[data-s=\"vue\"]", "tipo": "oido", "id": "oido-quintas", "titulo": "La vuelta de quintas", "pregunta": "¿Cómo te suena?"}, {"sel": "[data-s=\"pen\"]", "tipo": "oido", "id": "oido-pentagono", "titulo": "Batería: el pentágono gira", "pregunta": "¿Cómo te suena?"}, {"sel": "[data-s=\"tc\"]", "tipo": "oido", "id": "oido-tres-cuatro", "titulo": "Batería: tres contra cuatro", "pregunta": "¿Cómo te suena?"}, {"sel": "#p-giro", "tipo": "decide", "id": "giro-sibi-c2", "titulo": "Girar, junto a los espejos", "pregunta": "¿Te parece bien hacerlo así?", "accion": "amplío el plan de espejos de Sibi y C2 en ALWTTT con el giro, el efecto visual y la prueba de Key Lift, que añado también a «Pendientes por probar». Commit local, sin fecha."}, {"sel": "#p-borr", "tipo": "decide", "id": "borradores-poligonos", "titulo": "Cinco borradores en ALWTTT", "pregunta": "¿Te parece bien hacerlo así?", "accion": "añado los cinco patrones y sus pruebas A/B a la carpeta de borradores de ALWTTT, con commit local, y pongo al día la ficha de «Pendientes por probar». Los que marques «No me gusta» se quedan fuera."}, {"sel": "#p-lab", "tipo": "decide", "id": "ejercicio-triangulo", "titulo": "Ejercicio «Triángulo y cuadrado» en Music Lab", "pregunta": "¿Te parece bien hacerlo así?", "accion": "guardo en Music Lab una nota con el ejercicio de 15 minutos, sin sumar caso a ningún recurso."}]}</script>
+<script>/* Respuestas en el wrapped (Claudio, 2026-12-22). Va incrustado al final de la página, después de su script.
+   Antes: window.RS = {pagina:'ID-DE-LA-CAPTURA', items:[{sel, tipo:'oido'|'decide', id, titulo, pregunta?, accion?}]}
+   - oido:   Me gusta / No se nota / No me gusta + comentario. Se pone dentro del elemento «sel».
+   - decide: Aceptar / Pendiente de evaluar / No + comentario. «accion» dice qué se hará exactamente si acepta.
+   Añade solo un campo «Notas» a cada .card y la tarjeta final «Tus respuestas». Guarda en localStorage y, si la página
+   declara db, en respuestas/<id>: Claude lo lee con db_list. */
+(() => {
+  const {pagina, items} = window.RS, KEY = 'rs:' + pagina, V = {}, vistas = {}, deck = document.querySelector('.deck') || document.body;
+  const OP = {oido: [['bien', '✓ Me gusta'], ['igual', '~ No se nota'], ['mal', '✗ No me gusta']],
+              decide: [['aceptar', 'Aceptar'], ['pendiente', 'Pendiente de evaluar'], ['no', 'No']]};
+  const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
+  const slug = s => s.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 50);
+  try { Object.assign(V, JSON.parse(localStorage.getItem(KEY)) || {}); } catch (e) {}
+  let db = null, listo = false, cola = Promise.resolve(), fallo = false; const timers = {};
+  const estado = el('p', 'rs-est'); estado.setAttribute('role', 'status');
+  const decir = () => estado.textContent = fallo ? 'No se pudo guardar en línea. Usa «Copiar todo».'
+    : db && listo ? 'Guardado. Basta con decir «listo» en el chat: Claude lo lee desde aquí.' : 'Guardado en este navegador. Copia el bloque y pégalo en el chat.';
+  const enviar = id => { if (!db || !listo) return; clearTimeout(timers[id]); timers[id] = setTimeout(() => {
+    const d = {...V[id]}; cola = cola.then(() => db.doc('respuestas/' + id).set(d)).then(() => { fallo = false; }, () => { fallo = true; }).then(decir); }, 700); };
+  const poner = (id, cambio) => { V[id] = {...(V[id] || {}), ...cambio, titulo: vistas[id].titulo, tipo: vistas[id].tipo, ts: Date.now()};
+    try { localStorage.setItem(KEY, JSON.stringify(V)); } catch (e) {} pintar(id); enviar(id); };
+  function pintar(id) { const w = vistas[id], v = V[id] || {}; if (!w) return;
+    (w.botones || []).forEach(([k, b]) => b.setAttribute('aria-pressed', v.valor === k));
+    if (document.activeElement !== w.nota) w.nota.value = v.nota || ''; resumen(); }
+  function campo(caja, id, etiqueta) { const l = el('label', '', etiqueta), t = el('textarea'); t.rows = 1; l.append(t);
+    t.addEventListener('input', () => poner(id, {nota: t.value})); t.addEventListener('keydown', e => e.stopPropagation()); caja.append(l); return t; }
+  for (const it of items) { const host = document.querySelector(it.sel); if (!host) { console.error('RS sin sitio: ' + it.sel); continue; }
+    const caja = el('div', 'rs'), w = vistas[it.id] = {tipo: it.tipo, titulo: it.titulo};
+    caja.append(el('p', 'rs-q', it.pregunta || (it.tipo === 'oido' ? '¿Cómo te suena?' : '¿Te parece bien hacerlo así?')));
+    if (it.accion) caja.append(el('p', 'rs-a', 'Si aceptas: ' + it.accion));
+    const fila = el('div', 'rs-b'); fila.setAttribute('role', 'group'); fila.setAttribute('aria-label', it.titulo);
+    w.botones = OP[it.tipo].map(([k, t]) => { const b = el('button', '', t); b.type = 'button';
+      b.onclick = () => poner(it.id, {valor: (V[it.id] || {}).valor === k ? '' : k}); fila.append(b); return [k, b]; });
+    caja.append(fila); w.nota = campo(caja, it.id, 'Comentario'); host.append(caja); }
+  for (const c of deck.querySelectorAll('.card')) { const h = c.querySelector('h1,h2'), titulo = h ? h.textContent.trim() : 'Tarjeta', id = 'nota-' + slug(titulo);
+    if (vistas[id]) continue; const caja = el('div', 'rs'); vistas[id] = {tipo: 'nota', titulo}; vistas[id].nota = campo(caja, id, 'Notas'); c.append(caja); }
+  // Tarjeta final
+  const fin = el('section', 'card rs-final'), lista = el('ul'), fila = el('div', 'rs-b'), dec = items.filter(i => i.tipo === 'decide');
+  fin.append(el('div', 'eye', 'Tus respuestas'), el('h2', '', dec.length ? '¿Te parece bien hacerlo así?' : 'Tus respuestas'));
+  fin.append(el('p', 'lead', dec.length ? 'Este es el plan. Lo que aceptes se hace tal como dice su tarjeta; lo pendiente se guarda sin tocar nada.' : 'Lo que has marcado y comentado.'), lista, fila, estado);
+  const todo = () => { const L = [pagina + ' · respuestas'], nom = {}; for (const t in OP) OP[t].forEach(([k, x]) => nom[k] = x.replace(/^[✓~✗] /, '').toUpperCase());
+    for (const [t, tit] of [['decide', 'DECISIONES'], ['oido', 'ESCUCHA'], ['nota', 'NOTAS']]) { const R = Object.keys(vistas).filter(i => vistas[i].tipo === t && (t !== 'nota' || (V[i] || {}).nota));
+      if (R.length) L.push('', tit); for (const i of R) { const v = V[i] || {}; L.push('- [' + i + '] ' + vistas[i].titulo + (t === 'nota' ? '' : ': ' + (nom[v.valor] || 'sin responder')) + (v.nota ? ' — ' + v.nota.trim() : '')); } }
+    return L.join('\n'); };
+  if (dec.length) { const s = el('button', '', 'Sí a todo lo que falta'); s.type = 'button'; s.onclick = () => dec.forEach(i => { if (vistas[i.id] && !(V[i.id] || {}).valor) poner(i.id, {valor: 'aceptar'}); }); fila.append(s); }
+  const cp = el('button', 'p', 'Copiar todo'); cp.type = 'button'; fila.append(cp);
+  cp.onclick = async () => { try { await navigator.clipboard.writeText(todo()); cp.textContent = 'Copiado'; } catch (e) { let t = fin.querySelector('.rs-man'); if (!t) { t = el('textarea', 'rs-man'); t.setAttribute('aria-label', 'Tus respuestas, para copiar'); t.addEventListener('keydown', e => e.stopPropagation()); fin.append(t); } t.value = todo(); t.focus(); t.select(); cp.textContent = 'Copia el texto de abajo'; } setTimeout(() => cp.textContent = 'Copiar todo', 2500); };
+  function resumen() { lista.replaceChildren(); for (const i of items) { if (!vistas[i.id]) continue; const v = V[i.id] || {}, li = el('li'), o = OP[i.tipo].find(x => x[0] === v.valor); li.append(el('span', '', i.titulo), el('b', '', o ? o[1] : '—')); lista.append(li); }
+    const n = Object.keys(vistas).filter(i => vistas[i].tipo === 'nota' && (V[i] || {}).nota).length; if (n) { const li = el('li'); li.append(el('span', '', 'Notas en tarjetas'), el('b', '', String(n))); lista.append(li); } }
+  deck.append(fin);
+  // La baraja mide lo que la tarjeta que se ve, no lo que la más alta; al cambiar de tarjeta, se vuelve arriba.
+  if (deck.id === 'deck') { let visible = null; const ajustar = () => { const m = deck.getBoundingClientRect(), x = m.left + m.width / 2;
+      const c = [...deck.children].find(k => { const r = k.getBoundingClientRect(); return r.left <= x && r.right >= x; }); if (!c) return;
+      deck.style.alignItems = 'flex-start'; deck.style.height = c.offsetHeight + (deck.offsetHeight - deck.clientHeight) + 'px'; deck.style.overflowY = 'hidden';
+      if (visible && visible !== c && deck.getBoundingClientRect().top < 0) deck.scrollIntoView({block: 'start'}); visible = c; };
+    let t; deck.addEventListener('scroll', () => { clearTimeout(t); t = setTimeout(ajustar, 120); }); new ResizeObserver(ajustar).observe(deck);
+    requestAnimationFrame(() => { ajustar(); const o = new ResizeObserver(ajustar); [...deck.children].forEach(k => o.observe(k)); }); }
+  window.RS.texto = todo; Object.keys(vistas).forEach(pintar); resumen(); decir();
+  // En línea: primero se lee; gana lo más reciente de cada respuesta. Nunca se escribe antes de leer.
+  (async () => { try { if (!window.claude || !claude.use) return; const d = await claude.use('db'); if (!d) return;
+    const s = await d.collection('respuestas').get(); if (s.metadata && s.metadata.fromCache) return; const srv = {}; s.docs.forEach(x => srv[x.id] = x.data());
+    db = d; listo = true; for (const id in vistas) { const a = srv[id], b = V[id]; if (a && (!b || (a.ts || 0) > (b.ts || 0))) { V[id] = {...a}; pintar(id); } else if (b && (!a || (b.ts || 0) > (a.ts || 0))) enviar(id); }
+    try { localStorage.setItem(KEY, JSON.stringify(V)); } catch (e) {} decir(); } catch (e) { fallo = true; decir(); } })();
+})();
+</script>
+<script>
+(function(){
+  var deck=document.getElementById('deck'), cards=[].slice.call(deck.children);
+  var prev=document.getElementById('prev'), next=document.getElementById('next');
+  var count=document.getElementById('count'), dots=document.getElementById('dots'), i=0;
+  cards.forEach(function(c,n){
+    var b=document.createElement('button'); b.type='button';
+    b.setAttribute('aria-label','Tarjeta '+(n+1));
+    b.addEventListener('click',function(){go(n)}); dots.appendChild(b);
+  });
+  function paint(){
+    count.textContent=(i+1)+' / '+cards.length;
+    prev.disabled=i===0; next.disabled=i===cards.length-1;
+    [].forEach.call(dots.children,function(d,n){d.setAttribute('aria-current',n===i?'true':'false')});
+  }
+  function go(n){
+    i=Math.max(0,Math.min(cards.length-1,n));
+    var smooth=!window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    deck.scrollTo({left:cards[i].offsetLeft-deck.offsetLeft,behavior:smooth?'smooth':'auto'});
+    paint();
+  }
+  prev.addEventListener('click',function(){go(i-1)});
+  next.addEventListener('click',function(){go(i+1)});
+  document.addEventListener('keydown',function(e){
+    if(e.key==='ArrowRight'){e.preventDefault();go(i+1)}
+    if(e.key==='ArrowLeft'){e.preventDefault();go(i-1)}
+  });
+  var t; deck.addEventListener('scroll',function(){
+    clearTimeout(t); t=setTimeout(function(){
+      var best=0,d=1e9; cards.forEach(function(c,n){var x=Math.abs(c.offsetLeft-deck.offsetLeft-deck.scrollLeft); if(x<d){d=x;best=n}});
+      i=best; paint();
+    },90);
+  });
+  paint();
+})();
+</script>
+</body></html>
