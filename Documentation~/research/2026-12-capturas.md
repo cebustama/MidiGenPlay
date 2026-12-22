@@ -2,6 +2,39 @@
 
 Research, no autoridad. Entradas de `/capturar` cuyo destino principal es MidiGenPlay.
 
+## 2026-12-22 · Escalas etíopes: tizita, bati, ambassel, anchihoye
+
+- **Tipo y origen:** video de Project Nkali, «Why Ethiopian Music Sounds Like Nowhere Else» (6:25, 4-dic-2026, https://youtu.be/Xk1WyAkrqNE). Capturado con `/capturar -full`. Transcripción automática en inglés, leída entera.
+- **Wrapped:** «Cinco de doce», https://claude.ai/artifact/E9mLkQRdaoAfTtejapBYus (fuente: [`2026-12-22_cinco_de_doce_wrapped.html`](2026-12-22_cinco_de_doce_wrapped.html)).
+- **Patrones listos:** [`2026-12-22-escalas-etiopes/`](2026-12-22-escalas-etiopes/README.md): cuatro melodías `.mid` con su progresión y un ritmo latino. ✦ IA, sin importar ni oír en el motor.
+- **En sencillo:**
+  - Escalas de cinco notas, los *qeñet*; cambiar una nota cambia el ánimo (0:46–1:28).
+  - El sonido está en los huecos: notas pegadas y luego un salto (1:39).
+  - *Tizita* es «memoria»: palabra, escala y tipo de canción, agridulce (1:58).
+  - Los azmaris, poetas cantores, halagan y se burlan con un violín de una cuerda (2:47).
+  - Ethio-jazz de Mulatu Astatke: melodía etíope, acordes de jazz, ritmo latino y vibráfono (3:01–4:03).
+  - El Derg (1974) apaga la escena; vuelve por *Éthiopiques*, el cine y el hip hop (4:03–5:28).
+- **Contraste (estado a 2026-12-22):**
+
+| Afirmación | Estado | Qué dice el campo | Fuente |
+| --- | --- | --- | --- |
+| Son cuatro escalas | ⚖️ | Es la cuenta habitual, discutida como sistema cerrado; hay variantes. El video usa bati y anchihoye según Abate, sin decirlo | Weisser y Falceto 2013 (solo introducción), https://www.persee.fr/doc/ethio_0066-2127_2013_num_28_1_1539; Kebede 1971 y Abate 2009 en https://sbmusicology.com/rhythms.html |
+| El hueco explica el sonido | ⚖️ | Tizita mayor y bati menor son las pentatónicas comunes; la afinación tradicional no es la del piano | SB Musicology; deducción del agente |
+| «Los discos callaron 20 años» | ⚖️ | Censura, toque de queda y exilio, sí; pero siguió en casete (Ali Kaifa, hasta 1990) | https://www.musicinafrica.net/node/15910 (leída en parte), https://worldmusiccentral.org/?p=52712 |
+| Mulatu, primer estudiante africano de Berklee | ✅ con una duda | Muy repetido; el año suele ser 1963, alguna fuente 1958 | National Geographic |
+
+- **Propuestas** (✦ IA, en orden; nada va antes de INSPIRACION-NOVEDAD-1 ni de SCAT-1):
+  1. **ALWTTT, solo datos. Empezaría por esta.** Copia de `MelodicLeading-Hipnosis` con `restrictToScaleDegrees: 1` y grados 0 2 3 4 6 (bati), para Psychic Waves sobre `Prog_Modal_Dorico_Vamp`, y el vibráfono (idea 37). Banco de cartas, ESTILOS-1, tarea 4.
+  2. **MidiGenPlay, código pequeño, dentro de ESCALAS-1.** Que Figura acepte una escala propia: hoy pasa siempre las 7 notas del modo (`MelodyTrackComposer.cs:286-291`), y faltaría ver el ajuste al acorde, que cuenta en 7 grados. Sumar tizita, bati, ambassel y anchihoye a la tabla. Tres ya están en el taller con otro nombre (`Editor/MelodyWorkshopImport.cs:49-50`): pentatónica mayor, pentatónica menor, Hirajoshi = tizita menor.
+  3. **ALWTTT, solo datos, después de oírlo.** Carta **«Cinco Lunas»**: Sibi, Jazz, acordes, recompensa, coste 0, +1★, «Cada loop: 1 de Flow a un músico al azar». Vibráfono, en bloque, paleta nueva: vamp de tizita menor ×2, `Prog_Modal_Dorico_Vamp` ×1, `Prog_Jazz_Cantaloupe` ×1. Con ESTILOS-5. Responde al pedido de Claudio del 1-dic (carta de composición «que sube el Flow»). Suma con Tentáculos, Cool Dude, Fantasma y Pino; resta con Kid y El Megáfono.
+  4. **Music Lab.** Nodo propio en el árbol de la música: raíz local más jazz que vuelve de EE. UU. No es antepasado del blues.
+  5. **Cuaderno de injusticia.** Censura del Derg y casete, junto a la nota de Etiopía 1935–37; con más fuentes.
+  6. **Videojuego.** El cantor que se burla en verso y al que los afuerinos no entienden.
+  - **No haría:** estilo «Ethio» propio (sería variante de Jazz); ambassel en carta (el frigio está propuesto para Flamenco y Metal); pasar las voces a procedural, que perderían la figura.
+- **Te cuestiono:** la escala temperada es solo el esqueleto; faltan afinación, adorno y voz. Usar los nombres pide crédito y escuchar antes el repertorio.
+- **Fotogramas:** 17 en `_bandeja/capturas/2026-12-22-musica-etiope/`. Propuestos a generales: 1:10, 1:16, 1:20, 1:50, 4:44 (Music theory) y 2:47 (Instruments).
+- **Estado:** semilla.
+
 ## 2026-12-21 · Qué hace mala a una canción (enlace)
 
 - **Entrada principal:** ALWTTT, `Docs/reference/ideas/2026-12-capturas.md` (12tone, «What Is Bad Music?», https://youtu.be/vWdcRYJZDec); wrapped https://claude.ai/artifact/UZHRgLvFJ2K3bDv9g5GYmi.
@@ -39,7 +72,7 @@ Research, no autoridad. Entradas de `/capturar` cuyo destino principal es MidiGe
   2. **ALWTTT, solo contenido.** «El eje que se rompe» a `Chord Palette - Core Major`, peso 1 (el iv pasa de 1/13 a 2/14), y la batería `Pop_BaladaSuspiro_8c` a `DrumPatternPalette-Pop44`, tempo máximo 120.
   3. **MidiGenPlay, código pequeño y taller JS.** Respetar el final plagal en la última vuelta. **Hallazgo:** con intensidad 2 o 3, el arreglador parte el I final y mete V7 o ii–V, porque solo mira la cadencia entre el último acorde y el primero (`ProgressionLevelArranger.cs:297`, `:447-470`). Probado con el código real fuera de Unity (semillas 7, 8 y 11). Va antes de la carta. Además, preferir el iv6 del nivel 3 cuando después viene I.
   4. **MidiGenPlay, código pequeño.** Pasar el acorde a la auditoría de la melodía por figuras.
-  5. **ALWTTT, solo contenido.** Paleta nueva «Pop Ballad» (El eje ×2; Suspiro, Sube y baja, La escalera y *Creep* ×1) y carta **«Suspiro»**: Sibi, Pop, acordes, recompensa, coste 0, +1★, «Cada loop: 2 de Vibe a un espectador al azar». Cobra el Cautivado que pone la Balada de Ziggy. A favor, Pulpito; en contra, Cool Dude. Encaja en ESTILOS-2, después de medir Cautivar en ESTILOS-0. El 2 está por medir.
+  5. **ALWTTT, solo contenido.** Paleta nueva «Pop Ballad» (El eje ×2; Suspiro, Sube y baja, La escalera y *Creep* ×1) y carta **«Suspiro»**: Sibi, Pop, acordes, recompensa, coste 0, +1★, «Cada loop: 2 de Vibe a un espectador al azar». No toca el tempo (D-TEMPO-1). Cobra el Cautivado que pone la Balada de Ziggy. A favor, Pulpito; en contra, Cool Dude. Encaja en ESTILOS-2, después de medir Cautivar en ESTILOS-0. El 2 está por medir.
   6. **MidiGenPlay, código, sin prisa.** Modo de bajo «línea»: terceras en IV–iv. Aparte de BAJO-NIVELES-1, que evita la ♭6.
   7. **Music Lab, escuchar.** Buscar un caso real de la línea 6–♭6–5 en el bajo.
   - **Patrones de batería, bajo y melodía:** en el mismo archivo de las progresiones.
