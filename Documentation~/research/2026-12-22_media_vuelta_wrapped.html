@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><title>Media vuelta</title>
+<meta name="claude:search" content="Baraja de tarjetas en español sobre la música y la banda de Möbius, a partir de un video de Levi McClain: inversión melódica, armonía negativa, ritmos reflejados y la geometría de los acordes. Tiene un círculo de quintas que se toca, progresiones, melodía y batería originales que suenan y se copian, una comparación A/B y decisiones que se contestan en la página. Fondo ámbar con naranja y violeta.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Rokkitt:wght@700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f7a51c,#2b1705);--paper:light-dark(#ffffff,#1c1420);--ink:light-dark(#24123a,#f6ecff);--soft:light-dark(#66587a,#b9a9cc);--rule:light-dark(#dcd3e8,#43344f);--hi:#ffc247;--o:#ff8a1f;--e:light-dark(#6a3fd6,#a98bff);--box:light-dark(#f3eefc,#2a1f33);--on:light-dark(#24123a,#ffe2b0);--et:light-dark(#ffffff,#1c1420)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Figtree",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1040px;margin:0 auto;padding:18px max(16px,env(safe-area-inset-right,0px)) 28px max(16px,env(safe-area-inset-left,0px))}
+.bar{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:14px;color:var(--on)}.src{flex:1 1 240px;font-size:15px}
+.nav{display:flex;align-items:center;gap:8px}.nav button{min-width:48px;min-height:44px;font:700 18px "Figtree",sans-serif;background:#24123a;color:#ffc247;border:0;border-radius:6px;cursor:pointer}
+.nav button:disabled{opacity:.35;cursor:default}button:focus-visible,a:focus-visible{outline:3px solid var(--e);outline-offset:2px}
+.count{min-width:62px;text-align:center;font-variant-numeric:tabular-nums}
+.deck{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:16px;align-items:flex-start}
+.card{flex:0 0 100%;scroll-snap-align:start;background:var(--paper);border-radius:4px;padding:clamp(20px,4vw,42px);display:flex;flex-direction:column;gap:16px}
+.eye{color:var(--soft);font-size:15px}
+h1,h2,h3{font-family:"Rokkitt",Rockwell,Georgia,serif;font-weight:700;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(44px,8vw,52px)}h2{font-size:clamp(33px,5.5vw,46px)}h3{font-size:23px}
+mark{background:var(--hi);color:#24123a;padding:0 .2em;border-radius:3px}
+p{margin:0;max-width:68ch}.lead{font-size:1.13em}
+.yours{background:var(--box);padding:16px 18px;border-radius:4px;display:grid;gap:10px}
+.tag{font-weight:700;font-size:14px;border-radius:3px;padding:1px 7px;margin-right:6px;white-space:nowrap}
+.ok{background:var(--e);color:var(--et)}.idea{background:var(--hi);color:#24123a}.warn{border:1.5px solid currentColor}
+.note{font-size:14.5px;color:var(--soft)}code{font-size:.9em;overflow-wrap:anywhere}
+figure{margin:0}figure img{width:100%;display:block;border-radius:3px}figcaption{font-size:14.5px;color:var(--soft);margin-top:6px}
+.two{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:26px;align-items:center}.two>div{display:grid;gap:14px}
+@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+table{border-collapse:collapse;width:100%;font-size:15.5px}th,td{text-align:left;padding:9px 10px 9px 0;border-bottom:1px solid var(--rule);vertical-align:top}th{color:var(--soft)}
+.scroll{overflow-x:auto}.scroll table{min-width:560px}
+.dots{display:flex;justify-content:center;flex-wrap:wrap;margin-top:8px}.dots button{width:26px;height:30px;border:0;background:none;padding:11px 3px;cursor:pointer}
+.dots button::before{content:"";display:block;height:8px;border-radius:4px;background:light-dark(#b8720a,#7a5320)}.dots button[aria-current=true]::before{background:light-dark(#24123a,#ffc247)}
+a{color:inherit}svg{width:100%;height:auto;display:block}
+.pl{display:grid;gap:12px;background:var(--box);padding:16px 18px;border-radius:4px}
+.pl h3{display:flex;justify-content:space-between;gap:4px 10px;flex-wrap:wrap;align-items:baseline}.pl h3 span{font:14.5px "Figtree",sans-serif;color:var(--soft)}
+.st{display:grid;gap:3px}.st>div,.rt>div{text-align:center;border-radius:4px;padding:7px 1px;font-size:13px;line-height:1.25}
+.st b{display:block;font-size:15px}.rt{display:flex;gap:3px}.rt>div{font-weight:700}
+.st .o,.rt .o{background:var(--o);color:#24123a}.st .e,.rt .e{background:var(--e);color:var(--et)}.st .on,.rt .on{outline:3px solid var(--ink);outline-offset:-3px}
+.roll{height:132px;background:var(--paper);border-radius:4px}.roll .o,#mob .o{fill:var(--o)}.roll .e,#mob .e{fill:var(--e)}.mz{fill:var(--e);opacity:.1}.ph{fill:var(--ink)}
+#mob .o{stroke:var(--o);stroke-width:.6}#mob .e{stroke:var(--e);stroke-width:.6}.pg{stroke:#24123a;stroke-width:1.2;opacity:.55}.nn{fill:#24123a}
+#circ{max-width:380px;margin:auto}.ln{stroke:var(--rule);stroke-width:2.5}.ln.on{stroke:var(--ink);stroke-width:4}.ax{stroke:var(--o);stroke-width:5;stroke-linecap:round}
+.nt{cursor:pointer}.nt circle{fill:var(--box);stroke:var(--rule);stroke-width:1.5}.nt text{font:700 17px "Figtree",sans-serif;fill:var(--ink)}.nt.o circle{fill:var(--o)}.nt.o text{fill:#24123a}.nt.e circle{fill:var(--e)}.nt.e text{fill:var(--et)}.nt:focus{outline:none}.nt:focus-visible circle{stroke:var(--ink);stroke-width:4}
+.bt{display:flex;gap:8px;flex-wrap:wrap}.bt button{min-height:44px;padding:0 16px;border-radius:6px;border:1.5px solid var(--e);background:none;color:inherit;font:600 15px "Figtree",sans-serif;cursor:pointer}.bt .p,.bt button[aria-pressed=true]{background:var(--e);color:var(--et)}
+pre{margin:0;overflow-x:auto;font-size:14px;line-height:1.5;padding:10px 12px;background:var(--paper);border-radius:4px}
+.rs{margin-top:16px;border-top:1px solid color-mix(in srgb,currentColor 22%,transparent);padding-top:12px;display:grid;gap:8px}
+.rs p{margin:0}.rs-q{font-weight:600}.rs-a{font-size:.92em;opacity:.85}
+.rs-b{display:flex;flex-wrap:wrap;gap:8px}
+.rs-b button,.rs-final button{font-family:inherit;font-size:15px;font-weight:600;line-height:1.2;color:inherit;background:transparent;border:1px solid color-mix(in srgb,currentColor 45%,transparent);border-radius:6px;min-height:44px;padding:8px 14px;cursor:pointer}
+.rs-b button:hover,.rs-final button:hover{background:color-mix(in srgb,currentColor 10%,transparent)}
+.rs-b button[aria-pressed=true],.rs-final button.p{background:var(--rs-hi,var(--hi,#ffd23f));border-color:transparent;color:#141414}
+.rs :focus-visible,.rs-final :focus-visible{outline:3px solid var(--rs-hi,var(--hi,#ffd23f));outline-offset:2px}
+.rs label{font-size:.85em;opacity:.85}
+.rs textarea,.rs-final textarea{display:block;width:100%;box-sizing:border-box;margin-top:4px;min-height:44px;padding:9px 11px;font-family:inherit;font-size:16px;line-height:1.4;color:inherit;background:color-mix(in srgb,currentColor 6%,transparent);border:1px solid color-mix(in srgb,currentColor 30%,transparent);border-radius:6px;resize:vertical;field-sizing:content}
+.rs-final ul{list-style:none;margin:14px 0;padding:0;display:grid;gap:6px}.rs-final li{display:flex;gap:12px;justify-content:space-between;align-items:baseline;border-bottom:1px solid color-mix(in srgb,currentColor 18%,transparent);padding-bottom:6px}
+.rs-final li b{white-space:nowrap}.rs-final .rs-b{margin-top:14px}.rs-est{font-size:.9em;opacity:.8;min-height:1.4em}
+</style></head><body><div class="wrap"><div class="bar"><div class="src">Levi McClain, «mobius music theory is pretty chill ngl» · 17:02 · 17-dic-2026 · <a href="https://youtu.be/TarhJNHfjig">ver el video</a></div><div class="nav"><button id="prev" type="button" aria-label="Tarjeta anterior">←</button><span class="count" id="count"></span><button id="next" type="button" aria-label="Tarjeta siguiente">→</button></div></div>
+<div class="deck" id="deck" tabindex="0" aria-label="Tarjetas del resumen">
+<section class="card" id="c0"><div class="eye">Wrapped de una captura · 22-dic-2026</div><div class="two"><div><h1>Media vuelta</h1><p class="lead">Pega una frase por los extremos y tienes un bucle. Dale antes media vuelta a la cinta y, al dar la vuelta, la frase sale boca abajo.</p><p>Levi McClain prueba ese espejo en la melodía, los acordes, el ritmo y el compás. Aquí suena, se contrasta y se convierte en patrones para ALWTTT y en una mejora para MidiGenPlay.</p><p class="note">Naranja, la frase; violeta, su espejo. Avanza con las flechas, los botones o deslizando.</p></div><svg id="mob" viewBox="0 0 520 400" role="img" aria-label="Banda de Möbius con notas: naranja por una cara visible, violeta por la otra"></svg></div></section>
+
+<section class="card"><div class="eye">La pregunta · 0:54–1:43</div><h2>¿Boca abajo respecto a qué?</h2><div class="two"><div><p class="lead">Invertir necesita un eje. Cambia el eje y cambia el resultado.</p><p>En el pentagrama, el eje es la línea central (1:20). En el círculo de quintas puede pasar por Do (5:36) o caer <strong>entre</strong> notas, y entonces todas tienen pareja (5:49).</p><p>Toca una nota del círculo para oírla con su reflejo.</p><div class="bt" id="ejes"><button type="button" data-e="7" aria-pressed="true">Eje entre Do y Sol</button><button type="button" data-e="0" aria-pressed="false">Eje en Do</button></div></div><svg id="circ" viewBox="0 0 360 360" role="group" aria-label="Círculo de quintas con parejas de espejo"></svg></div><div class="yours"><h3>En tus proyectos</h3><p><span class="tag ok">Ya apuntado</span>Tu nota del método <em>wormhole</em> llegó a algo parecido leyendo un voicing: «un eje (el ancla) y voces que se reflejan alrededor de él». <span class="note"><code>2026-11-26-wormhole-y-neorriemanniana.md</code></span></p></div></section>
+
+<section class="card"><div class="eye">Bach · 2:54–5:15</div><h2>El cangrejo no es una banda</h2><div class="two"><div><p class="lead">El canon cangrejo se toca hacia delante y hacia atrás a la vez. Eso es <strong>retroceder</strong>, no poner boca abajo.</p><p>✅ McClain acierta, aunque no es el primero. El matemático <a href="https://www.math.stonybrook.edu/~tony/whatsnew/oct16/canons/canons.html">Tony Phillips</a> ya lo explicó: el video famoso escribe la partitura por los dos lados, y eso equivale a un cilindro.</p><p>Bach sí tiene canones que caben en una banda: el 3 y el 5 de los catorce sobre el bajo de las <em>Goldberg</em> (BWV 1087). El segundo músico entra justo a la mitad, con la misma frase invertida.</p><p class="note">⚖️ «Todos los artículos se equivocan» (3:47) es exagerado: hay textos que ya lo decían.</p></div><figure><img src="img/0306.jpg" alt="McClain delante del manuscrito de la Ofrenda musical" loading="lazy"><figcaption>3:06 · la clave invertida al final del pentagrama</figcaption></figure></div><div class="yours"><h3>En tus proyectos</h3><p><span class="tag idea">Propuesta</span>La receta de Bach vale como regla: <strong>la respuesta entra a la mitad y es la pregunta invertida</strong>. Es lo que propongo para MidiGenPlay más adelante.</p></div></section>
+
+<section class="card"><div class="eye">Acordes · 6:03–8:18</div><h2>Armonía negativa sin miedo</h2><div class="two"><div><p class="lead">Pon el eje a medio camino entre la tónica y la quinta y dobla. En do: Do ↔ Sol, Fa ↔ Re, Si♭ ↔ La.</p><p>Los acordes mayores salen menores, y al revés. V se vuelve iv.</p><p>⚖️ Es una herramienta, no una ley. La idea del espejo viene de Ernst Levy; el nombre suele atribuirse a Steve Coleman, y Jacob Collier la hizo popular. En una canción en mayor, casi siempre equivale a pasar al menor paralelo.</p></div><figure><img src="img/0657.jpg" alt="Círculo de quintas partido por el eje entre Do y Sol" loading="lazy"><figcaption>6:57</figcaption></figure></div><div class="pl" data-s="creep"></div><div class="yours"><h3>En tus proyectos</h3><p><span class="tag ok">Conexión fuerte</span>Tienes la <em>backdoor</em> validada con cuatro casos en Music Lab. Resulta que es el espejo exacto del V: Sol9 reflejado da Si♭9. <span class="note"><code>recursos-armonicos.md:59</code>; la cuenta es del agente.</span></p></div></section>
+
+<section class="card"><div class="eye">Ritmo y compás · 8:18–10:42 y 14:50</div><h2>Lo corto se hace largo</h2><div class="two"><div><p class="lead">Aquí el espejo son las figuras puestas en escalera. Con el eje en la negra, la corchea pasa a blanca.</p><p>El 3-3-2 se vuelve 6-6-8, más tranquilo. Con el eje un poco más abajo da 4-4-6, más nervioso.</p></div><figure><img src="img/0901.jpg" alt="Escalera de figuras con el eje en la negra" loading="lazy"><figcaption>9:01</figcaption></figure></div><div class="pl" data-s="r332"></div><div class="pl" data-s="r668"></div><div class="pl" data-s="r446"></div><div class="yours"><h3>En tus proyectos</h3><p><span class="tag warn">Ojo</span>El espejo cambia la duración: 8 semicorcheas pasan a 20 (un 5/4) o a 14 (un 7/8). Es un juego de composición propio de McClain, no teoría establecida.</p><p><span class="tag warn">Hoy no se puede</span>Su compás 7+6+4+6+5 y su reflejo, 4+5+7+5+6: en MidiGenPlay hay un compás por parte. <span class="note"><code>SongOrchestrator.cs:182</code></span></p></div></section>
+
+<section class="card"><div class="eye">Geometría · 11:01–14:30</div><h2>Dos notas viven en una banda</h2><div class="two"><div><p class="lead">Pon todas las parejas de notas en una cuadrícula. Fa-La y La-Fa son la misma: sobran casi la mitad. De 144 quedan 78.</p><p>Si pegas las repetidas, sale una banda de Möbius. El borde son los unísonos. Ir en paralelo a ellos es mover las dos voces juntas; ir en perpendicular, separarlas.</p><p>✅ Lo publicó <a href="https://dmitri.mycpanel.princeton.edu/voiceleading.pdf">Dmitri Tymoczko</a> en <em>Science</em> (2006). El video lo explica bien, pero no lo nombra.</p><p>⚖️ «La armonía diatónica es una banda de Möbius» es pasarse: vale para <strong>pares</strong> de notas, en cualquier escala. Con tres, el espacio es un prisma retorcido.</p></div><figure><img src="img/1408.jpg" alt="La cuadrícula de papel convertida en banda" loading="lazy"><figcaption>14:08</figcaption></figure></div><div class="yours"><h3>En tus proyectos</h3><p><span class="tag ok">Ya existe</span>MidiGenPlay mide cuánto se mueve cada voz y, con el planificador de líneas, evita que la de arriba siga al bajo. <span class="note"><code>VoiceLeading.cs</code>, <code>LinePlanner.cs</code> (apagado de fábrica).</span></p></div></section>
+
+<section class="card"><div class="eye">En una frase</div><h2>El espejo no compone: propone</h2><p class="lead">Te da en un segundo una segunda mitad que no habrías escrito, emparentada con la primera. Decidir si es buena sigue siendo cosa del oído.</p><p>Por eso lo que sigue son patrones cortos para escuchar, no un generador automático de espejos.</p><figure><img src="img/0035.jpg" alt="McClain con la cinta ante un lago al amanecer" loading="lazy"><figcaption>0:35</figcaption></figure></section>
+
+<section class="card"><div class="eye">Propuestas · patrones nuevos</div><h2>Tres progresiones con doblez</h2><p class="lead">Cuatro compases y su reflejo. La regla es del video; los acordes, del agente. Suenan aquí con un sonido simple; en Unity no se han oído.</p><div class="pl" data-s="cinc"></div><div class="pl" data-s="hero"></div><div class="pl" data-s="dori"></div><p class="note">La tercera usa otro eje, la tónica. El modo dórico es simétrico respecto a ella: su espejo no necesita ni una nota de fuera.</p></section>
+
+<section class="card"><div class="eye">Propuestas · patrones nuevos</div><h2>Una melodía y una batería</h2><div class="pl" data-s="mel"></div><div class="pl" data-s="drum"></div><p class="note">La melodía es fija, no lee los acordes: solo va con «Espejo dórico». El bombo 6-6-8 ya lo tenías en <code>Pop_FiveBackbeat54</code>; lo nuevo es ponerlo en el aro, sobre un bombo a negras.</p></section>
+
+<section class="card"><div class="eye">Propuesta · la que más me gusta</div><h2>Que la respuesta dé la vuelta</h2><p class="lead">Hoy, cuando Ziggy pregunta y responde, la respuesta repite la pregunta y cambia el final. Podría invertirla.</p><div class="pl" data-s="hoy"></div><div class="pl" data-s="inv"></div><p>Los mismos acordes y el mismo ritmo. La pregunta es igual en los dos; compara la segunda mitad.</p><div class="yours"><h3>En tus proyectos</h3><p><span class="tag ok">Ya planeado, en parte</span>FIG-VAR pide más variedad en la melodía, y WH-1e, «invertir el último intervalo» en la segunda vuelta. Esto encaja en FIG-VAR.</p><p><span class="tag warn">Ojo</span>Son simulaciones a mano de la regla, no el motor. En motivos de cuatro notas apenas se notaría, porque el cierre ya cambia las dos últimas. <span class="note"><code>MelodyFigurePlanner.cs:1277</code></span></p></div></section>
+
+<section class="card"><div class="eye">Propuestas · dónde irían</div><h2>Qué haría con esto</h2><div class="scroll"><table><thead><tr><th>Proyecto</th><th>Qué se haría</th><th>Hoy</th><th>Esfuerzo</th></tr></thead><tbody>
+<tr><td><strong>MidiGenPlay</strong></td><td>Respuesta en espejo, apagada de fábrica. <mark>Empezaría por esta</mark></td><td>Ninguna inversión de motivos en el código</td><td>Código, corto</td></tr>
+<tr><td><strong>ALWTTT</strong></td><td>«Heroico en espejo» a <code>Core Major</code>, peso 1</td><td>13 progresiones; saldría 1 de cada 14</td><td>Solo contenido</td></tr>
+<tr><td><strong>ALWTTT</strong></td><td>«Espejo dórico» a <code>Modal</code>, peso 1, y su melodía a la biblioteca</td><td>La paleta la comparten Wormus Modal, Clav Riff y Rhodes Stabs</td><td>Solo contenido</td></tr>
+<tr><td><strong>ALWTTT</strong></td><td>«Cincuentas en espejo» a <code>Pop Ballad</code>, peso 1</td><td>Paleta en borrador: depende de la carta «Suspiro»</td><td>Solo contenido</td></tr>
+<tr><td><strong>ALWTTT</strong></td><td>«Tresillo espejo» a <code>Pop54</code>, peso 1</td><td>Suena en una parte de 5/4</td><td>Solo contenido</td></tr>
+<tr><td><strong>Music Lab</strong></td><td>Ejercicio de 15 minutos: <em>Creep</em> y su espejo</td><td>Sin armonía negativa en tus notas</td><td>Una nota</td></tr></tbody></table></div><p><strong>Sin carta nueva.</strong> Una de acordes Pop repetiría «Suspiro». Además, el público puntúa género e instrumento: no oye si algo es un espejo.</p><p><strong>No metería</strong> el 4-4-6 (no hay carta de 7/8), los compases cambiantes ni un «espejo automático» de cualquier progresión.</p></section>
+
+<section class="card" id="plan"><div class="eye">El plan</div><h2>Tres decisiones</h2><p class="lead">Cada bloque dice qué haré exactamente si aceptas.</p><div class="pl" id="p-borr"><h3>Los cinco patrones, como borradores</h3><p>Tres progresiones, la melodía y la batería, para oírlos en el Banco de cartas. Nada entra al juego hasta que los apruebes en Unity.</p></div><div class="pl" id="p-resp"><h3>Respuesta en espejo, en MidiGenPlay</h3><p>Un ajuste nuevo de la melodía por figuras. No adelanta a SCAT-1 ni a BAJO-LINEA-1.</p></div><div class="pl" id="p-lab"><h3>Ejercicio de «Creep», en Music Lab</h3><p>Pares de notas, los dos bucles con el <em>looper</em> y, al final, elegir de oído un solo acorde del espejo.</p></div></section>
+
+<section class="card"><div class="eye">Galería · los 20 fotogramas</div><h2>Lo que se ve</h2><div class="gal" id="gal"></div></section>
+
+<section class="card"><div class="eye">Comprobación · MidiGenPlay</div><h2>Cómo está hoy</h2><div class="scroll"><table><thead><tr><th>Pregunta</th><th>Hoy</th><th>Siguiente paso posible</th></tr></thead><tbody>
+<tr><td>¿Invierte un motivo?</td><td>No. Lo repite, lo transpone o cambia el final</td><td>La respuesta en espejo</td></tr>
+<tr><td>¿Lee los acordes del espejo?</td><td>Sí, con la referencia en jónico</td><td>Nada</td></tr>
+<tr><td>¿Mide el movimiento de las voces?</td><td>Sí. No vigila quintas paralelas</td><td>Oír los espejos con el planificador de líneas encendido</td></tr>
+<tr><td>¿Aguanta Ziggy cuatro acordes prestados seguidos?</td><td>Sin probar. Debería ajustarse solo</td><td>Es lo primero que hay que oír</td></tr></tbody></table></div><p class="note">Sale de leer el código, no de ejecutarlo.</p></section>
+
+<section class="card"><div class="eye">Te cuestiono</div><h2>Bonito en papel</h2><p class="lead">Nadie que escuche va a decir «eso es un espejo». El oído reconoce un ritmo o un contorno repetido, pero un acorde reflejado suena, sin más, a acorde de menor.</p><p>El espejo conserva las distancias, no la función: el V, que empujaba a casa, se vuelve un iv, que empuja menos. Y no dice qué nota va en el bajo, que es la que manda.</p><p>La mitad de estas ideas ya las tenías por otro camino: IV–iv, <em>backdoor</em> y menor paralelo. Lo nuevo de verdad es la melodía.</p><p><strong>Foco:</strong> Carrera y ALWTTT. Nada de esto va antes de INSPIRACION-NOVEDAD-1 ni de SCAT-1.</p><div class="yours"><h3>Para profundizar</h3><p>Dmitri Tymoczko, <em>A Geometry of Music</em> (2011), ya citado en tu nota neorriemanniana.</p><p>Physics for the Birds, <a href="https://www.youtube.com/watch?v=UoDm8S7OX5s">«Why Möbius Strips Make Better Pianos»</a>: un instrumento hecho con la banda.</p><p>Bach, canones 3 y 5 de BWV 1087, con audio en la página de Phillips.</p></div></section>
+</div><div class="dots" id="dots"></div></div>
+<script>{
+const P={"cinc": "**Setup (Roman mode):**\n\n- Time signature: FourFour\n- Measures (total): 8\n- Default duration (measures): 1\n- Reference tonality: Ionian\n- Allowed tonalities: Ionian\n- Quality render policy: AsAuthored\n\n**Progression (paste into the Roman string field):**\n\n```\nImaj (1) – vim (1) – IVmaj (1) – Vmaj (1) – im (1) – ♭IIImaj (1) – vm (1) – ivm (1)\n```", "hero": "**Setup (Roman mode):**\n\n- Time signature: FourFour\n- Measures (total): 8\n- Default duration (measures): 1\n- Reference tonality: Ionian\n- Allowed tonalities: Ionian\n- Quality render policy: AsAuthored\n\n**Progression (paste into the Roman string field):**\n\n```\nImaj (1) – Vmaj (1) – iiim (1) – iim (1) – im (1) – ivm (1) – ♭VImaj (1) – ♭VIImaj (1)\n```", "dori": "**Setup (Roman mode):**\n\n- Time signature: FourFour\n- Measures (total): 8\n- Default duration (measures): 1\n- Reference tonality: Dorian\n- Allowed tonalities: Dorian\n- Quality render policy: AsAuthored\n\n**Progression (paste into the Roman string field):**\n\n```\nim (1) – iim (1) – vm (1) – IVmaj (1) – IVmaj (1) – IIImaj (1) – VIImaj (1) – im (1)\n```", "mel": "0:0:0:1:100 2:0:1:0.5:84 3:0:1.5:0.5:84 4:0:2:2:84 3:0:4:1.5:100 2:0:5.5:0.5:84 1:0:6:2:84 4:-1:8:1:100 6:-1:9:0.5:84 0:0:9.5:0.5:84 1:0:10:2:84 2:0:12:0.5:100 1:0:12.5:0.5:84 0:0:13:3:84 0:0:16:1:100 5:-1:17:0.5:84 4:-1:17.5:0.5:84 3:-1:18:2:84 4:-1:20:1.5:100 5:-1:21.5:0.5:84 6:-1:22:2:84 3:0:24:1:100 1:0:25:0.5:84 0:0:25.5:0.5:84 6:-1:26:2:84 5:-1:28:0.5:100 6:-1:28.5:0.5:84 0:0:29:3:84", "drum": "### Pop_TresilloEspejo54_8c\n\n**Setup (configure in Grid mode):**\n\n- Time signature: FiveFour\n- Measures: 8\n- Subdivisions: 2\n- Lanes (in this order):\n  1. BassDrum1 (GM 36) — default velocity 92\n  2. SideStick (GM 37) — default velocity 84\n  3. ClosedHiHat (GM 42) — default velocity 60\n  4. AcousticSnare (GM 38) — default velocity 84\n\n```\nx.x.x.x.x.|x.x.x.x.x.|x.x.x.x.x.|x.x.x.x.x.|x.x.x.x.x.|x.x.x.x.x.|x.x.x.x.x.|x.x.x.x...\nx..x..x...|x..x..x...|x..x..x...|x..x..x...|x..x..x...|x..x..x...|x..x..x...|x..x......\nxoxoxoxoxo|xoxoxoxoxo|xoxoxoxoxo|xoxoxoxoxo|xoxoxoxoxo|xoxoxoxoxo|xoxoxoxoxo|xoxoxo....\n..........|..........|..........|..........|..........|..........|..........|......xxxX\n```"}, G=[["0018", "0:18", "La frase en la cinta", "Fuera"], ["0035", "0:35", "Lago al amanecer", "General · Sky (propuesto)"], ["0126", "1:26", "Eje en la línea central", "Fuera"], ["0306", "3:06", "Ofrenda musical", "Fuera"], ["0424", "4:24", "Una línea continua", "General · Music theory (propuesto)"], ["0533", "5:33", "Inversión en el pentagrama", "General · Music theory (propuesto)"], ["0543", "5:43", "Quintas, eje en Do", "Fuera"], ["0634", "6:34", "Eje en el círculo cromático", "General · Music theory (propuesto)"], ["0657", "6:57", "El círculo doblado", "General · Music theory (propuesto)"], ["0727", "7:27", "Fa menor a Si mayor", "Fuera"], ["0815", "8:15", "La progresión y su negativa", "Fuera"], ["0838", "8:38", "El tresillo", "Fuera"], ["0901", "9:01", "Escalera de figuras", "General · Music theory (propuesto)"], ["0956", "9:56", "Escalera, eje corrido", "Fuera"], ["1127", "11:27", "Parejas en el plano", "General · Music theory (propuesto)"], ["1208", "12:08", "Diagonal de unísonos", "Fuera"], ["1319", "13:19", "El papel enrollado", "Fuera"], ["1408", "14:08", "La banda de parejas", "General · Music theory (propuesto)"], ["1512", "15:12", "Compás reflejado", "Fuera"], ["1625", "16:25", "Maniquí al sintetizador", "Fuera"]];
+const pc={Do:0,Reb:1,Re:2,Mib:3,Mi:4,Fa:5,Fas:6,Sol:7,Lab:8,La:9,Sib:10,Si:11};
+const ch=(n,r,q)=>({n:n+(q||''),r,p:[0,q==='m'?3:4,7].map(x=>(pc[n.replace('♭','b')]+x)%12)});
+const F=(s)=>s.split(' ').map(x=>{const [n,r]=x.split('/');const m=n.endsWith('m');return ch(m?n.slice(0,-1):n,r,m?'m':'')});
+const MJ=[0,2,4,5,7,9,11],deg=(d,b)=>b+12*Math.floor(d/7)+MJ[((d%7)+7)%7];
+const Q=[[0,0,1],[1,4,.5],[1.5,3,.5],[2,2,2],[4,4,1],[5,3,1],[6,3,.5],[6.5,4,1.5]];
+const mk=a=>[...Q,...a].map(([t,d,l])=>[deg(d,72),t,l]);
+const HOY=mk([[8,0,1],[9,4,.5],[9.5,3,.5],[10,2,2],[12,4,1],[13,3,1],[14,8,.5],[14.5,7,1.5]]);
+const INV=mk([[8,0,1],[9,-4,.5],[9.5,-3,.5],[10,-2,2],[12,-5,1],[13,-3,1],[14,-6,.5],[14.5,-7,1.5]]);
+const DM=[[60,0,1],[63,1,.5],[65,1.5,.5],[67,2,2],[65,4,1.5],[63,5.5,.5],[62,6,2],[55,8,1],[58,9,.5],[60,9.5,.5],[62,10,2],[63,12,.5],[62,12.5,.5],[60,13,3]];
+const DOR=F('Dom/i Rem/ii Solm/v Fa/IV Fa/IV Mi♭/♭III Si♭/♭VII Dom/i');
+const DR=P.drum.split('```')[1].trim().split('\n').map(l=>l.replace(/\|/g,''));
+const S={
+ creep:{t:'«Creep» y su espejo',sub:'en sol',bpm:92,len:4,c:F('Sol/I Si/III Do/IV Dom/iv Solm/i Mi♭m/♭vi Rem/v Re/V'),nt:'Los cuatro acordes de «Creep» y su reflejo. El último vuelve a empujar hacia Sol menor.'},
+ cinc:{t:'Cincuentas en espejo',sub:'8 compases · Pop',bpm:112,len:4,c:F('Do/I Lam/vi Fa/IV Sol/V Dom/i Mi♭/♭III Solm/v Fam/iv'),pay:'cinc',nt:'La vuelta de los años cincuenta y su sombra. Al repetir, el iv cae en el I: el mismo suspiro que «Suspiro».'},
+ hero:{t:'Heroico en espejo',sub:'8 compases · Pop',bpm:112,len:4,c:F('Do/I Sol/V Mim/iii Rem/ii Dom/i Fam/iv La♭/♭VI Si♭/♭VII'),pay:'hero',nt:'La mitad oscura termina en ♭VI–♭VII, que empuja hacia el I.'},
+ dori:{t:'Espejo dórico',sub:'8 compases · Funk modal',bpm:100,len:4,c:DOR,pay:'dori',nt:'i ↔ IV, ii ↔ ♭III, v ↔ ♭VII. En el archivo se escriben III y VII, porque el dórico ya los trae bemoles.'},
+ mel:{t:'Melodía: paseo y reflejo',sub:'8 compases · do dórico',bpm:92,c:DOR,len:4,m:[...DM,...DM.map(([m,t,d])=>[120-m,t+16,d])],pay:'mel',nt:'Cuatro compases y los mismos boca abajo alrededor de Do. Lo que subía, baja.'},
+ hoy:{t:'Hoy: la respuesta repite',sub:'pregunta y respuesta',bpm:104,c:F('Do/I Sol/V Lam/vi Do/I'),len:4,m:HOY},
+ inv:{t:'Propuesta: la respuesta se invierte',sub:'pregunta y respuesta',bpm:104,c:F('Do/I Sol/V Lam/vi Do/I'),len:4,m:INV},
+ r332:{t:'3-3-2, el tresillo',sub:'bombo cada 4',bpm:96,r:[3,3,2],k:4,n:4},
+ r668:{t:'6-6-8, eje en la negra',sub:'bombo cada 4',bpm:96,r:[6,6,8],k:4,n:2,v:1},
+ r446:{t:'4-4-6, eje entre corchea con puntillo y negra',sub:'bombo cada 3',bpm:96,r:[4,4,6],k:3,n:3,v:1},
+ drum:{t:'Batería: tresillo espejo',sub:'8 compases · 5/4 · Pop',bpm:116,dr:DR,pay:'drum',nt:'Aro en 6-6-8 sobre bombo a negras y charles a corcheas. El relleno, al final.'}};
+let ac=null,stop=null;
+const start=()=>{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();return ac.currentTime+.08};
+const hz=m=>440*2**((m-69)/12);
+const tone=(m,t,d,v,ty)=>{const o=ac.createOscillator(),g=ac.createGain();o.type=ty||'triangle';o.frequency.value=hz(m);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.015);g.gain.exponentialRampToValueAtTime(v*.35,t+d*.75);g.gain.linearRampToValueAtTime(0,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d+.03);return o};
+let nb=null;
+const hit=(k,t,v)=>{const g=ac.createGain();g.connect(ac.destination);if(k==='k'){const o=ac.createOscillator();o.frequency.setValueAtTime(140,t);o.frequency.exponentialRampToValueAtTime(48,t+.11);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+.2);o.connect(g);o.start(t);o.stop(t+.22);return o}
+ if(!nb){nb=ac.createBuffer(1,ac.sampleRate*.3,ac.sampleRate);const d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
+ const s=ac.createBufferSource(),f=ac.createBiquadFilter(),L={h:.04,a:.05,s:.16}[k];s.buffer=nb;f.type=k==='h'?'highpass':'bandpass';f.frequency.value={h:7500,a:1900,s:1500}[k];f.Q.value=k==='a'?5:.7;g.gain.setValueAtTime(k==='a'?v*2.4:v,t);g.gain.exponentialRampToValueAtTime(.001,t+L);s.connect(f).connect(g);s.start(t);s.stop(t+L+.02);return s};
+const voice=cs=>{let prev=[60,64,67];return cs.map(c=>{let best=null,bd=1e9;for(let r=0;r<3;r++)for(const o of [48,60]){const v=[0,1,2].map(i=>c.p[(r+i)%3]);for(let i=1;i<3;i++)while(v[i]<v[i-1])v[i]+=12;const w=v.map(x=>x+o),d=w.reduce((a,x,i)=>a+Math.abs(x-prev[i]),0)+Math.abs(w[0]-59)*.3;if(d<bd){bd=d;best=w}}prev=best;return best})};
+const h=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const roll=(m,tot,ref)=>{const a=(ref||m).map(x=>x[0]),lo=Math.min(...a),hi=Math.max(...a),H=132,y=v=>8+(hi-v)*(H-26)/(hi-lo);return '<svg class="roll" viewBox="0 0 640 '+H+'" preserveAspectRatio="none" aria-hidden="true"><rect x="320" width="320" height="'+H+'" class="mz"/>'+m.map(([v,t,d])=>'<rect x="'+(t/tot*640+1)+'" y="'+y(v)+'" width="'+(d/tot*640-3)+'" height="11" rx="3" class="'+(t<tot/2?'o':'e')+'"/>').join('')+'<rect class="ph" x="-9" width="2" height="'+H+'"/></svg>'};
+for(const el of document.querySelectorAll('[data-s]')){
+ const p=S[el.dataset.s],half=p.c?p.c.length/2:0;let H='<h3>'+h(p.t)+'<span>'+h(p.sub)+'</span></h3>';
+ const tot=p.c?p.c.length*p.len:0;
+ if(p.m)H+=roll(p.m,tot,p.m===HOY||p.m===INV?[...HOY,...INV]:null);
+ if(p.c)H+='<div class="st" style="grid-template-columns:repeat('+p.c.length+',minmax(0,1fr))">'+p.c.map((c,i)=>'<div class="'+(i<half?'o':'e')+'"><b>'+h(c.n)+'</b>'+h(c.r)+'</div>').join('')+'</div>';
+ if(p.r)H+='<div class="rt">'+p.r.map(x=>'<div class="'+(p.v?'e':'o')+'" style="width:'+(x/20*100)+'%">'+x+'</div>').join('')+'</div>';
+ if(p.dr)H+='<pre>'+h(P.drum.split('```')[1].trim().split('\n').map(l=>l.slice(0,21)+' …').join('\n'))+'</pre>';
+ H+='<div class="bt"><button type="button" class="p">Escuchar</button>'+(p.pay?'<button type="button" class="c">Copiar para importar</button>':'')+'</div>'+(p.nt?'<div class="note">'+h(p.nt)+'</div>':'');
+ el.innerHTML=H;
+ const cells=[...el.querySelectorAll('.st>div,.rt>div')],b=el.querySelector('.p'),ph=el.querySelector('.ph');
+ b.onclick=()=>{const mine=b.textContent==='Parar';if(stop)stop();if(mine)return;const t0=start(),q=60/p.bpm,os=[],tm=[];let end=0,raf=0;
+  const mark=(i,t)=>tm.push(setTimeout(()=>cells.forEach((x,j)=>x.classList.toggle('on',j===i)),(t+.08)*1000));
+  if(p.c){const v=voice(p.c),soft=p.m?.035:.07;p.c.forEach((c,i)=>{const t=i*p.len*q;for(let k=0;k<2;k++)v[i].forEach(m=>os.push(tone(m,t0+t+k*2*q,2*q,soft)));let r=36+c.p[0];if(r<40)r+=12;os.push(tone(r,t0+t,p.len*q,.17));mark(i,t)});end=tot*q}
+  if(p.m)p.m.forEach(([m,t,d])=>os.push(tone(m,t0+t*q,d*q*.95,.17,'triangle')));
+  if(p.r){const s=q/4,L=p.r.reduce((a,x)=>a+x);let t=0;for(let n=0;n<p.n;n++)p.r.forEach((x,i)=>{os.push(hit('s',t0+t*s,.3));mark(i,t*s);t+=x});for(let k=0;k<t;k+=p.k)os.push(hit('k',t0+k*s,.6));end=t*s}
+  if(p.dr){const s=q/2;p.dr.forEach((l,j)=>[...l].forEach((x,i)=>{if(x!=='.')os.push(hit('kahs'[j],t0+i*s,(x==='X'?1.25:x==='o'?.6:1)*[.6,.3,.09,.28][j]))}));end=p.dr[0].length*s}
+  if(ph){const go=()=>{ph.setAttribute('x',Math.max(-9,(ac.currentTime-t0)/end*640));raf=requestAnimationFrame(go)};go()}
+  b.textContent='Parar';stop=()=>{os.forEach(o=>{try{o.stop()}catch(e){}});tm.forEach(clearTimeout);cancelAnimationFrame(raf);if(ph)ph.setAttribute('x',-9);cells.forEach(x=>x.classList.remove('on'));b.textContent='Escuchar';stop=null};
+  tm.push(setTimeout(()=>stop&&stop(),end*1000+200))};
+ const c=el.querySelector('.c');if(c)c.onclick=async()=>{try{await navigator.clipboard.writeText(P[p.pay]);c.textContent='Copiado'}catch(e){c.textContent='No se pudo copiar; está en patrones.md'}setTimeout(()=>c.textContent='Copiar para importar',2200)};
+}
+// círculo de espejos
+{const N=['Do','Sol','Re','La','Mi','Si','Fa♯','Re♭','La♭','Mi♭','Si♭','Fa'],sv=document.getElementById('circ');let ax=7,sel=0;
+ const pos=(i,r)=>{const a=i*Math.PI/6-Math.PI/2;return [180+r*Math.cos(a),180+r*Math.sin(a)]},pcs=i=>i*7%12,idx=p=>p*7%12;
+ const draw=()=>{const mir=i=>idx((ax-pcs(i)+12)%12);let H='';const a=ax===7?.5:0,[x1,y1]=pos(a,172),[x2,y2]=pos(a+6,172);
+  for(let i=0;i<12;i++){const j=mir(i);if(j>i){const [a1,b1]=pos(i,108),[a2,b2]=pos(j,108);H+='<line x1="'+a1+'" y1="'+b1+'" x2="'+a2+'" y2="'+b2+'" class="ln'+(i===sel||j===sel?' on':'')+'"/>'}}
+  H+='<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" class="ax"/>';
+  for(let i=0;i<12;i++){const [x,y]=pos(i,136);H+='<g role="button" tabindex="0" data-i="'+i+'" aria-label="'+N[i]+', reflejo '+N[mir(i)]+'" class="nt'+(i===sel?' o':i===mir(sel)?' e':'')+'"><circle cx="'+x+'" cy="'+y+'" r="25"/><text x="'+x+'" y="'+(y+6)+'" text-anchor="middle">'+N[i]+'</text></g>'}
+  sv.innerHTML=H};
+ const pick=(e)=>{const g=e.target.closest('[data-i]');if(!g)return;sel=+g.dataset.i;const i=sel;draw();sv.querySelector('[data-i="'+i+'"]').focus({preventScroll:true});if(stop)stop();const t=start(),m=idx((ax-pcs(i)+12)%12);tone(60+pcs(i),t,.6,.2);tone(60+pcs(m),t+.6,.9,.2)};
+ sv.addEventListener('click',pick);sv.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick(e)}});
+ for(const b of document.querySelectorAll('#ejes button'))b.onclick=()=>{ax=+b.dataset.e;for(const x of document.querySelectorAll('#ejes button'))x.setAttribute('aria-pressed',x===b);draw()};
+ draw()}
+// banda de la portada
+{const pt=(u,v)=>{const a=u/2,r=1+v*Math.cos(a),x=r*Math.cos(u),y=r*Math.sin(u),z=v*Math.sin(a),c=Math.cos(.95),s=Math.sin(.95);return [x,y*c-z*s,y*s+z*c]};
+ const sc=([x,y])=>[260+x*178,205+y*178],Z=[],n=96,w=.4,TW=2*Math.PI;
+ for(let i=0;i<n;i++)for(let k=0;k<5;k++){const u0=i/n*TW,u1=(i+1.06)/n*TW,v0=-w+k*w*2/5,v1=v0+w*2/5+.004,q=[pt(u0,v0),pt(u1,v0),pt(u1,v1),pt(u0,v1)],s=q.map(sc);const ar=(s[1][0]-s[0][0])*(s[3][1]-s[0][1])-(s[1][1]-s[0][1])*(s[3][0]-s[0][0]);Z.push([q.reduce((a,p)=>a+p[2],0)/4,'<polygon class="'+(ar>0?'o':'e')+'" points="'+s.map(p=>p.map(x=>x.toFixed(1)).join()).join(' ')+'"/>'])}
+ for(let k=0;k<5;k++){const v=-w*.7+k*w*.35;for(let i=0;i<n;i++){const a=pt(i/n*TW,v),b=pt((i+1)/n*TW,v),A=sc(a),B=sc(b);Z.push([(a[2]+b[2])/2+.03,'<line class="pg" x1="'+A[0].toFixed(1)+'" y1="'+A[1].toFixed(1)+'" x2="'+B[0].toFixed(1)+'" y2="'+B[1].toFixed(1)+'"/>'])}}
+ [-2,0,1,3,1,-1,2,0,-2,1,3,0].forEach((d,i)=>{const p=pt((i+.5)/12*TW,d*w*.175),[x,y]=sc(p);Z.push([p[2]+.06,'<ellipse class="nn" cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" rx="10" ry="7.5" transform="rotate(-20 '+x.toFixed(1)+' '+y.toFixed(1)+')"/>'])});
+ document.getElementById('mob').innerHTML=Z.sort((a,b)=>a[0]-b[0]).map(x=>x[1]).join('')}
+document.getElementById('gal').innerHTML=G.map(([f,m,t,d])=>'<figure><img src="g/'+f+'.jpg" alt="'+h(t)+'" loading="lazy"><figcaption>'+m+' · '+h(t)+'<br><strong>'+h(d)+'</strong></figcaption></figure>').join('');
+}
+</script>
+<script>window.RS={"pagina": "MOBIUS", "items": [{"sel": "[data-s=\"creep\"]", "tipo": "oido", "id": "oido-creep", "titulo": "«Creep» y su espejo", "pregunta": "¿Cómo te suena?"}, {"sel": "[data-s=\"cinc\"]", "tipo": "oido", "id": "oido-cincuentas", "titulo": "Cincuentas en espejo", "pregunta": "¿Cómo te suena?"}, {"sel": "[data-s=\"hero\"]", "tipo": "oido", "id": "oido-heroico", "titulo": "Heroico en espejo", "pregunta": "¿Cómo te suena?"}, {"sel": "[data-s=\"dori\"]", "tipo": "oido", "id": "oido-dorico", "titulo": "Espejo dórico", "pregunta": "¿Cómo te suena?"}, {"sel": "[data-s=\"mel\"]", "tipo": "oido", "id": "oido-melodia", "titulo": "Melodía: paseo y reflejo", "pregunta": "¿Cómo te suena?"}, {"sel": "[data-s=\"drum\"]", "tipo": "oido", "id": "oido-bateria", "titulo": "Batería: tresillo espejo", "pregunta": "¿Cómo te suena?"}, {"sel": "[data-s=\"inv\"]", "tipo": "oido", "id": "oido-respuesta", "titulo": "Respuesta: repetida frente a invertida", "pregunta": "Frente a «Hoy», ¿cómo te suena la respuesta invertida?"}, {"sel": "#p-borr", "tipo": "decide", "id": "borradores-espejo", "titulo": "Cinco borradores en ALWTTT", "pregunta": "¿Te parece bien hacerlo así?", "accion": "añado el JSON de los cinco patrones y sus pruebas A/B a la carpeta de borradores de ALWTTT, con commit local, y te dejo la prueba en «Pendientes por probar». Los que marques «No me gusta» arriba se quedan fuera."}, {"sel": "#p-resp", "tipo": "decide", "id": "respuesta-espejo", "titulo": "Respuesta en espejo en MidiGenPlay", "pregunta": "¿Te parece bien hacerlo así?", "accion": "lo anoto en la cola dentro de FIG-VAR, con su diseño, sus cinco pruebas y su A/B. Se programa cuando toque esa sesión, apagado de fábrica."}, {"sel": "#p-lab", "tipo": "decide", "id": "ejercicio-creep", "titulo": "Ejercicio de «Creep» en Music Lab", "pregunta": "¿Te parece bien hacerlo así?", "accion": "guardo en Music Lab una nota con el ejercicio de 15 minutos y la relación entre el V9 y la backdoor, sin sumar caso a ningún recurso."}]}</script>
+<script>/* Respuestas en el wrapped (Claudio, 2026-12-22). Va incrustado al final de la página, después de su script.
+   Antes: window.RS = {pagina:'ID-DE-LA-CAPTURA', items:[{sel, tipo:'oido'|'decide', id, titulo, pregunta?, accion?}]}
+   - oido:   Me gusta / No se nota / No me gusta + comentario. Se pone dentro del elemento «sel».
+   - decide: Aceptar / Pendiente de evaluar / No + comentario. «accion» dice qué se hará exactamente si acepta.
+   Añade solo un campo «Notas» a cada .card y la tarjeta final «Tus respuestas». Guarda en localStorage y, si la página
+   declara db, en respuestas/<id>: Claude lo lee con db_list. */
+(() => {
+  const {pagina, items} = window.RS, KEY = 'rs:' + pagina, V = {}, vistas = {}, deck = document.querySelector('.deck') || document.body;
+  const OP = {oido: [['bien', '✓ Me gusta'], ['igual', '~ No se nota'], ['mal', '✗ No me gusta']],
+              decide: [['aceptar', 'Aceptar'], ['pendiente', 'Pendiente de evaluar'], ['no', 'No']]};
+  const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
+  const slug = s => s.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 50);
+  try { Object.assign(V, JSON.parse(localStorage.getItem(KEY)) || {}); } catch (e) {}
+  let db = null, listo = false, cola = Promise.resolve(), fallo = false; const timers = {};
+  const estado = el('p', 'rs-est'); estado.setAttribute('role', 'status');
+  const decir = () => estado.textContent = fallo ? 'No se pudo guardar en línea. Usa «Copiar todo».'
+    : db && listo ? 'Guardado. Basta con decir «listo» en el chat: Claude lo lee desde aquí.' : 'Guardado en este navegador. Copia el bloque y pégalo en el chat.';
+  const enviar = id => { if (!db || !listo) return; clearTimeout(timers[id]); timers[id] = setTimeout(() => {
+    const d = {...V[id]}; cola = cola.then(() => db.doc('respuestas/' + id).set(d)).then(() => { fallo = false; }, () => { fallo = true; }).then(decir); }, 700); };
+  const poner = (id, cambio) => { V[id] = {...(V[id] || {}), ...cambio, titulo: vistas[id].titulo, tipo: vistas[id].tipo, ts: Date.now()};
+    try { localStorage.setItem(KEY, JSON.stringify(V)); } catch (e) {} pintar(id); enviar(id); };
+  function pintar(id) { const w = vistas[id], v = V[id] || {}; if (!w) return;
+    (w.botones || []).forEach(([k, b]) => b.setAttribute('aria-pressed', v.valor === k));
+    if (document.activeElement !== w.nota) w.nota.value = v.nota || ''; resumen(); }
+  function campo(caja, id, etiqueta) { const l = el('label', '', etiqueta), t = el('textarea'); t.rows = 1; l.append(t);
+    t.addEventListener('input', () => poner(id, {nota: t.value})); t.addEventListener('keydown', e => e.stopPropagation()); caja.append(l); return t; }
+  for (const it of items) { const host = document.querySelector(it.sel); if (!host) { console.error('RS sin sitio: ' + it.sel); continue; }
+    const caja = el('div', 'rs'), w = vistas[it.id] = {tipo: it.tipo, titulo: it.titulo};
+    caja.append(el('p', 'rs-q', it.pregunta || (it.tipo === 'oido' ? '¿Cómo te suena?' : '¿Te parece bien hacerlo así?')));
+    if (it.accion) caja.append(el('p', 'rs-a', 'Si aceptas: ' + it.accion));
+    const fila = el('div', 'rs-b'); fila.setAttribute('role', 'group'); fila.setAttribute('aria-label', it.titulo);
+    w.botones = OP[it.tipo].map(([k, t]) => { const b = el('button', '', t); b.type = 'button';
+      b.onclick = () => poner(it.id, {valor: (V[it.id] || {}).valor === k ? '' : k}); fila.append(b); return [k, b]; });
+    caja.append(fila); w.nota = campo(caja, it.id, 'Comentario'); host.append(caja); }
+  for (const c of deck.querySelectorAll('.card')) { const h = c.querySelector('h1,h2'), titulo = h ? h.textContent.trim() : 'Tarjeta', id = 'nota-' + slug(titulo);
+    if (vistas[id]) continue; const caja = el('div', 'rs'); vistas[id] = {tipo: 'nota', titulo}; vistas[id].nota = campo(caja, id, 'Notas'); c.append(caja); }
+  // Tarjeta final
+  const fin = el('section', 'card rs-final'), lista = el('ul'), fila = el('div', 'rs-b'), dec = items.filter(i => i.tipo === 'decide');
+  fin.append(el('div', 'eye', 'Tus respuestas'), el('h2', '', dec.length ? '¿Te parece bien hacerlo así?' : 'Tus respuestas'));
+  fin.append(el('p', 'lead', dec.length ? 'Este es el plan. Lo que aceptes se hace tal como dice su tarjeta; lo pendiente se guarda sin tocar nada.' : 'Lo que has marcado y comentado.'), lista, fila, estado);
+  const todo = () => { const L = [pagina + ' · respuestas'], nom = {}; for (const t in OP) OP[t].forEach(([k, x]) => nom[k] = x.replace(/^[✓~✗] /, '').toUpperCase());
+    for (const [t, tit] of [['decide', 'DECISIONES'], ['oido', 'ESCUCHA'], ['nota', 'NOTAS']]) { const R = Object.keys(vistas).filter(i => vistas[i].tipo === t && (t !== 'nota' || (V[i] || {}).nota));
+      if (R.length) L.push('', tit); for (const i of R) { const v = V[i] || {}; L.push('- [' + i + '] ' + vistas[i].titulo + (t === 'nota' ? '' : ': ' + (nom[v.valor] || 'sin responder')) + (v.nota ? ' — ' + v.nota.trim() : '')); } }
+    return L.join('\n'); };
+  if (dec.length) { const s = el('button', '', 'Sí a todo lo que falta'); s.type = 'button'; s.onclick = () => dec.forEach(i => { if (vistas[i.id] && !(V[i.id] || {}).valor) poner(i.id, {valor: 'aceptar'}); }); fila.append(s); }
+  const cp = el('button', 'p', 'Copiar todo'); cp.type = 'button'; fila.append(cp);
+  cp.onclick = async () => { try { await navigator.clipboard.writeText(todo()); cp.textContent = 'Copiado'; } catch (e) { let t = fin.querySelector('.rs-man'); if (!t) { t = el('textarea', 'rs-man'); t.setAttribute('aria-label', 'Tus respuestas, para copiar'); t.addEventListener('keydown', e => e.stopPropagation()); fin.append(t); } t.value = todo(); t.focus(); t.select(); cp.textContent = 'Copia el texto de abajo'; } setTimeout(() => cp.textContent = 'Copiar todo', 2500); };
+  function resumen() { lista.replaceChildren(); for (const i of items) { if (!vistas[i.id]) continue; const v = V[i.id] || {}, li = el('li'), o = OP[i.tipo].find(x => x[0] === v.valor); li.append(el('span', '', i.titulo), el('b', '', o ? o[1] : '—')); lista.append(li); }
+    const n = Object.keys(vistas).filter(i => vistas[i].tipo === 'nota' && (V[i] || {}).nota).length; if (n) { const li = el('li'); li.append(el('span', '', 'Notas en tarjetas'), el('b', '', String(n))); lista.append(li); } }
+  deck.append(fin);
+  // La baraja mide lo que la tarjeta que se ve, no lo que la más alta; al cambiar de tarjeta, se vuelve arriba.
+  if (deck.id === 'deck') { let visible = null; const ajustar = () => { const m = deck.getBoundingClientRect(), x = m.left + m.width / 2;
+      const c = [...deck.children].find(k => { const r = k.getBoundingClientRect(); return r.left <= x && r.right >= x; }); if (!c) return;
+      deck.style.alignItems = 'flex-start'; deck.style.height = c.offsetHeight + (deck.offsetHeight - deck.clientHeight) + 'px'; deck.style.overflowY = 'hidden';
+      if (visible && visible !== c && deck.getBoundingClientRect().top < 0) deck.scrollIntoView({block: 'start'}); visible = c; };
+    let t; deck.addEventListener('scroll', () => { clearTimeout(t); t = setTimeout(ajustar, 120); }); new ResizeObserver(ajustar).observe(deck);
+    requestAnimationFrame(() => { ajustar(); const o = new ResizeObserver(ajustar); [...deck.children].forEach(k => o.observe(k)); }); }
+  window.RS.texto = todo; Object.keys(vistas).forEach(pintar); resumen(); decir();
+  // En línea: primero se lee; gana lo más reciente de cada respuesta. Nunca se escribe antes de leer.
+  (async () => { try { if (!window.claude || !claude.use) return; const d = await claude.use('db'); if (!d) return;
+    const s = await d.collection('respuestas').get(); if (s.metadata && s.metadata.fromCache) return; const srv = {}; s.docs.forEach(x => srv[x.id] = x.data());
+    db = d; listo = true; for (const id in vistas) { const a = srv[id], b = V[id]; if (a && (!b || (a.ts || 0) > (b.ts || 0))) { V[id] = {...a}; pintar(id); } else if (b && (!a || (b.ts || 0) > (a.ts || 0))) enviar(id); }
+    try { localStorage.setItem(KEY, JSON.stringify(V)); } catch (e) {} decir(); } catch (e) { fallo = true; decir(); } })();
+})();
+</script>
+<script>
+(function(){
+  var deck=document.getElementById('deck'), cards=[].slice.call(deck.children);
+  var prev=document.getElementById('prev'), next=document.getElementById('next');
+  var count=document.getElementById('count'), dots=document.getElementById('dots'), i=0;
+  cards.forEach(function(c,n){
+    var b=document.createElement('button'); b.type='button';
+    b.setAttribute('aria-label','Tarjeta '+(n+1));
+    b.addEventListener('click',function(){go(n)}); dots.appendChild(b);
+  });
+  function paint(){
+    count.textContent=(i+1)+' / '+cards.length;
+    prev.disabled=i===0; next.disabled=i===cards.length-1;
+    [].forEach.call(dots.children,function(d,n){d.setAttribute('aria-current',n===i?'true':'false')});
+  }
+  function go(n){
+    i=Math.max(0,Math.min(cards.length-1,n));
+    var smooth=!window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    deck.scrollTo({left:cards[i].offsetLeft-deck.offsetLeft,behavior:smooth?'smooth':'auto'});
+    paint();
+  }
+  prev.addEventListener('click',function(){go(i-1)});
+  next.addEventListener('click',function(){go(i+1)});
+  document.addEventListener('keydown',function(e){
+    if(e.key==='ArrowRight'){e.preventDefault();go(i+1)}
+    if(e.key==='ArrowLeft'){e.preventDefault();go(i-1)}
+  });
+  var t; deck.addEventListener('scroll',function(){
+    clearTimeout(t); t=setTimeout(function(){
+      var best=0,d=1e9; cards.forEach(function(c,n){var x=Math.abs(c.offsetLeft-deck.offsetLeft-deck.scrollLeft); if(x<d){d=x;best=n}});
+      i=best; paint();
+    },90);
+  });
+  paint();
+})();
+</script>
+</body></html>

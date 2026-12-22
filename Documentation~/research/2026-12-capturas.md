@@ -2,6 +2,49 @@
 
 Research, no autoridad. Entradas de `/capturar` cuyo destino principal es MidiGenPlay.
 
+## 2026-12-22 · Música y banda de Möbius: frase y espejo
+
+- **Tipo y origen:** video de Levi McClain, «mobius music theory is pretty chill ngl» (17:02, 17-dic-2026, https://youtu.be/TarhJNHfjig). Capturado con `/capturar -full`. Transcripción automática en inglés, leída entera.
+- **Wrapped:** «Media vuelta», https://claude.ai/artifact/JXYYBQH459aB6oGHNu2R5w (fuente: [`2026-12-22_media_vuelta_wrapped.html`](2026-12-22_media_vuelta_wrapped.html)).
+- **Patrones listos:** [`2026-12-22-espejo/`](2026-12-22-espejo/patrones.md): tres progresiones, una melodía y una batería en 5/4. ✦ IA, comprobados con script; sin importar ni oír en el motor.
+- **En sencillo:**
+  - Una frase en una cinta con media vuelta sale boca abajo al dar la vuelta (0:14–0:37).
+  - Invertir necesita un eje: línea central del pentagrama, círculo de quintas o entre notas (1:17, 5:18–5:58).
+  - El canon cangrejo de Bach es retrogradación, no inversión: no es una banda de Möbius (3:42–5:12).
+  - Armonía negativa: eje entre tónica y dominante; en do, x → 7−x (6:18–8:18).
+  - Ritmo: reflejar la escalera de figuras; 3-3-2 pasa a 6-6-8 o 4-4-6 (8:18–10:07). Compás: 7+6+4+6+5 pasa a 4+5+7+5+6 (14:53).
+  - Las parejas de notas sin repetir (78 de 144) forman una banda de Möbius (11:01–14:09).
+- **Contraste con el campo (estado a 2026-12-22):**
+
+| Afirmación | Estado | Qué dice el campo | Fuente |
+| --- | --- | --- | --- |
+| El canon cangrejo no es una banda de Möbius (3:42) | ✅ | Partitura por los dos lados = cilindro. Sí caben los canones 3 y 5 de BWV 1087 | Tony Phillips, Stony Brook (oct. 2016), https://www.math.stonybrook.edu/~tony/whatsnew/oct16/canons/canons.html |
+| «Todos los artículos» se equivocan (3:47) | ⚖️ | El error es común, pero Phillips y otros ya lo habían corregido | La misma |
+| Las díadas viven en una banda de Möbius (13:54) | ✅ | Es el espacio T²/S²; los unísonos son el borde | Tymoczko, *Science*, 2006, https://dmitri.mycpanel.princeton.edu/voiceleading.pdf |
+| «La armonía diatónica es una banda de Möbius» (2:15) | ⚖️ | Solo pares de notas, en cualquier escala; con n notas, un prisma de n dimensiones con la base girada | La misma |
+| Armonía negativa: eje tónica–dominante (6:18) | ✅ como técnica | Levy (polaridad), Coleman (nombre), Collier (difusión). Su alcance teórico se discute | Resúmenes de búsqueda; no se leyó a Levy |
+| Invertir duraciones y compases (8:18) | 🔸 | Juego propio del autor; la cuenta es coherente, pero cambia la duración (8 → 20 o 14 semicorcheas; 28 → 27 pulsos) | Cálculo del agente |
+
+- **Consulta cruzada (código y notas leídos; nada ejecutado en Unity ni oído):**
+  - No hay inversión, retrogradación ni espejo de motivos. `ApplyForm` copia la pregunta y cambia las dos últimas notas (`MelodyFigurePlanner.cs:1277-1343`).
+  - El parser lee todos los acordes del espejo con referencia Ionian; `iv6` es mayor, se escribe `ivm6`.
+  - `VoiceLeading.cs` mide distancia, no dirección; `LinePlanner.cs` (apagado) evita que la voz superior siga a las fundamentales.
+  - Un compás por parte (`SongOrchestrator.cs:182-185`); hay 5/4 y 7/8.
+  - 💡 El dórico es simétrico respecto a su tónica: i↔IV, ii↔♭III, v↔♭VII. Su espejo no pide alteraciones.
+  - 💡 Con x → 7−x, el V9 se refleja en el ♭VII9: la *backdoor* de Music Lab (`recursos-armonicos.md:59`) es ese espejo. El V7 da iiø7, las notas de ivm6.
+  - Ya apuntado: «un eje (el ancla) y voces que se reflejan alrededor de él» ([wormhole](2026-11-26-wormhole-y-neorriemanniana.md)).
+- **Propuestas** (✦ IA, en orden; ninguna va antes de SCAT-1, BAJO-LINEA-1 ni INSPIRACION-NOVEDAD-1; se contestan en el wrapped):
+  1. **MidiGenPlay, código corto, dentro de FIG-VAR. Empezaría por esta.** `answerShape { Repeat = 0, Invert = 1 }`, al final de `Settings`: en los bloques de respuesta de QuestionAnswer, invertir por grados alrededor de la primera nota, antes del ajuste al acorde. Mismo ritmo y cadencia, sin sorteos nuevos. Pruebas: apagado idéntico; mismo ritmo; intervalos opuestos salvo cadencia (`chordOnStrong=false`); misma semilla, mismo resultado; cierre en la tónica. A/B con ZigZag, Sequence y Leaps, con y sin `climax`. Riesgos: motivos de cuatro notas o menos casi no lo muestran; la respuesta baja de registro.
+  2. **ALWTTT, solo contenido.** `Prog_Pop_EspejoHeroico` a `Chord Palette - Core Major`, peso 1.
+  3. **ALWTTT, solo contenido.** `Prog_Modal_EspejoDorico` a `Chord Palette - Modal`, peso 1; `Mel_EspejoDorico_8c`, a la biblioteca (literal, solo con esa progresión).
+  4. **ALWTTT, solo contenido.** `Prog_Pop_EspejoCincuentas` a `Chord Palette - Pop Ballad`, peso 1 (paleta en borrador; depende de «Suspiro»).
+  5. **ALWTTT, solo contenido.** `Pop_TresilloEspejo54_8c` a `DrumPatternPalette-Pop54`, peso 1. El bombo de `Pop_FiveBackbeat54` ya es 6-6-8.
+  6. **Music Lab.** Ejercicio de 15 minutos con *Creep*: G–B–C–Cm y su espejo Gm–E♭m–Dm–D; al final, elegir de oído un acorde.
+  - **No haría:** carta nueva (repetiría «Suspiro»); generador automático de espejos; 4-4-6 en 7/8 (sin carta); compases cambiantes dentro de una parte.
+- **Te cuestiono:** el espejo conserva distancias, no función, y en mayor casi siempre equivale al menor paralelo. Nadie lo oye como espejo. Lo nuevo es la melodía.
+- **Fotogramas:** 20 en `_bandeja/capturas/2026-12-22-mobius/`. Propuestos a generales: 4:24, 5:33, 6:34, 6:57, 9:01, 11:27 y 14:08 (Music theory) y 0:35 (Sky).
+- **Estado:** semilla. No cambia la cola.
+
 ## 2026-12-22 · Escalas etíopes: tizita, bati, ambassel, anchihoye
 
 - **Tipo y origen:** video de Project Nkali, «Why Ethiopian Music Sounds Like Nowhere Else» (6:25, 4-dic-2026, https://youtu.be/Xk1WyAkrqNE). Capturado con `/capturar -full`. Transcripción automática en inglés, leída entera.
