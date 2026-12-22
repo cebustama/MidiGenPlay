@@ -52,7 +52,7 @@ Research, no autoridad. Entradas de `/capturar` cuyo destino principal es MidiGe
   - Sibi: «Creo que este tipo de transformaciones "matemáticas" podrían ser parte de la identidad de Sibi […] me gustaría dejarlo planificado.» C2: «una especie de rutina/protocolo reversa».
   - Corrección: la carta nueva y el espejo automático, que estaban en «No haría», dejan de estarlo: Claudio las quiere, y están planificadas.
 - **Hecho (22-dic):** los cinco patrones, como borradores en ALWTTT (`Docs/planning/active/borradores/2026-12-22-espejo.json`), sin crear ni oír en Unity; la respuesta en espejo, en FIG-VAR ([diseño](2026-12-22-espejo/respuesta-en-espejo.md)); el ejercicio de *Creep*, en Music Lab (`Composición/2026-12-22-creep-en-espejo.md`); el plan de Sibi y C2, en `ALWTTT25/Docs/reference/ideas/2026-12-22_espejos_sibi_y_c2.md`.
-- **Estado:** en cola, sin fecha. Los fotogramas esperan su OK.
+- **Estado:** en cola, sin fecha. Los ocho fotogramas propuestos, en las referencias generales (i 3559–3566, OK de Claudio el 22-dic).
 
 ## 2026-12-22 · Escalas etíopes: tizita, bati, ambassel, anchihoye
 
