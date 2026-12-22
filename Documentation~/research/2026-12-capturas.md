@@ -43,7 +43,16 @@ Research, no autoridad. Entradas de `/capturar` cuyo destino principal es MidiGe
   - **No haría:** carta nueva (repetiría «Suspiro»); generador automático de espejos; 4-4-6 en 7/8 (sin carta); compases cambiantes dentro de una parte.
 - **Te cuestiono:** el espejo conserva distancias, no función, y en mayor casi siempre equivale al menor paralelo. Nadie lo oye como espejo. Lo nuevo es la melodía.
 - **Fotogramas:** 20 en `_bandeja/capturas/2026-12-22-mobius/`. Propuestos a generales: 4:24, 5:33, 6:34, 6:57, 9:01, 11:27 y 14:08 (Music theory) y 0:35 (Sky).
-- **Estado:** semilla. No cambia la cola.
+- **Lo que contestó Claudio (22-dic, en el wrapped):** las tres propuestas, aceptadas; todo lo que suena, «Me gusta».
+  - *Creep*: «Interesante, aunque me cuesta el salto entre notas reflejadas y acordes reflejados. Cada nota de cada acorde se reemplaza por su reflejo?» → Sí. Do-Mi-Sol da Sol-Mi♭-Do = Do menor.
+  - Cincuentas: «Me encanta y me gustaría incorporarlo a ALWTTT. Puede ser un tipo de carta específico en que el measure 1 sea el basal y el 2 su reflejo. Esta carta necesitaría progresiones de 1 measure y automáticamente calcularía la progresión reflejada en el segundo measure»
+  - Melodía: «Mismo concepto, la melodía tendría que ajustarse al reflejo»
+  - Batería: «Suena un poco a Bossa Nova»
+  - Respuesta: «Suena más interesante, me gusta. Sobretodo, me gustaría conversando entre instrumentos (ej Ziggy la primera, Conito la segunda en bajo)»
+  - Sibi: «Creo que este tipo de transformaciones "matemáticas" podrían ser parte de la identidad de Sibi […] me gustaría dejarlo planificado.» C2: «una especie de rutina/protocolo reversa».
+  - Corrección: la carta nueva y el espejo automático, que estaban en «No haría», dejan de estarlo: Claudio las quiere, y están planificadas.
+- **Hecho (22-dic):** los cinco patrones, como borradores en ALWTTT (`Docs/planning/active/borradores/2026-12-22-espejo.json`), sin crear ni oír en Unity; la respuesta en espejo, en FIG-VAR ([diseño](2026-12-22-espejo/respuesta-en-espejo.md)); el ejercicio de *Creep*, en Music Lab (`Composición/2026-12-22-creep-en-espejo.md`); el plan de Sibi y C2, en `ALWTTT25/Docs/reference/ideas/2026-12-22_espejos_sibi_y_c2.md`.
+- **Estado:** en cola, sin fecha. Los fotogramas esperan su OK.
 
 ## 2026-12-22 · Escalas etíopes: tizita, bati, ambassel, anchihoye
 
