@@ -19,7 +19,8 @@ Research, no autoridad. Entradas de `/capturar` cuyo destino principal es MidiGe
 - **Fotogramas:** 11 en `_bandeja/capturas/2026-12-22-poligonos/`; propuestos para General · Music theory: 0:40, 3:30 y 9:28.
 - **Respuestas de Claudio (22-dic):** acepta las tres propuestas; los cinco patrones, «me gusta» («incluir en alguna paleta existente que tenga sentido»; las baterías, «se imprime»). Sobre el tres contra cuatro: «creo que hay que aprovechar el sistema que creamos con MidiGenPlay, que posibilita composición "matemática"». Sobre el aumentado: «Hay que incluir el aumentado, me parece un bloque básico que no estamos cubriendo.»
 - **Hecho:** borradores y pruebas en ALWTTT (`Docs/planning/active/borradores/`), giro y melodía matemática en el plan de espejos, cartas colaborativas y sala del cerebro en `ALWTTT25/Docs/reference/ideas/2026-12-22_cerebro_y_cartas_colaborativas.md`, ejercicio en Music Lab, idea de lab en la web y fila *Pedido GIRO* en la cola.
-- **Estado:** cerrada, salvo los fotogramas. Nada oído en Unity.
+- **Fotogramas:** tres en las referencias generales, `Music theory`, i 3567–3569 (lote `referencias-visuales/lotes/2026-12-22-c.md`); los otros ocho se quedan en `_bandeja`.
+- **Estado:** cerrada. Nada oído en Unity.
 
 ## 2026-12-22 · Música y banda de Möbius: frase y espejo
 
