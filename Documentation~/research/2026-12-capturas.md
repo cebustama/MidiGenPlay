@@ -9,7 +9,7 @@ Research, no autoridad. Entradas de `/capturar` cuyo destino principal es MidiGe
 - **Contraste (estado a 2026-12-22):** ✅ los diez resultados, comprobados con un script. Notas a la vez = mcd(lados, 12); golpes por vuelta = mcm(lados, 12). ✅ Ritmos euclidianos: Toussaint, 2005 (https://cgm.cs.mcgill.ca/~godfried/publications/banff.pdf); la clave de bossa 3-3-4-3-3 es un giro de E(5,16).
 - **Hallazgo (código leído, sin jugar):** «Key Lift» de Sibi sube al grado 3 de la tonalidad actual. En mayor, tres jugadas vuelven a casa (triángulo); en menor, cuatro (cuadrado). `ALWTTT25/Assets/Scripts/UI/Song Composition/SongCompositionUI.cs:1787`.
 - **Consulta cruzada:** Music Lab tiene el disminuido de paso con tres casos (`recursos-armonicos.md:62`) y ninguna casilla para el aumentado; el video no suma caso. MidiGenPlay lee `aug`, `°7` y `ø7`, no tiene escalas simétricas ni gira patrones, y admite 3 contra 4 con tres subdivisiones. Ninguna de las 49 progresiones de ALWTTT usa un aumentado.
-- 💡 **Propuestas (sin decidir):**
+- 💡 **Propuestas (aceptadas 1 a 3):**
   1. El giro, junto a los espejos de Sibi y C2 (`ALWTTT25/Docs/reference/ideas/2026-12-22_espejos_sibi_y_c2.md`): figura visible que avanza con Key Lift y rutina giratoria de C2.
   2. Cinco borradores para ALWTTT en `2026-12-22-poligonos/patrones.md`: Triángulo, Cuadrado, Vuelta de quintas, «el pentágono gira» y «tres contra cuatro». Validados por script, sin oír en Unity.
   3. Ejercicio de guitarra «Triángulo y cuadrado» para Music Lab: cuerdas Re-Sol-Si-Mi. La+ 3-2-2-1, 7-6-6-5, 11-10-10-9 y Do♯dim7 2-3-2-3, 5-6-5-6, 8-9-8-9, 11-12-11-12, resolviendo en Rem 3-2-3-1, 7-7-6-5, 12-10-10-10; bucle Rem, La+, Rem, Do♯dim7. Digitación sin probar.
@@ -17,7 +17,9 @@ Research, no autoridad. Entradas de `/capturar` cuyo destino principal es MidiGe
 - **Riesgos:** en nivel 3 el motor puede convertir el Vaug en V7 (`ProgressionLevelArranger.cs:252`); la melodía puede cantar Re natural contra el Re♯.
 - **Conecta con:** `Bookmarks_Findings_Emotion_Progressions_Rhythm_2026-10-27.md` §2 (euclidianos); la captura «Media vuelta» del mismo día.
 - **Fotogramas:** 11 en `_bandeja/capturas/2026-12-22-poligonos/`; propuestos para General · Music theory: 0:40, 3:30 y 9:28.
-- **Estado:** semilla. No cambia la cola; espera las respuestas del wrapped.
+- **Respuestas de Claudio (22-dic):** acepta las tres propuestas; los cinco patrones, «me gusta» («incluir en alguna paleta existente que tenga sentido»; las baterías, «se imprime»). Sobre el tres contra cuatro: «creo que hay que aprovechar el sistema que creamos con MidiGenPlay, que posibilita composición "matemática"». Sobre el aumentado: «Hay que incluir el aumentado, me parece un bloque básico que no estamos cubriendo.»
+- **Hecho:** borradores y pruebas en ALWTTT (`Docs/planning/active/borradores/`), giro y melodía matemática en el plan de espejos, cartas colaborativas y sala del cerebro en `ALWTTT25/Docs/reference/ideas/2026-12-22_cerebro_y_cartas_colaborativas.md`, ejercicio en Music Lab, idea de lab en la web y fila *Pedido GIRO* en la cola.
+- **Estado:** cerrada, salvo los fotogramas. Nada oído en Unity.
 
 ## 2026-12-22 · Música y banda de Möbius: frase y espejo
 
