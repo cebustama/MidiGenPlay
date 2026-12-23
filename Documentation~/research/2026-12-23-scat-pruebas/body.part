@@ -1,0 +1,38 @@
+:root{--mel:#b8325f}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--mel:#ff7aa6}}
+:root[data-theme="dark"]{--mel:#ff7aa6}
+.btn{min-height:44px}.rate .btn{min-width:44px}input.nota,textarea{font-size:16px;min-height:44px;width:100%}
+textarea{font-family:var(--f-body);padding:10px;border:1px solid var(--line);border-radius:3px;background:var(--sheet);color:var(--ink)}
+select{font-size:16px;min-height:36px;background:var(--sheet);color:var(--ink);border:1px solid var(--line)}
+h3.ctitle{font-family:var(--f-body);line-height:1.3}.eyebrow{letter-spacing:0;text-transform:none;font-size:13px}
+.pl{min-width:190px;text-align:left}.pl[data-v="a"][aria-pressed="true"]{background:var(--mid);border-color:var(--mid);color:var(--sheet)}
+.pl.on[aria-pressed="true"]{background:var(--mel);border-color:var(--mel);color:var(--sheet)}
+.mn.va{fill:var(--mid)}.mn.vb{fill:var(--mel)}.mn.run{fill:var(--chord)}
+.mn.lit{stroke:var(--ink);stroke-width:3}.ph{stroke:var(--ink);stroke-width:1.5}
+@media(max-width:600px){.rate{margin-left:0}.pl{flex:1 1 100%}}
+</style>
+</head>
+<body>
+<main>
+<header class="hero">
+  <span class="eyebrow">MidiGenPlay, SCAT-1, 23 de diciembre de 2026</span>
+  <h1>Que el scat suene a scat</h1>
+  <p class="read">Pediste más notas, carreras que suban y bajen, y que Ziggy pronuncie. Las sílabas ya le llegaban, pero iban en fila sin mirar el ritmo: solo el 18 % de los finales de frase caía en un remate como «bap». Y en 120 melodías de Scat Cat no había ni una carrera de cuatro notas cortas. Son diez casos.</p>
+  <div class="facts"><span>Melodías: <b>las del planificador real</b>, con los ajustes de Scat Cat</span><span>Voz: <b>el motor de Ziggy</b> y sus tres perfiles de swing</span><span>Las sílabas por ritmo, las consonantes marcadas y las carreras son <b>propuesta</b>: no están en el juego</span></div>
+  <div class="legend"><span><i class="sw" style="background:var(--mid)"></i>melodía A</span><span><i class="sw" style="background:var(--mel)"></i>melodía B</span><span><i class="sw" style="background:var(--chord)"></i>carrera</span><span>El dibujo enseña 4 de los 8 compases, con lo que canta debajo.</span></div>
+</header>
+<div class="bar">
+  <button class="btn" id="stop" type="button">■ Parar</button>
+  <label><input type="checkbox" id="mVoz" checked> voz</label><label><input type="checkbox" id="mChords" checked> acordes</label><label><input type="checkbox" id="mBass" checked> bajo</label><label><input type="checkbox" id="mDrums" checked> batería</label>
+  <label>BPM <select id="bpm"><option>110</option><option selected>132</option><option>150</option><option>170</option></select></label>
+  <span class="now" id="now" role="status">Nada sonando</span><span class="now" id="count"></span>
+</div>
+<div id="groups" style="display:grid;gap:40px"></div>
+<section>
+  <h2>Resultados</h2>
+  <label class="read" for="fin">En general: ¿ya suena a scat? ¿Qué le falta?</label>
+  <textarea id="fin" rows="3"></textarea>
+  <div class="out"><pre id="result">Aún sin notas.</pre><div class="crow"><button class="btn" id="copy" type="button">Copiar resultados</button><span id="copied" class="mono" role="status"></span></div></div>
+  <p class="read">La banda es un sinte simple; la voz sí es la de Ziggy. La primera vez que pulses un botón tarda un momento, porque la canta entera antes de sonar. Lo que guste se programa apagado por defecto y se vuelve a oír en el Banco de cartas.</p>
+</section>
+</main>

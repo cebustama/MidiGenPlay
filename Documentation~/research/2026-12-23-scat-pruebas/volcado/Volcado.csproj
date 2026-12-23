@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- SCAT-1: corre el MelodyFigurePlanner.cs REAL con los ajustes de MelodyCardConfig_Swing (Scat Cat). -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType><TargetFramework>net10.0</TargetFramework><Nullable>disable</Nullable>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="Volcado.cs" />
+    <Compile Include="..\..\..\..\Runtime\CoreScripts\Composition\MelodyFigurePlanner.cs" />
+  </ItemGroup>
+</Project>

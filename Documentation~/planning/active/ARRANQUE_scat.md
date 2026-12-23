@@ -2,6 +2,15 @@
 
 Escrito el 2026-12-20 al cerrar BAJO-NIVELES-1. Planning, no autoridad. Tamaño: media. Frase: **«continuemos»** desde MidiGenPlay.
 
+## Estado (2026-12-23): esperan las notas de Claudio
+
+Pasos 1 y 2 hechos. Página de oído, diez casos: https://claude.ai/artifact/5yFoNPJHyppZa6o4u63GNj. Diagnóstico, prototipo y decisiones pendientes en
+`research/2026-12-23-scat-pruebas/README.md`. **Corrección:** las sílabas sí llegan al gig (los tres perfiles de `Paleta_Swing` usan
+`Silabas_Scat_frases`); el fallo es que van en fila, sin mirar el ritmo, y que las consonantes golpean poco.
+
+**Al retomar:** guardar sus notas en `resultados-<fecha>.md`, cerrar SCAT-1 a SCAT-6 y hacer el paso 3: portar `carreras()` aquí, y
+`silabasScat()` y la dicción a ALWTTT. Si no hay notas, pedirle que oiga la página antes de programar nada.
+
 ## De dónde viene
 
 Claudio, 2026-12-20, con Scat Cat (`zig_swing`) en un gig: «habría que hacer más notas o “runs” subiendo y bajando, y pronunciar
