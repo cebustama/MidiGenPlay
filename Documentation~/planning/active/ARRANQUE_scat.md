@@ -2,14 +2,22 @@
 
 Escrito el 2026-12-20 al cerrar BAJO-NIVELES-1. Planning, no autoridad. Tamaño: media. Frase: **«continuemos»** desde MidiGenPlay.
 
-## Estado (2026-12-23): esperan las notas de Claudio
+## Estado (2026-12-23): programado y apagado; falta probarlo en Unity
 
-Pasos 1 y 2 hechos. Página de oído, diez casos: https://claude.ai/artifact/5yFoNPJHyppZa6o4u63GNj. Diagnóstico, prototipo y decisiones pendientes en
-`research/2026-12-23-scat-pruebas/README.md`. **Corrección:** las sílabas sí llegan al gig (los tres perfiles de `Paleta_Swing` usan
-`Silabas_Scat_frases`); el fallo es que van en fila, sin mirar el ritmo, y que las consonantes golpean poco.
+Página de oído: 10 ✓ (`research/2026-12-23-scat-pruebas/resultados-2026-12-23.md`). Las carreras están en el motor (`Settings.runs`,
+MGP-MEL-RUNS-1) y las sílabas por ritmo y las consonantes marcadas, en ALWTTT (`SSoT_Singer_Voice` §5.1). Compila; paridad con lo que oyó.
 
-**Al retomar:** guardar sus notas en `resultados-<fecha>.md`, cerrar SCAT-1 a SCAT-6 y hacer el paso 3: portar `carreras()` aquí, y
-`silabasScat()` y la dicción a ALWTTT. Si no hay notas, pedirle que oiga la página antes de programar nada.
+**Al retomar, cuando Claudio haya probado:**
+
+1. Suite de EditMode en verde (nuevo: `MelodyRunsTests`).
+2. Notas de la batería `ALW/Docs/planning/active/scat/scat-1.json` (6 casos). El 5 decide si Ziggy sigue callándose en los rellenos,
+   que pueden cortar una carrera: si es ✗, `breatheInFills` se apaga en la carta desde `SCAT1_ContenidoTool`.
+3. Gig con `scat-gig.prueba.json`, tras el menú *SCAT-1 ▸ 2. Encender*. Con PASS: actualizar los «Not verified», wrapped y cerrar.
+
+Sin decidir: si otra carta de jazz de Ziggy (blues, balada) lleva carreras. Si Ziggy pasa a cantar con Garganta en el gig, las
+consonantes marcadas no le afectan; las carreras y las sílabas, sí.
+
+Después: **BAJO-LINEA-1** (su arranque está por escribir).
 
 ## De dónde viene
 

@@ -282,6 +282,14 @@ Taller de melodías composer (ALWTTT `Docs/reference/taller-melodia/motor-canto.
     drop the last bar's signature. `endingChance` (default 1; salt "end"): the chance that the
     ending and the levers apply in a render — otherwise the render is exactly Home.
     Research and ear pages: `research/2026-12-06-no-llegar/`.
+  - `runs` (chance 0–1 per phrase end, salt "run"; 0 = byte-identical) — MGP-MEL-RUNS-1 (SCAT-1, 2026-12-23, Claudio:
+    «necesitamos carreras para que suene como scat»): the three beats before a phrase end become a run by scale step
+    into it, replacing what sounded there. The last pass, after the levers: phrase ends keep beat, pitch and length.
+    `runEvery` (1 = any, 2 = only the answers), `runGrid` Eighths / Triplets / Mixed (8ths, triplet on the last beat) /
+    Any (drawn per render, Mixed half of the time), `runShape` Alternate / Up / Down / Arch, `runApproach` (the last note
+    comes in by semitone). The wanted shape gives way if it leaves the register or enters by more than a seventh. No
+    runs on Riff, nor into the last note with `questionRise` or `Door`. `breatheInFills` (§7.4) still cuts them.
+    Tests: `MelodyRunsTests`. Ear page and parity (5.760 cases): `research/2026-12-23-scat-pruebas/`.
   - `Figure.Riff` (appended = 7, salt "riff") — MGP-MEL-RIFF-1: its own generator (`PlanRiff`),
     then chord fit and resolve ends. The chord root as a low pedal in one-bar cells on the 8th grid
     with holes (sung 16ths fell behind the beat), notes at 70 % of their slot, accents on strong

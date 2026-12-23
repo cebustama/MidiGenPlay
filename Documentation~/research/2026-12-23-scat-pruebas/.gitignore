@@ -2,3 +2,7 @@ build/
 __pycache__/
 volcado/bin/
 volcado/obj/
+paridad/bin/
+paridad/obj/
+paridad/carreras.json
+paridad/Anterior.cs

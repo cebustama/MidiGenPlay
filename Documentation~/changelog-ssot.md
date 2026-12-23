@@ -1,5 +1,13 @@
 # changelog-ssot
 
+## 2026-12-23 — Runs into the phrase ends (MGP-MEL-RUNS-1, SCAT-1)
+
+- **New, off by default:** `MelodyFigurePlanner.Settings.runs`, `runEvery`, `runGrid`, `runShape`, `runApproach`.
+- **Docs:** Melody SSoT §7.3.
+- **Verified:** ear page 10 ✓ (Claudio); same notes as its prototype in 5.760 cases; off = the previous version in
+  6.000 random settings; the five new tests pass outside Unity; compiles with Unity's compiler.
+- **Not verified:** the EditMode suite in Unity; ALWTTT's battery and test gig.
+
 ## 2026-12-20 — The carried harmony is the one before the level (MGP-HARM-LEVEL-2)
 
 - **Changed (only with `PartConfig.HarmonicLevel` active):** `PartRender.sharedProgressionData` carries the progression

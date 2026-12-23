@@ -1,0 +1,129 @@
+#if UNITY_EDITOR || MGP_PURE_TESTS
+// MGP-MEL-RUNS-1 (SCAT-1) — runs by step into the phrase ends. Pure (no Unity API): the same file also runs
+// outside Unity from Documentation~/research/2026-12-23-scat-pruebas/paridad.
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using NUnit.Framework;
+using P = MidiGenPlay.Composition.MelodyFigurePlanner;
+
+namespace MidiGenPlay.Tests.Editor
+{
+    public class MelodyRunsTests
+    {
+        static readonly int[] Major = { 0, 2, 4, 5, 7, 9, 11 }, Minor = { 0, 2, 3, 5, 7, 8, 10 };
+        static readonly int[] Prog = { 1, 4, 0, 5 };
+        const double Tol = 1e-6;
+
+        static P.Settings Scat() => new P.Settings
+        {
+            figure = P.Figure.ZigZag, density = 0.55, syncopation = 0.5, rests = 0.25, swing = 1, blueNotes = 0.15,
+            form = P.Form.QuestionAnswer, fitLength = true, runs = 1,
+        };
+
+        static List<P.Note> Run(P.Settings s, int seed, int[] scale, int bars = 8) =>
+            P.Plan(s.Clone(), seed, bars, scale, (bar, beat) => Prog[(int)Math.Floor(beat / 4 + 1e-9) % 4],
+                (bar, beat) => new[] { 0, 2, 4 }.Select(k => ((P.DegreeToMidi(scale, 0, Prog[(int)Math.Floor(beat / 4 + 1e-9) % 4] + k) % 12) + 12) % 12).ToArray());
+
+        static IEnumerable<(P.Settings s, int seed, int[] scale)> Sweep()
+        {
+            foreach (var scale in new[] { Major, Minor })
+                foreach (P.RunGrid grid in Enum.GetValues(typeof(P.RunGrid)))
+                    foreach (P.RunShape shape in Enum.GetValues(typeof(P.RunShape)))
+                        for (int seed = 1; seed <= 25; seed++)
+                        { var s = Scat(); s.runGrid = grid; s.runShape = shape; yield return (s, seed, scale); }
+        }
+
+        static int LongestShortRow(List<P.Note> ns)
+        {
+            int best = 1, r = 1;
+            for (int i = 1; i < ns.Count; i++) { r = ns[i].beat - ns[i - 1].beat <= 0.7 ? r + 1 : 1; best = Math.Max(best, r); }
+            return best;
+        }
+
+        [Test]
+        public void Runs_AreHeard_AndWithoutThemThereAreNone()
+        {
+            foreach (var (s, seed, scale) in Sweep())
+            {
+                Assert.That(LongestShortRow(Run(s, seed, scale)), Is.GreaterThanOrEqualTo(5), $"{s.runGrid} {s.runShape} {seed}");
+                var off = s.Clone(); off.runs = 0;
+                Assert.That(LongestShortRow(Run(off, seed, scale)), Is.LessThan(5), $"off {seed}");
+            }
+        }
+
+        [Test]
+        public void Runs_KeepThePhraseEnds_AndNeverOverlapInside()
+        {
+            foreach (var (s, seed, scale) in Sweep())
+            {
+                var off = s.Clone(); off.runs = 0;
+                var a = Run(off, seed, scale).Where(n => n.phraseEnd).Select(n => (n.beat, n.degree, n.alter, n.dur));
+                var on = Run(s, seed, scale);
+                Assert.That(on.Where(n => n.phraseEnd).Select(n => (n.beat, n.degree, n.alter, n.dur)), Is.EqualTo(a), $"{s.runGrid} {s.runShape} {seed}");
+                for (int i = 1; i < on.Count; i++)
+                {
+                    Assert.That(on[i].beat, Is.GreaterThan(on[i - 1].beat), $"seed {seed} note {i}");
+                    Assert.That(on[i - 1].dur, Is.GreaterThan(0), $"seed {seed} note {i}");
+                }
+                foreach (var e in on.Where(n => n.phraseEnd))
+                {
+                    var prev = on.Last(n => n.beat < e.beat - Tol);
+                    Assert.That(Math.Abs(prev.degree - e.degree), Is.EqualTo(1), $"seed {seed}: the run lands by step");
+                    Assert.That(prev.beat + prev.dur, Is.LessThanOrEqualTo(e.beat + Tol), $"seed {seed}");
+                }
+            }
+        }
+
+        [Test]
+        public void Approach_ComesInBySemitone()
+        {
+            for (int seed = 1; seed <= 40; seed++)
+            {
+                var s = Scat(); s.runApproach = true;
+                var ns = Run(s, seed, Major);
+                foreach (var e in ns.Where(n => n.phraseEnd))
+                {
+                    var prev = ns.Last(n => n.beat < e.beat - Tol);
+                    int gap = P.DegreeToMidi(Major, 0, e.degree) + e.alter - P.DegreeToMidi(Major, 0, prev.degree) - prev.alter;
+                    Assert.That(Math.Abs(gap), Is.EqualTo(1), $"seed {seed}");
+                }
+            }
+        }
+
+        [Test]
+        public void Chance_IsReproducible_AndEveryTwoKeepsTheQuestions()
+        {
+            int with = 0;
+            for (int seed = 1; seed <= 200; seed++)
+            {
+                var s = Scat(); s.runs = 0.5;
+                var a = Run(s, seed, Major);
+                Assert.That(Run(s, seed, Major).Select(n => (n.beat, n.degree, n.velocity)), Is.EqualTo(a.Select(n => (n.beat, n.degree, n.velocity))));
+                if (LongestShortRow(a) >= 5) with++;
+                var answers = Scat(); answers.runEvery = 2; var off = Scat(); off.runs = 0;
+                Assert.That(Run(answers, seed, Major).Where(n => n.beat < 4).Select(n => (n.beat, n.degree)),
+                    Is.EqualTo(Run(off, seed, Major).Where(n => n.beat < 4).Select(n => (n.beat, n.degree))), $"seed {seed}: the question stays");
+            }
+            Assert.That(with, Is.InRange(150, 200));   // 4 phrase ends at 50 % each
+        }
+
+        [Test]
+        public void OtherLengths_FiguresAndRiff_DoNotBreak()
+        {
+            foreach (int bars in new[] { 1, 2, 4, 10, 12, 16 })
+                foreach (P.Figure f in Enum.GetValues(typeof(P.Figure)))
+                    foreach (P.Form form in Enum.GetValues(typeof(P.Form)))
+                        for (int seed = 1; seed <= 6; seed++)
+                        {
+                            var s = Scat(); s.figure = f; s.form = form;
+                            var ns = Run(s, seed, Major, bars);
+                            Assert.That(ns.All(n => n.beat >= -Tol && n.beat < bars * 4 && n.dur > 0 && n.velocity >= 1 && n.velocity <= 127), $"{bars} {f} {form} {seed}");
+                            if (f != P.Figure.Riff) continue;
+                            var off = s.Clone(); off.runs = 0;
+                            Assert.That(ns.Select(n => (n.beat, n.degree)), Is.EqualTo(Run(off, seed, Major, bars).Select(n => (n.beat, n.degree))));
+                        }
+        }
+    }
+}
+#endif

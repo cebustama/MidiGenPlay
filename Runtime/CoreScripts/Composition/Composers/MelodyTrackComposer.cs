@@ -392,6 +392,7 @@ namespace MidiGenPlay.Composition
                           $"rootOctave={rootOct} notes={notes} lastTick={lastTick} part='{part.Name}'" +
                           (listenBlock != null ? $" listen=On (planned→heard {emitted.Count})" +
                               (part.Connection != BandConnection.ByCards ? $" connection={part.Connection}" : "") : "") +
+                          (card.figureSettings != null && card.figureSettings.runs > 0 ? $" runs={card.figureSettings.runs:0.##}" : "") +
                           (sounding != null ? " D0=sounding-chord" : "") +
                           (glideCount > 0 ? $" glide={card.glide.mode} ({glideCount})" : "") + ".");
             }

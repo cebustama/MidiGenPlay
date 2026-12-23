@@ -62,6 +62,13 @@ namespace MidiGenPlay.Composition
         /// </summary>
         public enum ModePair { Either = 0, Resolve = 1, Approach = 2 }
 
+        /// <summary>MGP-MEL-RUNS-1 (SCAT-1): the grid of a run. Mixed = swung 8ths with a triplet on the last
+        /// beat; Any = one of the three per render, Mixed half of the time. Append-only.</summary>
+        public enum RunGrid { Eighths = 0, Triplets = 1, Mixed = 2, Any = 3 }
+        /// <summary>MGP-MEL-RUNS-1: how a run reaches its target. Alternate = one climbs, the next falls;
+        /// Arch climbs past the target and comes back. Append-only.</summary>
+        public enum RunShape { Alternate = 0, Up = 1, Down = 2, Arch = 3 }
+
         /// <summary>The workshop's «Melodía nueva» controls (MEL_DEF defaults).</summary>
         [Serializable]
         public class Settings
@@ -138,6 +145,13 @@ namespace MidiGenPlay.Composition
             /// land home instead of climbing. 8 (and 4, 16) bars: byte-identical.</summary>
             public bool fitLength = false;
             public bool bluesMinor = false;    // blueNotes also in minor scales: the b5 passing between the 4th and the 5th
+            // MGP-MEL-RUNS-1 (SCAT-1, Claudio: «necesitamos carreras para que suene como scat»): chance, per
+            // phrase end, that the three beats before it become a run by step into it. 0 = byte-identical.
+            public double runs = 0;
+            public int runEvery = 1;           // 1 = any phrase end; 2 = only every other one (the answers)
+            public RunGrid runGrid = RunGrid.Mixed;
+            public RunShape runShape = RunShape.Alternate;
+            public bool runApproach = false;   // the last note of the run comes in by semitone (bebop)
 
             public Settings Clone() => (Settings)MemberwiseClone();
         }
@@ -327,7 +341,7 @@ namespace MidiGenPlay.Composition
                     riff = FitToChords(riff, scale, chordPcsAt);
                     riff = ResolveEnds(riff, scale, chordPcsAt, false, p.ending, chordRootDegreeAt);
                 }
-                return ApplyLevers(p, riff, bars, scale, chordRootDegreeAt, chordPcsAt);
+                return ApplyLevers(p, riff, bars, scale, chordRootDegreeAt, chordPcsAt);   // no runs: a riff does not sing
             }
 
             var rhythm = Rhythm(p, bars, rr);
@@ -476,7 +490,98 @@ namespace MidiGenPlay.Composition
             if (chordPcsAt != null) notes = ResolveEnds(notes, scale, chordPcsAt, p.climax || p.rise > 0, p.ending, chordRootDegreeAt);
             if (p.landHome && p.ending == Ending.Home && chordPcsAt != null)
                 notes = LandHome(notes, bars, scale, chordRootDegreeAt, chordPcsAt);
-            return ApplyLevers(p, notes, bars, scale, chordRootDegreeAt, chordPcsAt);
+            notes = ApplyLevers(p, notes, bars, scale, chordRootDegreeAt, chordPcsAt);
+            return p.runs > 0 ? ApplyRuns(p, notes, seed, scale) : notes;
+        }
+
+        // ------------------------------------------------------------- runs (SCAT-1)
+        /// <summary>Beats a run takes before its phrase end.</summary>
+        public const int RunBeats = 3;
+        const int RunMinNotes = 4, RunMaxEntryLeap = 6, RunLowest = -3;
+
+        /// <summary>
+        /// MGP-MEL-RUNS-1. Ear page: research/2026-12-23-scat-pruebas (10 of 10 ✓); same notes as its
+        /// <c>scat.js</c> (parity in …/paridad). The last pass: the phrase ends are final, and each run lands on
+        /// one by scale step, replacing what sounded in the beats before it (signature included). The wanted
+        /// shape is kept if it fits the register and enters within a seventh of the note before; if not, another
+        /// one is tried. The voice breathes just before the run.
+        /// </summary>
+        static List<Note> ApplyRuns(Settings p, List<Note> notes, int seed, IReadOnlyList<int> scale)
+        {
+            var rng = RngOf(seed, "run");
+            double g0 = rng.Next();
+            var grid = p.runGrid != RunGrid.Any ? p.runGrid
+                     : g0 < 0.5 ? RunGrid.Mixed : g0 < 0.75 ? RunGrid.Eighths : RunGrid.Triplets;
+            double off = 0.5 + p.swing / 6;                               // the card's own swing
+            double[] eighths = { 0, off }, triplets = { 0, 1 / 3.0, 2 / 3.0 };
+            var ns = new List<Note>(notes);
+            var ends = notes.Where(n => n.phraseEnd && !n.signature).ToList();
+            int every = Math.Max(1, p.runEvery), done = 0;
+            for (int i = 0; i < ends.Count; i++)
+            {
+                bool roll = rng.Next() < p.runs;                          // one draw per phrase end, always
+                if (i % every != every - 1 || !roll) continue;
+                // these endings already own the notes that lead into them
+                if (i == ends.Count - 1 && (p.questionRise || p.ending == Ending.Door)) continue;
+                var target = ends[i];
+                double to = target.beat, from = Math.Max(Math.Floor(to) - RunBeats, to - RunBeats - 0.01);
+                double floor = i > 0 ? ends[i - 1].beat + 0.5 : 0;        // never over the previous phrase end
+                var at = new List<(double beat, bool triplet)>();
+                for (double q = Math.Ceiling(from - 1e-6); q < to - 1e-6; q += 1)
+                {
+                    bool tri = grid == RunGrid.Triplets || (grid == RunGrid.Mixed && q + 1 >= to - 1e-6);
+                    foreach (double x in tri ? triplets : eighths)
+                        if (q + x < to - 0.2 && q + x >= floor - 1e-6) at.Add((q + x, tri));
+                }
+                int count = at.Count, half = (count + 1) / 2, goal = target.degree;
+                if (count < RunMinNotes) continue;
+                int highest = Math.Max(scale.Count + 5, goal + 2);
+                // k = notes left to the target (count .. 1); shapes: 0 up, 1 down, 2 arch, 3 valley
+                int Degree(int shape, int k)
+                {
+                    int bend = k <= half ? k : 2 * half - k;
+                    return shape == 0 ? goal - k : shape == 1 ? goal + k : shape == 2 ? goal + bend : goal - bend;
+                }
+                bool Fits(int shape)
+                {
+                    for (int k = 1; k <= count; k++) { int d = Degree(shape, k); if (d > highest || d < RunLowest) return false; }
+                    return true;
+                }
+                double start = at[0].beat;
+                int before = ns.FindLastIndex(n => n.beat < start - 1e-6 && !n.signature);
+                bool Close(int shape) => before < 0 || Math.Abs(Degree(shape, count) - ns[before].degree) <= RunMaxEntryLeap;
+                int want = p.runShape == RunShape.Up ? 0 : p.runShape == RunShape.Down ? 1 : p.runShape == RunShape.Arch ? 2 : (i / every) % 2;
+                int[] order = want == 0 ? new[] { 0, 3, 2, 1 } : want == 1 ? new[] { 1, 2, 3, 0 } : new[] { 2, 3, 1, 0 };
+                int pick = Array.FindIndex(order, s => Fits(s) && Close(s));
+                if (pick < 0) pick = Array.FindIndex(order, Fits);
+                if (pick < 0) continue;
+                int chosen = order[pick];
+
+                ns.RemoveAll(n => n.beat >= start - 1e-6 && n.beat < to - 1e-6);
+                int last = ns.FindLastIndex(n => n.beat < start);
+                if (last >= 0 && ns[last].beat + ns[last].dur > start - 0.15)
+                { var b = ns[last]; b.dur = Math.Max(0.2, start - 0.15 - b.beat); ns[last] = b; }
+                int e = ns.FindIndex(n => n.phraseEnd && !n.signature && Math.Abs(n.beat - to) < 1e-6);
+                if (e >= 0 && ns[e].slur) { var t = ns[e]; t.slur = false; ns[e] = t; }   // its head is gone
+                for (int j = 0; j < count; j++)
+                {
+                    int k = count - j;
+                    var (beat, tri) = at[j];
+                    double next = j + 1 < count ? at[j + 1].beat : to;
+                    bool offbeat = Math.Abs(beat % 1) > 0.01;
+                    var n = new Note { beat = beat, dur = (next - beat) * 0.96, degree = Degree(chosen, k), bar = FloorDiv((int)Math.Floor(beat + 1e-9), BeatsPerBar),
+                                       velocity = JsRound(82 + 20 * j / (double)count + (offbeat && !tri ? 6 : 0)) };
+                    if (p.runApproach && k == 1)
+                    {
+                        int gap = Semis(scale, target) - Semis(scale, n);
+                        if (Math.Abs(gap) == 2) n.alter = Math.Sign(gap);
+                    }
+                    ns.Add(n);
+                }
+                ns = ns.OrderBy(n => n.beat).ToList();
+                done++;
+            }
+            return done > 0 ? ns : notes;
         }
 
         // ------------------------------------------------------------- land home (JAZZ-ESTILOS-1b)
