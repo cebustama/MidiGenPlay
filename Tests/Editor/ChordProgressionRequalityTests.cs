@@ -922,6 +922,7 @@ namespace MidiGenPlay.Tests.Editor
             {
                 "appliedTarget", "degree", "degreeAccidental",
                 "hasAppliedTarget", "isDiatonic", "lengthSteps",
+                "levelAdded", // BAJO-NIVELES-1: runtime-only; the editor grid copies leave it false on purpose
                 "quality", "startStep", "velocity",
             };
             Assert.That(names, Is.EqualTo(expected),
