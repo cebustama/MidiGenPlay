@@ -2,7 +2,11 @@
 
 Escrito el 2026-12-20 al cerrar BAJO-NIVELES-1. Planning, no autoridad. Tamaño: media. Frase: **«continuemos»** desde MidiGenPlay.
 
-## Estado (2026-12-23): programado y apagado; falta probarlo en Unity
+## CERRADA el 2026-12-23: suite en verde, batería 6 ✓, gig PASS, encendida en Scat Cat
+
+Ziggy sigue callándose en los rellenos (caso 5: «dejando espacio al fill»). Lo de abajo es el estado de esa mañana.
+
+## Estado previo
 
 Página de oído: 10 ✓ (`research/2026-12-23-scat-pruebas/resultados-2026-12-23.md`). Las carreras están en el motor (`Settings.runs`,
 MGP-MEL-RUNS-1) y las sílabas por ritmo y las consonantes marcadas, en ALWTTT (`SSoT_Singer_Voice` §5.1). Compila; paridad con lo que oyó.

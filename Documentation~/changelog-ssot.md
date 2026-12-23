@@ -6,9 +6,9 @@
 - **Docs:** Melody SSoT §7.3.
 - **Verified:** ear page 10 ✓ (Claudio); same notes as its prototype in 5.760 cases; off = the previous version in
   6.000 random settings; the five new tests pass outside Unity; compiles with Unity's compiler.
-- **Not verified:** the EditMode suite in Unity; ALWTTT's battery and test gig.
+- **Verified in Unity (Claudio, 2026-12-23):** EditMode suite green, ALWTTT's battery 6 ✓ and gig PASS. On in ALWTTT's Scat Cat.
 - **Suite, 2026-12-23 (Claudio):** one failure, not from this change: the `ChordEvent` field canary did not know `levelAdded`
-  (BAJO-NIVELES-1). The composer's reprojection already carried it; expected list updated. Full rerun pending.
+  (BAJO-NIVELES-1). The composer's reprojection already carried it; expected list updated, full rerun green.
 
 ## 2026-12-20 — The carried harmony is the one before the level (MGP-HARM-LEVEL-2)
 
