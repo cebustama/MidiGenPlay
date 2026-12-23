@@ -2,6 +2,8 @@
 
 Escrito el 2026-12-23 al cerrar SCAT-1. Planning, no autoridad. Tamaño: media. Frase: **«continuemos»** desde MidiGenPlay.
 
+**Estado (2026-12-23):** pasos 1–3 hechos. Página de oído, sin contestar: https://claude.ai/artifact/Rj3wMjbBt7oie2Scf5yX3m (prototipo y decisiones en `research/2026-12-23-bajo-linea-pruebas/`). `LinePlanner` no sirve de base. Siguiente: con sus notas, el paso 4.
+
 ## De dónde viene
 
 Claudio, 2026-12-22, con el wrapped del suspiro plagal (https://claude.ai/artifact/EFqKtXj4uG1V6wrmXu4JK1): «Me encantó la versión del bajo con línea, y creo que
