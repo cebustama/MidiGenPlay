@@ -2,6 +2,8 @@
 
 Planning, no autoridad. Es la guía para Claudio y el punto de partida de la próxima sesión. Las fichas están en «Pendientes por probar».
 
+**Estado (24-dic, 14 h):** pasos 1 a 4 hechos: suite 1316 de 1316, 56/56 y batería nueva 10 ✓ y 2 ~. Quedan el 5 y el 6.
+
 ## Orden
 
 1. **Abrir ALWTTT y esperar a que compile.** Un error rojo se copia y se para ahí.
