@@ -58,16 +58,21 @@ namespace MidiGenPlay.Composition
                  "(pitch bend; the notes themselves do not change). Off (default) = byte-identical.")]
         public MelodyGlideSettings glide = new MelodyGlideSettings();
 
+        /// <summary>MGP-MEL-RULE-1: the count IS the melody, so it never listens: turns would drop
+        /// half of it and the accents would move its notes. The band follows it, not the other way.</summary>
+        public bool SingsByRule => melodyMode == MelodyMode.Figure && figureSettings != null &&
+                                   figureSettings.figure == MelodyFigurePlanner.Figure.Rule;
+
         /// <summary>V7: true when this card renders by figure and listens (the
         /// orchestrator then composes it in pass 1c, after the bass).</summary>
-        public bool ListensToBand => melodyMode == MelodyMode.Figure && listen != null && listen.IsActive;
+        public bool ListensToBand => melodyMode == MelodyMode.Figure && !SingsByRule && listen != null && listen.IsActive;
 
         /// <summary>MGP-BAND-CONNECTION-1: the listen block that rules at this connection
         /// level, or null when the melody does not listen. ByCards = the card's block if
         /// it is On (same object). Figure mode only, at every level.</summary>
         public MelodyListenSettings ListenAt(BandConnection level)
         {
-            if (melodyMode != MelodyMode.Figure) return null;
+            if (melodyMode != MelodyMode.Figure || SingsByRule) return null;
             switch (level)
             {
                 case BandConnection.ByCards: return listen != null && listen.IsActive ? listen : null;

@@ -119,7 +119,7 @@ namespace MidiGenPlay.Tests.Editor
                             var s = Scat(); s.figure = f; s.form = form;
                             var ns = Run(s, seed, Major, bars);
                             Assert.That(ns.All(n => n.beat >= -Tol && n.beat < bars * 4 && n.dur > 0 && n.velocity >= 1 && n.velocity <= 127), $"{bars} {f} {form} {seed}");
-                            if (f != P.Figure.Riff) continue;
+                            if (f != P.Figure.Riff && f != P.Figure.Rule) continue;
                             var off = s.Clone(); off.runs = 0;
                             Assert.That(ns.Select(n => (n.beat, n.degree)), Is.EqualTo(Run(off, seed, Major, bars).Select(n => (n.beat, n.degree))));
                         }

@@ -20,7 +20,7 @@ namespace MidiGenPlay.Tests.Editor
             ("mixolydian", new[] { 0, 2, 4, 5, 7, 9, 10 }, 10, 0, new[] { 0, 0, 6, 3, 4, 3, 6, 6 }),
         };
         static readonly int[] Vamp = { 0 };
-        static readonly P.Figure[] Melodic = Enum.GetValues(typeof(P.Figure)).Cast<P.Figure>().Where(f => f != P.Figure.Riff).ToArray();
+        static readonly P.Figure[] Melodic = Enum.GetValues(typeof(P.Figure)).Cast<P.Figure>().Where(f => f != P.Figure.Riff && f != P.Figure.Rule).ToArray();
 
         static int Semi(int[] scale, P.Note n) => P.DegreeToMidi(scale, 0, n.degree) + n.alter;
         static int Pc(int x) => ((x % 12) + 12) % 12;

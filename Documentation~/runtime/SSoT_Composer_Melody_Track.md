@@ -296,7 +296,15 @@ Taller de melodías composer (ALWTTT `Docs/reference/taller-melodia/motor-canto.
     beats, ♭2/♭3/♭5 colour (`blue`, kept) on weak beats at the bar's end; AA′ ends on the 5th /
     root, the last on the tonic, held. No holds, slides, signature, rise or climax.
   - Tests: `MelodyFigurePlannerTests` (FORM, CHORDFIT, RESOLVE, OPEN-1, OPEN-2, RISE, HOLD, BLUES, RIFF; rules
-    for singing figures iterate `Melodic`, every figure but Riff).
+    for singing figures iterate `Melodic`, every figure but Riff and Rule).
+  - `Figure.Rule` (appended = 8, salt "rule") — MGP-MEL-RULE-1 (CANTO-1, 2026-12-24): its own generator (`PlanRule`), then
+    chord fit, resolve ends and the levers. The line walks the scale by a fixed jump, `ruleStep` degrees (2 thirds, 3 fourths,
+    0 = the seed picks), wrapping at the octave, over a one-bar count, `RuleCount` = 3-3-4-3-3 sixteenths. Phrases of
+    `phraseBars`: the last bar always stops (5th; the last one, home) for 2.5 beats and rests 1.5, whatever the speed
+    (Claudio: without it, «taladra»). `ruleTurn` (on): odd phrases are upside down (`L − g`) and come back in the bar before
+    the stop; a phrase alone turns in that bar. `ruleBurst` (0 = off): that same bar runs 2–4 times faster in the answers, one
+    less, never under 2, in the questions. The walk ignores the chords; only the stops sit on theirs. Reads no other
+    `Settings` field but `ending`, its levers and `fitLength`. Tests: `MelodyRuleTests`. Parity: `research/2026-12-24-canto-motor/`.
 - **Signature** (D-MELFIG-12 = A, fixed in JS and C#): the note before each signature is trimmed
   exactly to it, so they never overlap (`Signature_IsNeverOverlappedByThePreviousNote`).
 - **Register.** One root octave, `ChooseFigureRootOctave`, the one that keeps the whole planned
@@ -317,6 +325,7 @@ post-process over the planned notes, a 1:1 port of the reference
 Decisions in `research/2026-11-30-v7-pruebas/decisiones.md`.
 
 - **Opt-in.** `MelodyCardConfigSO.listen` (`MelodyListenSettings`), `mode` Off by default.
+  A `Figure.Rule` card never listens, at any connection level (`SingsByRule`): turns would drop half of its count.
   `ListensToBand` = figure mode + block present + On. Procedural melodies never listen (D1 = C).
 - **What it hears** (`MelodyTrackComposer.BandFor`): the drum accents
   (`GetAccentsForPart(part, Rhythm)`), strong kick / snare onsets and crashes, the fill spans

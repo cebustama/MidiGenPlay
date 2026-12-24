@@ -1,5 +1,14 @@
 # changelog-ssot
 
+## 2026-12-24 — The melody sings by a rule (MGP-MEL-RULE-1, CANTO-1)
+
+- **New, off by default:** `MelodyFigurePlanner.Figure.Rule` (= 8), `Settings.ruleStep`, `ruleTurn`, `ruleBurst`, the
+  constant `RuleCount`, and `MelodyCardConfigSO.SingsByRule` (such a card never listens to the band).
+- **Docs:** Melody SSoT §7.3 and §7.4.
+- **Verified:** same notes as three lines of the ear pages Claudio approved; the other figures equal the previous version in
+  6.000 random settings; five new tests and the 28 figure tests that need no Unity pass; compiles with Unity's compiler,
+  ALWTTT's editor code included. **Not yet run in Unity nor heard with the game's band.**
+
 ## 2026-12-24 — Written melodies can leave the scale (MEL-ACCIDENTAL-1)
 
 - **New, 0 by default:** `MelodyPatternData.MelodyNoteEvent.accidental` (−1, 0, +1), `ResolvedMelodyNote.Altered`. No other

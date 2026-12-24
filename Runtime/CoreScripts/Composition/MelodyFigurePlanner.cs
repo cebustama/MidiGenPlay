@@ -26,7 +26,8 @@ namespace MidiGenPlay.Composition
         public const int BeatsPerBar = 4;
 
         // Riff (MGP-MEL-RIFF-1, D16) appended: not in the workshop page; never drawn by randomFigure.
-        public enum Figure { Staircase, ZigZag, Leaps, Wave, Pedal, Sequence, Walk, Riff }
+        // Rule (MGP-MEL-RULE-1, CANTO-1) appended the same way.
+        public enum Figure { Staircase, ZigZag, Leaps, Wave, Pedal, Sequence, Walk, Riff, Rule }
         public enum Direction { Up, Down, Arch, Valley }
         public enum AtTop { Bounce, Octave }
         public enum RhythmMode { Cells, RiseUp }
@@ -152,6 +153,10 @@ namespace MidiGenPlay.Composition
             public RunGrid runGrid = RunGrid.Mixed;
             public RunShape runShape = RunShape.Alternate;
             public bool runApproach = false;   // the last note of the run comes in by semitone (bebop)
+            // MGP-MEL-RULE-1 (CANTO-1): only with Figure.Rule, which reads these, phraseBars and ending.
+            public int ruleStep = 2;           // the jump, in degrees: 2 = thirds, 3 = fourths, 0 = the seed picks one of them
+            public bool ruleTurn = true;       // every other phrase is upside down and comes back before it stops
+            public int ruleBurst = 0;          // the bar before each stop runs: 2, 3 or 4 times faster in the answers, one less (never under 2) in the questions; 0 = no bursts
 
             public Settings Clone() => (Settings)MemberwiseClone();
         }
@@ -342,6 +347,18 @@ namespace MidiGenPlay.Composition
                     riff = ResolveEnds(riff, scale, chordPcsAt, false, p.ending, chordRootDegreeAt);
                 }
                 return ApplyLevers(p, riff, bars, scale, chordRootDegreeAt, chordPcsAt);   // no runs: a riff does not sing
+            }
+
+            // MGP-MEL-RULE-1 (CANTO-1): same shape as the Riff, its own generator.
+            if (p.figure == Figure.Rule)
+            {
+                var rule = PlanRule(p, seed, bars, L);
+                if (chordPcsAt != null)
+                {
+                    rule = FitToChords(rule, scale, chordPcsAt);
+                    rule = ResolveEnds(rule, scale, chordPcsAt, false, p.ending, chordRootDegreeAt);
+                }
+                return ApplyLevers(p, rule, bars, scale, chordRootDegreeAt, chordPcsAt);
             }
 
             var rhythm = Rhythm(p, bars, rr);
@@ -1361,6 +1378,66 @@ namespace MidiGenPlay.Composition
                     bar[hits - 1] = n;
                 }
                 notes.AddRange(bar);
+            }
+            return notes;
+        }
+
+        // ------------------------------------------------------------- rule (CANTO-1)
+        /// <summary>MGP-MEL-RULE-1: the count, in beats: 3-3-4-3-3 sixteenths, one bar. Read-only.</summary>
+        public static readonly IReadOnlyList<double> RuleCount = new[] { 0.75, 0.75, 1, 0.75, 0.75 };
+        const double RuleStopBeats = 2.5;   // the held note of the last bar; the other 1.5 beats are the breath
+
+        /// <summary>
+        /// MGP-MEL-RULE-1. The mathematical singing (ear pages research/2026-12-24-*regla*): the line walks
+        /// the scale always by the same jump, wrapping at the octave, over a fixed count. Claudio's three
+        /// findings are the form: without a breath it drills, so the last bar of each phrase stops (on the
+        /// 5th, the last one at home) and rests; the odd phrases turn upside down and come back in the bar
+        /// before the stop; speed comes in bursts, only in that bar. One phrase alone turns in that bar.
+        /// No draws except <c>ruleStep = 0</c>.
+        /// </summary>
+        static List<Note> PlanRule(Settings p, int seed, int bars, int L)
+        {
+            int step = p.ruleStep != 0 ? p.ruleStep : RngOf(seed, "rule").Next() < 0.5 ? 2 : 3;
+            int pb = Math.Max(2, p.phraseBars);
+            // phrases of pb bars; a loose last bar joins the phrase before it
+            var phrases = new List<(int from, int len)>();
+            for (int b = 0; b < bars; b += pb) phrases.Add((b, Math.Min(pb, bars - b)));
+            int end = phrases.Count - 1;
+            if (end > 0 && phrases[end].len == 1)
+            {
+                phrases[end - 1] = (phrases[end - 1].from, phrases[end - 1].len + 1);
+                phrases.RemoveAt(end--);
+            }
+            var notes = new List<Note>();
+            for (int f = 0; f <= end; f++)
+            {
+                var (from, len) = phrases[f];
+                bool answer = f % 2 == 1 || f == end;
+                int i = 0;                                              // each phrase starts the rule again
+                for (int b = from; b < from + len - 1; b++)
+                {
+                    bool before = b == from + len - 2;                  // the bar before the stop
+                    bool turned = p.ruleTurn && (end == 0 ? before && len > 2 : f % 2 == 1 && !before);
+                    int speed = before && p.ruleBurst > 1 ? Math.Max(2, answer ? p.ruleBurst : p.ruleBurst - 1) : 1;
+                    double t = 0;
+                    for (int k = 0; k < RuleCount.Count * speed; k++, i++)
+                    {
+                        double slot = RuleCount[k % RuleCount.Count] / speed;
+                        int g = (((i * step) % L) + L) % L;
+                        notes.Add(new Note
+                        {
+                            beat = b * BeatsPerBar + t, dur = slot * 0.9, degree = turned ? L - g : g, bar = b,
+                            velocity = k == 0 ? 104 : speed > 1 ? 84 + 16 * k / (RuleCount.Count * speed) : 90,
+                        });
+                        t += slot;
+                    }
+                }
+                int last = from + len - 1;
+                notes.Add(new Note
+                {
+                    beat = last * BeatsPerBar, dur = RuleStopBeats * 0.92, degree = f == end ? 0 : Math.Min(4, L - 1),
+                    velocity = 106, bar = last, phraseEnd = true,
+                });
             }
             return notes;
         }

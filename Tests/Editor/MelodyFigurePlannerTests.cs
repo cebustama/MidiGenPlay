@@ -110,7 +110,7 @@ namespace MidiGenPlay.Tests.Editor
         // the singing figures: the form, climax, chord-fit and rise rules are theirs; the Riff
         // (MGP-MEL-RIFF-1) follows the chord root and keeps its colour notes by design.
         static IEnumerable<P.Figure> Melodic =>
-            System.Enum.GetValues(typeof(P.Figure)).Cast<P.Figure>().Where(f => f != P.Figure.Riff);
+            System.Enum.GetValues(typeof(P.Figure)).Cast<P.Figure>().Where(f => f != P.Figure.Riff && f != P.Figure.Rule);
 
         [Test]
         public void Form_DefaultsToFree()
@@ -500,7 +500,7 @@ namespace MidiGenPlay.Tests.Editor
             int checkedNotes = 0;
             foreach (var scale in new[] { Major, Dorian })
             foreach (var prog in new[] { new[] { 0, 4, 5, 3 }, new[] { 3, 0, 4, 5 } })
-            foreach (P.Figure f in Enum.GetValues(typeof(P.Figure)))
+            foreach (P.Figure f in Enum.GetValues(typeof(P.Figure)).Cast<P.Figure>().Where(f => f != P.Figure.Rule))   // the rule walks the scale, not the chord
             foreach (P.Direction d in Enum.GetValues(typeof(P.Direction)))
             foreach (int seed in new[] { 1, 7, 42, 1234, -5, 99999 })
             {
