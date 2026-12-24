@@ -1385,7 +1385,30 @@ namespace MidiGenPlay.Composition
         // ------------------------------------------------------------- rule (CANTO-1)
         /// <summary>MGP-MEL-RULE-1: the count, in beats: 3-3-4-3-3 sixteenths, one bar. Read-only.</summary>
         public static readonly IReadOnlyList<double> RuleCount = new[] { 0.75, 0.75, 1, 0.75, 0.75 };
-        const double RuleStopBeats = 2.5;   // the held note of the last bar; the other 1.5 beats are the breath
+        public const double RuleStopBeats = 2.5;   // the held note of the last bar; the other 1.5 beats are the breath
+
+        /// <summary>Phrases of phraseBars bars; a loose last bar joins the phrase before it.</summary>
+        static List<(int from, int len)> RulePhrases(Settings p, int bars)
+        {
+            int pb = Math.Max(2, p.phraseBars);
+            var phrases = new List<(int from, int len)>();
+            for (int b = 0; b < bars; b += pb) phrases.Add((b, Math.Min(pb, bars - b)));
+            int end = phrases.Count - 1;
+            if (end > 0 && phrases[end].len == 1)
+            {
+                phrases[end - 1] = (phrases[end - 1].from, phrases[end - 1].len + 1);
+                phrases.RemoveAt(end);
+            }
+            return phrases;
+        }
+
+        /// <summary>MGP-DRUM-RULE-1: the bars where the rule stops and breathes (the last of each phrase),
+        /// for the band that answers there.</summary>
+        public static List<int> RuleStopBars(Settings p, int bars)
+        {
+            if (Refits(p, bars)) p = Refit(p, bars);   // as Plan does
+            return RulePhrases(p, bars).Select(x => x.from + x.len - 1).ToList();
+        }
 
         /// <summary>
         /// MGP-MEL-RULE-1. The mathematical singing (ear pages research/2026-12-24-*regla*): the line walks
@@ -1398,16 +1421,8 @@ namespace MidiGenPlay.Composition
         static List<Note> PlanRule(Settings p, int seed, int bars, int L)
         {
             int step = p.ruleStep != 0 ? p.ruleStep : RngOf(seed, "rule").Next() < 0.5 ? 2 : 3;
-            int pb = Math.Max(2, p.phraseBars);
-            // phrases of pb bars; a loose last bar joins the phrase before it
-            var phrases = new List<(int from, int len)>();
-            for (int b = 0; b < bars; b += pb) phrases.Add((b, Math.Min(pb, bars - b)));
+            var phrases = RulePhrases(p, bars);
             int end = phrases.Count - 1;
-            if (end > 0 && phrases[end].len == 1)
-            {
-                phrases[end - 1] = (phrases[end - 1].from, phrases[end - 1].len + 1);
-                phrases.RemoveAt(end--);
-            }
             var notes = new List<Note>();
             for (int f = 0; f <= end; f++)
             {

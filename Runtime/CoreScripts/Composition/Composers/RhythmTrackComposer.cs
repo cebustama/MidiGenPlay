@@ -276,6 +276,11 @@ namespace MidiGenPlay.Composition
             // byte-identical, D6). Grid path only (D7).
             List<DrumFillPlanner.Hit> surface = null;
             List<DrumFillPlanner.FillChoice> surfaceFills = null; // BASS-ACCENT-1 (D4=B)
+            // MGP-DRUM-RULE-1: the bars where a voice that sings by a rule breathes; null = off.
+            var ruleStops = hasGrid && cardCfg != null && cardCfg.followRule != DrumRuleFollow.Off &&
+                            cfg.Parameters?.DrumSolo == null
+                ? DrumRulePlanner.StopBarsOf(part) : null;
+            bool ruleAnswers = ruleStops != null && cardCfg.followRule == DrumRuleFollow.CountAndAnswer;
             if (hasGrid)
             {
                 // BATERÍA-SOLO-1: the render-scoped solo request (null = off).
@@ -284,6 +289,7 @@ namespace MidiGenPlay.Composition
                 // D-SOLO-BPM: fast parts play the solo at half resolution.
                 if (fillSettings != null && soloReq != null)
                     fillSettings.soloHalfTime = soloReq.halfTimeAboveBpm > 0 && bpm > soloReq.halfTimeAboveBpm;
+                if (ruleAnswers) fillSettings.fillEveryNMeasures = fillSettings.lastMeasuresAsFill = 0; // the answer is the fill
                 if (DrumFillPlanner.IsActive(fillSettings))
                 {
                     var props = TimeSignatureProperties[part.TimeSignature];
@@ -320,6 +326,23 @@ namespace MidiGenPlay.Composition
                                  "the pattern has no grid, so the solo is ignored (grid path only).");
             }
 
+            if (ruleStops != null)
+            {
+                if (surface == null)
+                {
+                    var props = TimeSignatureProperties[part.TimeSignature];
+                    surface = DrumFillPlanner.BuildSurface(
+                        data, props.BeatsPerMeasure, props.BeatUnit, part.Measures,
+                        new DrumFillPlanner.Settings { crashAfterFill = false }, out _);
+                }
+                surface = DrumRulePlanner.Apply(surface, ruleStops, Mathf.Max(1, part.Measures), ruleAnswers, surfaceFills);
+                if (ruleAnswers)
+                    (surfaceFills ??= new List<DrumFillPlanner.FillChoice>()).AddRange(DrumRulePlanner.AnswersAsFills(ruleStops));
+                if (LogEnabled)
+                    Debug.Log($"{LogTag} [CUENTA-1] part='{part.Name}' mus='{cfg.MusicianId}' follows the voice's rule: " +
+                              $"{cardCfg.followRule}, breathes in bars {string.Join(",", ruleStops.Select(b => b + 1))}");
+            }
+
             // WH-1d (D2/D3/D5): the drums mark the harmonic-rhythm plan the
             // orchestrator computed before PASS 0 (ctx.harmonicRhythmPlan).
             // No plan, a card that does not mark, the legacy path or a solo
@@ -332,7 +355,8 @@ namespace MidiGenPlay.Composition
             if (ctx != null)
                 markCfg = BandConnectionTable.DrumMarksAt(markCfg, ctx.connection, ctx.connectionTable);
             var hrPlan = ctx != null && !ctx.harmonicRhythmChordsOnly ? ctx.harmonicRhythmPlan : null;
-            if (hasGrid && hrPlan != null && markCfg != null && markCfg.Marks &&
+            // MGP-DRUM-RULE-1: under the rule the kick belongs to the voice; a push would break the count.
+            if (hasGrid && ruleStops == null && hrPlan != null && markCfg != null && markCfg.Marks &&
                 cfg.Parameters?.DrumSolo == null)
             {
                 var props = TimeSignatureProperties[part.TimeSignature];

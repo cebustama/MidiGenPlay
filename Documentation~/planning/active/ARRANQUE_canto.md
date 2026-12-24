@@ -10,7 +10,12 @@ Planning, no autoridad. Se abre con «continuemos».
 
 - Toda carta nueva necesita su nombre en `ConceptGlossary_EN/ES`: sin él, el juego enseña el id. El menú de CANTO-1 no lo hacía.
 
-**Al abrir:** CUENTA-1, C2 copia la cuenta. Es el bombo que Claudio ya aprobó en «La banda en la misma regla».
+**CUENTA-1, programada el 24-dic, sin oír en el juego:** C2 copia la cuenta con el bombo y contesta en la pausa (`RhythmCardConfigSO.followRule`, apagado de fábrica; Rhythm SSoT §3quinquies). Carta en borrador `c2_cuenta_matematica`, copia de «Rock Routine»: coste, efecto e ilustración son los suyos, provisionales. Sin Ziggy cantando con la regla, suena como un rock normal.
+
+**Al abrir:** leer lo que Claudio haya contestado de la suite, la batería `ALWTTT25/Docs/planning/active/canto/cuenta-1.json` (6 pruebas) y el gig `cuenta-gig.prueba.json`. Con el visto bueno, menú 2 de `ALWTTT ▸ Sesiones ▸ CUENTA-1` y exportar las opciones; después, CANON-1.
+
+- **Decidido por el agente, por confirmar a oído:** el bombo no corre cuando corre Ziggy (prueba 3), y la respuesta fija sustituye a los redobles de la carta (prueba 4).
+- **Fuera de CUENTA-1:** en la página, Conito también corría en la pausa. Si se echa de menos (prueba 2), va con CANON-1.
 
 ## La pregunta del loop, contestada leyendo el código
 
@@ -20,7 +25,7 @@ Planning, no autoridad. Se abre con «continuemos».
 
 ## Orden propuesto (✦ IA)
 
-1. **CUENTA-1:** C2 copia la cuenta con el bombo (`MelodyFigurePlanner.RuleCount`) y contesta en la pausa (1,5 tiempos al final de cada frase).
+1. **CUENTA-1 (hecha, por oír):** C2 copia la cuenta con el bombo (`MelodyFigurePlanner.RuleCount`) y contesta en la pausa (1,5 tiempos al final de cada frase).
 2. **CANON-1:** la segunda voz con momento y sílabas propios; el bajo en canon, con Sibi tocando el suelo; Sibi en espejo.
 3. **ENCUENTRO-1:** la meta, y el cierre del Finisher.
 

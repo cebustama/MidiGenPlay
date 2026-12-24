@@ -1,5 +1,14 @@
 # changelog-ssot
 
+## 2026-12-24 — The drums follow the voice's rule (MGP-DRUM-RULE-1, CUENTA-1)
+
+- **New, off by default:** `RhythmCardConfigSO.followRule`, `DrumRulePlanner`, `MelodyFigurePlanner.RuleStopBars`;
+  `RuleStopBeats` is now public.
+- **Docs:** Rhythm SSoT §3quinquies.
+- **Verified outside Unity:** the pure tests pass; the melody equals the previous version in 6.000 random settings; the
+  package, its tests and ALWTTT compile with Unity's compiler. **Not run:** the EditMode suite (two of the six new tests
+  need it). **Not heard** in the game.
+
 ## 2026-12-24 — The melody sings by a rule (MGP-MEL-RULE-1, CANTO-1)
 
 - **New, off by default:** `MelodyFigurePlanner.Figure.Rule` (= 8), `Settings.ruleStep`, `ruleTurn`, `ruleBurst`, the

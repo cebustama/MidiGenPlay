@@ -432,6 +432,8 @@ ssots:
       - "Runtime/CoreScripts/Composition/RhythmGridQuantizer.cs"
       - "Runtime/CoreScripts/ScriptableObjects/MIDIPercussionInstrumentSO.cs"   # MIDIIMP-SSOT-1 — resolved package-owned (open question from PERC-FALLBACK-1 §7.5); consumed read-only via TryGetMappedNote (D-PF1=B). PATH CORRECTED against the package tree 2026-07-29: the inferred Data/ was WRONG — the file lives under ScriptableObjects/ beside MIDIInstrumentSO.cs and SoundFontCacheSO.cs.
       - "Runtime/CoreScripts/Composition/PercussionFallbackTable.cs"   # PERC-FALLBACK-1 — static fixed-order same-family substitute table (§3E, D-PF4=A). Path mirrors the co-located Composition/ root files (RhythmGridQuantizer.cs); namespace MidiGenPlay.Composition.
+      - "Runtime/CoreScripts/Composition/DrumRulePlanner.cs"   # CUENTA-1 — §3quinquies, the drums follow the voice's rule (pure, no rng).
+      - "Tests/Editor/DrumRulePlannerTests.cs"   # CUENTA-1 — planner, stops equal to the voice's, orchestrator gates.
       - "Runtime/CoreScripts/Composition/DrumPushPlanner.cs"   # WH-1d — §3quater, the drums mark the harmonic-rhythm push (pure, no rng).
       - "Runtime/CoreScripts/Composition/Data/HarmonicRhythmMarkSettings.cs"   # WH-1d — §3quater RhythmCardConfigSO.harmonicRhythmMark block.
       - "Tests/Editor/DrumPushPlannerTests.cs"   # WH-1d — planner, plan lead-ins/swing and orchestrator gates (byte-identity, WH-1b unchanged, kick on the push instants, bass dead note, Pocket).

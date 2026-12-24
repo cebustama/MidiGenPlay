@@ -488,6 +488,25 @@ kept; crash by rank; booleans by OR). Step 1 adds the kick on the push, step 2 c
 alternate changes and the lead-in, step 3 crash on every change, open hat and setup
 snare. Table and rules: Orchestration §5.7. ALWTTT keys the Rhythm stem with `|cx:N`.
 
+## 3quinquies. The drums follow the voice's rule (MGP-DRUM-RULE-1, CUENTA-1, 2026-12-24)
+
+`RhythmCardConfigSO.followRule` (`DrumRuleFollow`, default `Off` = byte-identical). It acts only when the part has a
+melody that sings by a rule (`MelodyCardConfigSO.SingsByRule`, no `patternOverride`; Melody SSoT §7.3), in 4/4, on the
+GRID path and outside a drum solo. Otherwise the card plays its own drums, byte for byte.
+
+- **`Count`:** the groove's kicks are replaced by `MelodyFigurePlanner.RuleCount` in every bar, stops included. The count
+  stays at normal speed in the bars where the voice bursts. Snare, hats and cymbals do not move. A fill keeps its own kicks.
+- **`CountAndAnswer`:** also, in each breath of the voice (from beat 2.5 to the end of the bars of
+  `MelodyFigurePlanner.RuleStopBars`), six sixteenths, five snares and a kick, replace whatever was there. The answer IS
+  the fill: the card's own fills are off in that render. Its accents carry `isFill`.
+- **The harmonic-rhythm push is not marked** under the rule: moving the kick would break the count.
+
+`DrumRulePlanner` is pure and has no rng. It reads the melody's CARD, not its notes, so the drums still compose first
+(PASS 0). A melody replaced by a per-render override is not seen. **Host duty:** the identity of that melody enters the
+drums' cache key, and through it the key of whoever listens to the drums (ALWTTT: `|rl:`).
+
+Test surface: `Tests/Editor/DrumRulePlannerTests.cs`.
+
 ## 4. Determinism contract
 
 Rhythm generation must be deterministic under the orchestration seed/RNG context.

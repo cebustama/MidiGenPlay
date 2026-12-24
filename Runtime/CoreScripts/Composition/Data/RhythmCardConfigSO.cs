@@ -61,6 +61,13 @@ namespace MidiGenPlay.Composition
              "ignore it.")]
         public HarmonicRhythmMarkSettings harmonicRhythmMark = new HarmonicRhythmMarkSettings();
 
+        [Header("The voice's rule (MGP-DRUM-RULE-1, CUENTA-1)")]
+        [Tooltip("When the part's melody sings by a rule (Figure.Rule). Count: the kick " +
+                 "plays the count the voice sings. Count And Answer: also a burst in every " +
+                 "breath of the voice, instead of this card's fills. Off, or no such melody: " +
+                 "nothing changes. 4/4, grid path only; solo loops ignore it.")]
+        public DrumRuleFollow followRule = DrumRuleFollow.Off;
+
         [Header("Meter (NORMALIZA-COMPAS-1)")]
         [Tooltip("How a pattern written in another meter is fitted to the Part. " +
              "KeepBeats (default): hits keep their place in real time; a longer bar " +
