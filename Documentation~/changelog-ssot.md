@@ -8,7 +8,8 @@
 - **Verified:** same notes as three lines of the ear pages Claudio approved; the other figures equal the previous version in
   6.000 random settings; five new tests and the 28 figure tests that need no Unity pass; compiles with Unity's compiler,
   ALWTTT's editor code included. EditMode suite green and Card Bench battery 5 ✓ 1 ~
-  (Claudio, 2026-12-24). **The gig is still pending.**
+  (Claudio, 2026-12-24). Gig approved over a Pop base; `zig_canto_matematico` is a Ziggy reward in
+  ALWTTT. **Not heard over other genres.**
 
 ## 2026-12-24 — Written melodies can leave the scale (MEL-ACCIDENTAL-1)
 

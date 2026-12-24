@@ -4,13 +4,11 @@ Planning, no autoridad. Se abre con «continuemos».
 
 ## Dónde estamos (2026-12-24)
 
-**CANTO-1, la voz sola, está programada** y apagada de fábrica (`Figure.Rule`; Melody SSoT §7.3). Suite en verde y batería oída: 5 ✓, 1 ~ (`ALWTTT25/Docs/planning/active/canto/resultados-2026-12-24.md`). **Falta el gig**: ficha «El canto matemático: suite, seis casos y un gig» en «Pendientes por probar».
+**CANTO-1, la voz sola, cerrada:** gig aprobado y carta «Canto matemático» (Rock, por el math rock) como recompensa de Ziggy. En el motor queda apagada de fábrica (`Figure.Rule`; Melody SSoT §7.3). Suite en verde y batería 5 ✓, 1 ~: `ALWTTT25/Docs/planning/active/canto/resultados-2026-12-24.md`.
 
-- Batería: `ALWTTT25/Docs/planning/active/canto/canto-1.json`. Gig: `canto-gig.prueba.json`, en la misma carpeta.
-- Carta en borrador `zig_canto_matematico`, creada por el menú *ALWTTT ▸ Sesiones ▸ CANTO-1 ▸ 1*, fuera de los catálogos. El menú 2 la aprueba.
-- ✦ IA, por confirmar con Claudio: el nombre «Canto matemático», el género Rock, la ilustración (la de «Get Up») y que la carta traiga ya las ráfagas ×2 y ×3.
+- Sin oír: la carta con bases que no sean Pop. La ilustración es la de «Get Up», provisional.
 
-**Al abrir:** leer la respuesta de la ficha. Si está bien, registrar el PASS en el changelog, commitear los assets que creó Unity y seguir por CUENTA-1. Si está mal, arreglar primero.
+**Al abrir:** CUENTA-1, C2 copia la cuenta. Es el bombo que Claudio ya aprobó en «La banda en la misma regla».
 
 ## La pregunta del loop, contestada leyendo el código
 
