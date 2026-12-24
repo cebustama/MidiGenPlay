@@ -1410,6 +1410,10 @@ namespace MidiGenPlay.Composition
             return RulePhrases(p, bars).Select(x => x.from + x.len - 1).ToList();
         }
 
+        /// <summary>The jump of the rule, in scale steps: the card's, or the seed's when it is 0.</summary>
+        public static int RuleStepOf(Settings p, int seed) =>
+            p.ruleStep != 0 ? p.ruleStep : RngOf(seed, "rule").Next() < 0.5 ? 2 : 3;
+
         /// <summary>
         /// MGP-MEL-RULE-1. The mathematical singing (ear pages research/2026-12-24-*regla*): the line walks
         /// the scale always by the same jump, wrapping at the octave, over a fixed count. Claudio's three
@@ -1420,7 +1424,7 @@ namespace MidiGenPlay.Composition
         /// </summary>
         static List<Note> PlanRule(Settings p, int seed, int bars, int L)
         {
-            int step = p.ruleStep != 0 ? p.ruleStep : RngOf(seed, "rule").Next() < 0.5 ? 2 : 3;
+            int step = RuleStepOf(p, seed);
             var phrases = RulePhrases(p, bars);
             int end = phrases.Count - 1;
             var notes = new List<Note>();

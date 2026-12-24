@@ -1435,6 +1435,13 @@ still reads it. Use it with
 **Card Bench recipe keys (ALWTTT):** `chords … expr=StepPattern` works today; `steps=`, `swing=` and
 `power=` are ALWTTT's to add (`planning/active/NOTA_ALWTTT_step_pattern_2026-12-07.md`).
 
+## 8.11 The floor under a bass canon (MGP-BASS-RULE-1, CANON-1, 2026-12-24)
+
+When a bass of the part sings in canon and its card asks for it (`BasslineCardConfigSO.canonChordsTakeFloor`, on), the
+chords add the root of each chord down low (from MIDI 31, or the instrument's lowest note), struck again on every bar.
+It is added after the comping is written, so the comping, its accents and its rng do not change; a note the comping
+already held on that same pitch gives way to the floor's. Without such a canon, no byte changes (Bass SSoT §3.14).
+
 ## 9. Update triggers
 
 Update this SSoT when:

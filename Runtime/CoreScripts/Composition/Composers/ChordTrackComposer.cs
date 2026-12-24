@@ -1209,6 +1209,7 @@ namespace MidiGenPlay.Composition
             StampChordMarkers(file, tempoMap, chordMarkers, channel, _settings?.logGenerator == true);
 
             // Bank/Patch on ALL chunks + force channel on ALL ChannelEvents
+            AddCanonFloor(file, part, prog, scaleNames, instrument, stepsPerBeat, patternTotalSteps, hrIndex);
             StampBankAndPatch(file, instrument, channel);
             ForceAllChannel(file, channel);
 
@@ -1228,6 +1229,51 @@ namespace MidiGenPlay.Composition
             ctx?.ReportResolved?.Invoke(resolvedChoice);
 
             return file;
+        }
+
+        /// <summary>
+        /// MGP-BASS-RULE-1: a bass in canon leaves the floor empty, so the chords also play each
+        /// root down low (<see cref="BassRulePlanner.Floor"/>). Both emission sites; no such bass =
+        /// the file is not touched. A chord note on the same key leaves: the floor holds it.
+        /// </summary>
+        private void AddCanonFloor(MidiFile file, SongConfig.PartConfig part, ChordProgressionData prog,
+            NoteName[] scaleNames, MIDIInstrumentSO instrument, int stepsPerBeat, int patternTotalSteps,
+            Dictionary<long, HarmonicRhythmPlanner.Entry> plan)
+        {
+            if (!BassRulePlanner.ChordsCoverTheFloor(part) || prog?.events == null || prog.events.Count == 0) return;
+            var chunk = file.GetTrackChunks().FirstOrDefault();
+            if (chunk == null || !(file.TimeDivision is TicksPerQuarterNoteTimeDivision div)) return;
+
+            double len = Mathf.Max(1, part.Measures) * (double)MelodyFigurePlanner.BeatsPerBar;
+            var chords = new List<(double start, double end, int rootPc)>();
+            for (int off = 0; off / (double)stepsPerBeat < len; off += patternTotalSteps)
+                foreach (var e in prog.events.OrderBy(x => x.startStep))
+                {
+                    double s = (off + Mathf.Max(0, e.startStep)) / (double)stepsPerBeat;
+                    if (s >= len) break;
+                    double at = HarmonicRhythmPlanner.Find(plan, s)?.at ?? s;
+                    double end = Math.Min(len, s + Mathf.Max(1, e.lengthSteps) / (double)stepsPerBeat);
+                    if (chords.Count > 0 && chords[chords.Count - 1].end > at)   // the push takes the end of the chord before
+                        chords[chords.Count - 1] = (chords[chords.Count - 1].start, at, chords[chords.Count - 1].rootPc);
+                    chords.Add((at, end, (int)TransposeNoteName(scaleNames[(int)e.degree], e.degreeAccidental)));
+                }
+
+            double tpb = div.TicksPerQuarterNote;   // 4/4 only (DrumRulePlanner.StopBarsOf)
+            var floor = BassRulePlanner.Floor(chords, instrument.lowestNote);
+            using (var notes = chunk.ManageNotes())
+            {
+                foreach (var f in floor)
+                {
+                    long from = (long)Math.Round(f.s * tpb), length = Math.Max(1L, (long)Math.Round(f.d * tpb));
+                    foreach (var same in notes.Objects.Where(n => (int)n.NoteNumber == f.m &&
+                                 n.Time < from + length && n.Time + n.Length > from).ToList())
+                        notes.Objects.Remove(same);
+                    notes.Objects.Add(new Melanchall.DryWetMidi.Interaction.Note((SevenBitNumber)f.m, length, from)
+                    { Velocity = (SevenBitNumber)f.v });
+                }
+            }
+            if (_settings?.logGenerator == true)
+                Debug.Log($"<color=#c9f>[ChordTrackComposer]</color> CANON-1 part='{part.Name}' covers the floor: {floor.Count} roots");
         }
 
         /// <summary>
@@ -2452,6 +2498,7 @@ namespace MidiGenPlay.Composition
 
             var file = pb.Build().ToFile(tempoMap);
             StampChordMarkers(file, tempoMap, chordMarkers, channel, _settings?.logGenerator == true);
+            AddCanonFloor(file, part, prog, scaleNames, instrument, stepsPerBeat, patternTotalSteps, hrIndex);
             StampBankAndPatch(file, instrument, channel);
             ForceAllChannel(file, channel);
             return file;

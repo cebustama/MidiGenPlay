@@ -1429,10 +1429,14 @@ namespace MidiGenPlay.Composition
                 }
             }
 
+            // MGP-BASS-RULE-1: null = this bass does not follow a voice's rule (or nobody sang one).
+            var ruleSung = ctx?.ruleSung != null && BassRulePlanner.Follows(part, cfg) ? ctx.ruleSung : null;
+            bool ruleCanon = ruleSung != null && BassRulePlanner.FollowOf(cfg) == BassRuleFollow.Canon;
+
             // MGP-COMP-ACCENT-1 (D10): publish the bass's new hits as its claims
             // (role Bassline) for the tracks that compose later (melody, 2c).
             // Publication only; nothing composed so far reads it.
-            if (accentClaims.Count > 0)
+            if (accentClaims.Count > 0 && !ruleCanon)   // a canon plays none of those hits
                 ctx?.SetAccentsForPartMusician?.Invoke(part, TrackRole.Bassline,
                     cfg.MusicianId, AccentFollowPlanner.ClaimsOf(accentClaims, followAccents));
 
@@ -1567,6 +1571,10 @@ namespace MidiGenPlay.Composition
                               $"part='{part?.Name}'");
             }
 
+            if (ruleSung != null)
+                FollowTheRule(file, part, cfg, ctx, ruleSung, ruleCanon, orderedEvents, hrIndex, scaleNames,
+                    stepsPerBeat, BeatsToTicks(1.0), phraseFloor, registerCeiling, legatoGestures);
+
             // BEND-1 (D-BEND-EMIT=B): apply the planned legato gestures as
             // post-build surgery -- BEFORE ForceAllChannel (which stamps the
             // bend events like any channel event) and BEFORE
@@ -1663,6 +1671,88 @@ namespace MidiGenPlay.Composition
             }
 
             return file;
+        }
+
+        /// <summary>
+        /// MGP-BASS-RULE-1: post-build surgery over the notes the card composed, like the
+        /// V7x answer. Canon: they all leave and the voice's line comes in one bar later.
+        /// Answer: a burst in the breaths (<see cref="BassRulePlanner"/>). No rng.
+        /// </summary>
+        private void FollowTheRule(MidiFile file, SongConfig.PartConfig part, SongConfig.PartConfig.TrackConfig cfg,
+            MidiGenerator.GenContext ctx, List<BassAnswerPlanner.BNote> sung, bool canon,
+            List<ChordProgressionData.ChordEvent> chords, Dictionary<long, HarmonicRhythmPlanner.Entry> plan,
+            NoteName[] scaleNames, int stepsPerBeat, double ticksPerBeat, int floor, int ceiling,
+            List<PitchBendWriter.StepGesture> legato)
+        {
+            var chunk = file.GetTrackChunks().FirstOrDefault();
+            if (chunk == null || ticksPerBeat <= 0 || chords.Count == 0) return;
+            var card = cfg.Parameters?.Style as BasslineCardConfigSO;
+            double len = Mathf.Max(1, part.Measures) * (double)MelodyFigurePlanner.BeatsPerBar;
+
+            int RootPc(ChordProgressionData.ChordEvent e) =>
+                (int)TransposeNoteName(scaleNames[(int)e.degree], e.degreeAccidental);
+            int RootPcAt(double beat)   // the chord that sounds: a pushed one has already come in
+            {
+                var c = chords[0];
+                foreach (var e in chords)
+                {
+                    double at = e.startStep / (double)stepsPerBeat;
+                    if ((HarmonicRhythmPlanner.Find(plan, at)?.at ?? at) <= beat + 1e-6) c = e;
+                }
+                return RootPc(c);
+            }
+
+            var bars = canon ? null : BassRulePlanner.AnswerBars(BassRulePlanner.FollowOf(cfg),
+                DrumRulePlanner.StopBarsOf(part), part.Connection, part.ConnectionTable);
+            if (!canon && bars.Count == 0) return;
+
+            using (var notes = chunk.ManageNotes())
+            {
+                var composed = notes.Objects.OrderBy(n => n.Time).ToList();
+                List<BassAnswerPlanner.BNote> result;
+                if (canon)
+                    result = BassRulePlanner.Canon(sung, len, RootPc(chords[0]), floor, ceiling, card != null && card.canonOctaveUp);
+                else
+                {
+                    int tonic = (int)scaleNames[0];
+                    result = BassRulePlanner.Answer(composed.Select((n, i) => new BassAnswerPlanner.BNote
+                        {
+                            s = n.Time / ticksPerBeat, d = n.Length / ticksPerBeat,
+                            m = n.NoteNumber, v = n.Velocity, src = i,
+                        }).ToList(), bars, len, tonic,
+                        scaleNames.Select(n => (((int)n - tonic) % 12 + 12) % 12).ToArray(),
+                        ctx.ruleStep, RootPcAt, floor, ceiling);
+                }
+
+                var kept = new HashSet<int>();
+                foreach (var n in result)
+                {
+                    if (n.src < 0) continue;
+                    kept.Add(n.src);
+                    if (!n.cut) continue;
+                    composed[n.src].Time = (long)Math.Round(n.s * ticksPerBeat);
+                    composed[n.src].Length = Math.Max(1L, (long)Math.Round(n.d * ticksPerBeat));
+                }
+                for (int i = 0; i < composed.Count; i++)
+                    if (!kept.Contains(i)) notes.Objects.Remove(composed[i]);
+                foreach (var n in result)
+                    if (n.src < 0)
+                        notes.Objects.Add(new Melanchall.DryWetMidi.Interaction.Note(
+                            (SevenBitNumber)Mathf.Clamp(n.m, 0, 127),
+                            Math.Max(1L, (long)Math.Round(n.d * ticksPerBeat)),
+                            (long)Math.Round(n.s * ticksPerBeat))
+                        { Velocity = (SevenBitNumber)Mathf.Clamp(n.v, 1, 127) });
+            }
+
+            if (canon) legato.Clear();
+            else legato.RemoveAll(g => bars.Any(b =>
+                g.bendTick >= (b * MelodyFigurePlanner.BeatsPerBar + MelodyFigurePlanner.RuleStopBeats) * ticksPerBeat - 0.5 &&
+                g.bendTick < (b + 1) * MelodyFigurePlanner.BeatsPerBar * ticksPerBeat - 0.5));
+
+            if (_settings?.logGenerator == true)
+                Debug.Log($"<color=#c9f>[BassTrackComposer]</color> CANON-1 part='{part.Name}' mus='{cfg.MusicianId}' " +
+                          (canon ? $"canon one bar after the voice, up={card != null && card.canonOctaveUp}"
+                                 : $"answers in the breath of bars {string.Join(",", bars.Select(b => b + 1))} (connection={part.Connection})"));
         }
 
         /// <summary>

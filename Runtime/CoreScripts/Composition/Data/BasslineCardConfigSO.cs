@@ -637,6 +637,19 @@ namespace MidiGenPlay.Composition
                  "pockets. The walks and Degree Cycle keep building on the root.")]
         public BassLineMode lineMode = BassLineMode.Off;
 
+        [Header("The voice's rule (MGP-BASS-RULE-1, CANON-1)")]
+        [Tooltip("When the part's melody sings by a rule (Figure.Rule), in 4/4. Answer: a burst " +
+                 "in every breath of the voice. Canon: the bass sings the voice's line one bar " +
+                 "later, instead of its own notes. Off, or no such melody: nothing changes " +
+                 "(a connection level can still ask any bass for the answer). Set it on the " +
+                 "card itself: on a palette's variant it is not read.")]
+        public BassRuleFollow followRule = BassRuleFollow.Off;
+        [Tooltip("Canon only: the chords also play each chord's root down low, because the bass " +
+                 "leaves the floor empty.")]
+        public bool canonChordsTakeFloor = true;
+        [Tooltip("Canon only: one octave higher, if the instrument reaches.")]
+        public bool canonOctaveUp = false;
+
         [Header("Harmonic Rhythm (WH-1b)")]
         [Tooltip("WH-1b (D2=A / D3=A): follow the harmonic-rhythm plan of the " +
                  "Backing card (pushes, re-strikes, breaths) in the normal " +

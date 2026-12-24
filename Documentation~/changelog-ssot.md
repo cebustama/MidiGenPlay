@@ -1,5 +1,16 @@
 # changelog-ssot
 
+## 2026-12-24 — The bass follows the voice's rule (MGP-BASS-RULE-1, CANON-1)
+
+- **New, off by default in the card:** `BasslineCardConfigSO.followRule`, `canonChordsTakeFloor`, `canonOctaveUp`;
+  `BassRulePlanner`; `GenContext.ruleSung` / `ruleStep`.
+- **New in the default connection table (changes renders):** `Step.bassRuleAnswer`. At levels 2 and 3 any bass answers a
+  voice that sings by a rule. Without such a voice nothing changes.
+- **Docs:** Bass SSoT §3.14, Backing SSoT §8.11, Orchestration PASS 1d and §5.7.
+- **Verified outside Unity:** the six pure tests pass; the same 9 tests fail before and after (they need Unity); the
+  package, its tests and ALWTTT compile with Unity's compiler. Pending: the EditMode suite, which includes the four
+  tests through the orchestrator, the Card Bench battery and a gig.
+
 ## 2026-12-24 — The drums follow the voice's rule (MGP-DRUM-RULE-1, CUENTA-1)
 
 - **New, off by default:** `RhythmCardConfigSO.followRule`, `DrumRulePlanner`, `MelodyFigurePlanner.RuleStopBars`;

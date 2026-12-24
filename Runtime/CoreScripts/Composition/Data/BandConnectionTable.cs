@@ -55,6 +55,11 @@ namespace MidiGenPlay.Composition
                      "under the drum fill instead of resting (a slow rest reads as a hole). " +
                      "0 = never.")]
             public int answerPlaysFillBelowBpm = 0;
+
+            [Header("The voice's rule (MGP-BASS-RULE-1)")]
+            [Tooltip("When the melody sings by a rule: in which of its breaths ANY bass answers " +
+                     "with a burst, whatever its card says. None = only the cards that ask for it.")]
+            public BassRuleAnswer bassRuleAnswer = BassRuleAnswer.None;
         }
 
         /// <summary>Where the unison gesture falls.</summary>
@@ -152,6 +157,7 @@ namespace MidiGenPlay.Composition
                     },
                     // slice 4 (R4-4): in a slow song the answer does not rest in the fill.
                     answerPlaysFillBelowBpm = SlowAnswerBpm,
+                    bassRuleAnswer = BassRuleAnswer.LastBreath,
                 },
                 // 3 · as one: + cymbals / toms, fill entry and close together, the
                 // whole chord on the accent; crash on every change, snare set-up and
@@ -176,6 +182,7 @@ namespace MidiGenPlay.Composition
                     // la diferencia", rock "me gusta más A"). It is style data: a style's
                     // table turns it on (disco = PhraseEnd).
                     turnFill = TurnFill.CloseWithAnswer,
+                    bassRuleAnswer = BassRuleAnswer.EveryBreath,
                 },
             };
         }
@@ -338,6 +345,14 @@ namespace MidiGenPlay.Composition
         {
             int step = StepOf(level, out _);
             return step < 0 ? TurnFill.Card : Row(table, step).turnFill;
+        }
+
+        /// <summary>MGP-BASS-RULE-1: in which breaths of a voice that sings by a rule this level
+        /// makes any bass answer. ByCards = None. A level only adds to the card.</summary>
+        public static BassRuleAnswer BassRuleAnswerAt(BandConnection level, BandConnectionTable table = null)
+        {
+            int step = StepOf(level, out _);
+            return step < 0 ? BassRuleAnswer.None : Row(table, step).bassRuleAnswer;
         }
 
         /// <summary>The bass's answer block at this level and tempo:

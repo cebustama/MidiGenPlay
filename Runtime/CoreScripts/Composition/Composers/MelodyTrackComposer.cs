@@ -338,6 +338,14 @@ namespace MidiGenPlay.Composition
                         .ToList();
             }
 
+            // MGP-BASS-RULE-1: the line of a rule, for a bass that follows it (PASS 1d). First melody wins.
+            if (ctx != null && card.SingsByRule && ctx.ruleSung == null)
+            {
+                ctx.ruleSung = emitted.OrderBy(e => e.beat)
+                    .Select(e => new BassAnswerPlanner.BNote { s = e.beat, d = e.dur, m = e.midi, v = e.vel }).ToList();
+                ctx.ruleStep = MelodyFigurePlanner.RuleStepOf(card.figureSettings, seed);
+            }
+
             var auditScaleNames = scaleNotes.Select(n => n.NoteName).ToArray();
             var capturedMelody = new List<MidiGenerator.GuideNote>(planned.Count);
             foreach (var n in emitted)

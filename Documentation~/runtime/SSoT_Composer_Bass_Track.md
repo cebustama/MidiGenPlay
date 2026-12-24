@@ -1436,6 +1436,29 @@ degree in the bass and the distance to the centre (`phraseFloor + 10`, D2; it wa
 - **Does not reach:** chord-tone walk, improvised and jazz walk, DegreeCycle and the answer (§3.11); they build on the root.
 - Port of `linea(ch, {alcance: "toda", norep: 1, centro: 38, largo: 1})`, `research/2026-12-23-bajo-linea-pruebas/linea.js`: change both.
 
+### 3.14 The bass follows the voice's rule (MGP-BASS-RULE-1, CANON-1, 2026-12-24)
+
+`BasslineCardConfigSO.followRule` (`BassRuleFollow`, default `Off`). It acts only when the part has a melody that sings by
+a rule (`MelodyCardConfigSO.SingsByRule`; Melody SSoT §7.3), in 4/4. Otherwise the card plays its own bass. It reads the
+card of the slot, not the palette variant.
+
+- **`Canon`:** the whole track is replaced by what the voice sang, one bar later. The line moves as a block, by whole
+  octaves, to the lowest one that fits the instrument, so its contour never folds. `canonOctaveUp` raises it one more
+  octave when it fits. Bar 1 holds the first chord's root for 3.8 beats: nobody has sung yet. The accents this bass had
+  published are withdrawn. The chords cover the floor (`canonChordsTakeFloor`, on; Backing SSoT §8.11).
+- **`Answer`:** the card plays its own bass and, in every breath of the voice (beat 2.5 of the bars of
+  `MelodyFigurePlanner.RuleStopBars`), six sixteenths of the voice's rule, rising in velocity, that end on the root of the
+  chord that sounds. The note before is cut to make room; a note pushed into the next bar waits for its bar.
+- **By connection** (Orchestration §5.7, `Step.bassRuleAnswer`): with the card at `Off`, step 2 answers only the last
+  breath and step 3 every breath. The level only adds: it never silences a card, and it never touches a canon.
+- **Order:** such a bass composes in PASS 1d and reads `GenContext.ruleSung` / `ruleStep`, published by the melody. If the
+  voice sang nothing by the rule, the bass stays as the card wrote it.
+- **RNG:** none. `BassRulePlanner` is pure; the rewrite happens after composing, before the step gestures.
+- **Host duty:** the bass's cache key carries the voice's identity (ALWTTT: `|rl:`), and the chords' key says whether a
+  canon asks them for the floor (`|cf:1`).
+
+Test surface: `Tests/Editor/BassRulePlannerTests.cs`.
+
 ## 4. MIDI plumbing
 
 Unchanged by CA-F2: channel forcing on all ChannelEvents; bank/patch stamping

@@ -326,7 +326,7 @@ namespace MidiGenPlay.Composition
                             var cfg = part.Tracks[i];
                             if (!rolePredicate(cfg.Role)) continue;
                             if (pass1c.HasValue && ComposesInPass1c(cfg, part.Connection) != pass1c.Value) continue;
-                            if (pass1d.HasValue && ComposesInPass1d(cfg, ctx) != pass1d.Value) continue;
+                            if (pass1d.HasValue && ComposesInPass1d(cfg, ctx, part) != pass1d.Value) continue;
 
                             // Deterministically seed a RNG for THIS track in
                             // THIS rep (derived from the caller-supplied base
@@ -355,7 +355,7 @@ namespace MidiGenPlay.Composition
                         c => ResolveTrackSeedSong(baseSeed, entry.PartIndex, rep, c.Role, c.MusicianId),
                         c => null);
                     // V7x (D1 = A): the melody's turns, for the bass that answers.
-                    if (ctx != null) { ctx.connection = part.Connection; ctx.connectionTable = part.ConnectionTable; ctx.melodyTurns = MelodyTurnsOf(part); ctx.melodyCall = null; ctx.bassAnswerOnsets = null; }
+                    if (ctx != null) { ctx.connection = part.Connection; ctx.connectionTable = part.ConnectionTable; ctx.melodyTurns = MelodyTurnsOf(part); ctx.melodyCall = null; ctx.bassAnswerOnsets = null; ctx.ruleSung = null; ctx.ruleStep = 0; }
                     RunPass(role => role == TrackRole.Rhythm);
                     // PASS 0b: Backing — the shared-harmony publisher.
                     RunPass(role => role == TrackRole.Backing);
@@ -668,7 +668,7 @@ namespace MidiGenPlay.Composition
                     var cfg = part.Tracks[i];
                     if (!rolePredicate(cfg.Role)) continue;
                     if (pass1c.HasValue && ComposesInPass1c(cfg, part.Connection) != pass1c.Value) continue;
-                    if (pass1d.HasValue && ComposesInPass1d(cfg, ctx) != pass1d.Value) continue;
+                    if (pass1d.HasValue && ComposesInPass1d(cfg, ctx, part) != pass1d.Value) continue;
 
                     // MGP-ALWTTT-DBG-1: all per-track lookups keyed on
                     // (musicianId, role) — D-DBG1=A.
@@ -771,7 +771,7 @@ namespace MidiGenPlay.Composition
                      patternOverrides.TryGetValue(new MusicianTrackKey(c.MusicianId, c.Role), out var hrPo)
                      ? hrPo : null);
             // V7x (D1 = A): the melody's turns, for the bass that answers.
-            if (ctx != null) { ctx.connection = part.Connection; ctx.connectionTable = part.ConnectionTable; ctx.melodyTurns = MelodyTurnsOf(part); ctx.melodyCall = null; ctx.bassAnswerOnsets = null; }
+            if (ctx != null) { ctx.connection = part.Connection; ctx.connectionTable = part.ConnectionTable; ctx.melodyTurns = MelodyTurnsOf(part); ctx.melodyCall = null; ctx.bassAnswerOnsets = null; ctx.ruleSung = null; ctx.ruleStep = 0; }
 
             GeneratePass(role => role == TrackRole.Rhythm);
 
@@ -1322,10 +1322,14 @@ namespace MidiGenPlay.Composition
         /// after the melody that leaves turns, to read what it sang. Only when a melody
         /// leaves turns AND the card (or any variant of its palette: the variant is drawn
         /// inside the composer) has Echo on. Trade-off: the melody of 1c does not hear
-        /// this bass's claims. Everything else stays in 1b, byte-identical.</summary>
-        public static bool ComposesInPass1d(SongConfig.PartConfig.TrackConfig cfg, MidiGenerator.GenContext ctx) =>
-            cfg != null && cfg.Role == TrackRole.Bassline && ctx != null && ctx.melodyTurns.HasValue &&
-            cfg.Parameters?.Style is BasslineCardConfigSO card && card.EchoesVoice(ctx.connection);
+        /// this bass's claims. MGP-BASS-RULE-1: so does a bass that follows a voice that
+        /// sings by a rule. Everything else stays in 1b, byte-identical.</summary>
+        public static bool ComposesInPass1d(SongConfig.PartConfig.TrackConfig cfg, MidiGenerator.GenContext ctx,
+            SongConfig.PartConfig part = null) =>
+            cfg != null && cfg.Role == TrackRole.Bassline && ctx != null &&
+            ((ctx.melodyTurns.HasValue &&
+              cfg.Parameters?.Style is BasslineCardConfigSO card && card.EchoesVoice(ctx.connection)) ||
+             BassRulePlanner.Follows(part, cfg));
 
         public static int ResolveTrackSeedSong(
             int baseSeed, int partIndex, int rep, TrackRole role, string musicianId)

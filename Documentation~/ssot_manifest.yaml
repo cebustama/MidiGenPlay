@@ -401,6 +401,8 @@ ssots:
     authority_class: subsystem_ssot
     governs:
       - "Runtime/CoreScripts/Composition/Composers/BassTrackComposer.cs"   # CA-F2 — monophonic consumer of the Tier-1 articulation engine; single unconditional Emit site.
+      - "Runtime/CoreScripts/Composition/BassRulePlanner.cs"   # CANON-1: Bass 3.14, the bass follows the voice's rule; Backing 8.11, the floor (pure, no rng).
+      - "Tests/Editor/BassRulePlannerTests.cs"   # CANON-1: planner, and four tests through the orchestrator.
       - "Runtime/CoreScripts/Composition/Data/BasslineCardConfigSO.cs"   # CA-F2 — persistent articulation card (SD-F2-4=A); independent of the backing card (SD-F2-5=A).
       - "Tests/Editor/BassTrackComposer_ArticulationTests.cs"   # CA-F2 — SD-F2-1 gate + deviation pins.
       - "Tests/Editor/BassTrackComposer_PocketTests.cs"   # MGP-ALWTTT-BASS-POCKET-1/2 — planner windowing/classification/gate/dedupe/purity, card surface pins, orchestrator degrade + order-hazard gates, shaping and lane-resolution pins (27 tests; the 16 POCKET-1 tests run UNMODIFIED against the POCKET-2 seam signature).

@@ -16,12 +16,24 @@ Planning, no autoridad. Se abre con «continuemos».
 - Coste, efecto e ilustración son los de «Rock Routine», provisionales.
 - **Las dos cartas son de Rock.** Falta oírlas con acordes y bajo de Rock: en los gigs, la base era Pop.
 
-## Al abrir: CANON-1
+## CANON-1, primera parte: el bajo, programado y sin oír
+
+Compila y pasan las pruebas que no necesitan Unity. Falta la suite, la batería y el gig (ficha «Conito en canon» en «Pendientes por probar»). Autoridad: Bass SSoT §3.14 y Backing SSoT §8.11.
+
+- **Carta:** «Canon matemático» (`conito_canon_matematico`, Rock, de Conito), en borrador; la crea el menú `ALWTTT/Sesiones/CANON-1/1`. Coste, efecto e ilustración son los de «Root Pump», provisionales.
+- **El canon:** Conito repite a Ziggy un compás después y Sibi toca la fundamental de cada acorde abajo.
+- **«De vez en cuando» (✦ IA, por confirmar):** cualquier bajo contesta en la última pausa con conexión 2, y en todas con conexión 3. Una carta puede pedirlo siempre (`followRule = Answer`); ninguna lo hace todavía. **Esto ya cambia los gigs con «Canto matemático».** Se apaga en `BandConnectionTable`, `bassRuleAnswer`.
+- **Sin página de oído previa:** lo aprobado ya estaba en los casos C y F; las variantes nuevas se comparan en la batería.
+- Batería: `ALWTTT25/Docs/planning/active/canto/canon-1.json` (6). Gig: `canon-gig.prueba.json`, con acordes de Rock.
+
+## Al abrir
+
+Si hay resultados del bajo, primero esos. Después, lo que queda de CANON-1: puntos 3 y 4. Los puntos 1 y 2 son los de arriba.
 
 Lo que sonó en «La banda en la misma regla» y Claudio aprobó: `research/2026-12-24-banda-regla-pruebas/` (`cases.js` y `resultados-2026-12-24.md`). Leerlo antes de programar.
 
 1. **El bajo en canon**, con Sibi cubriendo los graves.
-2. **Conito contesta en la pausa «de vez en cuando»**, según sus cartas, su nivel y el de conexión (pedido de Claudio, 24-dic). Cuándo contesta está sin decidir.
+2. **Conito contesta en la pausa «de vez en cuando»**, según sus cartas, su nivel y el de conexión (pedido de Claudio, 24-dic). Regla propuesta, arriba.
 3. **La segunda voz** con momento y sílabas propios (Doble Armonía sobre el canto).
 4. **Sibi en espejo.**
 
@@ -36,7 +48,7 @@ Para cada una: qué carta la lleva y de quién (✦ IA propone, Claudio decide).
 ## Orden propuesto (✦ IA)
 
 1. **CUENTA-1 (cerrada):** C2 copia la cuenta con el bombo (`MelodyFigurePlanner.RuleCount`) y contesta en la pausa (1,5 tiempos al final de cada frase).
-2. **CANON-1:** la segunda voz con momento y sílabas propios; el bajo en canon, con Sibi tocando el suelo; Sibi en espejo.
+2. **CANON-1:** el bajo (programado, por oír); la segunda voz con momento y sílabas propios; Sibi en espejo.
 3. **ENCUENTRO-1:** la meta, y el cierre del Finisher.
 
 La carta de velocidad (cada vez que se juega sube un escalón) necesita que ALWTTT cuente las veces; en el motor es `ruleBurst` 0, 2, 3, 4.

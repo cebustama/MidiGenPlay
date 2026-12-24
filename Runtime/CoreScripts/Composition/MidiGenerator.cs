@@ -146,6 +146,11 @@ namespace MidiGenPlay
             // beats, published by MelodyTrackComposer in PASS 1c for a bass
             // whose answer is Echo (it composes in PASS 1d). Null until then.
             public List<BassAnswerPlanner.BNote> melodyCall;
+            // MGP-BASS-RULE-1: what a melody that sings by a rule sang, in beats, and
+            // the jump of its rule (in scale steps). Published by MelodyTrackComposer
+            // for a bass that follows it (PASS 1d). Null until then.
+            public List<BassAnswerPlanner.BNote> ruleSung;
+            public int ruleStep;
             // MGP-BAND-CONNECTION-4 (R4-2): the beats where the bass's answer
             // strikes, published by BassTrackComposer for the orchestrator's
             // turn-fill post-pass (the drums composed first). Null = no answer.
