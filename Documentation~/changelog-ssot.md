@@ -18,7 +18,7 @@
   Unity (28, 19 more need Unity); compiles with Unity's compiler, ALWTTT included.
 - **Verified in Unity (Claudio, 2026-12-24):** EditMode suite 1316 of 1316; ALWTTT's battery 6 ✓, 2 ~.
 - **Changed after that battery:** register centre from 41 to 38, and no seventh on a chord of a bar or longer (`Chord.lasting`).
-  Same notes as the prototype in 4,000 cases; the eight pure tests pass outside Unity. **Not verified yet:** suite, ear, gig.
+  Same notes as the prototype in 4,000 cases; the eight pure tests pass outside Unity. **In Unity (2026-12-24):** suite green, short battery 4 ✓ of 4. **Not verified yet:** gig.
 
 ## 2026-12-23 — Runs into the phrase ends (MGP-MEL-RUNS-1, SCAT-1)
 
