@@ -1,6 +1,6 @@
 # Temas y giros · cómo llega a las cartas lo que se aprobó en CONOCIDAS-1
 
-2026-12-24. Diseño propuesto por el agente (✦ IA), sin decidir ni programar. Parte de `2026-12-24-conocidas-pruebas/resultados-2026-12-24.md`.
+2026-12-24. Diseño propuesto por el agente (✦ IA). **Las tres decisiones, aceptadas por Claudio el 2026-12-24.** Nada programado. Parte de `2026-12-24-conocidas-pruebas/resultados-2026-12-24.md`.
 
 ## Regla para todo lo que venga
 
@@ -37,7 +37,7 @@ Un solo asset base y una lista de **giros**: operaciones con parámetros que se 
 | **Modo** | modo de destino | C, E |
 | **Último acorde** | calidad o grado nuevo | D (acaba en mayor) |
 | **Suelo** | qué rearmonización del Tema | F |
-| **Espejo** | eje | ESPEJO-0, si se aprueba |
+| **Espejo suave** | desde qué vuelta | ESPEJO-0, caso A (aprobado) |
 
 Comunes a todos: **desde qué vuelta** (2 por defecto: la primera se oye tal cual), **peso** y semilla de la canción. La Folía sería un asset con `Cola(4, ♭VI–♭VII–I–I)`. Cada base lleva solo los giros que se han oído en ella; una lista abierta para todas daría combinaciones que nadie ha escuchado.
 
@@ -82,17 +82,27 @@ Los demás casos la cumplen en parte: E cambia solo el modo; F, solo los acordes
 
 Página de oído **DISTANCIA-0**: el canon con 1, 2, 3… acordes cambiados, y la misma cantidad cambiada al principio, en medio o al final; con melodía y sin ella. La pregunta es una sola: «¿sigue siendo ella?». Da el tope de giros por vuelta.
 
-## Decisiones
+## Decisiones (Claudio, 2026-12-24)
 
-| # | Pregunta | Opciones | Recomendación ✦ IA |
-| --- | --- | --- | --- |
-| D-TEMA-1 | ¿Quién manda con un Tema en juego? | A) el Tema, siempre · B) quien entró primero · C) como hoy, los acordes | **A** |
-| D-TEMA-2 | ¿Cuántos? | A) pocas cartas raras · B) cualquier melodía | **A** |
-| D-TEMA-3 | ¿Los giros son automáticos o de carta? | A) automáticos desde la vuelta 2 · B) solo con carta · C) los suaves (cola, último acorde) automáticos; modo, suelo y espejo, con carta | **C** |
+- **D-TEMA-1 = A.** Con un Tema en juego, manda el Tema.
+- **D-TEMA-2 = A, con Agotar.** Tal cual: «deben ser raras y tal vez con Agotar, por regla general, para que solo puedan sonar una vez por gig. Todo lo que suene "siempre igual" o muy parecido podría diseñarse así o con algún otro tipo de carta similar. Podemos extender el concepto e incluso permitir al jugar crear sus temas o guardar alguno y quede "fijo" en una carta».
+- **D-TEMA-3 = C.** Cola, último acorde y espejo suave entran solos; modo, suelo y los demás espejos piden carta.
+
+### Regla de diseño: lo que suena igual, se agota
+
+Una carta cuyo sonido no cambia de un gig a otro lleva **Agotar**. Ya existe en ALWTTT (`CardDefinition.exhaustAfterPlay`). Encaja con el punto 4: un Tema reconocible sorprende la primera vez y cansa la quinta. Afecta también a cartas con patrón fijo que ya están en el juego; no se han revisado.
+
+### Que quien juega guarde un tema (idea de Claudio, ✦ IA el desarrollo)
+
+- **Qué se guarda:** las notas y los acordes que sonaron, no la semilla. Con la semilla, cualquier cambio del motor o de una paleta cambiaría el tema guardado.
+- **Formato:** el mismo que un Tema escrito (`MelodyPatternData` y su progresión). Una sola carta sirve para los dos casos.
+- **Cuándo:** al terminar un gig, como recompensa, se elige **un** loop de la noche. Ponerle nombre queda para quien juega.
+- **Cartas y orden:** el tema nace de una carta de melodía de **Ziggy** sobre los acordes de **Sibi**; en el gig siguiente es una carta de Ziggy con Agotar.
+- **Falta:** guardar melodías generadas entre gigs, una pantalla para volver a oír los loops y saber si el tema sobrevive a la gira. Va después de TEMA-1.
 
 ## Orden propuesto
 
 1. DISTANCIA-0, a oído, con la lista del punto 4.
 2. **GIROS-1** (motor): cola y último acorde, sobre la Folía y la rueda de quintas. Sin assets duplicados.
-3. **TEMA-1** (motor y ALWTTT): el Himno y la gruta de Grieg, con la regla de quién manda.
+3. **TEMA-1** (motor y ALWTTT): el Himno y la gruta de Grieg, con la regla de quién manda y Agotar.
 4. Desarrollar y «el bajo la roba», con FIG-VAR.
