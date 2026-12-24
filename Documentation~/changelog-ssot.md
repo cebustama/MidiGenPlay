@@ -6,8 +6,8 @@
   `RuleStopBeats` is now public.
 - **Docs:** Rhythm SSoT §3quinquies.
 - **Verified outside Unity:** the pure tests pass; the melody equals the previous version in 6.000 random settings; the
-  package, its tests and ALWTTT compile with Unity's compiler. **Not run:** the EditMode suite (two of the six new tests
-  need it). **Not heard** in the game.
+  package, its tests and ALWTTT compile with Unity's compiler. EditMode suite green and Card Bench
+  battery 5 ✓ 1 ~ (Claudio, 2026-12-24). **Not played** in a gig yet.
 
 ## 2026-12-24 — The melody sings by a rule (MGP-MEL-RULE-1, CANTO-1)
 
