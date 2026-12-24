@@ -1421,10 +1421,12 @@ strikes by itself, which keeps its hits. Orchestration §5.7 «Slice 4».
 `BasslineCardConfigSO.lineMode`: `Off` (default; previous code paths) or `Line`. With `Line`, `BassLinePlanner.Plan` picks
 one note per chord event of the tiled part, once, before the event loop: the first four chord tones are candidates inside
 `phraseFloor .. phraseFloor + 22`, and dynamic programming minimises the steps (a semitone down is free), the price of each
-degree in the bass and the distance to the centre.
+degree in the bass and the distance to the centre (`phraseFloor + 10`, D2; it was 41 until Claudio's Unity battery).
 
 - **The first chord keeps its root.** The line does not restart when a short progression repeats inside the part.
 - **The same note over a new chord is expensive**, so it only repeats when nothing else is near.
+- **A chord of a bar or longer does not stay on its seventh** (`Chord.lasting`): held, it loses the floor. Shorter chords may
+  pass through it.
 - **`levelAdded` chords are part of the line**, so it can leave the scale on them (unlike the chord-tone walk, §3.6).
 - **Last chord reached on its fifth:** a hash of `walkSeed` decides whether it stays or settles on the root halfway. In the
   normal figure this needs a single held `Block` with no harmonic-rhythm entry.
@@ -1432,7 +1434,7 @@ degree in the bass and the distance to the centre.
 - **Reaches:** Block, repeated-note arpeggios, both pockets (pops and offsets are built on the line's note) and Phrases, where
   a chord off its root, or a step away from the next, plays one held note (`ChordEv.hold`: no fifth, no approach).
 - **Does not reach:** chord-tone walk, improvised and jazz walk, DegreeCycle and the answer (§3.11); they build on the root.
-- Port of `linea(ch, {alcance: "toda", norep: 1})`, `research/2026-12-23-bajo-linea-pruebas/linea.js`: change both.
+- Port of `linea(ch, {alcance: "toda", norep: 1, centro: 38, largo: 1})`, `research/2026-12-23-bajo-linea-pruebas/linea.js`: change both.
 
 ## 4. MIDI plumbing
 

@@ -28,7 +28,8 @@ function linea(ch, o) {
     let pcs = o.alcance === "toda" && usa(c) && !(i === 0 && !o.sigue) ? c.iv.slice(0, 4).map(v => pcOf(c.r + v)) : [fijas[i] !== undefined ? fijas[i] : c.r];
     const L = []; for (let m = LO; m <= HI; m++) if (pcs.includes(pcOf(m))) L.push(m); return L;
   });
-  const uni = (i, m) => NOTA[pcOf(m - ch[i].r)] * (o.alcance === "toda" ? 1 : 0) + .04 * Math.abs(m - CENTRO);
+  const uni = (i, m) => NOTA[pcOf(m - ch[i].r)] * (o.alcance === "toda" ? 1 : 0) + .04 * Math.abs(m - (o.centro || CENTRO)) + (o.largo && ch[i].largo && pcOf(m - ch[i].r) >= 9 ? 3 : 0);
+  // o.centro y o.largo (24-dic, batería de Unity, casos 6 y 7): registro más grave y sin séptimas en acordes de un compás o más.
   // o.norep (24-dic, nota de Claudio en el caso A): la misma nota sobre un acorde NUEVO sale cara; sobre el mismo acorde, gratis.
   const mismo = i => ch[i].r === ch[i - 1].r && ch[i].iv.join() === ch[i - 1].iv.join(), mov = (i, d) => o.norep && d === 0 ? (mismo(i) ? 0 : 3) : paso(d);
   let cost = cand[0].map(m => uni(0, m)), back = [];

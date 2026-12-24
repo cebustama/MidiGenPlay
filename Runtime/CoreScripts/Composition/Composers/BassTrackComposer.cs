@@ -752,6 +752,7 @@ namespace MidiGenPlay.Composition
                     {
                         root = (int)pcs[0],
                         tones = pcs.Select(p => (((int)p - (int)pcs[0]) % 12 + 12) % 12).ToArray(),
+                        lasting = e.lengthSteps >= beatsPerBar * stepsPerBeat,
                     };
                 }).ToList(), phraseFloor);
                 var lastEv = orderedEvents[orderedEvents.Count - 1];

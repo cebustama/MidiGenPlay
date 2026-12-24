@@ -1,6 +1,6 @@
 #if UNITY_EDITOR
 // BAJO-LINEA-1 — the bass sings a line (Documentation~/research/2026-12-23-bajo-linea-pruebas).
-//   1. Pure planner: outputs of linea.js {alcance: "toda", norep: 1} (2,006 cases compared with dotnet).
+//   1. Pure planner: outputs of linea.js {alcance: "toda", norep: 1, centro: 38, largo: 1} (4,000 cases compared with dotnet).
 //   2. A held chord in Phrases plays one note.
 //   3. Orchestrator: Off is the default; Line changes the notes, never when they sound.
 
@@ -25,7 +25,7 @@ public class BassLinePlannerTests
 
     [Test]
     public void Lament_GoesDownBySemitones() =>
-        Assert.That(Midi(Mi(0), M(7), Mi(7), M(5), Mi(5), M(7)), Is.EqualTo(new[] { 48, 47, 46, 45, 44, 43 }));
+        Assert.That(Midi(Mi(0), M(7), Mi(7), M(5), Mi(5), M(7)), Is.EqualTo(new[] { 36, 35, 34, 33, 32, 31 }));
 
     [Test]
     public void Canon_GoesDownTheScale() =>
@@ -36,12 +36,26 @@ public class BassLinePlannerTests
     public void PlagalSigh_SixFlatSixFive()
     {
         var m = Midi(M(0), M(7), Mi(9), M(5), Mi(5), M(0));
-        Assert.That(m.Skip(3), Is.EqualTo(new[] { 45, 44, 43 }));
+        Assert.That(m.Skip(3), Is.EqualTo(new[] { 33, 32, 31 }));
     }
 
     [Test]
     public void SameNote_OnlyRepeatsOverTheSameChord() =>
-        Assert.That(Midi(M(0), M(0), M(5), M(5), M(7), M(0)), Is.EqualTo(new[] { 48, 48, 45, 45, 43, 40 }));
+        Assert.That(Midi(M(0), M(0), M(5), M(5), M(7), M(0)), Is.EqualTo(new[] { 36, 36, 33, 33, 35, 36 }));
+
+    [Test]
+    public void LastingChord_DoesNotStayOnItsSeventh()
+    {
+        // Unity battery, case 6 (D, harmony 3): Dmaj9 | Bm7 E7 | A9 | C#m7b5 F#7 | Bm9 (two bars) | Gmaj9 (two bars)
+        BassLinePlanner.Chord C(int root, bool lasting, params int[] tones) =>
+            new BassLinePlanner.Chord { root = root, tones = tones, lasting = lasting };
+        var ch = new[]
+        {
+            C(2, true, 0, 4, 7, 11, 2), C(11, false, 0, 3, 7, 10), C(4, false, 0, 4, 7, 10), C(9, true, 0, 4, 7, 10, 2),
+            C(1, false, 0, 3, 6, 10), C(6, false, 0, 4, 7, 10), C(11, true, 0, 3, 7, 10, 2), C(7, true, 0, 4, 7, 11, 2),
+        };
+        Assert.That(Midi(ch), Is.EqualTo(new[] { 38, 35, 38, 37, 35, 34, 35, 31 }));
+    }
 
     [Test]
     public void StartsOnTheRoot_AndEveryNoteIsAChordTone()

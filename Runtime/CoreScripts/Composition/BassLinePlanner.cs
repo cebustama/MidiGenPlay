@@ -9,19 +9,20 @@ namespace MidiGenPlay.Composition
     /// (IV–iv–I = 6–♭6–5), instead of the root. Dynamic programming over the whole part:
     /// lowest total cost of steps + chord degrees + distance to the register centre.
     ///
-    /// Port of <c>linea(ch, {alcance: "toda", norep: 1})</c>
+    /// Port of <c>linea(ch, {alcance: "toda", norep: 1, centro: 38, largo: 1})</c>
     /// (Documentation~/research/2026-12-23-bajo-linea-pruebas/linea.js), pinned by its
     /// parity harness: change one side, change the other. Pure: no Unity, no ctx, no rng.
     /// </summary>
     public static class BassLinePlanner
     {
         public const int Span = 22;     // register: floor .. floor + Span
-        const int Centre = 13;          // floor + Centre (28 -> 41)
+        const int Centre = 10;          // floor + Centre (28 -> 38; it was 41, too high for a bass: Claudio, Unity battery, cases 6 and 7)
 
         public struct Chord
         {
             public int root;            // pitch class
             public int[] tones;         // semitones above the root (first four are used)
+            public bool lasting;        // a bar or longer: its seventh is not a place to stay (the floor is lost)
         }
 
         public struct Step
@@ -75,7 +76,11 @@ namespace MidiGenPlay.Composition
                 }
             }
 
-            double Own(int i, int m) => Degree[Pc(m - chords[i].root)] + .04 * Math.Abs(m - centre);
+            double Own(int i, int m)
+            {
+                int rel = Pc(m - chords[i].root);
+                return Degree[rel] + (chords[i].lasting && rel >= 9 ? 3 : 0) + .04 * Math.Abs(m - centre);
+            }
 
             var cost = new double[cand[0].Count];
             for (int k = 0; k < cost.Length; k++) cost[k] = Own(0, cand[0][k]);
