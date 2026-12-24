@@ -1,6 +1,6 @@
 # Arranque · CANTO-1: el canto matemático en el motor
 
-Planning, no autoridad. Se abre con «continuemos», después de la sesión de Unity (`ARRANQUE_unity_24-dic.md`) o antes si Claudio lo pide.
+Planning, no autoridad. Se abre con «continuemos». La sesión de Unity del 24-dic está cerrada (`../archive/ARRANQUE_unity_24-dic.md`).
 
 ## De dónde sale
 

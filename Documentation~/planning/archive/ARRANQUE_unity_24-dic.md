@@ -2,7 +2,7 @@
 
 Planning, no autoridad. Es la guía para Claudio y el punto de partida de la próxima sesión. Las fichas están en «Pendientes por probar».
 
-**Estado (24-dic, 14 h):** pasos 1 a 5 hechos: suite 1316 de 1316, 56/56, batería nueva 10 ✓ y 2 ~, batería del bajo 6 ✓ y 2 ~. Tras un arreglo del bajo quedan la suite otra vez, `bajo-linea-2.json` (4 pruebas) y el 6, el gig.
+**Cerrada el 2026-12-24:** todos los pasos hechos y el gig aprobado. Antes, a las 14 h: pasos 1 a 5 hechos: suite 1316 de 1316, 56/56, batería nueva 10 ✓ y 2 ~, batería del bajo 6 ✓ y 2 ~. Tras un arreglo del bajo quedan la suite otra vez, `bajo-linea-2.json` (4 pruebas) y el 6, el gig.
 
 ## Orden
 
