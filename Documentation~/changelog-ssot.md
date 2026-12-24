@@ -7,7 +7,8 @@
 - **Docs:** Melody SSoT §7.3 and §7.4.
 - **Verified:** same notes as three lines of the ear pages Claudio approved; the other figures equal the previous version in
   6.000 random settings; five new tests and the 28 figure tests that need no Unity pass; compiles with Unity's compiler,
-  ALWTTT's editor code included. **Not yet run in Unity nor heard with the game's band.**
+  ALWTTT's editor code included. EditMode suite green and Card Bench battery 5 ✓ 1 ~
+  (Claudio, 2026-12-24). **The gig is still pending.**
 
 ## 2026-12-24 — Written melodies can leave the scale (MEL-ACCIDENTAL-1)
 
