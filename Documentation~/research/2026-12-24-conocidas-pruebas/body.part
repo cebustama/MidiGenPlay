@@ -1,0 +1,37 @@
+.btn{min-height:44px}.rate .btn{min-width:44px}input.nota,textarea{font-size:16px;min-height:44px;width:100%}
+textarea{font-family:var(--f-body);padding:10px;border:1px solid var(--line);border-radius:3px;background:var(--sheet);color:var(--ink)}
+select{font-size:16px;min-height:36px;background:var(--sheet);color:var(--ink);border:1px solid var(--line)}
+h3.ctitle{font-family:var(--f-body);line-height:1.3}.eyebrow{letter-spacing:0;text-transform:none;font-size:13px}
+.pl{min-width:190px;text-align:left}
+.pl[data-v="a"][aria-pressed="true"]{background:var(--mid);border-color:var(--mid);color:var(--sheet)}
+.ref[aria-pressed="true"]{background:var(--bass);border-color:var(--bass);color:var(--sheet)}
+.va{fill:none;stroke:var(--muted);stroke-width:1.5;stroke-dasharray:3 2}.vb{fill:var(--bass);opacity:.85}
+.m-a .va{fill:var(--mid);stroke:none}.m-a .vb{opacity:.14}.m-b .va{opacity:.3}
+.mn.lit{stroke:var(--ink);stroke-width:3;stroke-dasharray:none;opacity:1}.ph{stroke:var(--ink);stroke-width:1.5}
+.tag{font:600 13px var(--f-body);letter-spacing:0;text-transform:none}.cfacts{font-size:13px}
+@media(max-width:600px){.rate{margin-left:0}.pl{flex:1 1 100%}}
+</style>
+</head>
+<body>
+<main>
+<header class="hero">
+  <span class="eyebrow">MidiGenPlay, CONOCIDAS-1, 24 de diciembre de 2026</span>
+  <h1>«Esta la conozco»</h1>
+  <p class="read">Ocho melodías y ruedas antiguas, libres de derechos. La primera mitad es siempre igual. En la segunda, A sigue tal cual y B da la sorpresa. La pregunta es si la sorpresa funciona y si se sigue reconociendo. Con poco rato, bastan A, F y G.</p>
+</header>
+<div class="bar">
+  <button class="btn" id="stop" type="button">■ Parar</button>
+  <label><input type="checkbox" id="mVoz" checked> voz</label><label><input type="checkbox" id="mPiano" checked> piano</label><label><input type="checkbox" id="mDrums" checked> batería</label>
+  <label>BPM <select id="bpm"><option value="0" selected>el de cada caso</option><option>70</option><option>84</option><option>105</option><option>126</option></select></label>
+  <span class="now" id="now">Nada sonando</span><span class="now" id="count"></span>
+</div>
+<div class="legend"><span><i class="sw" style="background:var(--bass)"></i>B</span><span><i class="sw" style="border:1.5px dashed var(--muted)"></i>A, melodía o bajo</span></div>
+<div id="groups" style="display:grid;gap:40px"></div>
+<section>
+  <h2>Resultados</h2>
+  <label class="read" for="fin">En general: ¿la sorpresa llega pronto, tarde o a tiempo? ¿Qué otra melodía antigua meterías?</label>
+  <textarea id="fin" rows="3"></textarea>
+  <div class="out"><pre id="result">Aún sin notas.</pre><div class="crow"><button class="btn" id="copy" type="button">Copiar resultados</button><span id="copied" role="status"></span></div></div>
+  <p class="read">Los sonidos son un sinte simple del navegador: juzga las notas, no el timbre. La voz es un silbido, no la de Ziggy. Lo que apruebes pasa a ser un borrador para oírlo en el Card Bench.</p>
+</section>
+</main>
