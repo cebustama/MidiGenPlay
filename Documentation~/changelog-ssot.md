@@ -1,5 +1,14 @@
 # changelog-ssot
 
+## 2026-12-24 — The bass sings a line (BAJO-LINEA-1)
+
+- **New, off by default:** `BasslineCardConfigSO.lineMode` (`Off` / `Line`), `BassLinePlanner` (pure, no rng),
+  `BassPhrasePlanner.ChordEv.hold` (a held chord is one note).
+- **Docs:** Bass SSoT §3.13.
+- **Verified:** ear page answered by Claudio; same notes as its prototype in 2,006 cases; the pure bass tests pass outside
+  Unity (28, 19 more need Unity); compiles with Unity's compiler, ALWTTT included.
+- **Not verified yet:** EditMode suite, ALWTTT's battery and gig.
+
 ## 2026-12-23 — Runs into the phrase ends (MGP-MEL-RUNS-1, SCAT-1)
 
 - **New, off by default:** `MelodyFigurePlanner.Settings.runs`, `runEvery`, `runGrid`, `runShape`, `runApproach`.

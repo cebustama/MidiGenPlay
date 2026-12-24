@@ -737,6 +737,35 @@ namespace MidiGenPlay.Composition
                 ? scaleNames.Select(n => (int)n).Distinct().ToArray() : null;
             int walkSeed = SongOrchestrator.ResolveWalkSeed(trackSeed);
 
+            // BAJO-LINEA-1: the line of the whole part, planned once. Card Off (default)
+            // => null and every path below is the previous code, byte-identical.
+            List<BassLinePlanner.Step> bassLine = null;
+            int lineHome = -1;   // root to settle on halfway through the last chord, or -1
+            if (bassStyle != null && bassStyle.lineMode == BasslineCardConfigSO.BassLineMode.Line &&
+                orderedEvents.Count > 0)
+            {
+                bassLine = BassLinePlanner.Plan(orderedEvents.Select(e =>
+                {
+                    var pcs = GetChordNoteNames(
+                        TransposeNoteName(scaleNames[(int)e.degree], e.degreeAccidental), e.quality);
+                    return new BassLinePlanner.Chord
+                    {
+                        root = (int)pcs[0],
+                        tones = pcs.Select(p => (((int)p - (int)pcs[0]) % 12 + 12) % 12).ToArray(),
+                    };
+                }).ToList(), phraseFloor);
+                var lastEv = orderedEvents[orderedEvents.Count - 1];
+                int lastMidi = bassLine[bassLine.Count - 1].midi;
+                int lastRoot = (int)TransposeNoteName(scaleNames[(int)lastEv.degree], lastEv.degreeAccidental);
+                // both endings were liked the same: the song's seed picks one (a hash, no rng draw)
+                if (((lastMidi - lastRoot) % 12 + 12) % 12 == 7 && lastEv.lengthSteps >= 2 * stepsPerBeat &&
+                    (BassPhrasePlanner.H3((uint)walkSeed, 0, 11) & 1u) == 0u)
+                    lineHome = BassLinePlanner.HomeRoot(lastMidi, phraseFloor);
+                if (_settings?.logGenerator == true)
+                    Debug.Log($"<color=#c9f>[BassTrackComposer]</color> BAJO-LINEA-1 line=" +
+                              $"{string.Join(",", bassLine.Select(s => s.midi))} home={lineHome} part='{part?.Name}'");
+            }
+
             for (int eventIndex = 0; eventIndex < orderedEvents.Count; eventIndex++)
             {
                 var ce = orderedEvents[eventIndex];
@@ -759,6 +788,16 @@ namespace MidiGenPlay.Composition
                 // pick octave in a narrow low band
                 int oct = rng.Next(minOct, maxOct + 1);
                 var note = NoteTheory.Get(pc, oct);
+                // BAJO-LINEA-1: after both draws, so the stream never shifts. The walks and
+                // the answer keep pc / oct (they build on the root).
+                var notePc = pc; int noteOct = oct;
+                if (bassLine != null)
+                {
+                    int lm = bassLine[eventIndex].midi;
+                    while (lm > registerCeiling && lm - 12 >= 0) lm -= 12;
+                    note = NoteTheory.Get((SevenBitNumber)lm);
+                    notePc = note.NoteName; noteOct = note.Octave;
+                }
 
                 // timings
                 double startBeats = ce.startStep / (double)stepsPerBeat;
@@ -873,7 +912,7 @@ namespace MidiGenPlay.Composition
                     // event window) still resolves a pitch and attacks.
                     // SlapPocket plans only Slap/Pop, so its pitch mapping is
                     // byte-identical to the pre-SLAPFIG-2 pop ternary.
-                    var popNote = ResolvePopNote(pc, oct, registerCeiling);
+                    var popNote = ResolvePopNote(notePc, noteOct, registerCeiling);
 
                     // BEND-1: pure coalescing pass. For a plan without legato
                     // classes every entry is -1 and the loop below is
@@ -985,7 +1024,7 @@ namespace MidiGenPlay.Composition
                                         $"(Warned once per render.)");
                                 }
                                 hitNote = ResolveOffsetNote(
-                                    pc, oct,
+                                    notePc, noteOct,
                                     ResolveLegatoDeltaSemitones(
                                         note.NoteNumber,
                                         h.articulation ==
@@ -1203,6 +1242,24 @@ namespace MidiGenPlay.Composition
                                     playable = new[] { note };
                                 }
 
+                                // BAJO-LINEA-1: the last chord reached on its fifth settles
+                                // on the root halfway (one held note that no plan has moved).
+                                if (lineHome >= 0 && eventIndex == orderedEvents.Count - 1 &&
+                                    playable.Length == 1 && figureSegments.Count == 1 &&
+                                    fsFigure == ChordExpressionType.Block &&
+                                    HarmonicRhythmPlanner.Find(hrIndex, startBeats) == null)
+                                {
+                                    int hm = lineHome;
+                                    while (hm > registerCeiling && hm - 12 >= 0) hm -= 12;
+                                    _segments.Add(new EmitSegment(playable, fsStart, fsLen / 2,
+                                        fsFigure, effectiveRate, ce.velocity, fsJitter, canAttack: true));
+                                    _segments.Add(new EmitSegment(
+                                        new[] { NoteTheory.Get((SevenBitNumber)hm) },
+                                        fsStart + fsLen / 2, fsLen / 2,
+                                        fsFigure, effectiveRate, ce.velocity, fsJitter.ForEvent(1), canAttack: true));
+                                    continue;
+                                }
+
                                 _segments.Add(new EmitSegment(
                                     playable, fsStart, fsLen,
                                     fsFigure, effectiveRate,
@@ -1246,10 +1303,22 @@ namespace MidiGenPlay.Composition
                         start = hrPhrase != null ? hrPhrase.at : startBeats,
                         planned = hrPhrase != null && hrPhrase.ant > 0,
                         velocity = ce.velocity,
-                        rootMidi = phraseFloor + ((rootPc - phraseFloor % 12) % 12 + 12) % 12,
+                        rootMidi = bassLine != null ? bassLine[eventIndex].midi
+                            : phraseFloor + ((rootPc - phraseFloor % 12) % 12 + 12) % 12,
                         quality = (int)ce.quality,
                         scale = phraseScale,
+                        hold = bassLine != null && bassLine[eventIndex].hold,
                     });
+                    if (lineHome >= 0 && eventIndex == orderedEvents.Count - 1)   // BAJO-LINEA-1
+                        phraseEvents.Add(new BassPhrasePlanner.ChordEv
+                        {
+                            start = startBeats + lenBeats / 2,
+                            velocity = ce.velocity,
+                            rootMidi = lineHome,
+                            quality = (int)ce.quality,
+                            scale = phraseScale,
+                            hold = true,
+                        });
                     phraseEnd = Math.Max(phraseEnd, startBeats + lenBeats);
                     continue;
                 }

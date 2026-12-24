@@ -26,6 +26,9 @@ Es distinta de la **hoja de oído a ciegas** de ALWTTT, que sirve para elegir en
    `V4-PRUEBAS` y debajo una línea por caso: `<letra> <✓/~/✗> <título> — <nota>`.
    Las notas se guardan en `localStorage` (una clave por página) para no perderlas al recargar.
 
+5. **Si el caso es una melodía o una progresión, su camino a las cartas** (Claudio, 2026-12-24): cuáles, de quién y en qué orden. Va en la página o en el documento de diseño que la acompaña.
+6. **Si el caso es una sorpresa,** pasarla por la lista de `../research/2026-12-24-temas-y-giros.md`, punto 4.
+
 ## Cómo construirla
 
 - **Porta el planificador real a JS dentro de la página**, con las mismas constantes que el C# (márgenes, topes, umbrales). Las variantes se añaden como opciones del planificador, no como casos dibujados a mano: así lo que gusta ya está medio diseñado.

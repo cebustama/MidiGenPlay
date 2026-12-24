@@ -152,13 +152,15 @@ function linea(ch, o) {
     const L = []; for (let m = LO; m <= HI; m++) if (pcs.includes(pcOf(m))) L.push(m); return L;
   });
   const uni = (i, m) => NOTA[pcOf(m - ch[i].r)] * (o.alcance === "toda" ? 1 : 0) + .04 * Math.abs(m - CENTRO);
+  // o.norep (24-dic, nota de Claudio en el caso A): la misma nota sobre un acorde NUEVO sale cara; sobre el mismo acorde, gratis.
+  const mismo = i => ch[i].r === ch[i - 1].r && ch[i].iv.join() === ch[i - 1].iv.join(), mov = (i, d) => o.norep && d === 0 ? (mismo(i) ? 0 : 3) : paso(d);
   let cost = cand[0].map(m => uni(0, m)), back = [];
   for (let i = 1; i < ch.length; i++) {
     const nc = [], nb = [];
-    for (const m of cand[i]) { let b = 1e9, k = 0; cand[i - 1].forEach((q, j) => { const v = cost[j] + paso(m - q); if (v < b - 1e-9) { b = v; k = j } }); nc.push(b + uni(i, m)); nb.push(k) }
+    for (const m of cand[i]) { let b = 1e9, k = 0; cand[i - 1].forEach((q, j) => { const v = cost[j] + mov(i, m - q); if (v < b - 1e-9) { b = v; k = j } }); nc.push(b + uni(i, m)); nb.push(k) }
     cost = nc; back.push(nb);
   }
-  let k = cost.indexOf(Math.min(...cost)); const out = [];
+  let k = 0; cost.forEach((v, j) => { if (v < cost[k] - 1e-9) k = j }); const out = [];
   for (let i = ch.length - 1; i >= 0; i--) { out[i] = cand[i][k]; if (i) k = back[i - 1][k] }
   return out.map((m, i) => ({ m, line: pcOf(m) !== ch[i].r }));
 }

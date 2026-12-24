@@ -2,7 +2,7 @@
 
 Escrito el 2026-12-23 al cerrar SCAT-1. Planning, no autoridad. Tamaño: media. Frase: **«continuemos»** desde MidiGenPlay.
 
-**Estado (2026-12-23):** pasos 1–3 hechos. Página de oído, sin contestar: https://claude.ai/artifact/Rj3wMjbBt7oie2Scf5yX3m (prototipo y decisiones en `research/2026-12-23-bajo-linea-pruebas/`). `LinePlanner` no sirve de base. Siguiente: con sus notas, el paso 4.
+**Estado (2026-12-24):** pasos 1–4 hechos y paso 5 preparado. Página contestada (`research/2026-12-23-bajo-linea-pruebas/resultados-2026-12-24.md`). Programado y apagado de fábrica: `BassLinePlanner`, `BasslineCardConfigSO.lineMode`, clave `line=on|off`. Compila; **sin suite ni oído en Unity**. Falta, en manos de Claudio: suite, batería `ALWTTT25/Docs/planning/active/bajo-linea/bajo-linea.json` y gig `bajo-linea-gig.prueba.json` (menú `ALWTTT ▸ Sesiones ▸ BAJO-LINEA-1`).
 
 ## De dónde viene
 

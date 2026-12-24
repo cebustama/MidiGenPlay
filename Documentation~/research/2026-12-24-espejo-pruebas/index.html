@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Al otro lado del espejo</title>
+<meta name="claude:search" content="Hoja de pruebas de oído de un motor de música generativa: una canción y su reflejo. Once casos con armonía negativa y otros ejes, melodía boca abajo, batería leída al revés, pregunta y respuesta entre voz y bajo, y melodías que recorren la escala a saltos fijos. Cada caso tiene dibujo, sonido en bucle y casillas para valorar y anotar; un botón copia los resultados.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Hoja de pruebas WH-1d (formato de V4 y WH-1a). */
+:root{
+  --paper:#eef1f4; --sheet:#f8fafb; --ink:#17202b; --muted:#5b6675; --line:#c9d1da;
+  --marker:#d9a400; --marker-ink:#4a3800; --chord:#2f4fa8; --drum:#b8325f; --bass:#2c7a6b; --fill:#8a95a5; --bad:#b4442c; --good:#2c7a4b; --mid:#a8741a;
+  --f-display:"Big Shoulders Display","Arial Narrow",Impact,sans-serif;
+  --f-body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --paper:#12161c; --sheet:#1a2028; --ink:#e6eaf0; --muted:#98a3b3; --line:#323b47;
+  --marker:#f2c94c; --marker-ink:#1a1400; --chord:#8fa8ff; --drum:#ff7aa6; --bass:#5fd0b8; --fill:#7c8696; --bad:#ff8a6b; --good:#6fd39a; --mid:#e8b960; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --paper:#12161c; --sheet:#1a2028; --ink:#e6eaf0; --muted:#98a3b3; --line:#323b47;
+  --marker:#f2c94c; --marker-ink:#1a1400; --chord:#8fa8ff; --drum:#ff7aa6; --bass:#5fd0b8; --fill:#7c8696; --bad:#ff8a6b; --good:#6fd39a; --mid:#e8b960; color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.55 var(--f-body);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 64px}
+main{max-width:1040px;margin:0 auto;display:grid;gap:40px}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;line-height:1.02;margin:0;letter-spacing:.01em}
+h1{font-size:clamp(40px,7vw,76px);font-weight:800;text-transform:uppercase}
+h2{font-size:clamp(28px,4vw,40px);font-weight:800;text-transform:uppercase}
+p{margin:0}
+.read{max-width:70ch}
+.eyebrow{font:500 12px/1.4 var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+code,.mono{font-family:var(--f-mono);font-size:.9em}
+header.hero{padding-block:44px 8px;display:grid;gap:16px;border-bottom:3px solid var(--ink)}
+.facts{display:flex;flex-wrap:wrap;gap:6px 22px;font:13px/1.5 var(--f-mono);color:var(--muted)}
+.facts b{color:var(--ink);font-weight:500}
+section{display:grid;gap:16px}
+.group-head{display:grid;gap:6px;border-top:3px solid var(--ink);padding-top:14px}
+.cases{display:grid;gap:12px}
+.case{background:var(--sheet);border:1px solid var(--line);border-radius:6px;padding:14px 16px;display:grid;gap:10px;min-width:0}
+.case.playing{border:2px solid var(--ink);padding:13px 15px}
+.chead{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline}
+.cid{font:800 34px/1 var(--f-display);min-width:1.1em}
+.ctitle{font-weight:600;font-size:16px}
+.tag{font:600 10px var(--f-mono);letter-spacing:.06em;padding:1px 6px;border-radius:2px;border:1px solid currentColor;text-transform:uppercase}
+.tag.motor{color:var(--good)} .tag.var{color:var(--chord)} .tag.ref{color:var(--muted)}
+.cwhat{font-size:14px;max-width:75ch}
+.cfacts{font:12px var(--f-mono);color:var(--muted);display:flex;flex-wrap:wrap;gap:4px 16px}
+.cfacts b{color:var(--ink);font-weight:500}
+.roll{overflow-x:auto}
+.roll svg{display:block;width:100%;min-width:560px;height:auto}
+svg text{font-family:var(--f-mono)}
+.vtext{font:12px/1.6 var(--f-mono);color:var(--muted);display:grid;gap:2px}
+.vtext b{color:var(--ink);font-weight:500}
+.vtext .t{color:var(--chord)} .vtext .a{color:var(--marker)} .vtext .k{color:var(--drum)}
+.crow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn{font:500 13px var(--f-body);border:1px solid var(--line);background:var(--paper);color:var(--ink);padding:6px 12px;border-radius:3px;cursor:pointer}
+.btn[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.btn.on[aria-pressed="true"]{background:var(--chord);border-color:var(--chord);color:var(--sheet)}
+.rate{display:inline-flex;gap:4px;margin-left:auto}
+.rate .btn{font-family:var(--f-mono);min-width:38px}
+.rate .btn[data-r="ok"][aria-pressed="true"]{background:var(--good);border-color:var(--good);color:var(--sheet)}
+.rate .btn[data-r="meh"][aria-pressed="true"]{background:var(--mid);border-color:var(--mid);color:var(--sheet)}
+.rate .btn[data-r="no"][aria-pressed="true"]{background:var(--bad);border-color:var(--bad);color:var(--sheet)}
+input.nota{flex:1 1 220px;min-width:0;font:14px var(--f-body);padding:6px 10px;border:1px solid var(--line);border-radius:3px;background:var(--paper);color:var(--ink)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--marker);outline-offset:2px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--muted)}
+.legend span{display:inline-flex;gap:6px;align-items:center}
+.sw{width:16px;height:10px;display:inline-block;border-radius:2px}
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--paper);border-bottom:1px solid var(--line);padding-block:10px;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--paper)}
+.bar .now{font:500 13px var(--f-mono);color:var(--muted)}
+.bar .now b{color:var(--ink)}
+.bar label{font:13px var(--f-body);color:var(--muted);display:inline-flex;gap:6px;align-items:center}
+.out{background:var(--ink);color:var(--paper);border-radius:6px;padding:18px;display:grid;gap:10px}
+.out pre{margin:0;white-space:pre-wrap;word-break:break-word;font:13px/1.5 var(--f-mono)}
+.out .btn{background:var(--marker);color:var(--marker-ink);border-color:var(--marker);font-weight:600}
+.dec{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:8px}
+.dec div{border:1px solid var(--line);background:var(--sheet);border-radius:4px;padding:8px 12px;font-size:14px;min-width:0}
+.dec b{font-family:var(--f-mono)}
+@media (prefers-reduced-motion: reduce){*{transition:none!important}}
+.btn{min-height:44px}.rate .btn{min-width:44px}input.nota,textarea{font-size:16px;min-height:44px;width:100%}
+textarea{font-family:var(--f-body);padding:10px;border:1px solid var(--line);border-radius:3px;background:var(--sheet);color:var(--ink)}
+select{font-size:16px;min-height:36px;background:var(--sheet);color:var(--ink);border:1px solid var(--line)}
+h3.ctitle{font-family:var(--f-body);line-height:1.3}.eyebrow{letter-spacing:0;text-transform:none;font-size:13px}
+.pl{min-width:190px;text-align:left}
+.pl[data-v="a"][aria-pressed="true"]{background:var(--mid);border-color:var(--mid);color:var(--sheet)}
+.ref[aria-pressed="true"]{background:var(--bass);border-color:var(--bass);color:var(--sheet)}
+.va{fill:none;stroke:var(--muted);stroke-width:1.5;stroke-dasharray:3 2}.vb{fill:var(--bass);opacity:.85}
+.m-a .va{fill:var(--mid);stroke:none}.m-a .vb{opacity:.14}.m-b .va{opacity:.3}
+.mn.lit{stroke:var(--ink);stroke-width:3;stroke-dasharray:none;opacity:1}.ph{stroke:var(--ink);stroke-width:1.5}
+.tag{font:600 13px var(--f-body);letter-spacing:0;text-transform:none}.cfacts{font-size:13px}
+@media(max-width:600px){.rate{margin-left:0}.pl{flex:1 1 100%}}
+.btn.on[aria-pressed="true"]{background:var(--bass);border-color:var(--bass)}
+</style>
+</head>
+<body>
+<main>
+<header class="hero">
+  <span class="eyebrow">MidiGenPlay, ESPEJO-0, 24 de diciembre de 2026</span>
+  <h1>Al otro lado del espejo</h1>
+  <p class="read">Las ideas para Sibi y Robot C2: reflejar la canción, la melodía y la batería. La pregunta es qué reflejos merecen una carta. Con poco rato, bastan B, D y H.</p>
+</header>
+<div class="bar">
+  <button class="btn" id="stop" type="button">■ Parar</button>
+  <label><input type="checkbox" id="mVoz" checked> voz</label><label><input type="checkbox" id="mPiano" checked> piano</label><label><input type="checkbox" id="mDrums" checked> batería</label>
+  <label>BPM <select id="bpm"><option value="0" selected>el de cada caso</option><option>70</option><option>84</option><option>105</option><option>126</option></select></label>
+  <span class="now" id="now">Nada sonando</span><span class="now" id="count"></span>
+</div>
+<div class="legend"><span><i class="sw" style="background:var(--bass)"></i>B</span><span><i class="sw" style="border:1.5px dashed var(--muted)"></i>A: melodía, bajo o batería</span></div>
+<div id="groups" style="display:grid;gap:40px"></div>
+<section>
+  <h2>Resultados</h2>
+  <label class="read" for="fin">En general: ¿qué espejo se quedaría Sibi? ¿Y cuál suena a C2?</label>
+  <textarea id="fin" rows="3"></textarea>
+  <div class="out"><pre id="result">Aún sin notas.</pre><div class="crow"><button class="btn" id="copy" type="button">Copiar resultados</button><span id="copied" role="status"></span></div></div>
+  <p class="read">Los sonidos son un sinte simple del navegador: juzga las notas, no el timbre. La voz es un silbido, no la de Ziggy. La canción es de prueba, escrita para esta página. Lo que apruebes pasa a la siguiente sesión, ESPEJO-1.</p>
+</section>
+</main>
+<script>
+// BAJO-LINEA-1 · planificador de la línea del bajo. Puro, sin azar. Prototipo del port a C#.
+// ch = [{r: clase de la fundamental, iv: intervalos, added: puesto por el nivel}] → [{m: nota MIDI, line: ¿es parte de la línea?}]
+// alcance: "raiz" (hoy) | "suspiro" (solo donde hay una bajada cromática de 3 notas) | "toda"
+const LO = 28, HI = 50, CENTRO = 41, pcOf = m => ((m % 12) + 12) % 12;
+const NOTA = [0, 0, 0, .3, .3, 0, .8, .8, .8, .9, .9, .9];           // precio de cada grado en el bajo (3.ª barata, 5.ª y 7.ª caras)
+const paso = d => d === -1 ? 0 : d === -2 ? .15 : d === 1 || d === 2 ? .9 : d === 0 ? 1.4 : d < 0 ? 1.2 + .12 * -d : 1.5 + .12 * d;
+// Carreras: acordes seguidos con notas que bajan de semitono en semitono (al menos 2 bajadas); se permite repetir nota por el medio.
+function bajadas(ch, usa) {
+  const idx = ch.map((_, i) => i).filter(i => usa(ch[i])), best = {}, runs = [];
+  const pcs = c => c.iv.slice(0, 4).map(v => pcOf(c.r + v));
+  idx.forEach((i, k) => pcs(ch[i]).forEach(p => {
+    const go = (k2, q, path, n) => {
+      if (n >= 2 && path[path.length - 1].p !== (path[path.length - 2] || {}).p) runs.push({ path, n });
+      const j = idx[k2 + 1]; if (j === undefined) return;
+      const P = pcs(ch[j]);
+      if (P.includes(pcOf(q - 1))) go(k2 + 1, pcOf(q - 1), [...path, { i: j, p: pcOf(q - 1) }], n + 1);
+      else if (n && P.includes(q)) go(k2 + 1, q, [...path, { i: j, p: q }], n);
+    };
+    go(k, p, [{ i, p }], 0);
+  }));
+  runs.sort((a, b) => b.n - a.n || a.path.length - b.path.length || a.path[0].i - b.path[0].i);
+  for (const r of runs) if (r.path.every(x => best[x.i] === undefined)) r.path.forEach(x => best[x.i] = x.p);
+  return best;
+}
+function linea(ch, o) {
+  const usa = c => o.nivel === "dentro" || !c.added, fijas = o.alcance === "suspiro" ? bajadas(ch, usa) : {};
+  const cand = ch.map((c, i) => {
+    let pcs = o.alcance === "toda" && usa(c) && !(i === 0 && !o.sigue) ? c.iv.slice(0, 4).map(v => pcOf(c.r + v)) : [fijas[i] !== undefined ? fijas[i] : c.r];
+    const L = []; for (let m = LO; m <= HI; m++) if (pcs.includes(pcOf(m))) L.push(m); return L;
+  });
+  const uni = (i, m) => NOTA[pcOf(m - ch[i].r)] * (o.alcance === "toda" ? 1 : 0) + .04 * Math.abs(m - CENTRO);
+  // o.norep (24-dic, nota de Claudio en el caso A): la misma nota sobre un acorde NUEVO sale cara; sobre el mismo acorde, gratis.
+  const mismo = i => ch[i].r === ch[i - 1].r && ch[i].iv.join() === ch[i - 1].iv.join(), mov = (i, d) => o.norep && d === 0 ? (mismo(i) ? 0 : 3) : paso(d);
+  let cost = cand[0].map(m => uni(0, m)), back = [];
+  for (let i = 1; i < ch.length; i++) {
+    const nc = [], nb = [];
+    for (const m of cand[i]) { let b = 1e9, k = 0; cand[i - 1].forEach((q, j) => { const v = cost[j] + mov(i, m - q); if (v < b - 1e-9) { b = v; k = j } }); nc.push(b + uni(i, m)); nb.push(k) }
+    cost = nc; back.push(nb);
+  }
+  let k = 0; cost.forEach((v, j) => { if (v < cost[k] - 1e-9) k = j }); const out = [];
+  for (let i = ch.length - 1; i >= 0; i--) { out[i] = cand[i][k]; if (i) k = back[i - 1][k] }
+  return out.map((m, i) => ({ m, line: pcOf(m) !== ch[i].r }));
+}
+
+// ESPEJO-0 · la canción y su reflejo. Reflejo: x → k − x en semitonos desde la tónica; batería: paso s → (k − s) mod 16.
+// Acordes: [semitonos sobre la tónica, calidad, tiempos]. Melodía: grado mayor con b/#, ' octava arriba, , octava abajo, :tiempos.
+const IV = { M: [0, 4, 7], m: [0, 3, 7], "5": [0, 7] }, GR = { 1: 0, 2: 2, 3: 4, 4: 5, 5: 7, 6: 9, 7: 11 };
+const b4 = L => L.map(([r, q]) => [r, q, 4]), espCh = (L, k) => L.map(([r, q, d]) => [pcOf(k - r - 7), q === "M" ? "m" : q === "m" ? "M" : q, d]);
+const cancion = b4([[0, "M"], [9, "m"], [5, "M"], [7, "M"]]), mel = "5 3:.5 4:.5 5 1' 1':1.5 7:.5 6:2 6 4:.5 5:.5 6 1' 7:1.5 6:.5 5:2";
+const paralelo = b4([[0, "m"], [8, "M"], [5, "m"], [7, "m"]]), melPar = "5 b3:.5 4:.5 5 1' 1':1.5 b7:.5 b6:2 b6 4:.5 5:.5 b6 1' b7:1.5 b6:.5 5:2";
+const melNueva = "5 b3:.5 4:.5 5 1' b7:1.5 1':.5 5:2 5 4:.5 5:.5 b7 2' 1':1.5 b7:.5 b6:2";
+const igual = { ch: [...cancion, ...cancion], mel: mel + " " + mel }, reflejo = k => ({ ch: [...cancion, ...espCh(cancion, k)], mel, esp: { k, mel } });
+const compas = [[0, "M", 1], [7, "M", 1], [9, "m", 1], [5, "M", 1]], preg = "5 3:.5 4:.5 5 1' 1':1.5 7:.5 6:2";
+const POP = { k: [0, 8], s: [4, 12], h: [0, 2, 4, 6, 8, 10, 12, 14] }, FUNK = { k: [0, 3, 10], s: [4, 12], h: [0, 2, 4, 6, 8, 10, 12, 14] };
+const espDr = (p, k) => Object.fromEntries(Object.entries(p).map(([z, L]) => [z, L.map(s => (((k - s) % 16) + 16) % 16).sort((a, b) => a - b)]));
+// figura que recorre una escala a saltos fijos, con el reparto 3-3-4-3-3
+const RIT = [.75, .75, 1, .75, .75], recorre = (escala, salto, n) => Array.from({ length: n }, (_, i) => [escala[(i * salto) % escala.length], RIT[i % 5]]);
+const MAY = [0, 2, 4, 5, 7, 9, 11], DOCE = [...Array(12).keys()], suelo = [[0, "5", 16], [9, "m", 16]];
+const GROUPS = [
+  { t: "Tres espejos", q: "Los cuatro primeros compases son la canción. En B, los cuatro siguientes son su reflejo, con la melodía boca abajo.", cs: [
+    { t: "Espejo suave", k: 0, bpm: 105, ta: "Sin espejo", tb: "Reflejo suave", a: igual, b: reflejo(4), w: "Usa las mismas siete notas; cambia el orden de los acordes. ¿Notas que pasa algo?" },
+    { t: "Espejo oscuro", k: 0, bpm: 105, ta: "Sin espejo", tb: "Reflejo oscuro", a: igual, b: reflejo(7), w: "Es la armonía negativa: lo mayor pasa a menor, pero la casa sigue en su sitio." },
+    { t: "Espejo extraño", k: 0, bpm: 105, ta: "Sin espejo", tb: "Reflejo extraño", a: igual, b: reflejo(0), w: "El reflejo gira sobre la propia tónica y la casa se pierde. ¿Psíquico o simplemente roto?" } ] },
+  { t: "¿Vale la pena?", q: "El caso D decide si el espejo oscuro merece una carta, porque ya hay cartas que pasan a menor.", cs: [
+    { t: "Espejo oscuro o menor de siempre", k: 0, bpm: 105, ta: "Reflejo oscuro", tb: "Pasar a menor", a: reflejo(7), b: { ch: [...cancion, ...paralelo], mel: mel + " " + melPar }, w: "Los dos se oscurecen a mitad. ¿Los distinguirías en un gig? ✓ = sí, claramente. ✗ = me da igual uno que otro." },
+    { t: "¿Qué canta la voz al otro lado?", k: 0, bpm: 105, ta: "Melodía boca abajo", tb: "Melodía nueva", a: reflejo(7), b: { ch: [...cancion, ...espCh(cancion, 7)], mel: mel + " " + melNueva }, w: "Mismos acordes reflejados. A da la vuelta a cada nota; B canta otra melodía sobre esos acordes." } ] },
+  { t: "Compás y reflejo", q: "El primer compás es normal y el segundo, su reflejo. También en una conversación.", cs: [
+    { t: "Un compás y su reflejo", k: 0, bpm: 84, al: "raiz", todo: 1, ta: "El compás repetido", tb: "Compás y reflejo", a: { ch: Array(8).fill(compas).flat() }, b: { ch: Array(4).fill([...compas, ...espCh(compas, 7)]).flat() }, w: "Cuatro acordes por compás. En B, los compases pares son el reflejo oscuro de los impares." },
+    { t: "Ziggy pregunta, Conito contesta", k: 0, bpm: 105, ta: "Contesta igual", tb: "Contesta boca abajo", a: { ch: Array(2).fill(b4([[0, "M"], [9, "m"]])).flat(), mel: preg + " 0:8", robo: { t: 8, mel: preg } }, b: { ch: [...b4([[0, "M"], [9, "m"]]), ...espCh(b4([[0, "M"], [9, "m"]]), 4)], mel: preg + " 0:8", robo: { t: 8, mel: preg, esp: 4 } }, w: "La voz canta dos compases y el bajo responde con los otros dos. En B responde con la pregunta reflejada." } ] },
+  { t: "La rutina reversa de C2", q: "Aquí solo cambia la batería. En el dibujo: bombo abajo, caja en medio y platillo arriba.", cs: [
+    { t: "Patrón funk al revés", k: 0, bpm: 105, ta: "Sin espejo", tb: "Reflejo en el 1", a: { ...igual, dr: [FUNK, FUNK] }, b: { ...igual, dr: [FUNK, espDr(FUNK, 0)] }, w: "El compás leído hacia atrás, conservando el golpe del 1. Solo se mueven los otros bombos." },
+    { t: "Bombo y caja se cambian", k: 0, bpm: 105, ta: "Sin espejo", tb: "Papeles cambiados", a: { ...igual, dr: [POP, POP] }, b: { ...igual, dr: [POP, espDr(POP, 4)] }, w: "Con otro eje, el bombo ocupa el sitio de la caja y al revés. ¿Truco de C2 o error?" } ] },
+  { t: "Melodías con regla", q: "Una figura recorre la escala dando siempre el mismo salto. El ritmo es 3-3-4-3-3, así que tarda siete compases en repetirse.", cs: [
+    { t: "Terceras o cuartas", k: 0, bpm: 105, todo: 1, ta: "Saltos de tercera", tb: "Saltos de cuarta", a: { ch: suelo, serie: recorre(MAY, 2, 40) }, b: { ch: suelo, serie: recorre(MAY, 3, 40) }, w: "Las dos usan solo notas de la escala. ¿Cuál suena a melodía y cuál a ejercicio?" },
+    { t: "Siete notas o doce", k: 0, bpm: 105, todo: 1, ta: "Dentro de la escala", tb: "Las doce notas", a: { ch: suelo, serie: recorre(MAY, 3, 40) }, b: { ch: suelo, serie: recorre(DOCE, 5, 40) }, w: "El mismo salto de cuarta. B pasa por las doce notas y se sale del tono: podría valer para algo industrial." } ] },
+];
+const CASES = GROUPS.flatMap(g => g.cs); CASES.forEach((c, i) => c.id = String.fromCharCode(65 + i));
+const lenOf = ch => { const x = ch[ch.length - 1]; return x.beat + x.dur };
+function chordsOf(c, o) { let t = 0; return o.ch.map(([r, q, d]) => { const x = { r: pcOf(r + c.k), q, iv: IV[q], beat: t, dur: d }; t += d; return x }) }
+function melodia(c, s, t0, base) {
+  let t = t0; const out = [];
+  for (const w of (s || "").split(" ").filter(Boolean)) { const m = /^([b#]?)([0-7])([',]?)(?::([\d.]+))?$/.exec(w); if (!m) throw Error("nota mal escrita: " + w); const d = +(m[4] || 1);
+    if (m[2] !== "0") out.push({ t, d: d - Math.min(.12, d * .15), m: base + c.k + GR[m[2]] + (m[1] === "b" ? -1 : m[1] === "#" ? 1 : 0) + (m[3] === "'" ? 12 : m[3] === "," ? -12 : 0), v: .9 }); t += d }
+  out.fin = t; return out;
+}
+// nota a nota, k − x, y la frase entera a la octava más cercana a la original: conserva todos los intervalos, boca abajo
+function espejo(c, L, k, base) { const T = base + c.k, med = A => A.reduce((s, n) => s + n.m, 0) / A.length, R = L.map(n => ({ ...n, m: 2 * T + k - n.m })), o = Math.round((med(L) - med(R)) / 12) * 12; const out = R.map(n => ({ ...n, m: n.m + o })); out.fin = L.fin; return out }
+function version(c, o) {
+  const ch = chordsOf(c, o), bajo = [], V = 72, B = 36;
+  let mel = melodia(c, o.mel, 0, V); const fin1 = mel.fin;
+  if (o.esp) { const e = espejo(c, melodia(c, o.esp.mel, fin1, V), o.esp.k, V); mel = [...mel, ...e]; mel.fin = e.fin }
+  if (o.serie) { let t = 0; mel = o.serie.map(([x, d]) => { const n = { t, d: d * .85, m: V + c.k + x, v: .9 }; t += d; return n }); mel.fin = t }
+  let robo = o.robo ? melodia(c, o.robo.mel, o.robo.t, B) : []; if (o.robo && o.robo.esp !== undefined) robo = espejo(c, robo, o.robo.esp, B);
+  ch.forEach(x => { for (let t = 0; t < x.dur; t += 4) { const at = x.beat + t; if (o.robo && at >= o.robo.t) continue; bajo.push({ t: at, d: Math.min(4, x.dur - t) - .12, m: 31 + pcOf(x.r - 7), v: t ? .75 : .9 }) } });
+  const L = lenOf(ch), dib = o.dr && Array.from({ length: L / 4 }, (_, b) => { const p = o.dr[b * 4 < L / 2 ? 0 : 1]; return [["k", 36], ["s", 38], ["h", 40]].flatMap(([z, m]) => p[z].map(s => ({ t: b * 4 + s / 4, d: .22, m }))) }).flat();
+  return { ch, mel, bajo: [...bajo, ...robo].sort((a, b) => a.t - b.t), robo, pn: piano(ch), fin: mel.fin, dr: o.dr, dib };
+}
+function piano(ch) {
+  let prev = [60, 64, 67];
+  return ch.map(x => { const pcs = x.iv.map(v => pcOf(x.r + v)), all = [];
+    for (let b = 55; b < 67; b++) if (pcs.includes(pcOf(b))) { const v = [b]; for (let m = b + 1; v.length < pcs.length; m++) if (pcs.includes(pcOf(m))) v.push(m); all.push(v) }
+    const d = v => v.reduce((s, m) => s + Math.min(...prev.map(q => Math.abs(q - m))), 0) + .05 * Math.abs(v[0] - 60); all.sort((a, b) => d(a) - d(b)); return prev = all[0] });
+}
+
+{
+const $ = i => document.getElementById(i), KEY = "espejo-pruebas";
+let saved = {}; try { saved = JSON.parse(localStorage.getItem(KEY)) || {} } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(saved)) } catch (e) {} };
+const esc = s => String(s).replace(/[&<>"]/g, x => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[x]));
+const DATA = {};
+for (const c of CASES) { const a = version(c, c.a), b = version(c, c.b); for (const v of [a, b]) v.dib = v.dib || (v.mel.length ? [...v.mel, ...v.robo] : v.bajo); DATA[c.id] = { a, b, L: lenOf(a.ch) } }
+// ---------------- dibujo: la melodía (o el bajo, si no hay) de A punteada y de B rellena; dos filas de acordes
+const nom = m => ["Do", "Do♯", "Re", "Mi♭", "Mi", "Fa", "Fa♯", "Sol", "La♭", "La", "Si♭", "Si"][pcOf(m)], ING = ["C", "C♯", "D", "E♭", "E", "F", "F♯", "G", "A♭", "A", "B♭", "B"], SUF = { M: "", m: "m", "7": "7", d: "°", "5": "5" };
+function roll(c) {
+  const D = DATA[c.id], N = D.L, bar = c.bar || 4, W = 1000, T = 50, H = 230, B = 18, all = [...D.a.dib, ...D.b.dib].map(n => n.m), lo = Math.min(...all) - 1, hi = Math.max(...all) + 1;
+  const x = t => 26 + t / N * 968, y = m => T + (hi - m) / (hi - lo) * (H - T - B), h = Math.max(5, Math.min(12, (H - T - B) / (hi - lo)));
+  let s = `<text x="2" y="18" font-size="14" fill="var(--muted)">A</text><text x="2" y="40" font-size="14" fill="var(--bass)">B</text><rect x="${x(N / 2)}" y="${T}" width="${968 / 2}" height="${H - T - B}" fill="var(--bass)" opacity=".06"/>`;
+  for (let k = 0; k < N / bar; k++) s += `<line x1="${x(k * bar)}" x2="${x(k * bar)}" y1="${T}" y2="${H - B}" stroke="var(--line)"/><text x="${x(k * bar) + 3}" y="${H - 4}" font-size="12" fill="var(--muted)">${k + 1}</text>`;
+  const igual = z => D.a.ch.some(w => w.beat === z.beat && w.r === z.r && w.q === z.q);
+  [["a", 18], ["b", 40]].forEach(([v, yy]) => D[v].ch.forEach(z => { if (v === "b" && igual(z)) return; s += `<text x="${x(z.beat) + 2}" y="${yy}" font-size="14" fill="var(--${v === "b" ? "bass" : "ink"})">${ING[z.r]}${SUF[z.q]}</text>` }));
+  const put = v => D[v].dib.map((n, i) => `<rect class="mn v${v}" data-i="${i}" x="${x(n.t) + 1}" y="${y(n.m) - h / 2}" width="${Math.max(4, n.d / N * 968 - 2)}" height="${h}" rx="2"/>`).join("");
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Notas del caso ${c.id}: A punteada, B rellena. La segunda mitad es donde cambia">${s}<g>${put("a")}</g><g>${put("b")}</g><line class="ph" x1="-9" x2="-9" y1="${T}" y2="${H - B}"/></svg>`;
+}
+$("groups").innerHTML = GROUPS.map(g => `<section><div class="group-head"><h2>${g.t}</h2><p class="read">${g.q}</p></div><div class="cases">${g.cs.map(c => {
+  const r = saved[c.id] || {};
+  return `<article class="case" id="case-${c.id}"><div class="chead"><span class="cid">${c.id}</span><h3 class="ctitle">${c.t}</h3></div><p class="cwhat">${c.w}</p>
+  <div class="roll">${roll(c)}</div><div class="crow"><button type="button" class="btn pl" data-c="${c.id}" data-v="a" aria-pressed="false">▶ A · ${c.ta}</button><button type="button" class="btn pl on" data-c="${c.id}" data-v="b" aria-pressed="false">▶ B · ${c.tb}</button>
+  <span class="rate" role="group" aria-label="Nota del caso ${c.id}">${[["ok", "✓"], ["meh", "~"], ["no", "✗"]].map(([k, t]) => `<button type="button" class="btn" data-c="${c.id}" data-r="${k}" aria-pressed="${r.r === k}" aria-label="${{ ok: "Bien", meh: "Regular", no: "No" }[k]}">${t}</button>`).join("")}</span></div>
+  <input class="nota" id="nota-${c.id}" data-c="${c.id}" aria-label="Comentario del caso ${c.id}" placeholder="¿A o B? Comentario" value="${esc(r.n || "")}"></article>`; }).join("")}</div></section>`).join("");
+// ---------------- resultados
+const SIG = { ok: "✓", meh: "~", no: "✗" };
+function results() {
+  const L = CASES.filter(c => saved[c.id] && (saved[c.id].r || saved[c.id].n)).map(c => `${c.id} ${SIG[saved[c.id].r] || "·"} ${c.t}${saved[c.id].n ? " — " + saved[c.id].n : ""}`);
+  $("count").textContent = `${CASES.filter(c => (saved[c.id] || {}).r).length} de ${CASES.length} con nota`;
+  if (saved.fin) L.push("General: " + saved.fin);
+  return $("result").textContent = L.length ? "ESPEJO-PRUEBAS\n" + L.join("\n") : "Aún sin notas.";
+}
+$("fin").value = saved.fin || "";
+document.addEventListener("input", e => { const c = e.target.dataset && e.target.dataset.c; if (e.target.id === "fin") saved.fin = e.target.value; else if (c) (saved[c] = saved[c] || {}).n = e.target.value; else return; save(); results() });
+$("copy").onclick = async () => { try { await navigator.clipboard.writeText(results()); $("copied").textContent = "Copiado" } catch (e) { const r = document.createRange(); r.selectNodeContents($("result")); getSelection().removeAllRanges(); getSelection().addRange(r); $("copied").textContent = "Texto seleccionado: cópialo con Ctrl+C" } };
+// ---------------- sonido
+let ac, cur = null; const hz = m => 440 * 2 ** ((m - 69) / 12);
+function stop() { if (!cur) return; const k = cur; cur = null; clearInterval(k.iv); cancelAnimationFrame(k.raf); k.bus.gain.cancelScheduledValues(0); k.bus.gain.setTargetAtTime(0, ac.currentTime, .008); setTimeout(() => k.bus.disconnect(), 120);
+  document.querySelectorAll(".pl").forEach(b => b.setAttribute("aria-pressed", "false")); document.querySelectorAll(".case.playing").forEach(e => e.classList.remove("playing", "m-a", "m-b")); document.querySelectorAll(".lit").forEach(e => e.classList.remove("lit")); document.querySelectorAll(".ph").forEach(e => { e.setAttribute("x1", -9); e.setAttribute("x2", -9) }); $("now").textContent = "Nada sonando"; }
+let nb; function hit(bus, t, d, g, hp) { if (!nb) { nb = ac.createBuffer(1, ac.sampleRate, ac.sampleRate); const x = nb.getChannelData(0); for (let i = 0; i < x.length; i++) x[i] = Math.random() * 2 - 1 } const s = ac.createBufferSource(), a = ac.createGain(), f = ac.createBiquadFilter(); s.buffer = nb; f.type = "highpass"; f.frequency.value = hp; a.gain.setValueAtTime(g, t); a.gain.exponentialRampToValueAtTime(.0008, t + d); s.connect(f).connect(a).connect(bus); s.start(t); s.stop(t + d) }
+// voz de cuerda: parciales que se apagan; el bajo lleva más armónicos para que se oiga en altavoces pequeños
+function voz(bus, m, t, d, g, parc, caida) { const a = ac.createGain(); a.gain.setValueAtTime(0, t); a.gain.linearRampToValueAtTime(g, t + .008); a.gain.exponentialRampToValueAtTime(g * .4, t + Math.max(.1, Math.min(d, caida))); a.gain.setTargetAtTime(0, t + d, .04); a.connect(bus);
+  parc.forEach((v, i) => { const o = ac.createOscillator(), w = ac.createGain(); o.frequency.value = hz(m) * (i + 1); w.gain.value = v; o.connect(w).connect(a); o.start(t); o.stop(t + d + .3) }) }
+// voz: seno con algo de armónicos y vibrato en las notas largas
+function canta(bus, m, t, d) { const a = ac.createGain(), l = ac.createOscillator(), lg = ac.createGain(); a.gain.setValueAtTime(0, t); a.gain.linearRampToValueAtTime(.15, t + .03); a.gain.setTargetAtTime(0, t + d, .03); a.connect(bus); l.frequency.value = 5.5; lg.gain.setValueAtTime(0, t); lg.gain.linearRampToValueAtTime(d > .5 ? 5 : 0, t + d); l.connect(lg); l.start(t); l.stop(t + d + .2);
+  [1, .4, .16].forEach((v, i) => { const o = ac.createOscillator(), w = ac.createGain(); o.frequency.value = hz(m) * (i + 1); w.gain.value = v; lg.connect(o.frequency); o.connect(w).connect(a); o.start(t); o.stop(t + d + .2) }) }
+function kick(bus, t, g) { const o = ac.createOscillator(), a = ac.createGain(); o.frequency.setValueAtTime(105, t); o.frequency.exponentialRampToValueAtTime(45, t + .1); a.gain.setValueAtTime(g, t); a.gain.linearRampToValueAtTime(0, t + .16); o.connect(a).connect(bus); o.start(t); o.stop(t + .18) }
+function beat(bus, X, v, b, t, q, bar) {
+  const D = X[v], k = b % bar, en = z => z >= b && z < b + 1;
+  if ($("mVoz").checked) D.mel.filter(n => en(n.t)).forEach(n => canta(bus, n.m, t + (n.t - b) * q, n.d * q));
+  D.bajo.filter(n => en(n.t)).forEach(n => voz(bus, n.m, t + (n.t - b) * q, n.d * q, .34 * n.v, [1, .55, .3, .16, .08], 2.4));
+  if ($("mPiano").checked) D.ch.forEach((x, i) => { for (let z = 0; z < x.dur; z += 2) if (en(x.beat + z)) D.pn[i].forEach(m => voz(bus, m, t + (x.beat + z - b) * q, Math.min(1.9, x.dur - z - .08) * q, z % 4 ? .035 : .05, [1, .35, .14, .06], 1.4)) });
+  if ($("mDrums").checked && D.dr) { const p = D.dr[b < X.L / 2 ? 0 : 1], g = (L, f) => L.filter(s => s >= k * 4 && s < k * 4 + 4).forEach(s => f(t + (s / 4 - k) * q, s)); g(p.h, z => hit(bus, z, .04, .035, 8000)); g(p.k, z => kick(bus, z, .34)); g(p.s, z => { hit(bus, z, .12, .16, 1800) }) }
+  else if ($("mDrums").checked) { [0, .5].forEach(z => hit(bus, t + z * q, .04, z ? .025 : .045, 8000)); if (k === 0) kick(bus, t, .32); if (k === bar - 2) hit(bus, t, .06, .1, 1800); if (bar === 4 && k === 2) kick(bus, t + .5 * q, .22) }
+}
+function play(id, v, btn) {
+  const D = DATA[id], el = $("case-" + id);
+  ac = ac || new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); stop(); const bus = ac.createGain(); bus.gain.value = .8; bus.connect(ac.destination);
+  const k = cur = { bus, re: () => play(id, v, btn) }; btn.setAttribute("aria-pressed", "true"); $("now").innerHTML = `Suena <b>${id} · ${v.toUpperCase()}</b>`; el.classList.add("playing", "m-" + v);
+  const c = CASES.find(z => z.id === id), q = 60 / (+$("bpm").value || c.bpm), t0 = ac.currentTime + .08; let n = 0;
+  const fill = () => { while (t0 + n * q < ac.currentTime + .5) { beat(bus, D, v, n % D.L, t0 + n * q, q, c.bar || 4); n++ } };
+  fill(); k.iv = setInterval(fill, 80);
+  const rs = [...el.querySelectorAll(".v" + v)], ph = el.querySelector(".ph");
+  const draw = () => { if (cur !== k) return; const z = Math.max(0, (ac.currentTime - t0) / q) % D.L, x = 26 + z / D.L * 968; ph.setAttribute("x1", x); ph.setAttribute("x2", x); rs.forEach(r => { const h = D[v].dib[+r.dataset.i]; r.classList.toggle("lit", z >= h.t && z < h.t + h.d) }); k.raf = requestAnimationFrame(draw) }; draw();
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return; const on = b.getAttribute("aria-pressed") === "true";
+  if (b.classList.contains("pl")) on ? stop() : play(b.dataset.c, b.dataset.v, b);
+  else if (b.dataset.r) { const r = saved[b.dataset.c] = saved[b.dataset.c] || {}; r.r = on ? null : b.dataset.r; b.parentNode.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", String(x.dataset.r === r.r))); save(); results() }
+});
+$("stop").onclick = stop; ["bpm", "mVoz", "mPiano", "mDrums"].forEach(i => $(i).onchange = () => cur && cur.re());
+results();
+
+}
+</script>
+</body>
+</html>

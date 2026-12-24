@@ -625,6 +625,18 @@ namespace MidiGenPlay.Composition
                  "Seeded by the phrase seed: same seed, same take.")]
         public PhraseTechnique phraseTechnique = PhraseTechnique.Fingered;
 
+        /// <summary>BAJO-LINEA-1. Append-only, never renumber.</summary>
+        public enum BassLineMode { Off = 0, Line = 1 }
+
+        [Header("Line (BAJO-LINEA-1)")]
+        [Tooltip("Off (default): the bass plays each chord's root (or a random chord tone). " +
+                 "Line: it sings the nearest chord tone, going down when it can " +
+                 "(IV-iv-I = 6, b6, 5), through the chords the harmonic level adds too. " +
+                 "Changes the note, not the rhythm: works with Block, repeated-note " +
+                 "arpeggios, Phrases (ornaments stay silent where the line steps) and the " +
+                 "pockets. The walks and Degree Cycle keep building on the root.")]
+        public BassLineMode lineMode = BassLineMode.Off;
+
         [Header("Harmonic Rhythm (WH-1b)")]
         [Tooltip("WH-1b (D2=A / D3=A): follow the harmonic-rhythm plan of the " +
                  "Backing card (pushes, re-strikes, breaths) in the normal " +

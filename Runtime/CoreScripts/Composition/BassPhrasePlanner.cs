@@ -126,6 +126,9 @@ namespace MidiGenPlay.Composition
             /// this change (<see cref="start"/> is then the push point), so the
             /// kick does not anticipate it again. Default false = unchanged.</summary>
             public bool planned;
+            /// <summary>BAJO-LINEA-1: the line passes through this chord, so the phrase
+            /// is one held note (no fifth, no approach). Default false = unchanged.</summary>
+            public bool hold;
         }
 
         public struct DrumOnset { public double beat; public int gm; public int velocity; }
@@ -356,6 +359,8 @@ namespace MidiGenPlay.Composition
                     : new Template { id = "F0", len = gap, notes = new[] { (0.0, Math.Max(gap * .5, gap - st.tail), Degree.Root) } };
                 double limit = a.end - (a.next != null ? st.tail : 0);
                 var ev = events[a.ev];
+                if (ev.hold)   // BAJO-LINEA-1; the hash pick above is a pure function, nothing shifts
+                    tpl = new Template { id = "L0", len = gap, notes = new[] { (0.0, gap, Degree.Root) } };
                 int B = ev.velocity;
                 bool phraseEndBar = (BarOf(a.b, bpb) + 1) % 4 == 0;
                 int myBar = BarOf(a.b, bpb);
@@ -369,7 +374,7 @@ namespace MidiGenPlay.Composition
                     if (start >= limit - Eps) continue;
                     double slot = (ni + 1 < tpl.notes.Length ? tpl.notes[ni + 1].start : tpl.len) - s0;
                     double d = d0 * st.gate;
-                    if (ni == tpl.notes.Length - 1) d = Math.Min(d, slot * .7);
+                    if (ni == tpl.notes.Length - 1 && !ev.hold) d = Math.Min(d, slot * .7);
                     d = Math.Min(Math.Min(d, slot), limit - start);
                     if (d < .05) continue;
                     int v = ni == 0 ? B + JsRound(16 * a.w) + (phraseEndBar && lastInBar ? 6 : 0)
