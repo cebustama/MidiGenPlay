@@ -23,7 +23,7 @@ Con poco tiempo: 1, 2, 3 y las pruebas 1, 3, 6, 8 y 9 de la batería nueva.
 | Canto en terceras y cuartas, al doble, con vuelta | Sí, a una voz |
 | Canon, voz en espejo, tres contra cuatro | **No.** La segunda voz del juego canta con las sílabas y el momento de la primera |
 | Conito roba el tema de Grieg | **No.** El bajo no admite melodías escritas |
-| Ráfagas y la banda en la misma regla | **No**, primero la página de oído |
+| Ráfagas y la banda en la misma regla | **No**, aprobado el 24-dic; se programa en CANTO-1 |
 | Giros automáticos, mando del Tema sobre los acordes, Agotar | **No**, falta programarlo (GIROS-1, TEMA-1) |
 
 ## Verificado fuera de Unity
@@ -32,4 +32,4 @@ Compilan los cinco ensamblados con el compilador de Unity. Los analizadores del 
 
 ## Después
 
-«continuemos» lee los resultados y la página BANDA-REGLA-0 (https://claude.ai/artifact/ML6r9nkGZHa8gLbMN5bsnk), y abre **CANTO-1**: el canto con regla en el motor, con ráfagas y pausas.
+«continuemos» lee los resultados de Unity y abre **CANTO-1** (`ARRANQUE_canto.md`).
