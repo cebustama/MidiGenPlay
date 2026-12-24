@@ -124,6 +124,23 @@ namespace MidiGenPlay.Tests.Editor
                 "The pattern-resolution seam must be byte-stable (RNG-free).");
         }
 
+        // ---- MEL-ACCIDENTAL-1: a flat or a sharp moves one semitone and marks the note ----
+
+        [Test]
+        public void Resolve_Accidental_MovesOneSemitone_AndMarksTheNote()
+        {
+            var flat = Ev(ScaleDegree.Mediant, 1f, 1f); flat.accidental = -1;
+            var sharp = Ev(ScaleDegree.Subdominant, 2f, 1f); sharp.accidental = 1;
+            var plain = Resolve(new List<MelodyPatternData.MelodyNoteEvent>
+                { Ev(ScaleDegree.Mediant, 1f, 1f), Ev(ScaleDegree.Subdominant, 2f, 1f) }, 4.0, 1, 4);
+            var moved = Resolve(new List<MelodyPatternData.MelodyNoteEvent> { flat, sharp }, 4.0, 1, 4);
+
+            Assert.That((int)moved[0].Note.NoteNumber, Is.EqualTo(plain[0].Note.NoteNumber - 1));
+            Assert.That((int)moved[1].Note.NoteNumber, Is.EqualTo(plain[1].Note.NoteNumber + 1));
+            Assert.That(plain.Any(n => n.Altered), Is.False);
+            Assert.That(moved.All(n => n.Altered), Is.True);
+        }
+
         // ---- Tiling: a pattern shorter than the Part repeats ----
 
         [Test]

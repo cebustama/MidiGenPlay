@@ -69,16 +69,22 @@ namespace MidiGenPlay
             [Tooltip("MIDI velocity 1..127.")]
             [Range(1, 127)] public int velocity;
 
+            /// <summary>MEL-ACCIDENTAL-1: semitones added to the scale degree. 0 = the degree as the
+            /// mode gives it (every asset authored before this field).</summary>
+            [Tooltip("Semitones added to the degree: -1 = flat, +1 = sharp, 0 = the mode's own note.")]
+            [Range(-1, 1)] public int accidental;
+
             public static MelodyNoteEvent Create(
                 ScaleDegree degree, float startBeat, float durationBeats,
-                int octaveOffset = 0, int velocity = 100) =>
+                int octaveOffset = 0, int velocity = 100, int accidental = 0) =>
                 new MelodyNoteEvent
                 {
                     degree = degree,
                     octaveOffset = octaveOffset,
                     startBeat = Mathf.Max(0f, startBeat),
                     durationBeats = Mathf.Max(0f, durationBeats),
-                    velocity = Mathf.Clamp(velocity, 1, 127)
+                    velocity = Mathf.Clamp(velocity, 1, 127),
+                    accidental = Mathf.Clamp(accidental, -1, 1)
                 };
         }
 

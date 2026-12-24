@@ -294,6 +294,8 @@ Each note carries exactly one definite pitch intent and explicit timing:
 - `float startBeat` — start position in beats from pattern start
 - `float durationBeats` — note length in beats
 - `int velocity` — MIDI velocity (1–127)
+- `int accidental` — semitones added to the degree (−1, 0, +1; MEL-ACCIDENTAL-1). 0 = the mode's own note, as in every
+  asset authored before the field. The editor window keeps it but has no control for it yet.
 
 Pattern-level fields inherit `PatternDataSO` (`DisplayName`, `TimeSignature`,
 `Measures`) and add an explicit `beatsPerMeasure` plus a `subdivisions`

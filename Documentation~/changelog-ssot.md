@@ -1,5 +1,14 @@
 # changelog-ssot
 
+## 2026-12-24 — Written melodies can leave the scale (MEL-ACCIDENTAL-1)
+
+- **New, 0 by default:** `MelodyPatternData.MelodyNoteEvent.accidental` (−1, 0, +1), `ResolvedMelodyNote.Altered`. No other
+  note changes. Needed by La Folía (leading tone in minor) and Grieg's cave theme.
+- **Docs:** Melody authoring SSoT (per-note model), Melody Track SSoT (degree → pitch).
+- **Verified:** compiles with Unity's compiler, ALWTTT included; the pattern tests that need no Unity pass, the new one too;
+  twelve written melodies resolve to the notes of their ear pages in three keys.
+- **Not verified yet:** EditMode suite, ear in Unity.
+
 ## 2026-12-24 — The bass sings a line (BAJO-LINEA-1)
 
 - **New, off by default:** `BasslineCardConfigSO.lineMode` (`Off` / `Line`), `BassLinePlanner` (pure, no rng),

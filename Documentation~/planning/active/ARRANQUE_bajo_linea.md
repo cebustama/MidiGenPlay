@@ -2,6 +2,8 @@
 
 Escrito el 2026-12-23 al cerrar SCAT-1. Planning, no autoridad. Tamaño: media. Frase: **«continuemos»** desde MidiGenPlay.
 
+**La guía para Unity, con todo lo del 24-dic junto: `ARRANQUE_unity_24-dic.md`.**
+
 **Estado (2026-12-24):** pasos 1–4 hechos y paso 5 preparado. Página contestada (`research/2026-12-23-bajo-linea-pruebas/resultados-2026-12-24.md`). Programado y apagado de fábrica: `BassLinePlanner`, `BasslineCardConfigSO.lineMode`, clave `line=on|off`. Compila; **sin suite ni oído en Unity**. Falta, en manos de Claudio: suite, batería `ALWTTT25/Docs/planning/active/bajo-linea/bajo-linea.json` y gig `bajo-linea-gig.prueba.json` (menú `ALWTTT ▸ Sesiones ▸ BAJO-LINEA-1`).
 
 ## De dónde viene

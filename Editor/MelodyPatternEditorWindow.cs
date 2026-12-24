@@ -972,7 +972,8 @@ public class MelodyPatternEditorWindow : EditorWindow
                     BeatFromStep(startStep),
                     BeatFromStep(lengthSteps),
                     octave,
-                    velocity);
+                    velocity,
+                    _working.notes[_selectedNoteIndex].accidental);
                 Repaint();
             }
         }
@@ -1017,9 +1018,9 @@ public class MelodyPatternEditorWindow : EditorWindow
             var n = notes[i];
             float snappedStart = Mathf.Max(0f, Mathf.Round(n.startBeat / step) * step);
             float snappedDur = Mathf.Round(n.durationBeats / step) * step;
-            // Create() re-clamps and preserves degree/octave/velocity.
+            // Create() re-clamps and preserves degree/octave/velocity/accidental.
             notes[i] = MelodyPatternData.MelodyNoteEvent.Create(
-                n.degree, snappedStart, Mathf.Max(step, snappedDur), n.octaveOffset, n.velocity);
+                n.degree, snappedStart, Mathf.Max(step, snappedDur), n.octaveOffset, n.velocity, n.accidental);
         }
 
         // Deterministic stored order (start, degree, octave) — same convention as SnapshotOrdered.

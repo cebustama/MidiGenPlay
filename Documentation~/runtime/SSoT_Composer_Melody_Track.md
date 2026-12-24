@@ -369,7 +369,8 @@ where `scale = GetScaleFromTonality(part.Tonality, part.RootNote)`. The referenc
 register is the instrument's mid octave (reusing the file's `ChooseMelodicRegister`
 convention, `octaveMin-1 .. octaveMax-1`); `octaveOffset` is applied on top and the
 target octave is clamped to the instrument's playable range, so a degree always resolves
-to a note the instrument can sound. This is the runtime half of the §5 determinism
+to a note the instrument can sound. A note with `accidental` ≠ 0 then moves one semitone and is left out of the
+tonality audit (MEL-ACCIDENTAL-1). This is the runtime half of the §5 determinism
 boundary in `authoring/SSoT_Authoring_Melody_Composition.md`: pitch is computed at play
 time, not stored.
 

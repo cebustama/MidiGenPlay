@@ -1141,9 +1141,13 @@ namespace MidiGenPlay.Composition
             public readonly double WhenBeats;
             public readonly double DurBeats;
             public readonly int Velocity;
+            /// <summary>MEL-ACCIDENTAL-1: the author moved it off the scale on purpose.</summary>
+            public readonly bool Altered;
 
-            public ResolvedMelodyNote(DryWetMidiNote note, double whenBeats, double durBeats, int velocity)
+            public ResolvedMelodyNote(DryWetMidiNote note, double whenBeats, double durBeats, int velocity,
+                bool altered = false)
             {
+                Altered = altered;
                 Note = note;
                 WhenBeats = whenBeats;
                 DurBeats = durBeats;
@@ -1193,7 +1197,7 @@ namespace MidiGenPlay.Composition
                 MinNoteBeats);
 
             // MGP-TONALITY-1 Task 2 (log-only): tripwire audit. Authored
-            // patterns are diatonic by construction; a red hit here means a
+            // notes without an accidental are diatonic by construction; a red hit here means a
             // tonality/root plumbing fault, not an authoring one. No chord
             // context on this path (chordPcs: null).
             var auditScaleNames = GetNotesFromScale(
@@ -1204,7 +1208,7 @@ namespace MidiGenPlay.Composition
             var capturedMelody = new List<MidiGenerator.GuideNote>(resolved.Count);
             foreach (var rn in resolved)
             {
-                Diagnostics.TonalityAudit.Check(
+                if (!rn.Altered) Diagnostics.TonalityAudit.Check(
                     "Melody", rn.Note, auditScaleNames, null,
                     rn.WhenBeats, beatsPerBar,
                     part.Tonality, part.RootNote,
@@ -1307,10 +1311,15 @@ namespace MidiGenPlay.Composition
                         || note == null)
                         continue;
 
+                    // MEL-ACCIDENTAL-1: the author's flat or sharp, after the degree is resolved.
+                    int accidental = Mathf.Clamp(ev.accidental, -1, 1);
+                    if (accidental != 0)
+                        note = DryWetMidiNote.Get((SevenBitNumber)Mathf.Clamp(note.NoteNumber + accidental, 0, 127));
+
                     double durBeats = Math.Max(minNoteBeats, (double)ev.durationBeats);
                     int velocity = Mathf.Clamp(ev.velocity, 1, 127);
 
-                    result.Add(new ResolvedMelodyNote(note, whenBeats, durBeats, velocity));
+                    result.Add(new ResolvedMelodyNote(note, whenBeats, durBeats, velocity, accidental != 0));
                 }
             }
 
