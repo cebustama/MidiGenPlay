@@ -7,7 +7,7 @@
 - **Docs:** Melody authoring SSoT (per-note model), Melody Track SSoT (degree → pitch).
 - **Verified:** compiles with Unity's compiler, ALWTTT included; the pattern tests that need no Unity pass, the new one too;
   twelve written melodies resolve to the notes of their ear pages in three keys.
-- **Not verified yet:** EditMode suite, ear in Unity.
+- **Verified in Unity (2026-12-24):** EditMode suite 1316 of 1316; Grieg and La Folía approved by ear.
 
 ## 2026-12-24 — The bass sings a line (BAJO-LINEA-1)
 
