@@ -10,12 +10,22 @@ Planning, no autoridad. Se abre con «continuemos».
 
 - Toda carta nueva necesita su nombre en `ConceptGlossary_EN/ES`: sin él, el juego enseña el id. El menú de CANTO-1 no lo hacía.
 
-**CUENTA-1, programada y oída en el Banco el 24-dic (suite en verde, 5 ✓ y 1 ~); falta el gig:** C2 copia la cuenta con el bombo y contesta en la pausa (`RhythmCardConfigSO.followRule`, apagado de fábrica; Rhythm SSoT §3quinquies). Carta en borrador `c2_cuenta_matematica`, copia de «Rock Routine»: coste, efecto e ilustración son los suyos, provisionales. Sin Ziggy cantando con la regla, suena como un rock normal.
+**CUENTA-1, C2 copia la cuenta, cerrada:** suite en verde, batería 5 ✓ y 1 ~, gig PASS, y «Cuenta matemática» (Rock) como recompensa de C2. El bombo hace la cuenta y C2 contesta en la pausa (`RhythmCardConfigSO.followRule`; Rhythm SSoT §3quinquies): `ALWTTT25/Docs/planning/active/canto/resultados-cuenta-2026-12-24.md`.
 
-**Al abrir:** ver si Claudio jugó el gig `cuenta-gig.prueba.json`. Con el visto bueno, menú 2 de `ALWTTT ▸ Sesiones ▸ CUENTA-1` y exportar las opciones; después, CANON-1.
+- Confirmado a oído: el bombo mantiene la cuenta lenta cuando Ziggy corre, y la respuesta es fija.
+- Coste, efecto e ilustración son los de «Rock Routine», provisionales.
+- **Las dos cartas son de Rock.** Falta oírlas con acordes y bajo de Rock: en los gigs, la base era Pop.
 
-- **Confirmado a oído:** el bombo mantiene la cuenta cuando Ziggy corre. Entre la respuesta fija y los redobles variados, «ambos me valen»: se queda la fija. Todo en `ALWTTT25/Docs/planning/active/canto/resultados-cuenta-2026-12-24.md`.
-- **Pedido de Claudio para CANON-1:** que Conito conteste también en la pausa «de vez en cuando», según sus cartas, su nivel y el de conexión.
+## Al abrir: CANON-1
+
+Lo que sonó en «La banda en la misma regla» y Claudio aprobó: `research/2026-12-24-banda-regla-pruebas/` (`cases.js` y `resultados-2026-12-24.md`). Leerlo antes de programar.
+
+1. **El bajo en canon**, con Sibi cubriendo los graves.
+2. **Conito contesta en la pausa «de vez en cuando»**, según sus cartas, su nivel y el de conexión (pedido de Claudio, 24-dic). Cuándo contesta está sin decidir.
+3. **La segunda voz** con momento y sílabas propios (Doble Armonía sobre el canto).
+4. **Sibi en espejo.**
+
+Para cada una: qué carta la lleva y de quién (✦ IA propone, Claudio decide). El molde es CUENTA-1: un planificador puro apagado de fábrica, clave en el Banco, clave de caché en `SongConfigBuilder`, borrador por menú, batería y gig. **El menú que crea la carta va antes que la suite:** `DevTestSetupTests` falla si un gig nombra una carta que no existe.
 
 ## La pregunta del loop, contestada leyendo el código
 
@@ -25,7 +35,7 @@ Planning, no autoridad. Se abre con «continuemos».
 
 ## Orden propuesto (✦ IA)
 
-1. **CUENTA-1 (hecha, por oír):** C2 copia la cuenta con el bombo (`MelodyFigurePlanner.RuleCount`) y contesta en la pausa (1,5 tiempos al final de cada frase).
+1. **CUENTA-1 (cerrada):** C2 copia la cuenta con el bombo (`MelodyFigurePlanner.RuleCount`) y contesta en la pausa (1,5 tiempos al final de cada frase).
 2. **CANON-1:** la segunda voz con momento y sílabas propios; el bajo en canon, con Sibi tocando el suelo; Sibi en espejo.
 3. **ENCUENTRO-1:** la meta, y el cierre del Finisher.
 
