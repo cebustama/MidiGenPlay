@@ -8,6 +8,8 @@ Planning, no autoridad. Se abre con «continuemos».
 
 - Sin oír: la carta con bases que no sean Pop. La ilustración es la de «Get Up», provisional.
 
+- Toda carta nueva necesita su nombre en `ConceptGlossary_EN/ES`: sin él, el juego enseña el id. El menú de CANTO-1 no lo hacía.
+
 **Al abrir:** CUENTA-1, C2 copia la cuenta. Es el bombo que Claudio ya aprobó en «La banda en la misma regla».
 
 ## La pregunta del loop, contestada leyendo el código
