@@ -26,6 +26,10 @@ Compila y pasan las pruebas que no necesitan Unity. Falta la suite, la batería 
 - **Sin página de oído previa:** lo aprobado ya estaba en los casos C y F; las variantes nuevas se comparan en la batería.
 - Batería: `ALWTTT25/Docs/planning/active/canto/canon-1.json` (6). Gig: `canon-gig.prueba.json`, con acordes de Rock.
 
+## Página de oído nueva (2026-12-25), sin contestar
+
+«La banda matemática, segunda parte», con Gastón: https://claude.ai/artifact/9w9Krw2Q1tPezD6jNWYTYt (`research/2026-12-25-banda-regla-2-pruebas/`). Decide la segunda voz, Sibi y cuándo contesta Conito. **Con los resultados, se programan los puntos 3 y 4**, sin esperar a la batería de Unity.
+
 ## Al abrir
 
 Si hay resultados del bajo, primero esos. Después, lo que queda de CANON-1: puntos 3 y 4. Los puntos 1 y 2 son los de arriba.
