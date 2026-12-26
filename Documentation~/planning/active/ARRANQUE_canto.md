@@ -48,11 +48,13 @@ Puntos 3 y 4, en la rama `banda-regla-motor`, sin fusionar. Autoridad: Bass SSoT
 4. Cartas (✦ IA propone): «Canon matemático» de Conito; una copia de «Doble Armonía» en canon, de Ziggy; una de acordes con espejo, de Sibi. Orden: acordes de Sibi, «Canto matemático», la segunda voz y Conito al final.
 5. Batería ampliada: octava y notas corregidas juntas, espejo en el compás 2 frente a la mitad (la idea de Claudio, sin oír) y entradas de medio compás.
 
-**Con ESCALAS-1:** bati en Ziggy, y el canto matemático en bati igual o girando (nivel superior o variación).
+**ESCALAS-1, motor programado en la misma rama** (Melody SSoT §7.3): `figureSettings.scale` = Bati, Tizita o Ambassel, y `ruleSpin` (el canto matemático gira). Si el modo de la parte no tiene esa escala, Ziggy canta las siete notas. Falta en ALWTTT: claves del Banco (`scale=`, `spin=`), comprobar que entran en la clave de caché, y las cartas.
+
+Cartas (✦ IA propone): bati como variación de una melodía de Ziggy ya existente, sobre acordes mayores de Sibi o Wormus; «Canto matemático» gana bati al jugarse sobre esos acordes y el giro al subir de nivel. En la batería: siete notas frente a bati, igual frente a girando, y bati menor (es la pentatónica menor).
 
 ## También aceptado (2026-12-26)
 
-Final plagal y escalas de cinco notas para la voz (ESCALAS-1), con «Cinco Lunas» y bati en Psychic Waves del lado de ALWTTT: `research/2026-12-26-respuestas-suspiro-y-cinco-de-doce.md`.
+Final plagal (sin programar) y escalas de cinco notas para la voz (ESCALAS-1, arriba), con «Cinco Lunas» y bati en Psychic Waves del lado de ALWTTT: `research/2026-12-26-respuestas-suspiro-y-cinco-de-doce.md`.
 
 ## Al abrir
 

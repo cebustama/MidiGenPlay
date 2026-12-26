@@ -307,9 +307,14 @@ namespace MidiGenPlay.Composition
             var figure = (card.figureSettings ?? new MelodyFigurePlanner.Settings()).Clone();
             figure.heat = part.MelodyHeat;
             figure.heatSixteenths = bpm <= 142;
+            // MGP-MEL-SCALE-1: null = the seven notes of the mode, exactly as before.
+            var palette = MelodyPalette.For(figure.scale, intervals);
+            if (figure.scale != MelodyScale.PartMode && palette == null && _settings?.logGenerator == true)
+                Debug.Log($"[MelodyTrackComposer] (figure) '{card.name}': {part.Tonality} has no {figure.scale}; it sings the seven notes.");
             var planned = MelodyFigurePlanner.Plan(
                 figure,
-                seed, Mathf.Max(1, part.Measures), intervals, rootFn, pcsFn);
+                seed, Mathf.Max(1, part.Measures), palette ?? (IReadOnlyList<int>)intervals, rootFn, pcsFn);
+            if (palette != null) intervals = palette.ToArray();   // from here on, the degrees are the palette's
 
             int rootOct = ChooseFigureRootOctave(planned, intervals, (int)part.RootNote,
                 instrument.octaveMin, instrument.octaveMax, out bool fits);
@@ -330,7 +335,7 @@ namespace MidiGenPlay.Composition
                 var listenOptions = listenBlock.ToOptions(seed);
                 if (MelodyFigurePlanner.Refits(card.figureSettings, part.Measures)) listenOptions.turns = false; // JAZZ-ESTILOS-1b
                 var listened = ListenToBand(part, ctx, listenOptions, planned, emitted,
-                    pcsFn == null ? null : (Func<double, int[]>)(b => pcsFn(0, b)?.Select(pc => (pc + tonicPc) % 12).ToArray()),
+                    pcsFn == null ? null : (Func<double, int[]>)(b => (palette != null && pcsFn(0, b) is int[] own ? palette.Singable(own) : pcsFn(0, b))?.Select(pc => (pc + tonicPc) % 12).ToArray()),
                     beatsPerBar);
                 planned = listened.Select(l => { var p = planned[l.src]; p.beat = l.s; p.dur = l.d; p.velocity = l.v; return p; }).ToList();
                 emitted = listened.Select(l => (l.s, l.d, l.m, l.v)).ToList();
@@ -348,6 +353,7 @@ namespace MidiGenPlay.Composition
                 ctx.ruleSung = emitted.OrderBy(e => e.beat)
                     .Select(e => new BassAnswerPlanner.BNote { s = e.beat, d = e.dur, m = e.midi, v = e.vel }).ToList();
                 ctx.ruleStep = MelodyFigurePlanner.RuleStepOf(card.figureSettings, seed);
+                ctx.ruleScale = palette?.ToArray();
             }
 
             var auditScaleNames = scaleNotes.Select(n => n.NoteName).ToArray();
@@ -406,6 +412,7 @@ namespace MidiGenPlay.Composition
                               (part.Connection != BandConnection.ByCards ? $" connection={part.Connection}" : "") : "") +
                           (card.figureSettings != null && card.figureSettings.runs > 0 ? $" runs={card.figureSettings.runs:0.##}" : "") +
                           (part.MelodyHeat > 0 ? $" heat={part.MelodyHeat}" : "") +
+                          (palette != null ? $" scale={figure.scale}" : "") +
                           (sounding != null ? " D0=sounding-chord" : "") +
                           (glideCount > 0 ? $" glide={card.glide.mode} ({glideCount})" : "") + ".");
             }

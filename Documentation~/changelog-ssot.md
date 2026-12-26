@@ -1,5 +1,14 @@
 # changelog-ssot
 
+## 2026-12-26 — Figure melodies in five notes (MGP-MEL-SCALE-1, ESCALAS-1)
+
+- **New, off by default:** `MelodyFigurePlanner.Settings.scale` (`MelodyScale`: Bati, Tizita, Ambassel) and `ruleSpin`;
+  `MelodyPalette`; `GenContext.ruleScale`.
+- **Docs:** Melody SSoT §7.3.
+- **Verified outside Unity:** five new tests pass; with both off, 6.000 random settings give the same 181.710 notes as the
+  previous version; every other test gives the same result before and after. Pending: the EditMode suite, the Card Bench
+  keys and Claudio's ear.
+
 ## 2026-12-26 — Three entries, no clashes and a mirror (MGP-BASS-RULE-2, CANON-1)
 
 - **New, off by default:** `HarmonyCardConfigSO.ruleCanon` / `ruleEntry`, `BackingCardConfigSO.ruleMirror`;

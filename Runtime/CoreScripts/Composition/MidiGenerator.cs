@@ -151,6 +151,9 @@ namespace MidiGenPlay
             // for a bass that follows it (PASS 1d). Null until then.
             public List<BassAnswerPlanner.BNote> ruleSung;
             public int ruleStep;
+            // MGP-MEL-SCALE-1: the notes that rule walks, in semitones from the tonic, when they are
+            // not the seven of the mode. Null = the mode's.
+            public int[] ruleScale;
             // MGP-BAND-CONNECTION-4 (R4-2): the beats where the bass's answer
             // strikes, published by BassTrackComposer for the orchestrator's
             // turn-fill post-pass (the drums composed first). Null = no answer.

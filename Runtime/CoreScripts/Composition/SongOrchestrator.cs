@@ -355,7 +355,7 @@ namespace MidiGenPlay.Composition
                         c => ResolveTrackSeedSong(baseSeed, entry.PartIndex, rep, c.Role, c.MusicianId),
                         c => null);
                     // V7x (D1 = A): the melody's turns, for the bass that answers.
-                    if (ctx != null) { ctx.connection = part.Connection; ctx.connectionTable = part.ConnectionTable; ctx.melodyTurns = MelodyTurnsOf(part); ctx.melodyCall = null; ctx.bassAnswerOnsets = null; ctx.ruleSung = null; ctx.ruleStep = 0; }
+                    if (ctx != null) { ctx.connection = part.Connection; ctx.connectionTable = part.ConnectionTable; ctx.melodyTurns = MelodyTurnsOf(part); ctx.melodyCall = null; ctx.bassAnswerOnsets = null; ctx.ruleSung = null; ctx.ruleStep = 0; ctx.ruleScale = null; }
                     RunPass(role => role == TrackRole.Rhythm);
                     // PASS 0b: Backing — the shared-harmony publisher.
                     RunPass(role => role == TrackRole.Backing);
@@ -772,7 +772,7 @@ namespace MidiGenPlay.Composition
                      patternOverrides.TryGetValue(new MusicianTrackKey(c.MusicianId, c.Role), out var hrPo)
                      ? hrPo : null);
             // V7x (D1 = A): the melody's turns, for the bass that answers.
-            if (ctx != null) { ctx.connection = part.Connection; ctx.connectionTable = part.ConnectionTable; ctx.melodyTurns = MelodyTurnsOf(part); ctx.melodyCall = null; ctx.bassAnswerOnsets = null; ctx.ruleSung = null; ctx.ruleStep = 0; }
+            if (ctx != null) { ctx.connection = part.Connection; ctx.connectionTable = part.ConnectionTable; ctx.melodyTurns = MelodyTurnsOf(part); ctx.melodyCall = null; ctx.bassAnswerOnsets = null; ctx.ruleSung = null; ctx.ruleStep = 0; ctx.ruleScale = null; }
 
             GeneratePass(role => role == TrackRole.Rhythm);
 
@@ -1318,7 +1318,7 @@ namespace MidiGenPlay.Composition
                 var scale = GetNotesFromScale(GetScaleFromTonality(part.Tonality, part.RootNote), part.RootNote, 4, 7)
                     .Select(n => (((int)n.NoteName - tonic) % 12 + 12) % 12).ToArray();
                 var mirror = BassRulePlanner.Mirror(ctx.ruleSung, BassRulePlanner.MirrorFrom(card.ruleMirror, part.Measures),
-                    tonic, scale, inst.lowestNote, BassTrackComposer.ResolveRegisterCeiling(inst.octaveMax));
+                    tonic, ctx.ruleScale ?? scale, inst.lowestNote, BassTrackComposer.ResolveRegisterCeiling(inst.octaveMax));
                 double tpb = tpq.TicksPerQuarterNote;
                 using (var notes = chunk.ManageNotes())
                 {

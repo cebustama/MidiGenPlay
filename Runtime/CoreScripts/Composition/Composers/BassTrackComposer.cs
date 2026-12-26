@@ -1739,7 +1739,7 @@ namespace MidiGenPlay.Composition
                             s = n.Time / ticksPerBeat, d = n.Length / ticksPerBeat,
                             m = n.NoteNumber, v = n.Velocity, src = i,
                         }).ToList(), bars, len, tonic,
-                        scaleNames.Select(n => (((int)n - tonic) % 12 + 12) % 12).ToArray(),
+                        ctx.ruleScale ?? scaleNames.Select(n => (((int)n - tonic) % 12 + 12) % 12).ToArray(),
                         ctx.ruleStep, RootPcAt, floor, ceiling);
                 }
 

@@ -312,6 +312,18 @@ Taller de melodías composer (ALWTTT `Docs/reference/taller-melodia/motor-canto.
     the stop; a phrase alone turns in that bar. `ruleBurst` (0 = off): that same bar runs 2–4 times faster in the answers, one
     less, never under 2, in the questions. The walk ignores the chords; only the stops sit on theirs. Reads no other
     `Settings` field but `ending`, its levers and `fitLength`. Tests: `MelodyRuleTests`. Parity: `research/2026-12-24-canto-motor/`.
+  - `ruleSpin` (off = byte-identical) — MGP-MEL-SCALE-1: each bar of the rule starts one step higher, and each phrase two.
+    With five notes and a count of five, every bar is the same without it (page BANDA-REGLA-3, G: Claudio keeps both, the
+    spin as a higher level or a variation).
+  - `scale` (`MelodyScale`, `PartMode` = byte-identical) — MGP-MEL-SCALE-1 (ESCALAS-1, 2026-12-26): the line is made of five
+    notes of the part's mode. `Bati`: 1 3 4 5 7 in Ionian, Dorian, Aeolian and Phrygian. `Tizita`: 1 2 3 5 6 in Ionian, Lydian,
+    Mixolydian and Aeolian. `Ambassel`: 1 2 4 5 6 in Phrygian. Minor bati is the minor pentatonic; major tizita, the major one.
+    In any other mode the card sings its seven notes and the log says so: a scale never adds a note from outside the mode.
+    `MelodyPalette` carries it: steps, runs and the rule walk the five notes, while chords are still read in the seven degrees.
+    Of a diatonic chord the line only takes the tones it has; over a borrowed one it still shows the colour, which may leave
+    the scale. `blueNotes` and `modeColor` need seven notes and do nothing. The rule's first stop is on the 5th, as always (the
+    page stopped at home). `GenContext.ruleScale` hands the notes to the bass's answer and the chords' mirror. Tests:
+    `MelodyPaletteTests`. Not in the JS workshop.
 - **Signature** (D-MELFIG-12 = A, fixed in JS and C#): the note before each signature is trimmed
   exactly to it, so they never overlap (`Signature_IsNeverOverlappedByThePreviousNote`).
 - **Register.** One root octave, `ChooseFigureRootOctave`, the one that keeps the whole planned
