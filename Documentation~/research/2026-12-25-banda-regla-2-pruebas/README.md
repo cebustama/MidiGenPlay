@@ -1,6 +1,6 @@
 # BANDA-REGLA-1 · La banda matemática, segunda parte (página de oído)
 
-Página: https://claude.ai/artifact/9w9Krw2Q1tPezD6jNWYTYt. La oyen Claudio y Gastón, cada uno con su nota. Sin contestar.
+Página: https://claude.ai/artifact/9w9Krw2Q1tPezD6jNWYTYt. La oyen Claudio y Gastón, cada uno con su nota. Contestada el 2026-12-26: `resultados-2026-12-26.md`.
 
 | Caso | Decide |
 | --- | --- |
