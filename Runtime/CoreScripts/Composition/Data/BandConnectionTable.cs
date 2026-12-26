@@ -157,7 +157,7 @@ namespace MidiGenPlay.Composition
                     },
                     // slice 4 (R4-4): in a slow song the answer does not rest in the fill.
                     answerPlaysFillBelowBpm = SlowAnswerBpm,
-                    bassRuleAnswer = BassRuleAnswer.LastBreath,
+                    bassRuleAnswer = BassRuleAnswer.EveryBreath,   // Claudio, 2026-12-26: "prefiero todas"
                 },
                 // 3 · as one: + cymbals / toms, fill entry and close together, the
                 // whole chord on the accent; crash on every change, snare set-up and

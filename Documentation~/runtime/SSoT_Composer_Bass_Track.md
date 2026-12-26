@@ -1442,20 +1442,31 @@ degree in the bass and the distance to the centre (`phraseFloor + 10`, D2; it wa
 a rule (`MelodyCardConfigSO.SingsByRule`; Melody SSoT §7.3), in 4/4. Otherwise the card plays its own bass. It reads the
 card of the slot, not the palette variant.
 
-- **`Canon`:** the whole track is replaced by what the voice sang, one bar later. The line moves as a block, by whole
-  octaves, to the lowest one that fits the instrument, so its contour never folds. `canonOctaveUp` raises it one more
-  octave when it fits. Bar 1 holds the first chord's root for 3.8 beats: nobody has sung yet. The accents this bass had
-  published are withdrawn. The chords cover the floor (`canonChordsTakeFloor`, on; Backing SSoT §8.11).
+- **`Canon`:** the whole track is replaced by what the voice sang, a little later. The line moves as a block, by whole
+  octaves, to the lowest one that fits the instrument; `canonOctaveUp` (on) raises it one more octave when it fits. Until
+  it comes in, the bass holds the root of each bar. The accents this bass had published are withdrawn.
+- **When the canon enters** (MGP-BASS-RULE-2): `canonEntry`, one bar (default) or half. With a second voice in canon
+  (`HarmonyCardConfigSO.ruleCanon`, its own `ruleEntry`) the bass is the third entry, as far from the second as that one
+  is from the first, and `canonEntry` is not read. In a part shorter than twice the delay, it enters sooner.
+- **No clashes** (MGP-BASS-RULE-2): `canonAvoidClashes` (on). A note a second or a seventh from the root of the chord that
+  sounds, and not in that chord, takes the nearest chord tone; one that the next chord would turn into a clash ends there.
+  Off: the voice's line, note for note.
+- **Registers** (Claudio, 2026-12-26: "registrar regla de registros para evitar que pistas se pisen"): lines that sound
+  together each keep their own zone. From the floor up: the chords' floor (from MIDI 31), the bass in canon an octave over
+  its lowest place, the comping, the voices, and the mirror above them. An octave only separates two lines; it does not
+  remove a clash (measured: 28 % of the time before and after). That is what `canonAvoidClashes` is for.
+- **The floor:** the chords cover it under a canon (`canonChordsTakeFloor`, on; Backing SSoT §8.11).
 - **`Answer`:** the card plays its own bass and, in every breath of the voice (beat 2.5 of the bars of
   `MelodyFigurePlanner.RuleStopBars`), six sixteenths of the voice's rule, rising in velocity, that end on the root of the
   chord that sounds. The note before is cut to make room; a note pushed into the next bar waits for its bar.
-- **By connection** (Orchestration §5.7, `Step.bassRuleAnswer`): with the card at `Off`, step 2 answers only the last
-  breath and step 3 every breath. The level only adds: it never silences a card, and it never touches a canon.
+- **By connection** (Orchestration §5.7, `Step.bassRuleAnswer`): with the card at `Off`, steps 2 and 3 answer
+  every breath (Claudio, 2026-12-26; step 2 used to answer only the last). The level only adds: it never silences a card, and it never touches a canon.
 - **Order:** such a bass composes in PASS 1d and reads `GenContext.ruleSung` / `ruleStep`, published by the melody. If the
   voice sang nothing by the rule, the bass stays as the card wrote it.
 - **RNG:** none. `BassRulePlanner` is pure; the rewrite happens after composing, before the step gestures.
 - **Host duty:** the bass's cache key carries the voice's identity (ALWTTT: `|rl:`), and the chords' key says whether a
-  canon asks them for the floor (`|cf:1`).
+  canon asks them for the floor (`|cf:1`). Since MGP-BASS-RULE-2 the key must also cover a second voice in canon and a
+  mirror (both read the voice), and the second voice's entry for the bass.
 
 Test surface: `Tests/Editor/BassRulePlannerTests.cs`.
 

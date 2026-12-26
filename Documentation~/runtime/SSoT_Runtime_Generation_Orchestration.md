@@ -375,7 +375,8 @@ track list:
   rule** (MGP-BASS-RULE-1, CANON-1): by card, or by the level's
   `bassRuleAnswer`. It reads `GenContext.ruleSung`. Bass SSoT §3.14.
 - **Turn-fill post-pass** (MGP-BAND-CONNECTION-4, 2026-12-08;
-  `SongOrchestrator.ApplyTurnFill`, after PASS 1d and before the merge). Not a
+  `SongOrchestrator.ApplyTurnFill`, after PASS 1d and before the merge; right after it, `ApplyRuleMirror` adds the mirror
+  of the voice to the chords, Backing SSoT §8.12). Not a
   compose pass: it rewrites drum fills that fall inside the bass's answer. Only
   when the connection level's row asks for it, a melody leaves turns and a bass
   answered; otherwise no drum byte changes. See «Slice 4» below.
@@ -469,7 +470,7 @@ none of them expressible in a card, so `ByCards` never sees them:
 | `turnFill` (`Card` / `CloseWithAnswer`) | step 3 = `CloseWithAnswer` | A drum fill that starts inside the bass's answer is rewritten to play the answer's rhythm on the snare, in crescendo (`DrumTurnFill`). With an echo that rhythm is the voice's. |
 | `answerPlaysFillBelowBpm` | step 2 = 90 | Below that tempo, an answer the LEVEL turned on plays under the fill instead of resting (`AnswerAt`). |
 | `unison` (`where` Off / PhraseEnd / EveryBar, `lead` Chords / Bass / Both, `phraseBars`) | Off at every step | Style data. In a unison bar the bass strikes exactly the chords' new hits (their claims, forced) instead of its own. |
-| `bassRuleAnswer` (`None` / `LastBreath` / `EveryBreath`; CANON-1, 2026-12-24) | step 2 = `LastBreath`, step 3 = `EveryBreath` | With a voice that sings by a rule, any bass answers in its breaths (Bass SSoT §3.14). |
+| `bassRuleAnswer` (`None` / `LastBreath` / `EveryBreath`; CANON-1, 2026-12-24) | steps 2 and 3 = `EveryBreath` (step 2 was `LastBreath` until 2026-12-26) | With a voice that sings by a rule, any bass answers in its breaths (Bass SSoT §3.14). |
 
 - **Turn fill.** The drums compose first and cannot know the answer, so the
   rewrite is a post-pass over the drum track (every Rhythm track of the part),

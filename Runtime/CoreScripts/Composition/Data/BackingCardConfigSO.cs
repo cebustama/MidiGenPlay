@@ -143,6 +143,12 @@ namespace MidiGenPlay.Composition
                  "Harmonic Rhythm). All Off (default) = byte-identical.")]
         public HarmonicRhythmSettings harmonicRhythm = new HarmonicRhythmSettings();
 
+        [Header("The voice's rule (MGP-BASS-RULE-2)")]
+        [Tooltip("When the part's melody sings by a rule (Figure.Rule), in 4/4: the right hand also plays that " +
+                 "melody upside down, above the voice, from the start, from the second bar or in the second half. " +
+                 "Off, or no such melody: nothing changes.")]
+        public RuleMirror ruleMirror = RuleMirror.Off;
+
         [Header("Quartal Voicings (CUARTAS-1)")]
         [Tooltip("CUARTAS-1: chords stacked in fourths in a share of the songs. " +
                  "Chance 0 (default) = byte-identical.")]
