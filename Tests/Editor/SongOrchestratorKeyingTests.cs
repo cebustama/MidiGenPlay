@@ -215,6 +215,8 @@ namespace MidiGenPlay.Tests.Editor
                 [TrackRole.Bassline] = new BassTrackComposerFactory(settings, randomChordTone: false),
                 [TrackRole.Melody] = new MelodyTrackComposerFactory(
                     settings, melodicLeading, new ScaleFlowMelodyStrategy()),
+                [TrackRole.Harmony] = new HarmonyTrackComposerFactory(   // CANON-1: the second voice
+                    settings, ScriptableObject.CreateInstance<HarmonicLeadingConfig>(), new NearestChordToneHarmonyStrategy()),
             };
             return new SongOrchestrator(settings, factories, voicer: null);
         }
