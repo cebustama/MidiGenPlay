@@ -1,0 +1,5 @@
+// node semilla.js : puntúa 3000 semillas de la melodía de F (variedad, notas propias de cada escala, sin vaivenes) y enseña las mejores.
+const vm=require("vm"),fs=require("fs"),x={};vm.createContext(x);vm.runInContext(["../2026-12-23-bajo-linea-pruebas/linea.js","cases.js"].map(f=>fs.readFileSync(f,"utf8")).join("\n")+"\nthis.X={improvisa,MAY,BATI}",x);const{improvisa,MAY,BATI}=x.X;
+const N=["Do","Re♭","Re","Mi♭","Mi","Fa","Sol♭","Sol","La♭","La","Si♭","Si"],ver=L=>{let o="",p=0;for(const n of L){const b=Math.floor(n.t/4);if(b!==p){o+="| ";p=b}o+=N[n.m%12]+(n.m>11?"+":"")+" "}return o};
+const nota=(L,propias)=>{const m=L.map(n=>n.m);let v=0;for(let i=2;i<m.length;i++){if(m[i]===m[i-1])v-=2;if(m[i]===m[i-2])v-=1;if(Math.abs(m[i]-m[i-1])>7)v-=2}const h=new Set(m);v+=h.size;for(const p of propias)v+=Math.min(3,m.filter(q=>q%12===p).length);return v+(Math.max(...m)>=12?1:0)+(Math.min(...m.slice(0,-1))<=4?1:0)};
+const R=[];for(let s=1;s<=3000;s++)R.push([nota(improvisa(MAY,s),[2,9])+nota(improvisa(BATI,s),[4,5,11]),s]);R.sort((a,b)=>b[0]-a[0]);for(const[v,s]of R.slice(0,4))console.log(s,v,"\n  7:",ver(improvisa(MAY,s)),"\n  5:",ver(improvisa(BATI,s)));
