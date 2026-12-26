@@ -15,6 +15,7 @@
     <Compile Include="ParidadCarreras.cs" />
     <Compile Include="Anterior.cs" />
     <Compile Include="..\..\..\..\Runtime\CoreScripts\Composition\MelodyFigurePlanner.cs" />
+    <Compile Include="..\..\..\..\Runtime\CoreScripts\Composition\MelodyPalette.cs" />
     <Compile Include="..\..\..\..\Tests\Editor\MelodyRunsTests.cs" />
   </ItemGroup>
 </Project>
