@@ -165,6 +165,13 @@ namespace MidiGenPlay.Composition
             public bool ruleTurn = true;       // every other phrase is upside down and comes back before it stops
             public int ruleBurst = 0;          // the bar before each stop runs: 2, 3 or 4 times faster in the answers, one less (never under 2) in the questions; 0 = no bursts
 
+            /// <summary>MGP-MEL-SCALE-1 (Claudio, page BANDA-REGLA-3, G): each bar of the rule starts one step higher, and
+            /// each phrase two. With five notes and a count of five, without it every bar is the same. Off = byte-identical.</summary>
+            public bool ruleSpin = false;
+            /// <summary>MGP-MEL-SCALE-1 (ESCALAS-1): the notes the line is made of. The composer turns it into a
+            /// <see cref="MelodyPalette"/>; where the part's mode does not hold that scale, the seven notes. PartMode = byte-identical.</summary>
+            public MelodyScale scale = MelodyScale.PartMode;
+
             /// <summary>MGP-MEL-HEAT-1 (UN-LOOP-1, Claudio: «contar cuántos scats van en la canción y ajustar la cantidad,
             /// densidad y velocidad de los runs»): 0–3, set by the composer from <c>PartConfig.MelodyHeat</c>, never by a card.
             /// With <c>runMix</c>: more phrases run, longer, with more notes and fewer rests. With Figure.Rule: a faster burst.
@@ -244,11 +251,15 @@ namespace MidiGenPlay.Composition
         /// the scale is not of 7, root and the degree closest to a perfect fifth.</summary>
         public static int[] ChordInDegrees(IReadOnlyList<int> scale, int rootDegree)
         {
+            if (scale is MelodyPalette palette) return palette.ChordInDegrees(rootDegree);
             if (scale.Count == 7) return new[] { rootDegree, rootDegree + 2, rootDegree + 4 };
             int best = 0, bd = 99;
             for (int k = 1; k < scale.Count; k++) { int d = Math.Abs(scale[k] - 7); if (d < bd) { bd = d; best = k; } }
             return new[] { rootDegree, rootDegree + best };
         }
+
+        /// <summary>The degree of the key's 5th (in a palette, wherever it is).</summary>
+        static int FifthOf(IReadOnlyList<int> scale) => scale is MelodyPalette p ? p.Fifth : Math.Min(4, scale.Count - 1);
 
         // ------------------------------------------------------------- ritmo
         struct Cell { public double[] c; public double d; public bool s; }
@@ -332,6 +343,11 @@ namespace MidiGenPlay.Composition
         {
             if (p == null) throw new ArgumentNullException(nameof(p));
             if (Refits(p, bars)) p = Refit(p, bars);   // JAZZ-ESTILOS-1b
+            if (scale is MelodyPalette palette && chordRootDegreeAt != null)   // MGP-MEL-SCALE-1: the caller speaks in degrees of the mode
+            {
+                var inMode = chordRootDegreeAt;
+                chordRootDegreeAt = (bar, beat) => palette.DegreeOfRoot(inMode(bar, beat));
+            }
             // MGP-MEL-OPEN-2: roll once (own salt) whether this render does not arrive; when it
             // does arrive, it is exactly the Home melody.
             if (HasOpenEnding(p) && p.endingChance < 1 && !(RngOf(seed, "end").Next() < p.endingChance))
@@ -369,7 +385,7 @@ namespace MidiGenPlay.Composition
             // MGP-MEL-RULE-1 (CANTO-1): same shape as the Riff, its own generator.
             if (p.figure == Figure.Rule)
             {
-                var rule = PlanRule(p, seed, bars, L);
+                var rule = PlanRule(p, seed, bars, scale);
                 if (chordPcsAt != null)
                 {
                     rule = FitToChords(rule, scale, chordPcsAt);
@@ -394,7 +410,7 @@ namespace MidiGenPlay.Composition
             for (int i = 1; i < 4; i++) motif[i] = motifPool[(int)Math.Floor(r.Next() * 6)];
 
             var notes = new List<Note>(N + 8);
-            int pedalAnchor = p.pedal == PedalAnchor.Fifth ? Math.Min(4, L - 1) : 0;
+            int pedalAnchor = p.pedal == PedalAnchor.Fifth ? FifthOf(scale) : 0;
             int line = 0;
             int[] walkSteps = { -2, -1, 0, 1, 2 };
             var walkW = new double[5];
@@ -474,8 +490,8 @@ namespace MidiGenPlay.Composition
                     bool last = rt.bar == bars - 1;
                     // MGP-MEL-OPEN-1: the last phrase aims at its ending (Home = the tonic); no draw
                     // is taken when last, so the other endings leave the random stream untouched.
-                    int goal = last ? EndGoal(p.ending, L, chordRootDegreeAt(rt.bar, rt.beat))
-                                    : (r.Next() < 0.6 ? Math.Min(4, L - 1) : 1);
+                    int goal = last ? (p.ending == Ending.Open && scale is MelodyPalette own ? own.Third : EndGoal(p.ending, L, chordRootDegreeAt(rt.bar, rt.beat)))
+                                    : (r.Next() < 0.6 ? FifthOf(scale) : 1);
                     int best = ng, bd = 99;
                     for (int o = -2; o <= 2; o++) { int cand = goal + o * L; int d = Math.Abs(cand - ng); if (d < bd) { bd = d; best = cand; } }
                     ng = best;
@@ -802,6 +818,7 @@ namespace MidiGenPlay.Composition
                 int bar = (int)Math.Floor(beat / BeatsPerBar + 1e-9);
                 if (((chordRootDegreeAt(bar, beat) % L) + L) % L != 0) return false;
                 var pcs = chordPcsAt(bar, beat);
+                if (scale is MelodyPalette && (pcs == null || pcs.Length == 0 || pcs[0] != 0)) return false;   // there, degree 0 may stand for vi
                 return pcs != null && pcs.Any(c => ((c % 12) + 12) % 12 == 0);
             }
             double to = end;
@@ -1310,7 +1327,7 @@ namespace MidiGenPlay.Composition
         /// nearest chord tone. Deliberate blue notes keep their bite.</summary>
         static List<Note> FitToChords(List<Note> notes, IReadOnlyList<int> scale, Func<int, double, int[]> chordPcsAt)
         {
-            var inScale = new HashSet<int>(scale.Select(x => ((x % 12) + 12) % 12));
+            var inScale = new HashSet<int>((scale is MelodyPalette own ? own.Mode : scale).Select(x => ((x % 12) + 12) % 12));
             for (int i = 0; i < notes.Count; i++)
             {
                 var n = notes[i];
@@ -1391,7 +1408,8 @@ namespace MidiGenPlay.Composition
         static List<Note> ResolveEnds(List<Note> notes, IReadOnlyList<int> scale, Func<int, double, int[]> chordPcsAt, bool keepPeak,
                                       Ending ending = Ending.Home, Func<int, double, int> chordRootDegreeAt = null)
         {
-            var home = new[] { 0, scale.Count > 2 ? scale[2] % 12 : 4, scale.Count > 4 ? scale[4] % 12 : 7 };
+            var palette = scale as MelodyPalette;
+            var home = palette != null ? new[] { 0, palette.Mode[2], palette.Mode[4] } : new[] { 0, scale.Count > 2 ? scale[2] % 12 : 4, scale.Count > 4 ? scale[4] % 12 : 7 };
             int lastIdx = -1;
             for (int i = notes.Count - 1; i >= 0; i--) if (!notes[i].signature) { lastIdx = i; break; }
             for (int i = 0; i < notes.Count; i++)
@@ -1430,6 +1448,7 @@ namespace MidiGenPlay.Composition
                     else { var shared = pcs.Where(c => home.Contains(((c % 12) + 12) % 12)).ToArray(); pool = shared.Length > 0 ? shared : pcs; }
                 }
                 else pool = pcs;
+                if (palette != null) pool = palette.Singable(pool);
                 if (pool.Contains(pc)) continue;
                 int t = s, bd = int.MaxValue;
                 foreach (int c in pool)
@@ -1481,7 +1500,7 @@ namespace MidiGenPlay.Composition
         static List<Note> PlanRiff(Settings p, int seed, int bars, IReadOnlyList<int> scale,
                                    Func<int, double, int> chordRootDegreeAt)
         {
-            int L = scale.Count, fifth = Math.Min(4, L - 1);
+            int L = scale.Count, fifth = FifthOf(scale);
             var rng = RngOf(seed, "riff");
             int unit = p.form != Form.Free ? Math.Max(1, p.motifBars) : Math.Max(1, p.phraseBars);
             var cells = new double[unit][];
@@ -1583,8 +1602,9 @@ namespace MidiGenPlay.Composition
         /// before the stop; speed comes in bursts, only in that bar. One phrase alone turns in that bar.
         /// No draws except <c>ruleStep = 0</c>.
         /// </summary>
-        static List<Note> PlanRule(Settings p, int seed, int bars, int L)
+        static List<Note> PlanRule(Settings p, int seed, int bars, IReadOnlyList<int> scale)
         {
+            int L = scale.Count;
             int step = RuleStepOf(p, seed);
             var phrases = RulePhrases(p, bars);
             int burst = HeatOf(p) == 0 ? p.ruleBurst : Math.Min(4, Math.Max(1, p.ruleBurst) + HeatOf(p));   // MGP-MEL-HEAT-1
@@ -1604,7 +1624,7 @@ namespace MidiGenPlay.Composition
                     for (int k = 0; k < RuleCount.Count * speed; k++, i++)
                     {
                         double slot = RuleCount[k % RuleCount.Count] / speed;
-                        int g = (((i * step) % L) + L) % L;
+                        int g = (((i * step + (p.ruleSpin ? b - from + 2 * f : 0)) % L) + L) % L;
                         notes.Add(new Note
                         {
                             beat = b * BeatsPerBar + t, dur = slot * 0.9, degree = turned ? L - g : g, bar = b,
@@ -1616,7 +1636,7 @@ namespace MidiGenPlay.Composition
                 int last = from + len - 1;
                 notes.Add(new Note
                 {
-                    beat = last * BeatsPerBar, dur = RuleStopBeats * 0.92, degree = f == end ? 0 : Math.Min(4, L - 1),
+                    beat = last * BeatsPerBar, dur = RuleStopBeats * 0.92, degree = f == end ? 0 : FifthOf(scale),
                     velocity = 106, bar = last, phraseEnd = true,
                 });
             }
@@ -1677,7 +1697,7 @@ namespace MidiGenPlay.Composition
                 bool closes = blk == blocks - 1 || pos == group - 1;
                 int k = src.Count - 1;
                 var last = src[k];
-                last.degree = Nearest(closes ? 0 : Math.Min(4, L - 1), last.degree, L);
+                last.degree = Nearest(closes ? 0 : FifthOf(scale), last.degree, L);
                 last.alter = 0; last.blue = false;
                 if (k > 0)
                 {

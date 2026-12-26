@@ -1,5 +1,24 @@
 # changelog-ssot
 
+## 2026-12-26 — Figure melodies in five notes (MGP-MEL-SCALE-1, ESCALAS-1)
+
+- **New, off by default:** `MelodyFigurePlanner.Settings.scale` (`MelodyScale`: Bati, Tizita, Ambassel) and `ruleSpin`;
+  `MelodyPalette`; `GenContext.ruleScale`.
+- **Docs:** Melody SSoT §7.3.
+- **Verified outside Unity:** five new tests pass; with both off, 6.000 random settings give the same 181.710 notes as the
+  previous version; every other test gives the same result before and after. Pending: the EditMode suite, the Card Bench
+  keys and Claudio's ear.
+
+## 2026-12-26 — Three entries, no clashes and a mirror (MGP-BASS-RULE-2, CANON-1)
+
+- **New, off by default:** `HarmonyCardConfigSO.ruleCanon` / `ruleEntry`, `BackingCardConfigSO.ruleMirror`;
+  `SongOrchestrator.ApplyRuleMirror`.
+- **Changed:** the bass in canon goes an octave up and avoids clashes by default (`canonOctaveUp`, `canonAvoidClashes`),
+  with `canonEntry`. No card in ALWTTT uses the canon yet. At connection level 2 any bass answers every breath.
+- **Docs:** Bass SSoT §3.14 (with the rule of registers), Backing SSoT §8.12.
+- **Verified outside Unity:** the package and its tests compile with Unity's compiler and the pure tests pass. Pending: the
+  EditMode suite (the tests through the orchestrator), the host's cache key, the Card Bench battery and a gig.
+
 ## 2026-12-26 — Runs that change place (MGP-MEL-RUNS-2, UN-LOOP-1 of ALWTTT)
 
 - **New, off by default:** `MelodyFigurePlanner.Settings.runMix`, `RunPlace`. On in ALWTTT's Scat Cat.

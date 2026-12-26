@@ -281,9 +281,17 @@ namespace MidiGenPlay.Composition
             var tempoMap = TempoMap.Create(Tempo.FromBeatsPerMinute(bpm));
             var beatSpan = GetBeatSpan(part.TimeSignature);
 
-            var resolved = ResolveHarmonyNotesCore(
-                guideMelody, prog, part.Tonality, part.RootNote, part.TimeSignature,
-                tempoMap, _strategy, _cfg, instrument, rng);
+            // MGP-BASS-RULE-2: with a voice that sings by a rule, this one sings the same line later (4/4 only).
+            var canon = ctx?.ruleSung != null && trackCfg?.Parameters?.Style is HarmonyCardConfigSO card && card.ruleCanon &&
+                        DrumRulePlanner.StopBarsOf(part) != null
+                ? BassRulePlanner.SecondVoice(ctx.ruleSung, Mathf.Max(1, part.Measures) * (double)MelodyFigurePlanner.BeatsPerBar,
+                    BassRulePlanner.BeatsOf(card.ruleEntry), instrument.lowestNote, 127)
+                : null;
+            var resolved = canon != null
+                ? canon.Select(n => new ResolvedHarmonyNote(DryWetMidiNote.Get((SevenBitNumber)Mathf.Clamp(n.m, 0, 127)), n.s, n.d)).ToList()
+                : ResolveHarmonyNotesCore(
+                    guideMelody, prog, part.Tonality, part.RootNote, part.TimeSignature,
+                    tempoMap, _strategy, _cfg, instrument, rng);
 
             var pb = new PatternBuilder().MoveToStart();
 

@@ -1675,7 +1675,7 @@ namespace MidiGenPlay.Composition
 
         /// <summary>
         /// MGP-BASS-RULE-1: post-build surgery over the notes the card composed, like the
-        /// V7x answer. Canon: they all leave and the voice's line comes in one bar later.
+        /// V7x answer. Canon: they all leave and the voice's line comes in later.
         /// Answer: a burst in the breaths (<see cref="BassRulePlanner"/>). No rng.
         /// </summary>
         private void FollowTheRule(MidiFile file, SongConfig.PartConfig part, SongConfig.PartConfig.TrackConfig cfg,
@@ -1691,16 +1691,34 @@ namespace MidiGenPlay.Composition
 
             int RootPc(ChordProgressionData.ChordEvent e) =>
                 (int)TransposeNoteName(scaleNames[(int)e.degree], e.degreeAccidental);
-            int RootPcAt(double beat)   // the chord that sounds: a pushed one has already come in
+            double Starts(ChordProgressionData.ChordEvent e)   // a pushed chord comes in early
+            {
+                double at = e.startStep / (double)stepsPerBeat;
+                return HarmonicRhythmPlanner.Find(plan, at)?.at ?? at;
+            }
+            ChordProgressionData.ChordEvent ChordAt(double beat)   // the chord that sounds
             {
                 var c = chords[0];
-                foreach (var e in chords)
-                {
-                    double at = e.startStep / (double)stepsPerBeat;
-                    if ((HarmonicRhythmPlanner.Find(plan, at)?.at ?? at) <= beat + 1e-6) c = e;
-                }
-                return RootPc(c);
+                foreach (var e in chords) if (Starts(e) <= beat + 1e-6) c = e;
+                return c;
             }
+            int RootPcAt(double beat) => RootPc(ChordAt(beat));
+            BassRulePlanner.Harmony HarmonyAt(double beat)
+            {
+                var e = ChordAt(beat);
+                int root = RootPc(e);
+                var pcs = GetChordNoteNames(TransposeNoteName(scaleNames[(int)e.degree], e.degreeAccidental), e.quality)
+                    .Select(n => (int)n).Distinct().ToList();
+                if (!pcs.Contains(root)) pcs.Add(root);
+                if (pcs.Count <= 2)   // a power chord: the scale's own third is a note of it too
+                    foreach (var n in scaleNames)
+                    {
+                        int i = (((int)n - root) % 12 + 12) % 12;
+                        if (i == 3 || i == 4) { pcs.Add((int)n); break; }
+                    }
+                return new BassRulePlanner.Harmony(root, pcs);
+            }
+            double delay = canon ? BassRulePlanner.BassDelay(part, card) : 0;
 
             var bars = canon ? null : BassRulePlanner.AnswerBars(BassRulePlanner.FollowOf(cfg),
                 DrumRulePlanner.StopBarsOf(part), part.Connection, part.ConnectionTable);
@@ -1711,7 +1729,8 @@ namespace MidiGenPlay.Composition
                 var composed = notes.Objects.OrderBy(n => n.Time).ToList();
                 List<BassAnswerPlanner.BNote> result;
                 if (canon)
-                    result = BassRulePlanner.Canon(sung, len, RootPc(chords[0]), floor, ceiling, card != null && card.canonOctaveUp);
+                    result = BassRulePlanner.Canon(sung, len, delay, HarmonyAt, floor, ceiling,
+                        card != null && card.canonOctaveUp, card != null && card.canonAvoidClashes, chords.Select(Starts).ToList());
                 else
                 {
                     int tonic = (int)scaleNames[0];
@@ -1720,7 +1739,7 @@ namespace MidiGenPlay.Composition
                             s = n.Time / ticksPerBeat, d = n.Length / ticksPerBeat,
                             m = n.NoteNumber, v = n.Velocity, src = i,
                         }).ToList(), bars, len, tonic,
-                        scaleNames.Select(n => (((int)n - tonic) % 12 + 12) % 12).ToArray(),
+                        ctx.ruleScale ?? scaleNames.Select(n => (((int)n - tonic) % 12 + 12) % 12).ToArray(),
                         ctx.ruleStep, RootPcAt, floor, ceiling);
                 }
 
@@ -1751,7 +1770,7 @@ namespace MidiGenPlay.Composition
 
             if (_settings?.logGenerator == true)
                 Debug.Log($"<color=#c9f>[BassTrackComposer]</color> CANON-1 part='{part.Name}' mus='{cfg.MusicianId}' " +
-                          (canon ? $"canon one bar after the voice, up={card != null && card.canonOctaveUp}"
+                          (canon ? $"canon {delay} beats after the voice, up={card != null && card.canonOctaveUp} avoidClashes={card != null && card.canonAvoidClashes}"
                                  : $"answers in the breath of bars {string.Join(",", bars.Select(b => b + 1))} (connection={part.Connection})"));
         }
 

@@ -639,16 +639,24 @@ namespace MidiGenPlay.Composition
 
         [Header("The voice's rule (MGP-BASS-RULE-1, CANON-1)")]
         [Tooltip("When the part's melody sings by a rule (Figure.Rule), in 4/4. Answer: a burst " +
-                 "in every breath of the voice. Canon: the bass sings the voice's line one bar " +
-                 "later, instead of its own notes. Off, or no such melody: nothing changes " +
+                 "in every breath of the voice. Canon: the bass sings the voice's line a " +
+                 "little later, instead of its own notes. Off, or no such melody: nothing changes " +
                  "(a connection level can still ask any bass for the answer). Set it on the " +
                  "card itself: on a palette's variant it is not read.")]
         public BassRuleFollow followRule = BassRuleFollow.Off;
         [Tooltip("Canon only: the chords also play each chord's root down low, because the bass " +
                  "leaves the floor empty.")]
         public bool canonChordsTakeFloor = true;
-        [Tooltip("Canon only: one octave higher, if the instrument reaches.")]
-        public bool canonOctaveUp = false;
+        [Tooltip("Canon only: one octave higher, if the instrument reaches. On (default): each line " +
+                 "keeps its own register and the chords' left hand has the floor to itself.")]
+        public bool canonOctaveUp = true;
+        [Tooltip("MGP-BASS-RULE-2. Canon only: a note a step or a seventh from the root of the chord " +
+                 "that sounds takes the nearest chord tone. Off: the voice's line, note for note.")]
+        public bool canonAvoidClashes = true;
+        [Tooltip("MGP-BASS-RULE-2. Canon only: how long after the voice it comes in. With a second voice in " +
+                 "canon (Harmony card, ruleCanon) this is not read: the bass is the third entry, as far " +
+                 "from the second voice as that one is from the first.")]
+        public RuleEntry canonEntry = RuleEntry.OneBar;
 
         [Header("Harmonic Rhythm (WH-1b)")]
         [Tooltip("WH-1b (D2=A / D3=A): follow the harmonic-rhythm plan of the " +

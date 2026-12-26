@@ -1442,6 +1442,17 @@ chords add the root of each chord down low (from MIDI 31, or the instrument's lo
 It is added after the comping is written, so the comping, its accents and its rng do not change; a note the comping
 already held on that same pitch gives way to the floor's. Without such a canon, no byte changes (Bass SSoT §3.14).
 
+## 8.12 The mirror of the voice (MGP-BASS-RULE-2, 2026-12-26)
+
+`BackingCardConfigSO.ruleMirror` (`RuleMirror`, default `Off`): when the part's melody sings by a rule, in 4/4, the chords
+also play it upside down inside the scale, with its rhythm, above the voice (degree g becomes octave + 5th − g). It comes in
+at the start (`WholePart`), in bar 2 (`SecondBar`) or halfway (`SecondHalf`, the one Claudio heard and chose). The chords
+compose before the voice, so `SongOrchestrator.ApplyRuleMirror` adds it afterwards, before the merge: stems and song carry
+it. A comping note on the same key gives way. Only the first Backing track that asks for it. No rng; otherwise no byte changes.
+
+The second voice of that canon is `HarmonyCardConfigSO.ruleCanon` (off): it sings the voice's own notes, `ruleEntry` later,
+instead of harmonizing them.
+
 ## 9. Update triggers
 
 Update this SSoT when:

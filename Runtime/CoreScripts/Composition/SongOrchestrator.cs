@@ -355,7 +355,7 @@ namespace MidiGenPlay.Composition
                         c => ResolveTrackSeedSong(baseSeed, entry.PartIndex, rep, c.Role, c.MusicianId),
                         c => null);
                     // V7x (D1 = A): the melody's turns, for the bass that answers.
-                    if (ctx != null) { ctx.connection = part.Connection; ctx.connectionTable = part.ConnectionTable; ctx.melodyTurns = MelodyTurnsOf(part); ctx.melodyCall = null; ctx.bassAnswerOnsets = null; ctx.ruleSung = null; ctx.ruleStep = 0; }
+                    if (ctx != null) { ctx.connection = part.Connection; ctx.connectionTable = part.ConnectionTable; ctx.melodyTurns = MelodyTurnsOf(part); ctx.melodyCall = null; ctx.bassAnswerOnsets = null; ctx.ruleSung = null; ctx.ruleStep = 0; ctx.ruleScale = null; }
                     RunPass(role => role == TrackRole.Rhythm);
                     // PASS 0b: Backing — the shared-harmony publisher.
                     RunPass(role => role == TrackRole.Backing);
@@ -371,6 +371,7 @@ namespace MidiGenPlay.Composition
                     RunPass(role => role == TrackRole.Bassline, pass1d: true);
                     // Slice 4 (R4-2): the fill inside the answer plays its rhythm.
                     ApplyTurnFill(part, ctx, trackFiles, cursorTicks, partTicks);
+                    ApplyRuleMirror(part, ctx, trackFiles, channelMap, cursorTicks);
                     // PASS 2: Harmony (reads Melody via the caches).
                     RunPass(role => role == TrackRole.Harmony);
 
@@ -771,7 +772,7 @@ namespace MidiGenPlay.Composition
                      patternOverrides.TryGetValue(new MusicianTrackKey(c.MusicianId, c.Role), out var hrPo)
                      ? hrPo : null);
             // V7x (D1 = A): the melody's turns, for the bass that answers.
-            if (ctx != null) { ctx.connection = part.Connection; ctx.connectionTable = part.ConnectionTable; ctx.melodyTurns = MelodyTurnsOf(part); ctx.melodyCall = null; ctx.bassAnswerOnsets = null; ctx.ruleSung = null; ctx.ruleStep = 0; }
+            if (ctx != null) { ctx.connection = part.Connection; ctx.connectionTable = part.ConnectionTable; ctx.melodyTurns = MelodyTurnsOf(part); ctx.melodyCall = null; ctx.bassAnswerOnsets = null; ctx.ruleSung = null; ctx.ruleStep = 0; ctx.ruleScale = null; }
 
             GeneratePass(role => role == TrackRole.Rhythm);
 
@@ -793,6 +794,7 @@ namespace MidiGenPlay.Composition
             GeneratePass(role => role == TrackRole.Bassline, pass1d: true);
             // Slice 4 (R4-2): the fill inside the answer plays its rhythm.
             ApplyTurnFill(part, ctx, trackFiles, 0, partTicks);
+            ApplyRuleMirror(part, ctx, trackFiles, channelMap, 0);
 
             // PASS 2: only Harmony
             GeneratePass(role => role == TrackRole.Harmony);
@@ -1288,6 +1290,53 @@ namespace MidiGenPlay.Composition
                 if (_settings?.logGenerator == true)
                     Debug.Log($"{LogTag} [CONEXION-4] turn fill: part='{part.Name}' mus='{cfg.MusicianId}' " +
                               $"fills in the answer={fills.Count} rewritten={changed}");
+            }
+        }
+
+        /// <summary>
+        /// MGP-BASS-RULE-2: the chords compose before the voice, so their right hand gets the voice upside
+        /// down here (<see cref="BassRulePlanner.Mirror"/>), once the voice has sung. Only the first Backing
+        /// track whose card asks for it, under a melody that sings by a rule; otherwise no byte changes.
+        /// On the same key, a chord note gives way. Runs before the deferred merge, so stems and song carry it.
+        /// </summary>
+        private void ApplyRuleMirror(SongConfig.PartConfig part, MidiGenerator.GenContext ctx,
+            MidiFile[] trackFiles, IReadOnlyList<int> channels, long cursorTicks)
+        {
+            if (part?.Tracks == null || ctx?.ruleSung == null || trackFiles == null ||
+                DrumRulePlanner.StopBarsOf(part) == null) return;
+            for (int i = 0; i < trackFiles.Length && i < part.Tracks.Count; i++)
+            {
+                var cfg = part.Tracks[i];
+                if (cfg == null || cfg.Role != TrackRole.Backing || trackFiles[i] == null ||
+                    !(cfg.Parameters?.Style is BackingCardConfigSO card) || card.ruleMirror == RuleMirror.Off ||
+                    !(cfg.Instrument is MIDIInstrumentSO inst) ||
+                    !(trackFiles[i].TimeDivision is TicksPerQuarterNoteTimeDivision tpq)) continue;
+                var chunk = trackFiles[i].GetTrackChunks().FirstOrDefault();
+                if (chunk == null) continue;
+
+                int tonic = (int)part.RootNote;
+                var scale = GetNotesFromScale(GetScaleFromTonality(part.Tonality, part.RootNote), part.RootNote, 4, 7)
+                    .Select(n => (((int)n.NoteName - tonic) % 12 + 12) % 12).ToArray();
+                var mirror = BassRulePlanner.Mirror(ctx.ruleSung, BassRulePlanner.MirrorFrom(card.ruleMirror, part.Measures),
+                    tonic, ctx.ruleScale ?? scale, inst.lowestNote, BassTrackComposer.ResolveRegisterCeiling(inst.octaveMax));
+                double tpb = tpq.TicksPerQuarterNote;
+                using (var notes = chunk.ManageNotes())
+                {
+                    foreach (var m in mirror)
+                    {
+                        long at = cursorTicks + (long)Math.Round(m.s * tpb), length = Math.Max(1L, (long)Math.Round(m.d * tpb));
+                        int key = Mathf.Clamp(m.m, 0, 127);
+                        foreach (var same in notes.Objects.Where(n => (int)n.NoteNumber == key &&
+                                     n.Time < at + length && n.Time + n.Length > at).ToList())
+                            if (same.Time < at) same.Length = at - same.Time;
+                            else notes.Objects.Remove(same);
+                        notes.Objects.Add(new Melanchall.DryWetMidi.Interaction.Note((SevenBitNumber)key, length, at)
+                        { Velocity = (SevenBitNumber)Mathf.Clamp(m.v, 1, 127), Channel = (FourBitNumber)channels[i] });
+                    }
+                }
+                if (_settings?.logGenerator == true)
+                    Debug.Log($"{LogTag} CANON-1 mirror: part='{part.Name}' mus='{cfg.MusicianId}' {card.ruleMirror}, {mirror.Count} notes");
+                return;
             }
         }
 

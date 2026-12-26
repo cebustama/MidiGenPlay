@@ -20,6 +20,8 @@ namespace MidiGenPlay.Tests.Editor
     {
         private static readonly int[] Major = { 0, 2, 4, 5, 7, 9, 11 };
 
+        private static readonly System.Func<double, B.Harmony> InC = _ => new B.Harmony(0, new[] { 0, 4, 7 });
+
         private static List<BNote> Voice(int root = 60, int burst = 0) =>
             P.Plan(new P.Settings { figure = P.Figure.Rule, ruleStep = 2, ruleBurst = burst }, 7, 8, Major, (bar, beat) => 0)
              .Select(n => new BNote { s = n.beat, d = n.dur, m = P.DegreeToMidi(Major, root, n.degree), v = n.velocity }).ToList();
@@ -31,7 +33,7 @@ namespace MidiGenPlay.Tests.Editor
                 foreach (int root in Enumerable.Range(55, 12))
                 {
                     var voice = Voice(root, burst);
-                    var canon = B.Canon(voice, 32, root % 12, 28, 59, false);
+                    var canon = B.Canon(voice, 32, 4, _ => new B.Harmony(root % 12, new[] { root % 12 }), 28, 59, false);
                     var expected = voice.Where(n => n.s + 4 < 32).ToList();
                     Assert.That(canon.Skip(1).Select(n => n.s), Is.EqualTo(expected.Select(n => n.s + 4)));
                     var shifts = canon.Skip(1).Zip(expected, (c, v) => v.m - c.m).Distinct().ToList();
@@ -48,9 +50,68 @@ namespace MidiGenPlay.Tests.Editor
         public void TheCanon_GoesUp_OnlyIfItFits()
         {
             var voice = Voice();
-            var low = B.Canon(voice, 32, 0, 28, 59, false);
-            Assert.That(B.Canon(voice, 32, 0, 28, 72, true).Select(n => n.m), Is.EqualTo(low.Select(n => n.m + 12)));
-            Assert.That(B.Canon(voice, 32, 0, 28, 50, true).Select(n => n.m), Is.EqualTo(low.Select(n => n.m)));
+            var low = B.Canon(voice, 32, 4, InC, 28, 59, false);
+            Assert.That(B.Canon(voice, 32, 4, InC, 28, 72, true).Select(n => n.m), Is.EqualTo(low.Select(n => n.m + 12)));
+            Assert.That(B.Canon(voice, 32, 4, InC, 28, 50, true).Select(n => n.m), Is.EqualTo(low.Select(n => n.m)));
+        }
+
+        // ---- MGP-BASS-RULE-2 (ear page research/2026-12-26-banda-regla-3-pruebas) ----
+
+        /// <summary>The page's ground: four bars of C and four of A minor.</summary>
+        private static B.Harmony Page(double beat) => beat < 16 ? new B.Harmony(0, new[] { 0, 4, 7 }) : new B.Harmony(9, new[] { 9, 0, 4 });
+
+        [Test]
+        public void AvoidingClashes_LeavesNone_AndKeepsTheRhythm()
+        {
+            foreach (double delay in new[] { 2d, 4, 8 })
+                foreach (int burst in new[] { 0, 3 })
+                {
+                    var literal = B.Canon(Voice(60, burst), 32, delay, Page, 28, 59, true);
+                    var clean = B.Canon(Voice(60, burst), 32, delay, Page, 28, 59, true, true, new[] { 0d, 16 });
+                    Assert.That(clean.Select(n => n.s), Is.EqualTo(literal.Select(n => n.s)));
+                    Assert.That(literal.Any(n => Page(n.s).Clashes(n.m)), Is.True, "there was something to fix");
+                    foreach (var n in clean)
+                    {
+                        Assert.That(n.m, Is.InRange(28, 59));
+                        Assert.That(n.d, Is.GreaterThan(0));
+                        for (double t = n.s; t < n.s + n.d; t += 0.05) Assert.That(Page(t).Clashes(n.m), Is.False, $"{delay} {burst} {n.s}");
+                    }
+                    Assert.That(clean.Zip(literal, (c, l) => c.m == l.m || Page(l.s).Clashes(l.m)).All(x => x), Is.True, "only the clashes move");
+                }
+        }
+
+        [Test]
+        public void AChordsOwnSeventh_IsNoClash()
+        {
+            Assert.That(new B.Harmony(0, new[] { 0, 4, 7 }).Clashes(47), Is.True);
+            Assert.That(new B.Harmony(0, new[] { 0, 4, 7, 11 }).Clashes(47), Is.False);
+        }
+
+        [Test]
+        public void TheSecondVoice_IsTheSameLineLater()
+        {
+            var voice = Voice();
+            foreach (double delay in new[] { 2d, 4 })
+            {
+                var second = B.SecondVoice(voice, 32, delay, 0, 127);
+                var expected = voice.Where(n => n.s + delay < 32 - 0.125).ToList();
+                Assert.That(second.Select(n => (n.s, n.m)), Is.EqualTo(expected.Select(n => (n.s + delay, n.m))));
+                Assert.That(second.All(n => n.d > 0 && n.s + n.d <= 32), Is.True);
+            }
+            Assert.That(B.SecondVoice(voice, 32, 4, 0, 65).Zip(B.SecondVoice(voice, 32, 4, 0, 127), (a, b) => b.m - a.m), Is.All.EqualTo(12));
+        }
+
+        [Test]
+        public void TheMirror_IsThePagesOne_AndWaits()
+        {
+            // the page: degree g becomes 11 - g, so C E G B D is answered by G' E' C' A F'
+            var m = B.Mirror(Voice(), 0, 0, Major, 0, 127);
+            Assert.That(m.Take(5).Select(n => n.m), Is.EqualTo(new[] { 79, 76, 72, 69, 77 }));
+            Assert.That(m.Select(n => (n.s, n.d)), Is.EqualTo(Voice().Select(n => (n.s, n.d))));
+            Assert.That(B.MirrorFrom(RuleMirror.Off, 8), Is.LessThan(0));
+            Assert.That(new[] { RuleMirror.WholePart, RuleMirror.SecondBar, RuleMirror.SecondHalf }.Select(x => B.MirrorFrom(x, 8)), Is.EqualTo(new[] { 0d, 4, 16 }));
+            Assert.That(B.Mirror(Voice(), 16, 0, Major, 0, 127).Min(n => n.s), Is.EqualTo(16));
+            Assert.That(B.Mirror(Voice(), -1, 0, Major, 0, 127), Is.Empty);
         }
 
         [Test]
@@ -91,7 +152,7 @@ namespace MidiGenPlay.Tests.Editor
             Assert.That(B.AnswerBars(BassRuleFollow.Off, stops, BandConnection.ByCards), Is.Empty);
             Assert.That(B.AnswerBars(BassRuleFollow.Answer, stops, BandConnection.ByCards), Is.EqualTo(stops));
             Assert.That(B.AnswerBars(BassRuleFollow.Off, stops, BandConnection.AtLeastListening), Is.Empty);
-            Assert.That(B.AnswerBars(BassRuleFollow.Off, stops, BandConnection.AtLeastConversation), Is.EqualTo(new[] { 7 }));
+            Assert.That(B.AnswerBars(BassRuleFollow.Off, stops, BandConnection.AtLeastConversation), Is.EqualTo(stops));
             Assert.That(B.AnswerBars(BassRuleFollow.Off, stops, BandConnection.AtLeastEcho), Is.EqualTo(stops));
             Assert.That(B.AnswerBars(BassRuleFollow.Answer, stops, BandConnection.AtLeastConversation), Is.EqualTo(stops), "a level only adds");
             Assert.That(B.AnswerBars(BassRuleFollow.Canon, stops, BandConnection.AtLeastEcho), Is.Empty, "a canon already fills the breath");
@@ -123,6 +184,7 @@ namespace MidiGenPlay.Tests.Editor
             var bass = Make<BasslineCardConfigSO>();
             bass.followRule = follow;
             bass.canonChordsTakeFloor = floor;
+            bass.canonAvoidClashes = false;   // the line as sung: its own test covers the rest
             var inst = Dbg1Fixtures.Instrument();
             var part = Dbg1Fixtures.Part(
                 Dbg1Fixtures.Track(TrackRole.Bassline, inst, style: bass, musicianId: "con"),   // before the voice in the list
@@ -156,6 +218,49 @@ namespace MidiGenPlay.Tests.Editor
         }
 
         [Test]
+        public void InASong_TheThreeEntries_AndTheMirror()
+        {
+            foreach (var entry in new[] { RuleEntry.OneBar, RuleEntry.HalfBar })
+            {
+                var part = Part(BassRuleFollow.Canon);
+                var second = Make<HarmonyCardConfigSO>();
+                second.ruleCanon = true; second.ruleEntry = entry;
+                part.Tracks.Add(Dbg1Fixtures.Track(TrackRole.Harmony, Dbg1Fixtures.Instrument(), style: second, musicianId: "zig"));
+                var sibi = Make<BackingCardConfigSO>();
+                sibi.ruleMirror = RuleMirror.SecondHalf;
+                part.Tracks[2].Parameters.Style = sibi;
+                double step = B.BeatsOf(entry);
+                Assert.That(B.BassDelay(part, (BasslineCardConfigSO)part.Tracks[0].Parameters.Style), Is.EqualTo(2 * step));
+
+                var s = Stems(part);
+                var voice = Notes(s[TrackRole.Melody]);
+                var late = Notes(s[TrackRole.Harmony]);
+                Assert.That(late.Zip(voice, (l, v) => System.Math.Abs(l.s - step - v.s) < 0.11 && l.m == v.m).All(x => x), Is.True);
+                Assert.That(late.Count, Is.EqualTo(voice.Count(n => n.s + step < 31.8)));
+
+                var with = Notes(s[TrackRole.Backing]);
+                sibi.ruleMirror = RuleMirror.Off;
+                var without = Notes(Stems(part)[TrackRole.Backing]);
+                var added = with.Except(without).ToList();
+                Assert.That(added, Is.Not.Empty);
+                Assert.That(added.Min(n => n.s), Is.GreaterThanOrEqualTo(16));
+            }
+        }
+
+        [Test]
+        public void ANewVoiceOption_WithoutTheRule_ChangesNothing()
+        {
+            var part = Part(BassRuleFollow.Off, P.Figure.Wave);
+            var sibi = Make<BackingCardConfigSO>();
+            part.Tracks[2].Parameters.Style = sibi;
+            Assert.That(sibi.ruleMirror, Is.EqualTo(RuleMirror.Off), "off by default");
+            var before = Dbg1Fixtures.Fnv(Stems(part)[TrackRole.Backing]);
+            sibi.ruleMirror = RuleMirror.WholePart;
+            Assert.That(Dbg1Fixtures.Fnv(Stems(part)[TrackRole.Backing]), Is.EqualTo(before));
+            Assert.That(Make<HarmonyCardConfigSO>().ruleCanon, Is.False, "off by default");
+        }
+
+        [Test]
         public void InASong_TheChordsCoverTheFloor_OnlyUnderACanon()
         {
             var with = Notes(Stems(Part(BassRuleFollow.Canon))[TrackRole.Backing]);
@@ -183,7 +288,7 @@ namespace MidiGenPlay.Tests.Editor
         {
             int Runs(BandConnection level, int bar) => Notes(Stems(Part(BassRuleFollow.Off, level: level))[TrackRole.Bassline])
                 .Count(n => n.s > bar * 4 + 2.4 && n.s < bar * 4 + 3.95);
-            Assert.That((Runs(BandConnection.Conversation, 3), Runs(BandConnection.Conversation, 7)), Is.EqualTo((0, 6)));
+            Assert.That((Runs(BandConnection.Conversation, 3), Runs(BandConnection.Conversation, 7)), Is.EqualTo((6, 6)));
             Assert.That((Runs(BandConnection.Echo, 3), Runs(BandConnection.Echo, 7)), Is.EqualTo((6, 6)));
         }
     }
