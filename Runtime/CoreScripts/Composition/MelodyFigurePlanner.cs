@@ -165,6 +165,15 @@ namespace MidiGenPlay.Composition
             public bool ruleTurn = true;       // every other phrase is upside down and comes back before it stops
             public int ruleBurst = 0;          // the bar before each stop runs: 2, 3 or 4 times faster in the answers, one less (never under 2) in the questions; 0 = no bursts
 
+            /// <summary>MGP-MEL-HEAT-1 (UN-LOOP-1, Claudio: «contar cuántos scats van en la canción y ajustar la cantidad,
+            /// densidad y velocidad de los runs»): 0–3, set by the composer from <c>PartConfig.MelodyHeat</c>, never by a card.
+            /// With <c>runMix</c>: more phrases run, longer, with more notes and fewer rests. With Figure.Rule: a faster burst.
+            /// The draws are the same at every heat, so it is the same melody, hotter. 0 = byte-identical.</summary>
+            [NonSerialized] public int heat = 0;
+            /// <summary>From heat 2, the end of a run may go in sixteenths (else in triplets). The composer turns it off at
+            /// tempos where a voice could not say the syllables.</summary>
+            [NonSerialized] public bool heatSixteenths = true;
+
             public Settings Clone() => (Settings)MemberwiseClone();
         }
 
@@ -622,19 +631,30 @@ namespace MidiGenPlay.Composition
             p = p.Clone();
             p.density = Math.Min(0.85, Math.Max(0.2, p.density + MixDensity[(int)Math.Floor(r.Next() * MixDensity.Length)]));
             p.rests = MixRests[(int)Math.Floor(r.Next() * MixRests.Length)];
+            int heat = HeatOf(p);
+            if (heat > 0)
+            {
+                p.density = Math.Min(0.9, p.density + 0.08 * heat);
+                p.rests *= 1 - heat / 4.0;
+            }
             return p;
         }
 
         /// <summary>MGP-MEL-RUNS-2: the place of each phrase's run. Never the same twice in a row (but for the rare
         /// render that runs from end to end), and at least one run.</summary>
-        static RunPlace[] DrawPlaces(Mulberry32 r, int phrases, double chance)
+        public const int MaxHeat = 3;
+        static int HeatOf(Settings p) => Math.Min(MaxHeat, Math.Max(0, p.heat));
+
+        static RunPlace[] DrawPlaces(Mulberry32 r, int phrases, double chance, int heat = 0)
         {
             var places = new RunPlace[phrases];
-            bool all = r.Next() < MixAllWhole;
+            bool all = r.Next() < MixAllWhole + 0.06 * heat;
             var w = new double[MixPlaces.Length];
             for (int i = 0; i < phrases; i++)
             {
-                for (int k = 0; k < w.Length; k++) w[k] = i > 0 && MixPlaces[k] == places[i - 1] ? 0 : MixWeights[k];
+                for (int k = 0; k < w.Length; k++) w[k] = i > 0 && MixPlaces[k] == places[i - 1] ? 0
+                        : MixPlaces[k] == RunPlace.None ? MixWeights[k] * (MaxHeat - heat) / MaxHeat          // heat: fewer phrases without a run…
+                        : MixPlaces[k] == RunPlace.Whole ? MixWeights[k] + 0.12 * heat : MixWeights[k];       // …and more that run from end to end
                 var place = Pick(r, MixPlaces, w);
                 bool roll = r.Next() < chance;                            // always drawn
                 places[i] = all ? RunPlace.Whole : roll ? place : RunPlace.None;
@@ -648,18 +668,19 @@ namespace MidiGenPlay.Composition
             var rng = RngOf(seed, "runmix");
             var ns = new List<Note>(notes);
             var ends = notes.Where(n => n.phraseEnd && !n.signature).ToList();
-            var places = DrawPlaces(rng, ends.Count, p.runs);
+            int heat = HeatOf(p);
+            var places = DrawPlaces(rng, ends.Count, p.runs, heat);
             for (int i = 0; i < ends.Count; i++)
             {
                 double gridDraw = rng.Next(), lengthDraw = rng.Next(), targetDraw = rng.Next(), shapeDraw = rng.Next(), waveDraw = rng.Next();
                 if (places[i] == RunPlace.None) continue;
                 var grid = p.runGrid != RunGrid.Any ? p.runGrid
-                         : gridDraw < 0.5 ? RunGrid.Mixed : gridDraw < 0.75 ? RunGrid.Eighths : RunGrid.Triplets;
+                         : gridDraw < 0.5 ? RunGrid.Mixed : gridDraw < 0.75 - 0.08 * heat ? RunGrid.Eighths : RunGrid.Triplets;
                 double first = i > 0 ? (Math.Floor(ends[i - 1].beat / BeatsPerBar) + 1) * BeatsPerBar : 0;   // the phrase's first bar
                 bool closing = i == ends.Count - 1 && (p.questionRise || p.ending == Ending.Door);         // that ending owns its lead-in
                 var end = ends[i];
                 var target = end;
-                double beats = lengthDraw < 0.4 ? 2 : RunBeats;
+                double beats = lengthDraw < 0.4 - 0.13 * heat ? 2 : RunBeats;
                 bool wave = false;
                 if (places[i] == RunPlace.Whole && !closing) { beats = Math.Max(RunBeats, Math.Floor(end.beat) - first); wave = beats > RunBeats; }
                 else if (places[i] != RunPlace.End || closing)
@@ -678,6 +699,8 @@ namespace MidiGenPlay.Composition
         /// <summary>One run of the mix, by scale step into <paramref name="target"/>. Same voice as
         /// <see cref="ApplyRuns"/>; <paramref name="wave"/> &gt; 0 turns every that many notes, so a long one stays in the
         /// register. Over a chromatic chord its notes are fitted to it, like the rest of the melody.</summary>
+        static readonly double[] Sixteenths = { 0, 0.25, 0.5, 0.75 };
+
         static void LayRun(Settings p, List<Note> ns, Note target, double beats, double floor, RunGrid grid, int want, int wave,
                            IReadOnlyList<int> scale, Func<int, double, int[]> chordPcsAt)
         {
@@ -685,10 +708,12 @@ namespace MidiGenPlay.Composition
             double[] eighths = { 0, off }, triplets = { 0, 1 / 3.0, 2 / 3.0 };
             double to = target.beat, from = Math.Max(0, Math.Floor(to + 1e-9) - beats);
             var at = new List<(double beat, bool triplet)>();
+            int heat = HeatOf(p), fast = Math.Max(0, heat - 1);   // heat 2: the last beat goes faster; heat 3: the last two
             for (double q = from; q < to - 1e-6; q += 1)
             {
-                bool tri = grid == RunGrid.Triplets || (grid == RunGrid.Mixed && q + 1 >= to - 1e-6);
-                foreach (double x in tri ? triplets : eighths)
+                bool hot = q + fast >= to - 1e-6;
+                bool tri = hot || grid == RunGrid.Triplets || (grid == RunGrid.Mixed && q + 1 >= to - 1e-6);
+                foreach (double x in hot && p.heatSixteenths ? Sixteenths : tri ? triplets : eighths)
                     if (q + x < to - 0.2 && q + x >= floor - 1e-6) at.Add((q + x, tri));
             }
             int count = at.Count, half = (count + 1) / 2, goal = target.degree, highest = Math.Max(scale.Count + 5, goal + 2);
@@ -701,6 +726,7 @@ namespace MidiGenPlay.Composition
                 return shape == 0 ? goal - k : shape == 1 ? goal + k : shape == 2 ? goal + bend : goal - bend;
             }
             bool Fits(int shape) => Enumerable.Range(1, count).All(k => Degree(shape, k) <= highest && Degree(shape, k) >= RunLowest);
+            if (heat > 0 && wave == 0 && !Enumerable.Range(0, 4).Any(Fits)) wave = 4;   // more notes than the register holds in a line: it waves
             double start = at[0].beat;
             int before = ns.FindLastIndex(n => n.beat < start - 1e-6 && !n.signature);
             bool Close(int shape) => before < 0 || Math.Abs(Degree(shape, count) - ns[before].degree) <= RunMaxEntryLeap;
@@ -1561,6 +1587,7 @@ namespace MidiGenPlay.Composition
         {
             int step = RuleStepOf(p, seed);
             var phrases = RulePhrases(p, bars);
+            int burst = HeatOf(p) == 0 ? p.ruleBurst : Math.Min(4, Math.Max(1, p.ruleBurst) + HeatOf(p));   // MGP-MEL-HEAT-1
             int end = phrases.Count - 1;
             var notes = new List<Note>();
             for (int f = 0; f <= end; f++)
@@ -1572,7 +1599,7 @@ namespace MidiGenPlay.Composition
                 {
                     bool before = b == from + len - 2;                  // the bar before the stop
                     bool turned = p.ruleTurn && (end == 0 ? before && len > 2 : f % 2 == 1 && !before);
-                    int speed = before && p.ruleBurst > 1 ? Math.Max(2, answer ? p.ruleBurst : p.ruleBurst - 1) : 1;
+                    int speed = before && burst > 1 ? Math.Max(2, answer ? burst : HeatOf(p) >= 2 ? burst : burst - 1) : 1;
                     double t = 0;
                     for (int k = 0; k < RuleCount.Count * speed; k++, i++)
                     {

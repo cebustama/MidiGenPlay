@@ -1604,7 +1604,7 @@ namespace MidiGenPlay.Composition
             // cached clone — idempotent on content (diatonic re-resolution of
             // an already-diatonic result), at worst one extra clone.
             var requalified = ChordProgressionRequality.ApplyDiatonicRequality(
-                defaultProgression, part.Tonality);
+                ChordProgressionRequality.ForPinnedMode(defaultProgression, part), part.Tonality);
             var clone = ReferenceEquals(requalified, defaultProgression)
                 ? UnityEngine.Object.Instantiate(defaultProgression)
                 : requalified;

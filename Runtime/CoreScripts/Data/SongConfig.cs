@@ -36,6 +36,15 @@ namespace MidiGenPlay
             // the host per render. Null (default) or intensity 0 = as written.
             public HarmonicLevelSettings HarmonicLevel;
 
+            /// <summary>MGP-MEL-HEAT-1: how hot the voice's runs go in this render, 0–3, set by the host (in ALWTTT, the
+            /// scats already played in the song). Only melodies with runMix or a rule read it. 0 = byte-identical.</summary>
+            public int MelodyHeat;
+
+            /// <summary>MGP-MODE-PIN-1: the host chose <see cref="Tonality"/> on purpose (a card that changes the song's
+            /// mode): a chord card with adoptProgressionTonality does not replace it, and a progression written for
+            /// another mode is re-read in this one. False = byte-identical.</summary>
+            public bool TonalityPinned;
+
             public Tonality Tonality;
             public NoteName RootNote;
 

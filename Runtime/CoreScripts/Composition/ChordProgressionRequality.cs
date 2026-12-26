@@ -120,6 +120,21 @@ namespace MidiGenPlay.Composition
         /// </summary>
         public const int ColorDiminishedMinBeats = 2;
 
+        /// <summary>MGP-MODE-PIN-1: in a part whose mode the host pinned, a progression written for other modes gets the
+        /// functional policy and the color table (on a clone), so <see cref="ApplyDiatonicRequality"/> re-reads its chords in
+        /// the pinned mode. The dominant keeps its pull and borrowed chords stay as written. Same reference when there is
+        /// nothing to do. Pure: zero rng draws.</summary>
+        public static ChordProgressionData ForPinnedMode(ChordProgressionData prog, SongConfig.PartConfig part)
+        {
+            if (prog == null || part == null || !part.TonalityPinned || prog.harmonicLevelApplied) return prog;
+            if (prog.tonalities == null || prog.tonalities.Count == 0 || prog.tonalities.Contains(part.Tonality)) return prog;
+            var clone = Object.Instantiate(prog);
+            clone.name = prog.name;
+            clone.qualityRenderPolicy = ChordProgressionData.QualityRenderPolicy.DiatonicToPartFunctional;
+            clone.useColorTable = true;
+            return clone;
+        }
+
         /// <summary>
         /// Returns <paramref name="prog"/> unchanged (same reference) when
         /// nothing would change; otherwise returns a fresh runtime clone

@@ -207,6 +207,38 @@ namespace MidiGenPlay.Tests.Editor
             return (r.partTicks, onsets, part.Measures);
         }
 
+        // MGP-MODE-PIN-1: the notes that sound, from the root, with a card that adopts the progression's own mode.
+        private static (int[] pcs, Tonality after) ModeRender(Tonality mode, bool pinned)
+        {
+            var prog = Dbg1Fixtures.Progression("Mode", (ScaleDegree.Tonic, ChordQuality.Major7));
+            prog.tonalities = new System.Collections.Generic.List<Tonality> { Tonality.Ionian };
+            var card = ScriptableObject.CreateInstance<BackingCardConfigSO>();
+            card.adoptProgressionTonality = true;
+            card.progressionOverride = prog;
+            card.chordExpression = ChordExpressionType.PerBeat;
+            var part = Dbg1Fixtures.Part(Dbg1Fixtures.Track(TrackRole.Backing, Dbg1Fixtures.Instrument(), null, card));
+            part.Tonality = mode;
+            part.TonalityPinned = pinned;
+            int root = (int)part.RootNote;
+            var r = Dbg1Fixtures.Orchestrator(Dbg1Fixtures.Settings())
+                .GenerateSinglePart(part, part.Tracks.Select(t => t.Role).ToList(), 0, bpmOverride: 120, seedOverride: 5);
+            var pcs = r.stemsByMusician.Values.First().GetNotes()
+                .Select(n => ((int)n.NoteNumber - root + 120) % 12).Distinct().OrderBy(x => x).ToArray();
+            return (pcs, part.Tonality);
+        }
+
+        [Test]
+        public void PinnedMode_ReallySoundsInTheOtherMode_EvenWhenTheCardAdoptsItsOwn()
+        {
+            var adopted = ModeRender(Tonality.Dorian, false);
+            Assert.That(adopted.pcs, Is.EqualTo(new[] { 0, 4, 7, 11 }), "without the pin the card's mode wins");
+            Assert.That(adopted.after, Is.EqualTo(Tonality.Ionian));
+            var pinned = ModeRender(Tonality.Dorian, true);
+            Assert.That(pinned.pcs, Is.EqualTo(new[] { 0, 3, 7, 10 }));
+            Assert.That(pinned.after, Is.EqualTo(Tonality.Dorian));
+            Assert.That(ModeRender(Tonality.Ionian, true).pcs, Is.EqualTo(adopted.pcs));
+        }
+
         [Test]
         public void TwelveBars_RenderWhole_AndTheHostLengthComesBack()
         {

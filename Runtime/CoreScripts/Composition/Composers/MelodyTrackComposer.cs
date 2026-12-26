@@ -303,8 +303,12 @@ namespace MidiGenPlay.Composition
             Func<int, double, int[]> pcsFn = sounding == null || pcsLookup == null
                 ? pcsLookup
                 : (bar, beat) => pcsLookup(bar, sounding(beat));
+            // MGP-MEL-HEAT-1: under 105 ms a sixteenth is too short for a sung syllable; triplets then.
+            var figure = (card.figureSettings ?? new MelodyFigurePlanner.Settings()).Clone();
+            figure.heat = part.MelodyHeat;
+            figure.heatSixteenths = bpm <= 142;
             var planned = MelodyFigurePlanner.Plan(
-                (card.figureSettings ?? new MelodyFigurePlanner.Settings()).Clone(),
+                figure,
                 seed, Mathf.Max(1, part.Measures), intervals, rootFn, pcsFn);
 
             int rootOct = ChooseFigureRootOctave(planned, intervals, (int)part.RootNote,
@@ -401,6 +405,7 @@ namespace MidiGenPlay.Composition
                           (listenBlock != null ? $" listen=On (planned→heard {emitted.Count})" +
                               (part.Connection != BandConnection.ByCards ? $" connection={part.Connection}" : "") : "") +
                           (card.figureSettings != null && card.figureSettings.runs > 0 ? $" runs={card.figureSettings.runs:0.##}" : "") +
+                          (part.MelodyHeat > 0 ? $" heat={part.MelodyHeat}" : "") +
                           (sounding != null ? " D0=sounding-chord" : "") +
                           (glideCount > 0 ? $" glide={card.glide.mode} ({glideCount})" : "") + ".");
             }

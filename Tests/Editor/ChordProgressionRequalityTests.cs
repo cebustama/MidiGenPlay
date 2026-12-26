@@ -62,6 +62,31 @@ namespace MidiGenPlay.Tests.Editor
             return prog;
         }
 
+        // ---------------- MGP-MODE-PIN-1 ----------------
+
+        [Test]
+        public void PinnedMode_ReReadsTwoFiveOneInTheMinorMode_AndKeepsTheDominant()
+        {
+            var prog = MakeProg(ChordProgressionData.QualityRenderPolicy.AsAuthored,
+                Ev(ScaleDegree.Supertonic, ChordQuality.Minor7),
+                Ev(ScaleDegree.Dominant, ChordQuality.Dominant7, start: 4),
+                Ev(ScaleDegree.Tonic, ChordQuality.Major7, start: 8),
+                Ev(ScaleDegree.Submediant, ChordQuality.Dominant7, diatonic: false, start: 12));
+            prog.tonalities = new List<Tonality> { Tonality.Ionian };
+            var part = new SongConfig.PartConfig { Tonality = Tonality.Dorian };
+
+            Assert.That(ChordProgressionRequality.ForPinnedMode(prog, part), Is.SameAs(prog), "not pinned: untouched");
+            part.TonalityPinned = true;
+            var read = ChordProgressionRequality.ApplyDiatonicRequality(
+                ChordProgressionRequality.ForPinnedMode(prog, part), part.Tonality);
+            Assert.That(read.events.ConvertAll(e => e.quality), Is.EqualTo(new[]
+                { ChordQuality.Minor7, ChordQuality.Dominant7, ChordQuality.Minor7, ChordQuality.Dominant7 }));
+            Assert.That(prog.events[2].quality, Is.EqualTo(ChordQuality.Major7), "the asset is not mutated");
+
+            part.Tonality = Tonality.Ionian;
+            Assert.That(ChordProgressionRequality.ForPinnedMode(prog, part), Is.SameAs(prog), "its own mode: untouched");
+        }
+
         // ---------------- D-RQ-SURF=A: AsAuthored is a no-op ----------------
 
         [Test]

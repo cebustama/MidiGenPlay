@@ -826,6 +826,7 @@ namespace MidiGenPlay.Composition
             // is an authoring error the HOST validates -- the composer cannot
             // distinguish "default tonality" from "effect-pinned tonality".
             if (backingStyle != null && backingStyle.adoptProgressionTonality &&
+                !part.TonalityPinned &&   // MGP-MODE-PIN-1
                 prog != null && prog.tonalities != null &&
                 prog.tonalities.Count > 0 &&
                 !prog.tonalities.Contains(part.Tonality))
@@ -868,7 +869,7 @@ namespace MidiGenPlay.Composition
             // (testable) and a logGenerator-gated warning — instead of
             // failing silently through a filter. Pure: zero rng draws.
             if (prog != null && prog.tonalities != null && prog.tonalities.Count > 0 &&
-                !prog.tonalities.Contains(part.Tonality) &&
+                !prog.tonalities.Contains(part.Tonality) && !part.TonalityPinned &&
                 prog.qualityRenderPolicy ==
                     ChordProgressionData.QualityRenderPolicy.AsAuthored)
             {
@@ -896,6 +897,8 @@ namespace MidiGenPlay.Composition
                     Debug.Log($"[ChordTrackComposer] PRE-NORM progTS={prog.TimeSignature} sub={prog.subdivisions} partTS={part.TimeSignature}");
 
                 var runtimeProg = NormalizeProgressionForPartIfNeeded(part, prog);
+                if (!prog.harmonicLevelApplied)   // the mark does not survive the normalizing clone
+                    runtimeProg = ChordProgressionRequality.ForPinnedMode(runtimeProg, part);   // MGP-MODE-PIN-1
 
                 // RUNTIME-REQUALITY (D-RQ-SITE): diatonic re-resolution for
                 // opt-in assets (qualityRenderPolicy == DiatonicToPart), applied

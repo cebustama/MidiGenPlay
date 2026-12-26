@@ -146,6 +146,59 @@ namespace MidiGenPlay.Tests.Editor
                     }
         }
 
+        // MGP-MEL-HEAT-1 (UN-LOOP-1)
+        static P.Settings Hot(int heat, bool sixteenths = true) { var s = Mix(); s.heat = heat; s.heatSixteenths = sixteenths; return s; }
+        static bool HasSixteenths(List<P.Note> ns) => Enumerable.Range(0, Math.Max(0, ns.Count - 3)).Any(i => Enumerable.Range(0, 3).All(k => Math.Abs(ns[i + k + 1].beat - ns[i + k].beat - 0.25) < Tol));
+
+        [Test]
+        public void Heat_EachStepHasMoreNotes_AndTheLastOnesAreFaster()
+        {
+            var notes = new double[4]; var fast = new int[4];
+            for (int heat = 0; heat <= 3; heat++)
+                for (int seed = 1; seed <= 300; seed++)
+                {
+                    var ns = Run(Hot(heat), seed, Major);
+                    notes[heat] += ns.Count / 300.0;
+                    if (HasSixteenths(ns)) fast[heat]++;
+                }
+            TestContext.Progress.WriteLine($"notes by heat: {string.Join(" / ", notes.Select(x => x.ToString("0.0")))} · with sixteenths: {string.Join(" / ", fast)} of 300");
+            for (int h = 1; h <= 3; h++) Assert.That(notes[h], Is.GreaterThan(notes[h - 1] * 1.05), $"heat {h}");
+            Assert.That(fast[2], Is.GreaterThan(fast[1] + 200));
+        }
+
+        [Test]
+        public void Heat_IsReproducible_InRegister_NeverOverlaps_AndSlowGridWhenAsked()
+        {
+            foreach (var scale in new[] { Major, Minor })
+                foreach (int bars in new[] { 1, 2, 4, 8, 10, 12, 16 })
+                    for (int heat = 1; heat <= 4; heat++)
+                        for (int seed = 1; seed <= 60; seed++)
+                        {
+                            var ns = Run(Hot(heat, false), seed, scale, bars); var again = Run(Hot(heat, false), seed, scale, bars);
+                            Assert.That(again.Select(n => (n.beat, n.dur, n.degree, n.alter)), Is.EqualTo(ns.Select(n => (n.beat, n.dur, n.degree, n.alter))));
+                            foreach (var line in new[] { ns, Run(Hot(heat), seed, scale, bars) })
+                                for (int i = 0; i < line.Count; i++)
+                                {
+                                    Assert.That(line[i].dur, Is.GreaterThan(0), $"{bars} {heat} {seed} {i}");
+                                    Assert.That(line[i].beat, Is.InRange(-Tol, bars * 4 - Tol), $"{bars} {heat} {seed} {i}");
+                                    Assert.That(line[i].degree, Is.InRange(-9, 18), $"{bars} {heat} {seed} {i}");
+                                    if (i > 0) Assert.That(line[i].beat, Is.GreaterThan(line[i - 1].beat), $"{bars} {heat} {seed} {i}");
+                                }
+                        }
+        }
+
+        [Test]
+        public void Heat_WithoutRunMix_ChangesNothing_AndARuleBurstsFaster()
+        {
+            for (int seed = 1; seed <= 40; seed++)
+            {
+                var cold = Scat(); cold.runs = 0; var hot = cold.Clone(); hot.heat = 3;
+                Assert.That(Run(hot, seed, Major).Select(n => (n.beat, n.degree)), Is.EqualTo(Run(cold, seed, Major).Select(n => (n.beat, n.degree))));
+                var rule = new P.Settings { figure = P.Figure.Rule, ruleBurst = 3 }; var hotRule = rule.Clone(); hotRule.heat = 1;
+                Assert.That(Run(hotRule, seed, Major).Count, Is.GreaterThan(Run(rule, seed, Major).Count));
+            }
+        }
+
         [Test]
         public void OtherLengths_FiguresAndRiff_DoNotBreak()
         {
