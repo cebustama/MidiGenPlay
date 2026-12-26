@@ -1,5 +1,14 @@
 # changelog-ssot
 
+## 2026-12-26 — Runs that change place (MGP-MEL-RUNS-2, UN-LOOP-1 of ALWTTT)
+
+- **New, off by default:** `MelodyFigurePlanner.Settings.runMix`, `RunPlace`. On in ALWTTT's Scat Cat.
+- **Docs:** Melody SSoT §7.3.
+- **Verified outside Unity:** the nine run tests pass, two of them new; with it off, 6.000 random settings equal the
+  previous version and the 5.760 renders Claudio approved are unchanged. In 400 seeds with Scat Cat's settings, a loop has
+  20 to 81 notes (before, 32 to 64) and the runs start on 7 of 8 beats (before, 84 % on beats 4 and 5). Pending:
+  Claudio's ear.
+
 ## 2026-12-24 — The bass follows the voice's rule (MGP-BASS-RULE-1, CANON-1)
 
 - **New, off by default in the card:** `BasslineCardConfigSO.followRule`, `canonChordsTakeFloor`, `canonOctaveUp`;

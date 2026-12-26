@@ -69,6 +69,9 @@ namespace MidiGenPlay.Composition
         /// <summary>MGP-MEL-RUNS-1: how a run reaches its target. Alternate = one climbs, the next falls;
         /// Arch climbs past the target and comes back. Append-only.</summary>
         public enum RunShape { Alternate = 0, Up = 1, Down = 2, Arch = 3 }
+        /// <summary>MGP-MEL-RUNS-2: where a phrase puts its run. End = into the phrase end; Open = the phrase starts
+        /// running; Middle = into a note inside it, and the end is left as it was; Whole = the phrase is one run.</summary>
+        public enum RunPlace { None = 0, End = 1, Open = 2, Middle = 3, Whole = 4 }
 
         /// <summary>The workshop's «Melodía nueva» controls (MEL_DEF defaults).</summary>
         [Serializable]
@@ -153,6 +156,10 @@ namespace MidiGenPlay.Composition
             public RunGrid runGrid = RunGrid.Mixed;
             public RunShape runShape = RunShape.Alternate;
             public bool runApproach = false;   // the last note of the run comes in by semitone (bebop)
+            /// <summary>MGP-MEL-RUNS-2 (UN-LOOP-1, Claudio: «siempre arma las líneas siguiendo la misma estructura»): each
+            /// phrase draws where its run goes (<see cref="RunPlace"/>), each run its grid and its length, and each render its
+            /// density and rests. <c>runs</c> is still the chance per phrase; <c>runEvery</c> is not read. Off = byte-identical.</summary>
+            public bool runMix = false;
             // MGP-MEL-RULE-1 (CANTO-1): only with Figure.Rule, which reads these, phraseBars and ending.
             public int ruleStep = 2;           // the jump, in degrees: 2 = thirds, 3 = fourths, 0 = the seed picks one of them
             public bool ruleTurn = true;       // every other phrase is upside down and comes back before it stops
@@ -323,6 +330,7 @@ namespace MidiGenPlay.Composition
                 p = p.Clone(); p.ending = Ending.Home;
                 p.restless = p.avoidTonic = p.questionRise = p.anticipate = p.cutEnd = false;
             }
+            if (p.runMix && p.runs > 0) p = MixRhythm(p, seed);   // MGP-MEL-RUNS-2
             int L = scale.Count;
             var r = RngOf(seed, "mel");
             var rr = RngOf(seed, "rit");
@@ -508,7 +516,8 @@ namespace MidiGenPlay.Composition
             if (p.landHome && p.ending == Ending.Home && chordPcsAt != null)
                 notes = LandHome(notes, bars, scale, chordRootDegreeAt, chordPcsAt);
             notes = ApplyLevers(p, notes, bars, scale, chordRootDegreeAt, chordPcsAt);
-            return p.runs > 0 ? ApplyRuns(p, notes, seed, scale) : notes;
+            if (p.runs <= 0) return notes;
+            return p.runMix ? ApplyRunMix(p, notes, seed, scale, chordPcsAt) : ApplyRuns(p, notes, seed, scale);
         }
 
         // ------------------------------------------------------------- runs (SCAT-1)
@@ -599,6 +608,132 @@ namespace MidiGenPlay.Composition
                 done++;
             }
             return done > 0 ? ns : notes;
+        }
+
+        // ------------------------------------------------------------- run mix (UN-LOOP-1)
+        static readonly double[] MixDensity = { -0.3, -0.15, 0, 0.2 }, MixRests = { 0, 0.15, 0.3 };
+        static readonly RunPlace[] MixPlaces = { RunPlace.None, RunPlace.End, RunPlace.Open, RunPlace.Middle, RunPlace.Whole };
+        static readonly double[] MixWeights = { 0.24, 0.24, 0.14, 0.3, 0.08 };
+        const double MixAllWhole = 0.08;   // «a veces que haga un run totalmente durante toda la pista»
+
+        static Settings MixRhythm(Settings p, int seed)
+        {
+            var r = RngOf(seed, "mix");
+            p = p.Clone();
+            p.density = Math.Min(0.85, Math.Max(0.2, p.density + MixDensity[(int)Math.Floor(r.Next() * MixDensity.Length)]));
+            p.rests = MixRests[(int)Math.Floor(r.Next() * MixRests.Length)];
+            return p;
+        }
+
+        /// <summary>MGP-MEL-RUNS-2: the place of each phrase's run. Never the same twice in a row (but for the rare
+        /// render that runs from end to end), and at least one run.</summary>
+        static RunPlace[] DrawPlaces(Mulberry32 r, int phrases, double chance)
+        {
+            var places = new RunPlace[phrases];
+            bool all = r.Next() < MixAllWhole;
+            var w = new double[MixPlaces.Length];
+            for (int i = 0; i < phrases; i++)
+            {
+                for (int k = 0; k < w.Length; k++) w[k] = i > 0 && MixPlaces[k] == places[i - 1] ? 0 : MixWeights[k];
+                var place = Pick(r, MixPlaces, w);
+                bool roll = r.Next() < chance;                            // always drawn
+                places[i] = all ? RunPlace.Whole : roll ? place : RunPlace.None;
+            }
+            if (phrases > 0 && chance >= 1 && places.All(x => x == RunPlace.None)) places[phrases - 1] = RunPlace.Middle;
+            return places;
+        }
+
+        static List<Note> ApplyRunMix(Settings p, List<Note> notes, int seed, IReadOnlyList<int> scale, Func<int, double, int[]> chordPcsAt)
+        {
+            var rng = RngOf(seed, "runmix");
+            var ns = new List<Note>(notes);
+            var ends = notes.Where(n => n.phraseEnd && !n.signature).ToList();
+            var places = DrawPlaces(rng, ends.Count, p.runs);
+            for (int i = 0; i < ends.Count; i++)
+            {
+                double gridDraw = rng.Next(), lengthDraw = rng.Next(), targetDraw = rng.Next(), shapeDraw = rng.Next(), waveDraw = rng.Next();
+                if (places[i] == RunPlace.None) continue;
+                var grid = p.runGrid != RunGrid.Any ? p.runGrid
+                         : gridDraw < 0.5 ? RunGrid.Mixed : gridDraw < 0.75 ? RunGrid.Eighths : RunGrid.Triplets;
+                double first = i > 0 ? (Math.Floor(ends[i - 1].beat / BeatsPerBar) + 1) * BeatsPerBar : 0;   // the phrase's first bar
+                bool closing = i == ends.Count - 1 && (p.questionRise || p.ending == Ending.Door);         // that ending owns its lead-in
+                var end = ends[i];
+                var target = end;
+                double beats = lengthDraw < 0.4 ? 2 : RunBeats;
+                bool wave = false;
+                if (places[i] == RunPlace.Whole && !closing) { beats = Math.Max(RunBeats, Math.Floor(end.beat) - first); wave = beats > RunBeats; }
+                else if (places[i] != RunPlace.End || closing)
+                {
+                    var inside = ns.Where(n => !n.signature && !n.slur && !n.phraseEnd && n.beat >= first + 2 - 1e-6 && n.beat < end.beat - 1 + 1e-6).ToList();
+                    if (inside.Count == 0) { if (closing) continue; }
+                    else if (places[i] == RunPlace.Open) { target = inside[targetDraw < 0.5 ? 0 : Math.Min(1, inside.Count - 1)]; beats = Math.Min(4, Math.Max(2, Math.Floor(target.beat) - first - (lengthDraw < 0.5 ? 1 : 0))); }
+                    else target = inside[(int)Math.Floor(targetDraw * inside.Count)];
+                }
+                double floor = i > 0 ? ends[i - 1].beat + (wave ? 1 : 0.5) : 0;
+                LayRun(p, ns, target, beats, floor, grid, (int)Math.Floor(shapeDraw * 3), wave ? 3 + (int)Math.Floor(waveDraw * 4) : 0, scale, chordPcsAt);
+            }
+            return ns;
+        }
+
+        /// <summary>One run of the mix, by scale step into <paramref name="target"/>. Same voice as
+        /// <see cref="ApplyRuns"/>; <paramref name="wave"/> &gt; 0 turns every that many notes, so a long one stays in the
+        /// register. Over a chromatic chord its notes are fitted to it, like the rest of the melody.</summary>
+        static void LayRun(Settings p, List<Note> ns, Note target, double beats, double floor, RunGrid grid, int want, int wave,
+                           IReadOnlyList<int> scale, Func<int, double, int[]> chordPcsAt)
+        {
+            double off = 0.5 + p.swing / 6;
+            double[] eighths = { 0, off }, triplets = { 0, 1 / 3.0, 2 / 3.0 };
+            double to = target.beat, from = Math.Max(0, Math.Floor(to + 1e-9) - beats);
+            var at = new List<(double beat, bool triplet)>();
+            for (double q = from; q < to - 1e-6; q += 1)
+            {
+                bool tri = grid == RunGrid.Triplets || (grid == RunGrid.Mixed && q + 1 >= to - 1e-6);
+                foreach (double x in tri ? triplets : eighths)
+                    if (q + x < to - 0.2 && q + x >= floor - 1e-6) at.Add((q + x, tri));
+            }
+            int count = at.Count, half = (count + 1) / 2, goal = target.degree, highest = Math.Max(scale.Count + 5, goal + 2);
+            if (count < RunMinNotes) return;
+            // shapes: 0 up, 1 down, 2 arch, 3 valley; with a wave, 0-1 = below and 2-3 = above the target
+            int Degree(int shape, int k)
+            {
+                if (wave > 0) { int m = k % (2 * wave), tri = m <= wave ? m : 2 * wave - m; return shape < 2 ? goal - tri : goal + tri; }
+                int bend = k <= half ? k : 2 * half - k;
+                return shape == 0 ? goal - k : shape == 1 ? goal + k : shape == 2 ? goal + bend : goal - bend;
+            }
+            bool Fits(int shape) => Enumerable.Range(1, count).All(k => Degree(shape, k) <= highest && Degree(shape, k) >= RunLowest);
+            double start = at[0].beat;
+            int before = ns.FindLastIndex(n => n.beat < start - 1e-6 && !n.signature);
+            bool Close(int shape) => before < 0 || Math.Abs(Degree(shape, count) - ns[before].degree) <= RunMaxEntryLeap;
+            int[] order = want == 0 ? new[] { 0, 3, 2, 1 } : want == 1 ? new[] { 1, 2, 3, 0 } : new[] { 2, 3, 1, 0 };
+            int pick = Array.FindIndex(order, s => Fits(s) && Close(s));
+            if (pick < 0) pick = Array.FindIndex(order, Fits);
+            if (pick < 0) return;
+
+            ns.RemoveAll(n => n.beat >= start - 1e-6 && n.beat < to - 1e-6);
+            int last = ns.FindLastIndex(n => n.beat < start);
+            if (last >= 0 && ns[last].beat + ns[last].dur > start - 0.15)
+            { var b = ns[last]; b.dur = Math.Max(0.1, start - 0.15 - b.beat); ns[last] = b; }
+            int e = ns.FindIndex(n => !n.signature && Math.Abs(n.beat - to) < 1e-6);
+            if (e >= 0 && ns[e].slur) { var t = ns[e]; t.slur = false; ns[e] = t; }
+            var run = new List<Note>(count);
+            for (int j = 0; j < count; j++)
+            {
+                int k = count - j;
+                var (beat, tri) = at[j];
+                double next = j + 1 < count ? at[j + 1].beat : to;
+                bool offbeat = Math.Abs(beat % 1) > 0.01;
+                run.Add(new Note { beat = beat, dur = (next - beat) * 0.96, degree = Degree(order[pick], k), bar = FloorDiv((int)Math.Floor(beat + 1e-9), BeatsPerBar),
+                                   velocity = JsRound(82 + 20 * j / (double)count + (offbeat && !tri ? 6 : 0)) });
+            }
+            if (chordPcsAt != null) run = FitToChords(run, scale, chordPcsAt);
+            if (p.runApproach)
+            {
+                var n = run[count - 1]; int gap = Semis(scale, target) - Semis(scale, n);
+                if (Math.Abs(gap) == 2) { n.alter += Math.Sign(gap); run[count - 1] = n; }
+            }
+            ns.AddRange(run);
+            var sorted = ns.OrderBy(n => n.beat).ToList();
+            ns.Clear(); ns.AddRange(sorted);
         }
 
         // ------------------------------------------------------------- land home (JAZZ-ESTILOS-1b)

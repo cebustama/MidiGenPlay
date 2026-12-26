@@ -290,6 +290,13 @@ Taller de melodías composer (ALWTTT `Docs/reference/taller-melodia/motor-canto.
     comes in by semitone). The wanted shape gives way if it leaves the register or enters by more than a seventh. No
     runs on Riff, nor into the last note with `questionRise` or `Door`. `breatheInFills` (§7.4) still cuts them.
     Tests: `MelodyRunsTests`. Ear page and parity (5.760 cases): `research/2026-12-23-scat-pruebas/`.
+  - `runMix` (off = byte-identical; salts "mix" and "runmix") — MGP-MEL-RUNS-2 (UN-LOOP-1, 2026-12-26, Claudio: «siempre
+    arma las líneas siguiendo la misma estructura»). With `runs` alone, an 8-bar part with a 2-bar motif has four phrase
+    ends and so four equal three-beat runs. With the mix, each phrase draws a `RunPlace`: None / End / Open (it starts
+    running) / Middle (into a note inside, the end untouched) / Whole; never the same twice in a row, at least one run, and
+    8 % of the renders run from end to end. Each run draws its grid (with `Any`), length and shape; a long one waves
+    every 3–6 notes to stay in the register. Each render also draws its density (card −0.3 … +0.2) and rests (0–0.3).
+    `runs` is the chance per phrase; `runEvery` is not read. Over a chromatic chord the run is fitted to it.
   - `Figure.Riff` (appended = 7, salt "riff") — MGP-MEL-RIFF-1: its own generator (`PlanRiff`),
     then chord fit and resolve ends. The chord root as a low pedal in one-bar cells on the 8th grid
     with holes (sung 16ths fell behind the beat), notes at 70 % of their slot, accents on strong

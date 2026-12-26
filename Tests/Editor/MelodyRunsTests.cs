@@ -108,6 +108,44 @@ namespace MidiGenPlay.Tests.Editor
             Assert.That(with, Is.InRange(150, 200));   // 4 phrase ends at 50 % each
         }
 
+        // MGP-MEL-RUNS-2 (UN-LOOP-1)
+        static P.Settings Mix() { var s = Scat(); s.runMix = true; s.runGrid = P.RunGrid.Any; return s; }
+
+        [Test]
+        public void Mix_ChangesPlaceAndNumberOfNotes()
+        {
+            var counts = new HashSet<int>(); var rhythms = new HashSet<string>(); var starts = new HashSet<double>();
+            for (int seed = 1; seed <= 60; seed++)
+            {
+                var ns = Run(Mix(), seed, Major);
+                Assert.That(LongestShortRow(ns), Is.GreaterThanOrEqualTo(4), $"seed {seed}: at least one run");
+                counts.Add(ns.Count); rhythms.Add(string.Join(" ", ns.Select(n => n.beat.ToString("0.##"))));
+                for (int i = 0, r = 1; i + 1 < ns.Count; i++)
+                    if (ns[i + 1].beat - ns[i].beat <= 0.7) { if (++r == 4) starts.Add(Math.Floor(ns[i - 2].beat) % 8); } else r = 1;
+            }
+            Assert.That(counts.Count, Is.GreaterThanOrEqualTo(15));
+            Assert.That(rhythms.Count, Is.GreaterThanOrEqualTo(58));
+            Assert.That(starts.Count, Is.GreaterThanOrEqualTo(5), "runs start on many beats of the two bars");
+        }
+
+        [Test]
+        public void Mix_IsReproducible_InRegister_AndNeverOverlaps()
+        {
+            foreach (var scale in new[] { Major, Minor })
+                foreach (int bars in new[] { 1, 2, 4, 8, 10, 12, 16 })
+                    for (int seed = 1; seed <= 150; seed++)
+                    {
+                        var ns = Run(Mix(), seed, scale, bars);
+                        Assert.That(Run(Mix(), seed, scale, bars).Select(n => (n.beat, n.dur, n.degree, n.alter, n.velocity)), Is.EqualTo(ns.Select(n => (n.beat, n.dur, n.degree, n.alter, n.velocity))));
+                        for (int i = 0; i < ns.Count; i++)
+                        {
+                            Assert.That(ns[i].dur, Is.GreaterThan(0), $"{bars} {seed} {i}");
+                            Assert.That(ns[i].beat, Is.InRange(-Tol, bars * 4 - Tol), $"{bars} {seed} {i}");
+                            if (i > 0) Assert.That(ns[i].beat, Is.GreaterThan(ns[i - 1].beat), $"{bars} {seed} {i}");
+                        }
+                    }
+        }
+
         [Test]
         public void OtherLengths_FiguresAndRiff_DoNotBreak()
         {
