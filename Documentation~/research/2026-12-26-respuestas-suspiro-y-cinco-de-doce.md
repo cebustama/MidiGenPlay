@@ -7,9 +7,9 @@ Research, no autoridad. Las siete decisiones, ACEPTAR; las doce escuchas, ME GUS
 | Carta «Suspiro» | Sigue en borrador hasta jugarla en un gig (ficha `borradores-gig-suspiro`) | Espera a Unity |
 | Bajo «Línea» | BAJO-LINEA-1 | Hecho y cerrado el 24-dic |
 | Respetar el final plagal | Regla de la última vuelta en `ProgressionLevelArranger` y en el taller de armonía, pruebas y A/B | **Por programar** |
-| Carta «Cinco Lunas» | Borrador en ALWTTT, paleta nueva, vibráfono y prueba en la batería | **Por hacer** |
-| Bati en Psychic Waves («Genial idea») | Copia en borrador y A/B; la carta actual no cambia | **Por hacer** |
-| Escala opcional en las cartas de voz | ESCALAS-1, apagado de fábrica, pruebas y A/B | Motor hecho (rama `banda-regla-motor`); falta el Banco y el A/B |
+| Carta «Cinco Lunas» | Borrador en ALWTTT, paleta nueva, vibráfono y prueba en la batería | Hecho, sin oír |
+| Bati en Psychic Waves («Genial idea») | Copia en borrador y A/B; la carta actual no cambia | Hecho («Ondas de cinco notas»), sin oír |
+| Escala opcional en las cartas de voz | ESCALAS-1, apagado de fábrica, pruebas y A/B | Hecho, sin oír |
 | Fotogramas y enlaces | Mover y catalogar seis fotogramas, nodo de Music Lab y enlace en el plan de ALWTTT | **Por hacer** |
 
 ## Comentarios

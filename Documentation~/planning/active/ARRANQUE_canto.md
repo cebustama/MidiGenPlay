@@ -24,7 +24,7 @@ Compila y pasan las pruebas que no necesitan Unity. Falta la suite, la batería 
 - **El canon:** Conito repite a Ziggy un compás después y Sibi toca la fundamental de cada acorde abajo.
 - **«De vez en cuando» (✦ IA, por confirmar):** cualquier bajo contesta en la última pausa con conexión 2, y en todas con conexión 3. Una carta puede pedirlo siempre (`followRule = Answer`); ninguna lo hace todavía. **Esto ya cambia los gigs con «Canto matemático».** Se apaga en `BandConnectionTable`, `bassRuleAnswer`.
 - **Sin página de oído previa:** lo aprobado ya estaba en los casos C y F; las variantes nuevas se comparan en la batería.
-- Batería: `ALWTTT25/Docs/planning/active/canto/canon-1.json` (6). Gig: `canon-gig.prueba.json`, con acordes de Rock.
+- Batería: `ALWTTT25/Docs/planning/active/canto/canon-2.json` (9). Gig: `canon-gig.prueba.json`, con acordes de Rock.
 
 ## Página de oído del 2026-12-25, contestada el 26
 
@@ -34,31 +34,22 @@ Compila y pasan las pruebas que no necesitan Unity. Falta la suite, la batería 
 
 «La banda matemática, todo junto»: https://claude.ai/artifact/GH9yN45uQJ5hxmCdtg3nGm. Decisiones: `research/2026-12-26-banda-regla-3-pruebas/resultados-2026-12-26.md`.
 
-## CANON-1, segunda parte (MGP-BASS-RULE-2): motor programado, falta el juego
+## CANON-2 y ESCALAS-1: programado entero, sin probar en Unity (2026-12-26)
 
-Puntos 3 y 4, en la rama `banda-regla-motor`, sin fusionar. Autoridad: Bass SSoT §3.14 (con la regla de registros) y Backing SSoT §8.12.
+El motor está en `master` (Bass SSoT §3.14, Backing SSoT §8.12, Melody SSoT §7.3) y ALWTTT ya lo usa: clave de caché, claves del Banco, sílabas de la segunda voz, cartas, baterías y gigs. **Cómo se prueba, en orden:** `ALWTTT25/Docs/planning/active/canto/README.md`.
 
-**En el motor:** Conito una octava arriba y sin choques, de fábrica; segunda voz en canon (`HarmonyCardConfigSO.ruleCanon`); entradas cada compás o medio (`ruleEntry`, `canonEntry`); espejo de Sibi (`BackingCardConfigSO.ruleMirror`: desde el principio, el compás 2 o la mitad); y con conexión 2 cualquier bajo contesta en todas las pausas.
-
-**Falta en ALWTTT**, cuando `SongConfigBuilder` y `CardBenchModel` no tengan cambios de otra sesión:
-
-1. Clave de caché (`RuleSegment`): la segunda voz en canon y el espejo dependen de la voz; el bajo, además, de la entrada de la segunda voz. Sin esto, un loop puede sonar con la versión anterior.
-2. Claves del Banco: `avoid=`, `entry=`, `mirror=` y `canon=` de la segunda voz.
-3. Sílabas propias de la segunda voz (no, na, lu) como opción; de fábrica, las mismas. Comprobar qué sílabas canta hoy la segunda voz cuando entra más tarde.
-4. Cartas (✦ IA propone): «Canon matemático» de Conito; una copia de «Doble Armonía» en canon, de Ziggy; una de acordes con espejo, de Sibi. Orden: acordes de Sibi, «Canto matemático», la segunda voz y Conito al final.
-5. Batería ampliada: octava y notas corregidas juntas, espejo en el compás 2 frente a la mitad (la idea de Claudio, sin oír) y entradas de medio compás.
-
-**ESCALAS-1, motor programado en la misma rama** (Melody SSoT §7.3): `figureSettings.scale` = Bati, Tizita o Ambassel, y `ruleSpin` (el canto matemático gira). Si el modo de la parte no tiene esa escala, Ziggy canta las siete notas. Falta en ALWTTT: claves del Banco (`scale=`, `spin=`), comprobar que entran en la clave de caché, y las cartas.
-
-Cartas (✦ IA propone): bati como variación de una melodía de Ziggy ya existente, sobre acordes mayores de Sibi o Wormus; «Canto matemático» gana bati al jugarse sobre esos acordes y el giro al subir de nivel. En la batería: siete notas frente a bati, igual frente a girando, y bati menor (es la pentatónica menor).
+- **Cartas en borrador** (✦ IA; nombres, coste, efecto e ilustración provisionales): de Sibi, «Espejo matemático», «Cinco Lunas» y «Ondas de cinco notas» (Psychic Waves en bati); de Ziggy, «Voz en canon», «Canto de cinco notas» y «Mano abierta»; de Conito, «Canon matemático».
+- **La segunda voz** canta las sílabas de la nota que repite. Sus propias sílabas (no, na, lu) son una casilla de `SingerVoiceDirector`, apagada.
+- **Sin hacer:** que «Canto matemático» gire al subir de nivel. Hoy el giro es una carta aparte.
+- **Al volver:** si hay resultados, primero esos; después, el final plagal y ENCUENTRO-1.
 
 ## También aceptado (2026-12-26)
 
-Final plagal (sin programar) y escalas de cinco notas para la voz (ESCALAS-1, arriba), con «Cinco Lunas» y bati en Psychic Waves del lado de ALWTTT: `research/2026-12-26-respuestas-suspiro-y-cinco-de-doce.md`.
+Final plagal, sin programar: `research/2026-12-26-respuestas-suspiro-y-cinco-de-doce.md`.
 
 ## Al abrir
 
-Si hay resultados del bajo, primero esos. Después, la parte de ALWTTT de los puntos 3 y 4, arriba.
+Si hay resultados, primero esos.
 
 Lo que sonó en «La banda en la misma regla» y Claudio aprobó: `research/2026-12-24-banda-regla-pruebas/` (`cases.js` y `resultados-2026-12-24.md`). Leerlo antes de programar.
 
