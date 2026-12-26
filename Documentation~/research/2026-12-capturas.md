@@ -76,6 +76,7 @@ Research, no autoridad. Entradas de `/capturar` cuyo destino principal es MidiGe
 
 ## 2026-12-22 · Escalas etíopes: tizita, bati, ambassel, anchihoye
 
+- **Contestado por Claudio el 2026-12-26, todo aceptado:** [`2026-12-26-respuestas-suspiro-y-cinco-de-doce.md`](2026-12-26-respuestas-suspiro-y-cinco-de-doce.md).
 - **Tipo y origen:** video de Project Nkali, «Why Ethiopian Music Sounds Like Nowhere Else» (6:25, 4-dic-2026, https://youtu.be/Xk1WyAkrqNE). Capturado con `/capturar -full`. Transcripción automática en inglés, leída entera.
 - **Wrapped:** «Cinco de doce», https://claude.ai/artifact/E9mLkQRdaoAfTtejapBYus (fuente: [`2026-12-22_cinco_de_doce_wrapped.html`](2026-12-22_cinco_de_doce_wrapped.html)).
 - **Patrones listos:** [`2026-12-22-escalas-etiopes/`](2026-12-22-escalas-etiopes/README.md): cuatro melodías `.mid` con su progresión y un ritmo latino. ✦ IA, sin importar ni oír en el motor.
@@ -116,6 +117,7 @@ Research, no autoridad. Entradas de `/capturar` cuyo destino principal es MidiGe
 
 ## 2026-12-21 · IV–iv–I, el suspiro plagal
 
+- **Contestado por Claudio el 2026-12-26, todo aceptado:** [`2026-12-26-respuestas-suspiro-y-cinco-de-doce.md`](2026-12-26-respuestas-suspiro-y-cinco-de-doce.md).
 - **Tipo y origen:** video de David Bennett, «Songs that use the Heartbreak Cadence» (12:34, 10-dic-2026, https://youtu.be/W7vy-T1p_Nc; patrocinado por Hooktheory). Capturado con `/capturar -full`. Subtítulos manuales en español, leídos enteros.
 - **Lo que dijo Claudio:** «Especial énfasis en aplicaciones para MidiGenPlat y progresiones/técnicas/patrones propuestos».
 - **Wrapped:** «El suspiro plagal», con las seis progresiones sonando, https://claude.ai/artifact/EFqKtXj4uG1V6wrmXu4JK1 (fuente: [`2026-12-21_suspiro_plagal_wrapped.html`](2026-12-21_suspiro_plagal_wrapped.html)).

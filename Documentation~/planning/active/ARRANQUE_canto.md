@@ -30,6 +30,10 @@ Compila y pasan las pruebas que no necesitan Unity. Falta la suite, la batería 
 
 «La banda matemática, segunda parte», con Gastón: https://claude.ai/artifact/9w9Krw2Q1tPezD6jNWYTYt (`research/2026-12-25-banda-regla-2-pruebas/`). Decide la segunda voz, Sibi y cuándo contesta Conito. **Con los resultados, se programan los puntos 3 y 4**, sin esperar a la batería de Unity. Decisiones y choques medidos entre Conito y Sibi: `resultados-2026-12-26.md`, en la misma carpeta.
 
+## También aceptado (2026-12-26)
+
+Final plagal y escalas de cinco notas para la voz (ESCALAS-1), con «Cinco Lunas» y bati en Psychic Waves del lado de ALWTTT: `research/2026-12-26-respuestas-suspiro-y-cinco-de-doce.md`.
+
 ## Al abrir
 
 Si hay resultados del bajo, primero esos. Después, lo que queda de CANON-1: puntos 3 y 4. Los puntos 1 y 2 son los de arriba.
