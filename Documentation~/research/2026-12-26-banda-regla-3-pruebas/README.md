@@ -1,6 +1,6 @@
 # BANDA-REGLA-2 · La banda matemática, todo junto (página de oído)
 
-Página: https://claude.ai/artifact/GH9yN45uQJ5hxmCdtg3nGm. Sin contestar. Sale de `../2026-12-25-banda-regla-2-pruebas/resultados-2026-12-26.md` y de `../2026-12-26-respuestas-suspiro-y-cinco-de-doce.md`.
+Página: https://claude.ai/artifact/GH9yN45uQJ5hxmCdtg3nGm. Contestada el 2026-12-26: `resultados-2026-12-26.md`. Sale de `../2026-12-25-banda-regla-2-pruebas/resultados-2026-12-26.md` y de `../2026-12-26-respuestas-suspiro-y-cinco-de-doce.md`.
 
 | Caso | Decide |
 | --- | --- |
