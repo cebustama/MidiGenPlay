@@ -30,9 +30,25 @@ Compila y pasan las pruebas que no necesitan Unity. Falta la suite, la batería 
 
 «La banda matemática, segunda parte», con Gastón: https://claude.ai/artifact/9w9Krw2Q1tPezD6jNWYTYt (`research/2026-12-25-banda-regla-2-pruebas/`). Decide la segunda voz, Sibi y cuándo contesta Conito. **Con los resultados, se programan los puntos 3 y 4**, sin esperar a la batería de Unity. Decisiones y choques medidos entre Conito y Sibi: `resultados-2026-12-26.md`, en la misma carpeta.
 
-## Página de oído del 2026-12-26, sin contestar
+## Página de oído del 2026-12-26, contestada el mismo día
 
-«La banda matemática, todo junto»: https://claude.ai/artifact/GH9yN45uQJ5hxmCdtg3nGm (`research/2026-12-26-banda-regla-3-pruebas/`). Decide cómo no chocan Conito y Sibi, si cabe el espejo con tres entradas y cómo suena bati en Ziggy.
+«La banda matemática, todo junto»: https://claude.ai/artifact/GH9yN45uQJ5hxmCdtg3nGm. Decisiones: `research/2026-12-26-banda-regla-3-pruebas/resultados-2026-12-26.md`.
+
+## CANON-1, segunda parte (MGP-BASS-RULE-2): motor programado, falta el juego
+
+Puntos 3 y 4, en la rama `banda-regla-motor`, sin fusionar. Autoridad: Bass SSoT §3.14 (con la regla de registros) y Backing SSoT §8.12.
+
+**En el motor:** Conito una octava arriba y sin choques, de fábrica; segunda voz en canon (`HarmonyCardConfigSO.ruleCanon`); entradas cada compás o medio (`ruleEntry`, `canonEntry`); espejo de Sibi (`BackingCardConfigSO.ruleMirror`: desde el principio, el compás 2 o la mitad); y con conexión 2 cualquier bajo contesta en todas las pausas.
+
+**Falta en ALWTTT**, cuando `SongConfigBuilder` y `CardBenchModel` no tengan cambios de otra sesión:
+
+1. Clave de caché (`RuleSegment`): la segunda voz en canon y el espejo dependen de la voz; el bajo, además, de la entrada de la segunda voz. Sin esto, un loop puede sonar con la versión anterior.
+2. Claves del Banco: `avoid=`, `entry=`, `mirror=` y `canon=` de la segunda voz.
+3. Sílabas propias de la segunda voz (no, na, lu) como opción; de fábrica, las mismas. Comprobar qué sílabas canta hoy la segunda voz cuando entra más tarde.
+4. Cartas (✦ IA propone): «Canon matemático» de Conito; una copia de «Doble Armonía» en canon, de Ziggy; una de acordes con espejo, de Sibi. Orden: acordes de Sibi, «Canto matemático», la segunda voz y Conito al final.
+5. Batería ampliada: octava y notas corregidas juntas, espejo en el compás 2 frente a la mitad (la idea de Claudio, sin oír) y entradas de medio compás.
+
+**Con ESCALAS-1:** bati en Ziggy, y el canto matemático en bati igual o girando (nivel superior o variación).
 
 ## También aceptado (2026-12-26)
 
@@ -40,7 +56,7 @@ Final plagal y escalas de cinco notas para la voz (ESCALAS-1), con «Cinco Lunas
 
 ## Al abrir
 
-Si hay resultados del bajo, primero esos. Después, lo que queda de CANON-1: puntos 3 y 4. Los puntos 1 y 2 son los de arriba.
+Si hay resultados del bajo, primero esos. Después, la parte de ALWTTT de los puntos 3 y 4, arriba.
 
 Lo que sonó en «La banda en la misma regla» y Claudio aprobó: `research/2026-12-24-banda-regla-pruebas/` (`cases.js` y `resultados-2026-12-24.md`). Leerlo antes de programar.
 
