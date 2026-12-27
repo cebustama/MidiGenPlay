@@ -31,7 +31,7 @@ Límites: port en Python, con otro azar que el motor; progresiones diatónicas d
 ## Sonido
 
 - `Psychic Waves` elige por semilla entre Saw Wave (81), Square Wave (80) y Bass & Lead (87).
-- El banco `ALWTTT` es, según su cabecera, «8MBGSFX E-mu Rev B», de 1997. Saw y Square son un ciclo de onda en bucle, con filtro fijo y sin barrido de filtro ni vibrato propio. La afinación de las muestras es correcta (unos pocos cents): no es la causa de las notas raras.
+- El banco `ALWTTT` es, según su cabecera, «8MBGSFX E-mu Rev B», de 1997. Saw y Square son un ciclo de onda en bucle, sin vibrato propio. Corregido al leer el banco entero: el filtro de Saw no es fijo, una de sus dos capas se cierra a lo largo de unos cinco segundos, tan despacio que en una nota corta apenas se nota. La afinación de las muestras es correcta (unos pocos cents): no es la causa de las notas raras.
 - El instrumento permite de Do3 a Do8, y el solo deriva hacia arriba: entre un 5 y un 36 % de las notas, según el modo, están en Do6 o más.
 
 ## «Ondas de cinco notas» no lo arregla
@@ -43,3 +43,5 @@ Usa la misma paleta de frases, así que conserva el ritmo; cambia siete notas po
 **SOLO-1**, ya en la cola: el solo lleva una `MelodyCardConfigSO` por figura. Hereda rejilla, notas del acorde en tiempos fuertes, motivo, clímax y final. Resbalón solo en notas ligadas. Los solos de Conito (Overload) y de Ziggy (Gran Final) van por el mismo camino, cada uno con la configuración de su perfil, no con la de Sibi: olvidan la nota anterior igual, pero su ritmo y sus notas no se han medido.
 
 Sonido: probar otros parches del mismo banco, y Garganta o un sinte propio si ninguno convence.
+
+Página de oído: `../2026-12-27-solo-sibi-pruebas/`.
