@@ -40,6 +40,6 @@ Usa la misma paleta de frases, así que conserva el ritmo; cambia siete notas po
 
 ## Propuesta (✦ IA, sin decidir)
 
-**SOLO-1**, ya en la cola: el solo lleva una `MelodyCardConfigSO` por figura. Hereda rejilla, notas del acorde en tiempos fuertes, motivo, clímax y final. Resbalón solo en notas ligadas. Afecta también a Conito (Overload), que usa la misma paleta de frases, y a Ziggy (Gran Final) si su configuración por defecto es la misma: sin comprobar.
+**SOLO-1**, ya en la cola: el solo lleva una `MelodyCardConfigSO` por figura. Hereda rejilla, notas del acorde en tiempos fuertes, motivo, clímax y final. Resbalón solo en notas ligadas. Los solos de Conito (Overload) y de Ziggy (Gran Final) van por el mismo camino, cada uno con la configuración de su perfil, no con la de Sibi: olvidan la nota anterior igual, pero su ritmo y sus notas no se han medido.
 
 Sonido: probar otros parches del mismo banco, y Garganta o un sinte propio si ninguno convence.
