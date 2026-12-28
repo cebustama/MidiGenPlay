@@ -2,10 +2,13 @@
 
 ## 2026-12-28 — Five soloists (MGP-SOLO-CHAR-1, SOLO-3)
 
-- **New, not wired to any card:** `SoloCharacterPlanner` (Floating, Echo, Funk, Monster, Gesture): solos from rhythmic cells and
-  silences, 4/4 only. No existing output changes.
-- **Verified outside Unity:** compiles with Unity's compiler; 2.000 seeds per character and mode keep the invariants. Pending: the
-  EditMode suite (`SoloCharacterPlannerTests`) and Claudio's ear (`research/2026-12-28-solo-motor-pruebas/`).
+- **New, off by default:** `SoloCharacterPlanner` (Floating, Echo, Funk, Monster, Gesture: rhythmic cells and silences, 4/4 only) and
+  `MelodyCardConfigSO.soloCharacters` (needs `soloist`): one is drawn per song, optionally another for the second half. The echo and
+  the second voice are written as notes; CC70 on the channel says which sound plays. Empty list = the code path is not entered.
+- **Docs:** Melody SSoT §7c.
+- **Verified outside Unity:** compiles with Unity's compiler; 2.000 seeds per character and mode, and 6.000 whole solos, keep the
+  invariants. By ear (Claudio, 2026-12-28): four characters approved, Funk rewritten and not heard yet. Pending: the EditMode suite
+  (`SoloCharacterPlannerTests`) and a gig.
 
 ## 2026-12-28 — A soloist does not listen (MGP-MEL-SOLOIST-1, SOLO-1)
 

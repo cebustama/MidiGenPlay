@@ -57,6 +57,13 @@ namespace MidiGenPlay.Composition
                  "drop half of the solo. Off (default) = byte-identical.")]
         public bool soloist = false;
 
+        [Tooltip("SOLO-3: soloists for a solo by figure; one is drawn per song. Needs 'soloist' on. " +
+                 "Empty (default) = byte-identical.")]
+        public SoloCharacterPlanner.Options soloCharacters = new SoloCharacterPlanner.Options();
+
+        /// <summary>SOLO-3: this card is a solo with characters.</summary>
+        public bool HasSoloCharacters => soloist && soloCharacters != null && soloCharacters.IsActive;
+
         [Header("Glide (MGP-MEL-GLIDE-1, opt-in)")]
         [Tooltip("Figure mode only. A note slides in from the pitch of the note before it " +
                  "(pitch bend; the notes themselves do not change). Off (default) = byte-identical.")]

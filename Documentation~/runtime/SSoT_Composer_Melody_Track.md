@@ -819,6 +819,18 @@ Post-build surgery with `PitchBendWriter.ApplyGestures` (ramp gestures), opt-in,
   (D-BEND-RESET=A); same-tick order note-off → bend → note-on. No RNG.
 - **Consumer note:** MPTK ignores pitch bend unless `MPTK_ApplyRealTimeModulator` is on.
 
+## 7c. Solo with characters (MGP-SOLO-CHAR-1, SOLO-3)
+
+`MelodyCardConfigSO.soloCharacters` (`SoloCharacterPlanner.Options`), only with `soloist` on, in figure mode and 4/4. Empty = not entered.
+
+- One character is drawn per song from the card's list (`Compose`, salt `solo-choose`). `Figure` is the card's own figure melody, moved by
+  octaves; the other five come from `SoloCharacterPlanner.Plan`. With `switches`, another one plays the second half.
+- `push` and `secondVoice` are chances, `Figure` only. The echo's repeats and the second voice are extra notes on the same channel; they
+  are not published as the part's melody. Two equal notes never overlap.
+- The solo sets its own register (degree 0 = the tonic nearest to middle C) and ignores the instrument's range.
+- **CC70** (`SoundController`) marks which sound plays: character + 1, or 7 for a pushed `Figure`. General MIDI synths ignore it; ALWTTT's
+  `SoloSynth` reads it. A card with a palette scale (`figure.scale`) plays the figure and warns.
+
 ## 8. Update triggers
 
 - the directive layer changes (§7.2, MGP-MEL-1b): the `.enabled` intent

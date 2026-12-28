@@ -1,0 +1,31 @@
+.btn{min-height:44px}input.nota,textarea{font-size:16px;min-height:44px;width:100%}
+textarea{font-family:var(--f-body);padding:10px;border:1px solid var(--line);border-radius:3px;background:var(--sheet);color:var(--ink)}
+h3.ctitle{font-family:var(--f-body);line-height:1.3}.eyebrow{letter-spacing:0;text-transform:none;font-size:13px}
+.pl{min-width:190px;text-align:left}.pl[aria-pressed="true"],.el[aria-pressed="true"]{background:var(--bass);border-color:var(--bass);color:var(--sheet)}
+.elige{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.el{min-width:44px}
+.ac{fill:var(--mid);opacity:.13}.mn{fill:var(--bass)}.mn.x{fill:none;stroke:var(--bass);stroke-width:2}.mn.lit{fill:var(--ink);stroke:var(--ink)}.ph{stroke:var(--ink);stroke-width:1.5}
+@media(max-width:600px){.pl{flex:1 1 100%}}
+</style>
+</head>
+<body>
+<main>
+<header class="hero">
+  <span class="eyebrow">MidiGenPlay, SOLO-3b, 28 de diciembre de 2026</span>
+  <h1>El Funk, corregido</h1>
+  <p class="read">Tres casos cortos. El que importa es el A: si el Funk ya convence, los cinco personajes quedan cerrados de oído y solo falta probarlos en Unity.</p>
+</header>
+<div class="bar">
+  <button class="btn" id="stop" type="button">■ Parar</button>
+  <label><input type="checkbox" id="mBanda" checked> banda</label>
+  <span class="now" id="now">Nada sonando</span><span class="now" id="count"></span>
+</div>
+<div class="legend"><span><i class="sw" style="background:var(--bass)"></i>nota del acorde</span><span><i class="sw" style="border:2px solid var(--bass)"></i>nota de fuera del acorde</span><span><i class="sw" style="background:var(--mid);opacity:.3"></i>dónde están las notas del acorde</span></div>
+<div id="groups" style="display:grid;gap:40px"></div>
+<section>
+  <h2>Resultados</h2>
+  <label class="read" for="fin">Los solos de Conito y Ziggy todavía son los antiguos: ¿qué personajes les pondrías?</label>
+  <textarea id="fin" rows="3"></textarea>
+  <div class="out"><pre id="result">Aún sin notas.</pre><div class="crow"><button class="btn" id="copy" type="button">Copiar resultados</button><span id="copied" role="status"></span></div></div>
+  <p class="read">Las versiones nuevas son las dos primeras que salieron, sin elegir. La banda es la misma dentro de cada caso y todos los solos suenan al mismo volumen.</p>
+</section>
+</main>

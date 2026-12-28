@@ -314,10 +314,24 @@ namespace MidiGenPlay.Composition
             var planned = MelodyFigurePlanner.Plan(
                 figure,
                 seed, Mathf.Max(1, part.Measures), palette ?? (IReadOnlyList<int>)intervals, rootFn, pcsFn);
+            // SOLO-3: a solo with characters keeps the figure melody only if it was drawn. The solo sets its own register.
+            SoloCharacterPlanner.Solo solo = null;
+            if (card.HasSoloCharacters)
+            {
+                if (palette != null)
+                    Debug.LogWarning($"[MelodyTrackComposer] (solo) '{card.name}': the characters do not know the scale {figure.scale}; it plays the figure.");
+                else
+                {
+                    var asFigure = planned;
+                    solo = SoloCharacterPlanner.Compose(card.soloCharacters, seed, Mathf.Max(1, part.Measures), intervals, rootFn, () => asFigure);
+                    planned = solo.line;
+                }
+            }
             if (palette != null) intervals = palette.ToArray();   // from here on, the degrees are the palette's
 
             int rootOct = ChooseFigureRootOctave(planned, intervals, (int)part.RootNote,
                 instrument.octaveMin, instrument.octaveMax, out bool fits);
+            if (solo != null) { rootOct = (int)part.RootNote > 6 ? 3 : 4; fits = true; }   // the tonic nearest to middle C
             int rootMidi = (rootOct + 1) * 12 + (int)part.RootNote;
 
             // V7 (MGP-MEL-LISTEN-1): the melody listens to the band. Off = the planned
@@ -376,6 +390,15 @@ namespace MidiGenPlay.Composition
                 capturedMelody.Add(new MidiGenerator.GuideNote { startBeats = n.beat, durBeats = dur, note = note });
             }
 
+            // SOLO-3: the echo's repeats and the second voice. They sound, but the band does not take them as the melody.
+            if (solo != null)
+                foreach (var n in solo.extra)
+                {
+                    pb.MoveToTime(BeatsToSpan(n.beat, beatSpan));
+                    pb.Note(DryWetMidiNote.Get((SevenBitNumber)Mathf.Clamp(MelodyFigurePlanner.DegreeToMidi(intervals, rootMidi, n.degree), 0, 127)),
+                        BeatsToSpan(Math.Max(MinNoteBeats, n.dur), beatSpan), (SevenBitNumber)Mathf.Clamp(n.velocity, 1, 127));
+                }
+
             var file = pb.Build().ToFile(tempoMap);
             // MGP-MEL-GLIDE-1 (opt-in): post-build surgery, the bass molde — BEFORE
             // StampBankAndPatch / ForceAllChannel. Off or no glides = the file is not touched.
@@ -396,6 +419,7 @@ namespace MidiGenPlay.Composition
             }
             StampBankAndPatch(file, instrument, channel);
             MarkSlurs(file, planned, beatSpan, tempoMap);   // MGP-MEL-HOLD-1: CC68 around slurred notes
+            if (solo != null) MarkSounds(file, solo, beatSpan, tempoMap);
             ForceAllChannel(file, channel);
 
             if (!fits)
@@ -416,6 +440,10 @@ namespace MidiGenPlay.Composition
                           (sounding != null ? " D0=sounding-chord" : "") +
                           (glideCount > 0 ? $" glide={card.glide.mode} ({glideCount})" : "") + ".");
             }
+
+            if (solo != null)
+                Debug.Log($"[MelodyTrackComposer] (solo) '{card.name}': {solo.first}{(solo.second != solo.first ? " → " + solo.second : "")}, " +
+                          $"{solo.line.Count} notes, {solo.extra.Count} extra, seed={seed}.");
 
             if (ctx != null && ctx.SetMelodyForPartMusician != null)
                 ctx.SetMelodyForPartMusician(part, trackCfg?.MusicianId, capturedMelody);
@@ -592,6 +620,17 @@ namespace MidiGenPlay.Composition
                 mgr.Objects.Add(new TimedEvent(new ControlChangeEvent((SevenBitNumber)68, (SevenBitNumber)0), tOff));
                 i = j;
             }
+        }
+
+        /// <summary>SOLO-3: which of the soloist's sounds plays from each point on (<see cref="SoloCharacterPlanner.SoundController"/>).</summary>
+        static void MarkSounds(MidiFile file, SoloCharacterPlanner.Solo solo, MusicalTimeSpan beatSpan, TempoMap tempoMap)
+        {
+            var chunk = file.GetTrackChunks().FirstOrDefault();
+            if (chunk == null) return;
+            using var mgr = chunk.ManageTimedEvents();
+            foreach (var (beat, value) in solo.sounds)
+                mgr.Objects.Add(new TimedEvent(new ControlChangeEvent((SevenBitNumber)SoloCharacterPlanner.SoundController, (SevenBitNumber)value),
+                    TimeConverter.ConvertFrom(BeatsToSpan(beat, beatSpan), tempoMap)));
         }
 
         public static Func<double, int> ChordRootLookup(ChordProgressionData prog, int beatsPerBar)
