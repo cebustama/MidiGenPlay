@@ -1,5 +1,12 @@
 # changelog-ssot
 
+## 2026-12-28 — Five soloists (MGP-SOLO-CHAR-1, SOLO-3)
+
+- **New, not wired to any card:** `SoloCharacterPlanner` (Floating, Echo, Funk, Monster, Gesture): solos from rhythmic cells and
+  silences, 4/4 only. No existing output changes.
+- **Verified outside Unity:** compiles with Unity's compiler; 2.000 seeds per character and mode keep the invariants. Pending: the
+  EditMode suite (`SoloCharacterPlannerTests`) and Claudio's ear (`research/2026-12-28-solo-motor-pruebas/`).
+
 ## 2026-12-28 — A soloist does not listen (MGP-MEL-SOLOIST-1, SOLO-1)
 
 - **New, off by default:** `MelodyCardConfigSO.soloist`: a figure card that never listens to the band, at any connection level.

@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Compila el MelodyFigurePlanner.cs REAL y escribe los solos nuevos en ../motor.json. -->
+  <PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net10.0</TargetFramework><ImplicitUsings>disable</ImplicitUsings><Nullable>disable</Nullable><EnableDefaultCompileItems>false</EnableDefaultCompileItems></PropertyGroup>
+  <ItemGroup><Compile Include="Notas.cs" /><Compile Include="..\..\..\..\Runtime\CoreScripts\Composition\SoloCharacterPlanner.cs" /><Compile Include="..\..\..\..\Runtime\CoreScripts\Composition\MelodyFigurePlanner.cs" /><Compile Include="..\..\..\..\Runtime\CoreScripts\Composition\MelodyPalette.cs" /></ItemGroup>
+</Project>

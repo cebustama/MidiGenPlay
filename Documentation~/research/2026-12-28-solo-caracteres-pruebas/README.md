@@ -1,6 +1,6 @@
 # SOLO-2 · Los personajes del solo (página de oído)
 
-Material de apoyo, no autoridad. Página: https://claude.ai/artifact/B1r4fqY72PEnto4Jvf5AZc. **Sin oír todavía** (2026-12-28). Sale de `../2026-12-28-solo-sibi-referencias.md` y sigue a SOLO-1 (`../2026-12-27-solo-sibi-pruebas/`).
+Material de apoyo, no autoridad. Página: https://claude.ai/artifact/B1r4fqY72PEnto4Jvf5AZc. **Contestada el 2026-12-28:** `resultados-2026-12-28.md`. Sale de `../2026-12-28-solo-sibi-referencias.md` y sigue a SOLO-1 (`../2026-12-27-solo-sibi-pruebas/`).
 
 | Caso | Decide | Qué falta para tenerlo en el juego |
 | --- | --- | --- |
