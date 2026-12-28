@@ -1,5 +1,12 @@
 # changelog-ssot
 
+## 2026-12-28 — A soloist does not listen (MGP-MEL-SOLOIST-1, SOLO-1)
+
+- **New, off by default:** `MelodyCardConfigSO.soloist`: a figure card that never listens to the band, at any connection level.
+- **Docs:** Melody SSoT, listening section.
+- **Verified outside Unity:** the package and its tests compile with Unity's compiler. Pending: the EditMode suite (one case
+  added in `BassAnswerTests`) and Sibi's solo in ALWTTT.
+
 ## 2026-12-26 — Figure melodies in five notes (MGP-MEL-SCALE-1, ESCALAS-1)
 
 - **New, off by default:** `MelodyFigurePlanner.Settings.scale` (`MelodyScale`: Bati, Tizita, Ambassel) and `ruleSpin`;

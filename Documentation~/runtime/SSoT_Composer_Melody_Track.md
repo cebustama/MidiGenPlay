@@ -345,6 +345,7 @@ Decisions in `research/2026-11-30-v7-pruebas/decisiones.md`.
 
 - **Opt-in.** `MelodyCardConfigSO.listen` (`MelodyListenSettings`), `mode` Off by default.
   A `Figure.Rule` card never listens, at any connection level (`SingsByRule`): turns would drop half of its count.
+  Nor does a card with `soloist` on (SOLO-1, off by default): the same would happen to a solo.
   `ListensToBand` = figure mode + block present + On. Procedural melodies never listen (D1 = C).
 - **What it hears** (`MelodyTrackComposer.BandFor`): the drum accents
   (`GetAccentsForPart(part, Rhythm)`), strong kick / snare onsets and crashes, the fill spans

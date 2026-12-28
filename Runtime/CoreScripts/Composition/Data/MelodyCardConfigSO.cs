@@ -53,6 +53,10 @@ namespace MidiGenPlay.Composition
         [Tooltip("Figure mode only. Off (default) = byte-identical.")]
         public MelodyListenSettings listen = new MelodyListenSettings();
 
+        [Tooltip("SOLO-1: a soloist never listens, at any connection level of the band: turns would " +
+                 "drop half of the solo. Off (default) = byte-identical.")]
+        public bool soloist = false;
+
         [Header("Glide (MGP-MEL-GLIDE-1, opt-in)")]
         [Tooltip("Figure mode only. A note slides in from the pitch of the note before it " +
                  "(pitch bend; the notes themselves do not change). Off (default) = byte-identical.")]
@@ -65,14 +69,14 @@ namespace MidiGenPlay.Composition
 
         /// <summary>V7: true when this card renders by figure and listens (the
         /// orchestrator then composes it in pass 1c, after the bass).</summary>
-        public bool ListensToBand => melodyMode == MelodyMode.Figure && !SingsByRule && listen != null && listen.IsActive;
+        public bool ListensToBand => melodyMode == MelodyMode.Figure && !SingsByRule && !soloist && listen != null && listen.IsActive;
 
         /// <summary>MGP-BAND-CONNECTION-1: the listen block that rules at this connection
         /// level, or null when the melody does not listen. ByCards = the card's block if
         /// it is On (same object). Figure mode only, at every level.</summary>
         public MelodyListenSettings ListenAt(BandConnection level)
         {
-            if (melodyMode != MelodyMode.Figure || SingsByRule) return null;
+            if (melodyMode != MelodyMode.Figure || SingsByRule || soloist) return null;
             switch (level)
             {
                 case BandConnection.ByCards: return listen != null && listen.IsActive ? listen : null;

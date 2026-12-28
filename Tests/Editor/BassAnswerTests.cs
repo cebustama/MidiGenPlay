@@ -362,6 +362,14 @@ public class BassAnswerTests
     public void Connection_ResolvesTheBlocksOfBothCards()
     {
         var off = Melody(false, true);
+        // SOLO-1: a soloist never listens, whatever the band's level.
+        var solo = ScriptableObject.CreateInstance<MelodyCardConfigSO>();
+        solo.melodyMode = MelodyCardConfigSO.MelodyMode.Figure;
+        solo.soloist = true;
+        foreach (BandConnection level in System.Enum.GetValues(typeof(BandConnection)))
+            Assert.That(solo.ListenAt(level), Is.Null, level.ToString());
+        Object.DestroyImmediate(solo);
+
         Assert.That(off.ListenAt(BandConnection.ByCards), Is.Null);
         Assert.That(off.ListenAt(BandConnection.Independent), Is.Null);
         Assert.That(off.ListenAt(BandConnection.Listening).IsActive, Is.True);

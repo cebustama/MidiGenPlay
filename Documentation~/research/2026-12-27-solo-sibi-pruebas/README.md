@@ -1,6 +1,6 @@
 # SOLO-1 · El solo de Sibi (página de oído)
 
-Material de apoyo, no autoridad. Página: https://claude.ai/artifact/JzvncWRpzex9jWBhnYXcfa. **Sin oír todavía** (2026-12-27). Sale del diagnóstico `../2026-12-27-solo-sibi/README.md`.
+Material de apoyo, no autoridad. Página: https://claude.ai/artifact/JzvncWRpzex9jWBhnYXcfa. **Contestada el 2026-12-28:** `resultados-2026-12-28.md`. Sale del diagnóstico `../2026-12-27-solo-sibi/README.md`.
 
 **Carta:** Psychic Waves, de Sibi (Finisher). Es la única que cambia: el solo del loop final. Conito (Overload) y Ziggy (Gran Final) irían después, con sus propios ajustes.
 
@@ -15,7 +15,7 @@ Material de apoyo, no autoridad. Página: https://claude.ai/artifact/JzvncWRpzex
 
 **Cómo está hecho:** `cd notas && dotnet run -c Release` (el `MelodyFigurePlanner.cs` real, 40 semillas) → `python elegir.py` (la semilla más cercana a las medianas) → `python afinado.py` y `python render.py` → `python build.py` → `node smoke.js`. Pesa 4 MB: el sonido va dentro.
 
-**Comprobado:** en los dos solos nuevos de A y B, 0 % fuera de la semicorchea y 31 % del tiempo fuera del acorde; los de hoy elegidos, 22–28 % y 54–57 %. Afinación de los ocho timbres a menos de 10 cents. En Chrome suenan las 17 versiones y la vuelta del bucle casa. Vista a 1000 y 500 px. Nadie la ha oído.
+**Comprobado:** en los dos solos nuevos de A y B, 0 % fuera de la semicorchea y 31 % del tiempo fuera del acorde; los de hoy elegidos, 22–28 % y 54–57 %. Afinación de los ocho timbres a menos de 10 cents. En Chrome suenan las 17 versiones y la vuelta del bucle casa. Vista a 1000 y 500 px.
 
 **Límites:**
 
